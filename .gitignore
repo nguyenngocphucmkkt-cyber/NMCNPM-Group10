@@ -1,0 +1,22 @@
+# Temporary files and editor backups
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Common operating-system metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets and private keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
