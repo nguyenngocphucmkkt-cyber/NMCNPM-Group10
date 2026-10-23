@@ -48,12 +48,66 @@ Như vậy, hệ thống cung cấp môi trường lưu trữ và quản lý hì
 
 ### 4.1. Phân tích yêu cầu
 
+Trong giai đoạn phân tích yêu cầu, nhóm sẽ tham khảo cách Google Photos tổ chức và quản lý hình ảnh, sau đó cùng thảo luận để lựa chọn những chức năng phù hợp với mục tiêu của đề tài.
+
+Từ đó, nhóm sẽ xác định đối tượng sử dụng và các yêu cầu chức năng, phi chức năng của hệ thống. Nội dung phân tích tập trung vào quản lý tài khoản, lưu trữ hình ảnh trên đám mây, tìm kiếm hình ảnh bằng ngôn ngữ tự nhiên và quản lý hình ảnh thông qua tác nhân thông minh. Bên cạnh đó, nhóm cũng xem xét các yêu cầu về bảo mật, quyền truy cập và giới hạn dung lượng lưu trữ.
+
+Sau khi xác định được các yêu cầu, nhóm sẽ xây dựng User Stories, sơ đồ và đặc tả Use Case, đồng thời thiết kế bản mẫu giao diện để hình dung rõ hơn cách người dùng tương tác với ứng dụng. Các thành viên sẽ cùng xem xét, góp ý và điều chỉnh những nội dung chưa phù hợp trước khi chuyển sang giai đoạn thiết kế phần mềm.
+
+Kết quả của giai đoạn này là tài liệu Phân tích yêu cầu (Template1), trong đó trình bày các bên liên quan, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả Use Case cùng bản mẫu giao diện của hệ thống. Nhóm dự kiến hoàn thành tài liệu theo hạn nộp ngày 14/11/2026 của môn học.
+
 ### 4.2. Thiết kế phần mềm
+
+Sau khi hoàn thành giai đoạn phân tích yêu cầu, nhóm sẽ tiến hành thiết kế phần mềm dựa trên các chức năng và yêu cầu đã xác định. Trong giai đoạn này, nhóm tập trung xây dựng kiến trúc hệ thống, xác định các thành phần chính và cách chúng tương tác với nhau.
+
+Nhóm sẽ thiết kế cấu trúc dữ liệu phục vụ việc quản lý tài khoản, hình ảnh và album, đồng thời xác định cách trao đổi dữ liệu giữa ứng dụng Android, hệ thống lưu trữ đám mây và tác nhân thông minh. Các luồng xử lý quan trọng như tải ảnh lên, tìm kiếm hình ảnh bằng ngôn ngữ tự nhiên và thực hiện thao tác quản lý thông qua tác nhân cũng sẽ được mô tả rõ hơn. Đối với những thao tác làm thay đổi dữ liệu, thiết kế cần thể hiện bước xác nhận của người dùng trước khi thực hiện.
+
+Bên cạnh đó, nhóm sẽ hoàn thiện thiết kế giao diện dựa trên bản mẫu đã xây dựng ở giai đoạn phân tích yêu cầu. Các màn hình và cách điều hướng trong ứng dụng sẽ được xem xét để người dùng có thể sử dụng các chức năng một cách thuận tiện.
+
+Kết quả của giai đoạn này là tài liệu Thiết kế phần mềm (Template2), bao gồm kiến trúc hệ thống, thiết kế dữ liệu, các thành phần xử lý và giao diện ứng dụng. Nhóm dự kiến hoàn thành tài liệu theo hạn nộp ngày 28/11/2026 của môn học.
 
 ### 4.3. Cài đặt phần mềm
 
+Dựa trên tài liệu phân tích yêu cầu và thiết kế phần mềm, nhóm sẽ tiến hành lập trình các chức năng của hệ thống. Công việc được chia thành những phần nhỏ để các thành viên có thể phát triển và kiểm tra từng chức năng trước khi tích hợp.
+
+Nhóm dự kiến xây dựng các chức năng cơ bản của ứng dụng Android như đăng ký, đăng nhập, quản lý tài khoản, tải ảnh lên hệ thống lưu trữ đám mây, xem ảnh và quản lý album. Đồng thời, nhóm sẽ triển khai việc kiểm tra quyền truy cập và giới hạn dung lượng lưu trữ của từng tài khoản.
+
+Tiếp theo, nhóm sẽ phát triển chức năng tìm kiếm hình ảnh bằng ngôn ngữ tự nhiên và tích hợp tác nhân thông minh để hỗ trợ người dùng quản lý hình ảnh, album thông qua hội thoại. Đối với những thao tác làm thay đổi dữ liệu, hệ thống cần hiển thị nội dung thay đổi dự kiến và chỉ thực hiện sau khi người dùng xác nhận.
+
+Trong quá trình phát triển, nhóm sử dụng GitHub để quản lý mã nguồn và phối hợp công việc giữa các thành viên. Các chức năng sau khi hoàn thành sẽ được tích hợp và kiểm tra để phát hiện những vấn đề phát sinh trước khi chuyển sang giai đoạn kiểm thử.
+
+Kết quả của giai đoạn này là mã nguồn hệ thống và phiên bản ứng dụng Android có thể chạy thử với các chức năng được triển khai theo phạm vi mà nhóm đã thống nhất.
+
 ### 4.4. Kiểm thử phần mềm
+
+Sau khi các chức năng chính được triển khai, nhóm sẽ tiến hành kiểm thử để đánh giá khả năng hoạt động của hệ thống và phát hiện những lỗi còn tồn tại. Nhóm sẽ xây dựng các trường hợp kiểm thử dựa trên tài liệu yêu cầu và thiết kế, sau đó so sánh kết quả thực tế với kết quả mong đợi.
+
+Trước tiên, nhóm sẽ kiểm tra các chức năng cơ bản như đăng ký, đăng nhập, tải ảnh lên, xem ảnh, quản lý album và giới hạn dung lượng lưu trữ. Các trường hợp liên quan đến bảo mật và quyền truy cập cũng sẽ được kiểm tra để đảm bảo người dùng chỉ có thể thao tác trên dữ liệu thuộc tài khoản của mình.
+
+Đối với chức năng tìm kiếm hình ảnh bằng ngôn ngữ tự nhiên, nhóm dự kiến chuẩn bị một tập hình ảnh và các câu truy vấn mẫu để đánh giá mức độ phù hợp của kết quả tìm kiếm. Với tác nhân thông minh, nhóm sẽ kiểm tra khả năng xử lý yêu cầu của người dùng, đặc biệt là những yêu cầu gồm nhiều bước, yêu cầu chưa rõ ràng và các thao tác cần xác nhận trước khi thay đổi dữ liệu.
+
+Sau đó, nhóm sẽ kiểm thử các chức năng khi được tích hợp với nhau để phát hiện những lỗi phát sinh trong quá trình sử dụng. Các lỗi được ghi nhận và sửa chữa, sau đó kiểm thử lại để đảm bảo hệ thống hoạt động đúng yêu cầu.
+
+Kết quả của giai đoạn này là tài liệu kiểm thử phần mềm, bao gồm các trường hợp kiểm thử, kết quả thực hiện và những lỗi đã được phát hiện, xử lý. Nhóm cũng sẽ hoàn thiện phiên bản ứng dụng sau kiểm thử để chuẩn bị cho giai đoạn triển khai và trình diễn sản phẩm.
 
 ### 4.5. Triển khai, bảo trì
 
+Sau khi hoàn thành quá trình cài đặt và kiểm thử, nhóm sẽ chuẩn bị phiên bản ứng dụng để triển khai và trình diễn sản phẩm. Ứng dụng Android sẽ được cài đặt trên thiết bị hoặc máy giả lập, đồng thời kết nối với các thành phần cần thiết của hệ thống để thực hiện những chức năng đã xây dựng.
+
+Nhóm sẽ kiểm tra lại cấu hình, kết nối mạng và khả năng truy cập dữ liệu để đảm bảo ứng dụng hoạt động trong môi trường trình diễn. Bên cạnh đó, nhóm cũng chuẩn bị dữ liệu mẫu và các tình huống sử dụng để giới thiệu những chức năng chính như lưu trữ hình ảnh, tìm kiếm bằng ngôn ngữ tự nhiên và quản lý hình ảnh thông qua tác nhân thông minh.
+
+Trong quá trình chạy thử và trình diễn, nếu phát hiện lỗi hoặc những chức năng hoạt động chưa đúng yêu cầu, nhóm sẽ ghi nhận và tiến hành sửa chữa. Các thay đổi sau đó được kiểm tra lại để hạn chế ảnh hưởng đến những chức năng đã hoàn thành. Nhóm cũng sẽ cập nhật tài liệu hướng dẫn cài đặt và sử dụng khi có những thay đổi cần thiết.
+
+Kết quả của giai đoạn này là phiên bản ứng dụng có thể chạy và trình diễn các chức năng đã hoàn thành, đi kèm mã nguồn và tài liệu hướng dẫn cài đặt, sử dụng. Nhóm sẽ tiếp tục sửa các lỗi được phát hiện trong phạm vi thời gian thực hiện đồ án.
+
 ## 5. Kế hoạch nhân sự & chi phí
+
+Nhóm thực hiện đề tài gồm 4 thành viên. Trong quá trình phát triển, công việc sẽ được phân chia dựa trên các chức năng của hệ thống và khả năng của từng thành viên. Mỗi thành viên đều tham gia vào các giai đoạn phân tích yêu cầu, thiết kế, lập trình và kiểm thử phần mềm. Nhóm sẽ thống nhất người phụ trách chính cho từng phần việc và điều chỉnh cách phân công khi cần thiết.
+
+Nhóm sử dụng GitHub để quản lý mã nguồn và tài liệu, đồng thời theo dõi quá trình đóng góp của từng thành viên. Các công việc sau khi hoàn thành sẽ được thành viên khác xem xét và góp ý trước khi tích hợp vào phiên bản chung. Nhóm cũng sẽ trao đổi thường xuyên về tiến độ và những khó khăn gặp phải để phối hợp giải quyết.
+
+Về nguồn lực thực hiện, các thành viên dự kiến sử dụng máy tính cá nhân và những công cụ hỗ trợ phát triển phần mềm phù hợp với công nghệ được lựa chọn. Do đây là đồ án môn học, nhóm không tính chi phí nhân công và sẽ ưu tiên sử dụng các công cụ miễn phí khi có thể.
+
+Chi phí có thể phát sinh chủ yếu từ việc lưu trữ hình ảnh trên đám mây và sử dụng các dịch vụ AI phục vụ tìm kiếm hình ảnh cũng như xử lý yêu cầu bằng ngôn ngữ tự nhiên. Nhóm dự kiến ưu tiên những gói miễn phí hoặc có giới hạn sử dụng phù hợp với quy mô đồ án. Trong quá trình phát triển, nhóm sẽ theo dõi dung lượng lưu trữ và mức sử dụng dịch vụ để hạn chế chi phí phát sinh ngoài dự kiến.
+
+Sau khi thống nhất kiến trúc hệ thống và các công nghệ sử dụng, nhóm sẽ xác định cụ thể những dịch vụ cần thiết và ước lượng chi phí dựa trên nhu cầu thực tế. Nếu cần sử dụng dịch vụ trả phí, các thành viên sẽ trao đổi và thống nhất mức chi trước khi triển khai.
