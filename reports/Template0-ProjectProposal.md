@@ -54,7 +54,7 @@ Từ đó, nhóm sẽ xác định yêu cầu chức năng, phi chức năng. Ng
 
 Sau khi thống nhất phạm vi, nhóm sẽ viết User Stories, xây dựng sơ đồ và đặc tả Use Case, đồng thời phác thảo giao diện cho những luồng sử dụng chính. Các thành viên sẽ cùng xem lại tài liệu để điều chỉnh những yêu cầu còn mơ hồ hoặc chưa hợp lý.
 
-Những nội dung trên sẽ được tổng hợp trong tài liệu Phân tích yêu cầu (Template1), gồm các bên liên quan, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả Use Case cùng bản mẫu giao diện. Nhóm dự kiến hoàn thành theo hạn nộp ngày 14/11/2026 của môn học.
+Những nội dung trên sẽ được tổng hợp trong tài liệu Phân tích yêu cầu (Template1), gồm các bên liên quan, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả Use Case cùng bản phác thảo giao diện.
 
 ### 4.2. Thiết kế phần mềm
 
@@ -62,13 +62,13 @@ Từ các yêu cầu đã xác định, nhóm sẽ xây dựng phương án thi�
 
 Nhóm cũng sẽ thiết kế cấu trúc dữ liệu để quản lý tài khoản, hình ảnh, album và dung lượng lưu trữ. Với những chức năng quan trọng, nhóm cần mô tả rõ các bước xử lý thay vì chỉ liệt kê tên chức năng. Chẳng hạn, khi người dùng tải một ảnh lên, hệ thống cần lưu ảnh và ghi nhận thông tin phục vụ tìm kiếm. Khi người dùng yêu cầu tác nhân tạo hoặc thay đổi album, hệ thống phải cho họ xem nội dung dự kiến thay đổi trước khi xác nhận thực hiện. Việc kiểm tra quyền truy cập cũng phải được tính đến trong những luồng xử lý này.
 
-Song song với thiết kế xử lý dữ liệu, nhóm sẽ hoàn thiện bản thiết kế giao diện dựa trên các bản mẫu trước đó, nhất là màn hình thư viện ảnh, tìm kiếm và hội thoại với tác nhân. Mục tiêu là để các chức năng có cách sử dụng nhất quán khi được ghép thành một ứng dụng hoàn chỉnh.
+Dựa trên các bản phác thảo giao diện đã xây dựng ở giai đoạn phân tích yêu cầu, nhóm sẽ tiếp tục thiết kế chi tiết những màn hình chính như thư viện ảnh, tìm kiếm và hội thoại với tác nhân thông minh. Ngoài việc bố trí các thành phần trên từng màn hình, nhóm cũng cần xác định cách người dùng chuyển giữa các màn hình, xem kết quả tìm kiếm và xác nhận những thao tác do tác nhân đề xuất. Những nội dung này sẽ giúp nhóm thống nhất cách người dùng tương tác với ứng dụng trước khi bắt đầu lập trình.
 
-Các thiết kế sẽ được trình bày trong tài liệu Thiết kế phần mềm (Template2), bao gồm kiến trúc hệ thống, thiết kế dữ liệu, các luồng xử lý chính và giao diện ứng dụng. Hạn hoàn thành dự kiến là ngày 28/11/2026 theo lịch môn học.
+Các thiết kế sẽ được tổng hợp trong tài liệu Thiết kế phần mềm (Template2), bao gồm kiến trúc hệ thống, thiết kế dữ liệu, các luồng xử lý chính và giao diện ứng dụng.
 
 ### 4.3. Cài đặt phần mềm
 
-Ở giai đoạn cài đặt, nhóm dự kiến chia công việc theo từng nhóm chức năng để có thể lập trình và chạy thử từng phần trước khi tích hợp. Những chức năng nền tảng của ứng dụng Android như đăng ký, đăng nhập, tải ảnh lên đám mây, xem ảnh và quản lý album sẽ được triển khai trước. Cùng với đó là cơ chế kiểm tra quyền truy cập và dung lượng còn lại của từng tài khoản.
+Ở giai đoạn cài đặt, nhóm dự kiến chia công việc theo từng nhóm chức năng để có thể lập trình và chạy thử từng phần trước khi tích hợp. Những chức năng nền tảng của ứng dụng Android như đăng ký, đăng nhập, tải ảnh lên đám mây, xem ảnh và quản lý album sẽ được triển khai trước. Khi xây dựng chức năng tải ảnh, nhóm sẽ kết hợp kiểm tra giới hạn dung lượng của tài khoản. Các thao tác trên dữ liệu hình ảnh và album cũng cần được kiểm soát quyền truy cập phù hợp.
 
 Khi các thao tác lưu trữ và quản lý ảnh đã có thể hoạt động, nhóm sẽ phát triển chức năng tìm kiếm bằng ngôn ngữ tự nhiên và kết nối tác nhân thông minh với những chức năng mà hệ thống hỗ trợ. Nhóm đặc biệt chú ý đến trường hợp yêu cầu của người dùng chưa rõ ràng hoặc có nhiều bước. Với các lệnh có thể làm thay đổi dữ liệu, tác nhân cần đưa ra nội dung thay đổi dự kiến và chờ người dùng xác nhận, thay vì tự thực hiện ngay.
 
@@ -80,9 +80,11 @@ Sản phẩm của giai đoạn này là mã nguồn và một phiên bản ứn
 
 Nhóm sẽ dựa vào tài liệu yêu cầu để xây dựng các trường hợp kiểm thử, xác định kết quả mong đợi rồi đối chiếu với kết quả thực tế. Việc kiểm thử không chỉ nhằm xem từng chức năng có hoạt động hay không mà còn kiểm tra những tình huống người dùng có thể gặp trong quá trình sử dụng.
 
-Với các chức năng cơ bản, nhóm sẽ thử đăng ký, đăng nhập, tải và xem ảnh, quản lý album, cũng như các trường hợp dung lượng lưu trữ không còn đủ. Những tình huống liên quan đến quyền truy cập cũng cần được kiểm tra, chẳng hạn một tài khoản không được phép xem hay thay đổi ảnh thuộc tài khoản khác.
+Với các chức năng cơ bản, nhóm sẽ thử đăng ký, đăng nhập, tải và xem ảnh, quản lý album, cũng như các trường hợp dung lượng lưu trữ không còn đủ. Nhóm cũng sẽ kiểm tra các yêu cầu về bảo mật và phân quyền, đặc biệt là việc ngăn người dùng truy cập, đổi tên hoặc xóa hình ảnh và album thuộc tài khoản khác.
 
-Riêng phần tìm kiếm bằng ngôn ngữ tự nhiên, nhóm dự kiến chuẩn bị một tập ảnh cùng nhiều câu mô tả khác nhau để xem kết quả trả về có phù hợp với yêu cầu hay không. Đối với tác nhân thông minh, các trường hợp cần chú ý là yêu cầu gồm nhiều bước, yêu cầu thiếu thông tin và những thao tác có thể làm thay đổi dữ liệu. Nhóm sẽ kiểm tra xem tác nhân có hỏi lại khi cần và có chờ xác nhận của người dùng trước khi thực hiện thao tác hay không.
+Riêng phần tìm kiếm bằng ngôn ngữ tự nhiên, nhóm dự kiến xây dựng một bộ dữ liệu kiểm thử gồm tập hợp hình ảnh, các câu truy vấn bằng văn bản và danh sách ảnh phù hợp được xác định trước cho từng truy vấn. Nhóm sẽ so sánh những hình ảnh hệ thống trả về với danh sách tham chiếu, đồng thời kiểm tra cả trường hợp truy vấn không có hình ảnh phù hợp để đánh giá khả năng tìm kiếm.
+
+Đối với tác nhân thông minh, nhóm sẽ tập trung kiểm tra những yêu cầu gồm nhiều bước, yêu cầu thiếu thông tin và các thao tác có thể làm thay đổi dữ liệu. Nhóm sẽ kiểm tra xem tác nhân có hỏi lại khi cần và có chờ xác nhận của người dùng trước khi thực hiện thao tác hay không.
 
 Sau khi kiểm tra từng phần, nhóm sẽ thử các luồng sử dụng hoàn chỉnh để tìm lỗi xảy ra khi những chức năng kết hợp với nhau. Các lỗi được ghi lại, sửa và kiểm tra lại. Kết quả kiểm thử sẽ được tổng hợp thành tài liệu gồm các trường hợp đã thử, kết quả thực hiện và những vấn đề đã xử lý, đồng thời làm cơ sở để hoàn thiện ứng dụng trước khi trình diễn.
 
@@ -92,18 +94,18 @@ Mục tiêu của giai đoạn này là chuẩn bị một phiên bản ứng d�
 
 Để buổi trình diễn dễ theo dõi, nhóm sẽ chuẩn bị sẵn dữ liệu ảnh mẫu và một số tình huống sử dụng tiêu biểu. Ví dụ, người dùng tải ảnh lên, tìm ảnh bằng một câu mô tả, sau đó yêu cầu tác nhân chọn ảnh và tạo album. Qua những tình huống này, nhóm có thể giới thiệu cả chức năng lưu trữ thông thường lẫn phần tương tác bằng ngôn ngữ tự nhiên.
 
-Nếu phát hiện lỗi trong lúc chạy thử, nhóm sẽ ghi nhận, sửa và kiểm tra lại các chức năng bị ảnh hưởng. Tài liệu hướng dẫn cài đặt và sử dụng cũng được cập nhật theo phiên bản cuối cùng. Trong phạm vi thời gian thực hiện đồ án, nhóm sẽ tiếp tục xử lý các lỗi còn phát sinh để sản phẩm có thể được chạy thử và đánh giá thuận tiện.
+Sau khi triển khai ứng dụng vào môi trường chạy thử, nhóm sẽ tiếp tục theo dõi những vấn đề phát sinh trong quá trình sử dụng, đặc biệt là các lỗi liên quan đến cấu hình, kết nối và khả năng hoạt động trên thiết bị Android. Những điều chỉnh cần thiết sẽ được cập nhật vào phiên bản ứng dụng trước khi bàn giao. Nhóm cũng sẽ hoàn thiện tài liệu hướng dẫn cài đặt và sử dụng dựa trên phiên bản cuối cùng.
 
-Khi kết thúc, nhóm dự kiến bàn giao phiên bản ứng dụng có thể trình diễn, mã nguồn và tài liệu hướng dẫn cài đặt, sử dụng.
+Khi kết thúc giai đoạn này, nhóm dự kiến bàn giao mã nguồn, tài liệu hướng dẫn và phiên bản ứng dụng Android có thể cài đặt, trình diễn các chức năng đã hoàn thành.
 
 ## 5. Kế hoạch nhân sự & chi phí
 
-Nhóm có 4 thành viên. Vì hệ thống gồm nhiều phần có liên quan đến nhau, nhóm dự kiến phân chia công việc theo các mảng chính như ứng dụng Android, quản lý tài khoản và lưu trữ ảnh, tìm kiếm hình ảnh và tích hợp tác nhân thông minh. Cách phân chia cụ thể sẽ được cả nhóm thống nhất dựa trên khả năng và khối lượng công việc của từng người. Mỗi thành viên phụ trách chính một số phần việc nhưng vẫn tham gia góp ý khi phân tích yêu cầu, thiết kế và kiểm thử sản phẩm chung.
+Nhóm có 4 thành viên. Vì hệ thống gồm nhiều phần có liên quan đến nhau, nhóm dự kiến phân chia công việc theo các mảng chính như ứng dụng Android, quản lý tài khoản và lưu trữ ảnh, tìm kiếm hình ảnh và tích hợp tác nhân thông minh. Cách phân chia cụ thể sẽ được cả nhóm thống nhất dựa trên khả năng và khối lượng công việc của từng người. Mỗi thành viên sẽ có những phần việc phụ trách chính, đồng thời vẫn tham gia vào các giai đoạn phân tích yêu cầu, thiết kế, lập trình và kiểm thử. Việc phân chia công việc sẽ được nhóm điều chỉnh khi cần để đảm bảo các thành viên đều có đóng góp trong quá trình phát triển phần mềm.
 
-Để thuận tiện cho việc phối hợp, nhóm sử dụng GitHub để quản lý mã nguồn và tài liệu. Trước khi tích hợp một phần chức năng vào phiên bản chung, các thành viên sẽ trao đổi và kiểm tra những thay đổi có liên quan. Nếu một phần việc gặp khó khăn hoặc ảnh hưởng đến tiến độ của phần khác, nhóm sẽ cùng xem xét để điều chỉnh cách thực hiện.
+Để thuận tiện cho việc phối hợp, nhóm dự kiến sử dụng Jira để phân chia công việc, xác định người phụ trách và theo dõi tiến độ thực hiện. GitHub được sử dụng để quản lý mã nguồn, tài liệu và lịch sử thay đổi. Trước khi tích hợp một phần chức năng vào phiên bản chung, các thành viên sẽ trao đổi và kiểm tra những thay đổi có liên quan. Nếu một phần việc gặp khó khăn hoặc ảnh hưởng đến tiến độ của phần khác, nhóm sẽ cùng xem xét để điều chỉnh cách thực hiện.
 
 Về chi phí, nhóm sử dụng máy tính cá nhân và các công cụ phục vụ lập trình, quản lý mã nguồn. Vì đây là đồ án môn học, nhóm không tính chi phí nhân công và ưu tiên những công cụ miễn phí hoặc có gói sử dụng phù hợp với nhu cầu học tập.
 
-Hai khoản có khả năng phát sinh chi phí là lưu trữ hình ảnh trên đám mây và sử dụng dịch vụ AI cho chức năng tìm kiếm, xử lý yêu cầu bằng ngôn ngữ tự nhiên. Hiện nhóm chưa chốt công nghệ và dịch vụ cụ thể nên chưa thể đưa ra một mức chi phí chính xác. Sau khi thống nhất phương án triển khai, nhóm sẽ xem xét giới hạn miễn phí, ước lượng nhu cầu sử dụng khi phát triển và chạy thử, rồi mới quyết định có cần dùng dịch vụ trả phí hay không.
+Những khoản chi phí có thể phát sinh chủ yếu liên quan đến việc lưu trữ hình ảnh trên đám mây và sử dụng các dịch vụ AI để tìm kiếm, xử lý yêu cầu bằng ngôn ngữ tự nhiên. Với phần lưu trữ, nhóm cần tính đến số lượng ảnh thử nghiệm, tổng dung lượng dữ liệu và nhu cầu tải ảnh lên hoặc tải ảnh xuống. Đối với phần AI, chi phí có thể phụ thuộc vào số ảnh cần xử lý, số lượt tìm kiếm và số lần hệ thống gọi dịch vụ để thực hiện yêu cầu của người dùng.
 
-Nếu phát sinh khoản chi ngoài gói miễn phí, các thành viên sẽ trao đổi và thống nhất trước khi sử dụng. Trong quá trình thực hiện, nhóm cũng sẽ theo dõi dung lượng lưu trữ và mức sử dụng dịch vụ để tránh vượt quá ngân sách dự kiến.
+Do nhóm chưa thống nhất công nghệ và nhà cung cấp dịch vụ nên hiện tại chưa có đủ thông tin để đưa ra dự toán cụ thể. Trong giai đoạn phát triển và thử nghiệm, nhóm dự kiến ưu tiên các gói dịch vụ miễn phí, sử dụng tập ảnh có quy mô phù hợp và kiểm soát số lượt gọi dịch vụ AI để hạn chế chi phí không cần thiết. Sau khi lựa chọn công nghệ, nhóm sẽ ước lượng nhu cầu sử dụng và đối chiếu với giới hạn miễn phí cũng như cách tính phí của từng dịch vụ. Nếu cần sử dụng dịch vụ trả phí, nhóm sẽ thống nhất mức chi trước khi triển khai.
