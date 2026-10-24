@@ -46,9 +46,11 @@ Trong đó, nhóm truy vấn xác định các ảnh phù hợp với điều ki
 
 **a) Quản lý tài khoản và quyền truy cập**
 
-Nhóm chức năng này giúp người dùng truy cập không gian lưu trữ cá nhân và bảo vệ dữ liệu của mình.
+Nhóm chức năng này quản lý việc người dùng truy cập thư viện ảnh cá nhân trên hệ thống. Người dùng mới đăng ký tài khoản để có không gian lưu trữ riêng; người dùng đã có tài khoản đăng nhập để tiếp tục xem và quản lý những dữ liệu đã lưu. Khi ngừng sử dụng ứng dụng, người dùng có thể đăng xuất để kết thúc phiên truy cập và phải đăng nhập lại trước khi tiếp tục sử dụng dữ liệu cá nhân.
 
-| Mã | Câu chuyện người dùng | Chức năng đáp ứng |
+Sau khi xác thực, hệ thống xác định tài khoản đang thực hiện yêu cầu và kiểm tra quyền đối với dữ liệu được truy cập. Ảnh, album và thông tin dung lượng của mỗi tài khoản được quản lý độc lập, nhằm ngăn việc xem hoặc thay đổi dữ liệu của người dùng khác. Việc kiểm tra này áp dụng cho cả thao tác trực tiếp trên ứng dụng và các tác vụ được thực hiện thông qua tác nhân thông minh.
+
+| Mã | Nhu cầu | Chức năng đáp ứng |
 |---|---|---|
 | TK-01 | Là người dùng mới, tôi muốn đăng ký tài khoản để có không gian lưu trữ ảnh riêng. | Đăng ký tài khoản và thiết lập không gian lưu trữ thuộc tài khoản đó. |
 | TK-02 | Là người dùng đã đăng ký, tôi muốn đăng nhập để truy cập lại thư viện ảnh của mình. | Xác thực thông tin đăng nhập và cho phép truy cập dữ liệu của tài khoản tương ứng. |
@@ -57,9 +59,11 @@ Nhóm chức năng này giúp người dùng truy cập không gian lưu trữ c
 
 **b) Lưu trữ và quản lý thư viện ảnh**
 
-Người dùng có thể quản lý ảnh trực tiếp trên ứng dụng Android. Khi người dùng tải ảnh lên, hệ thống kiểm tra dung lượng còn lại của tài khoản. Nếu không đủ dung lượng, hệ thống từ chối tải thêm ảnh và thông báo cho người dùng.
+Nhóm chức năng này cho phép người dùng tải ảnh từ thiết bị Android lên đám mây, xem lại những ảnh đã lưu và tổ chức thư viện cá nhân theo nhu cầu sử dụng. Người dùng có thể xem thông tin từng ảnh, đổi tên để dễ nhận biết hoặc xóa những ảnh không còn cần thiết. Với các bộ ảnh có cùng chủ đề, sự kiện hoặc mục đích sử dụng, người dùng có thể tạo album, đổi tên album, thêm hoặc loại ảnh khỏi album và xóa album không còn sử dụng.
 
-| Mã | Câu chuyện người dùng | Chức năng đáp ứng |
+Trong quá trình tải ảnh, hệ thống kiểm tra dung lượng còn lại của tài khoản và thông báo kết quả lưu trữ. Những ảnh đã lưu nhưng còn đang được xử lý để phục vụ tìm kiếm cần có trạng thái riêng để người dùng biết ảnh đã sẵn sàng cho truy vấn hay chưa. Hệ thống cũng hiển thị dung lượng đã sử dụng và giới hạn của gói hiện tại; nếu không đủ dung lượng để tải thêm, người dùng được thông báo để giải phóng dữ liệu trước khi tiếp tục.
+
+| Mã | Nhu cầu | Chức năng đáp ứng |
 |---|---|---|
 | TV-01 | Là người đi du lịch, tôi muốn tải ảnh chuyến đi từ điện thoại lên đám mây và biết ảnh nào đã được lưu để kiểm tra việc lưu trữ bộ ảnh của mình. | Chọn và tải ảnh lên; thông báo kết quả lưu trữ và trạng thái xử lý phục vụ tìm kiếm. |
 | TV-02 | Là người chụp ảnh theo sở thích, tôi muốn duyệt ảnh và xem thông tin từng ảnh để phân biệt các buổi chụp và kiểm tra những ảnh đã lưu. | Hiển thị danh sách ảnh, xem ảnh cùng tên, dung lượng và thời điểm tải lên; hiển thị thời gian chụp, địa điểm khi có thông tin tương ứng. |
@@ -73,9 +77,11 @@ Người dùng có thể quản lý ảnh trực tiếp trên ứng dụng Andro
 
 **c) Truy vấn hình ảnh**
 
-Nhóm chức năng này giúp người dùng tìm ảnh bằng mô tả nội dung, kết hợp các điều kiện lọc và điều chỉnh kết quả tìm kiếm.
+Nhóm chức năng này hỗ trợ tìm lại ảnh trong thư viện cá nhân khi người dùng chỉ nhớ một phần nội dung hoặc thông tin liên quan. Người dùng có thể tìm bằng mô tả những gì xuất hiện trong ảnh, như nội dung bài học, đặc điểm của người hoặc vật thể, đồng thời kết hợp điều kiện về thời gian và địa điểm khi có dữ liệu tương ứng. Hệ thống xác định những ảnh đáp ứng yêu cầu, sắp xếp theo mức độ phù hợp và hiển thị kết quả để người dùng xem lại.
 
-| Mã | Câu chuyện người dùng | Chức năng đáp ứng |
+Từ kết quả ban đầu, người dùng có thể thêm, thay đổi hoặc bỏ điều kiện lọc để thu hẹp hay mở rộng phạm vi tìm kiếm. Truy vấn không bắt buộc phải có đủ mô tả nội dung, thời gian và địa điểm. Khi dữ liệu về ảnh chưa đủ để áp dụng một điều kiện, hệ thống cần thông báo rõ giới hạn đó; trường hợp không tìm thấy ảnh phù hợp cũng cần được phân biệt với lỗi khiến truy vấn không thể thực hiện. Các chức năng truy vấn này được sử dụng khi người dùng tìm kiếm trực tiếp hoặc khi tác nhân thông minh cần tìm ảnh để thực hiện một yêu cầu.
+
+| Mã | Nhu cầu | Chức năng đáp ứng |
 |---|---|---|
 | TN-01 | Là học sinh/sinh viên, tôi muốn tìm lại ảnh chụp bài học bằng mô tả như “ảnh bảng có đồ thị parabol” để giảm thời gian tìm tài liệu khi ôn tập. | Tìm và sắp xếp ảnh theo mức độ phù hợp với mô tả nội dung hoặc đặc điểm người, vật thể; hiển thị kết quả và thông báo khi không tìm thấy ảnh phù hợp. |
 | TN-02 | Là người đi du lịch, tôi muốn kết hợp địa điểm Đà Lạt với thời gian chụp trong năm 2026 để tìm lại ảnh chuyến đi của mình. | Kết hợp tìm kiếm theo mô tả với các điều kiện lọc về thời gian, địa điểm được cung cấp. Không bắt buộc có đủ cả ba loại điều kiện. Nếu thiếu dữ liệu về ảnh để kiểm tra một điều kiện, hệ thống thông báo điều kiện đó chưa thể áp dụng. |
@@ -83,9 +89,11 @@ Nhóm chức năng này giúp người dùng tìm ảnh bằng mô tả nội du
 
 **d) Tương tác với tác nhân thông minh**
 
-Người dùng có thể giao mục tiêu và bổ sung yêu cầu qua hội thoại bằng ngôn ngữ tự nhiên. Tác nhân dựa vào nội dung và ngữ cảnh đang trao đổi để xác định tác vụ, hỏi lại khi chưa rõ, rồi sử dụng các chức năng truy vấn và quản lý thư viện ở trên để thực hiện yêu cầu.
+Nhóm chức năng này cho phép người dùng giao mục tiêu và trao đổi với tác nhân thông minh bằng ngôn ngữ tự nhiên, chẳng hạn tìm một bộ ảnh rồi tạo album từ các kết quả phù hợp. Tác nhân dựa vào yêu cầu hiện tại và ngữ cảnh hội thoại để xác định công việc, đối tượng và các điều kiện liên quan. Người dùng có thể bổ sung thông tin hoặc điều chỉnh yêu cầu qua những lượt trao đổi tiếp theo; tác nhân hỏi lại khi yêu cầu còn mơ hồ hoặc chưa đủ thông tin cần thiết để thực hiện.
 
-| Mã | Câu chuyện người dùng | Chức năng đáp ứng |
+Sau khi xác định được yêu cầu, tác nhân phối hợp các chức năng truy vấn và quản lý thư viện mà hệ thống hỗ trợ để thực hiện từng bước, đồng thời thông báo kết quả cho người dùng. Với yêu cầu chỉ đọc hoặc tìm kiếm, tác nhân có thể trả kết quả trực tiếp. Với thao tác làm thay đổi dữ liệu, tác nhân phải trình bày đối tượng và nội dung thay đổi dự kiến để người dùng kiểm tra, điều chỉnh hoặc hủy; chỉ thực hiện sau khi được xác nhận. Nếu tác vụ nhiều bước chỉ hoàn thành một phần, tác nhân cần cho biết phần đã thực hiện và phần chưa hoàn thành để người dùng nắm được trạng thái xử lý.
+
+| Mã | Nhu cầu | Chức năng đáp ứng |
 |---|---|---|
 | AI-01 | Là người dùng, tôi muốn mô tả, bổ sung yêu cầu qua hội thoại và được hỏi lại khi cần để tác nhân hiểu đúng công việc tôi muốn thực hiện. | Tiếp nhận yêu cầu và thông tin bổ sung; sử dụng ngữ cảnh hội thoại để xác định tác vụ, đối tượng và điều kiện truy vấn; hỏi thêm khi chưa đủ thông tin cần thiết. |
 | AI-02 | Là người đi du lịch, tôi muốn yêu cầu tác nhân tìm ảnh chuyến đi và tạo album từ những ảnh đó để giảm việc tìm rồi chọn từng ảnh thủ công. | Phối hợp truy vấn với các thao tác quản lý ảnh, album mà hệ thống hỗ trợ; trả kết quả và trạng thái thực hiện cho người dùng. |
