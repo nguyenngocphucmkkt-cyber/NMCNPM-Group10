@@ -42,7 +42,191 @@ Như vậy, hệ thống cung cấp môi trường lưu trữ và quản lý hì
 
 #### 3.1.2. Kiến trúc tổng thể phần mềm
 
+Hệ thống được đề xuất xây dựng theo kiến trúc phân lớp kết hợp mô hình Client–Server. Trong kiến trúc này, ứng dụng Android đóng vai trò là phía khách hàng (Client), cung cấp giao diện tương tác với người dùng; phía máy chủ (Server) chịu trách nhiệm tiếp nhận và xử lý các yêu cầu nghiệp vụ, kiểm soát quyền truy cập, phối hợp với tác nhân thông minh và quản lý dữ liệu; trong khi đó, hệ thống lưu trữ đám mây đảm nhiệm việc lưu trữ hình ảnh và các dữ liệu liên quan. Cách tổ chức này giúp tách biệt giao diện người dùng, xử lý nghiệp vụ và lưu trữ dữ liệu, qua đó tạo thuận lợi cho việc phát triển, kiểm thử, bảo trì và mở rộng hệ thống.
+
+Kiến trúc tổng thể được chia thành bốn thành phần chính: (1) lớp ứng dụng Android; (2) lớp dịch vụ và xử lý nghiệp vụ phía máy chủ; (3) lớp tác nhân thông minh; và (4) lớp lưu trữ dữ liệu. Các thành phần giao tiếp với nhau thông qua những giao diện được xác định rõ ràng. Trong đó, ứng dụng Android gửi yêu cầu đến máy chủ thông qua giao tiếp mạng an toàn; máy chủ xử lý các yêu cầu và truy xuất dữ liệu từ những dịch vụ lưu trữ tương ứng. Tác nhân thông minh được tích hợp như một thành phần xử lý yêu cầu bằng ngôn ngữ tự nhiên, nhưng không được phép vượt qua các quy tắc nghiệp vụ và cơ chế phân quyền của hệ thống.
+
+a) Lớp ứng dụng Android (Client Layer)
+
+Lớp ứng dụng Android là thành phần người dùng trực tiếp tương tác. Lớp này cung cấp giao diện để đăng ký, đăng nhập, xem kho hình ảnh, tải hình ảnh lên hệ thống, xem thông tin hình ảnh, tổ chức hình ảnh theo album và nhập yêu cầu bằng ngôn ngữ tự nhiên để tương tác với tác nhân thông minh.
+
+Bên cạnh việc hiển thị dữ liệu, ứng dụng chịu trách nhiệm tiếp nhận thao tác của người dùng, kiểm tra tính hợp lệ cơ bản của dữ liệu đầu vào và gửi yêu cầu đến máy chủ. Khi nhận được phản hồi, ứng dụng hiển thị kết quả tìm kiếm, trạng thái thực hiện thao tác, thông báo lỗi hoặc yêu cầu xác nhận khi cần thiết. Đối với những thao tác làm thay đổi dữ liệu, giao diện cần thể hiện rõ đối tượng và nội dung thay đổi dự kiến để người dùng kiểm tra trước khi xác nhận.
+
+Ứng dụng không trực tiếp quyết định quyền truy cập vào dữ liệu và không chứa thông tin bí mật dùng để kết nối trực tiếp đến hệ thống lưu trữ hoặc dịch vụ trí tuệ nhân tạo. Những kiểm tra trên thiết bị chỉ nhằm cải thiện trải nghiệm sử dụng; việc xác thực và phân quyền có tính quyết định vẫn phải được thực hiện ở phía máy chủ. Cách tổ chức này hạn chế nguy cơ người dùng can thiệp vào ứng dụng để thực hiện những thao tác vượt quá quyền được cấp.
+
+b) Lớp dịch vụ và xử lý nghiệp vụ phía máy chủ (Backend Layer)
+
+Lớp Backend là trung tâm xử lý các yêu cầu từ ứng dụng Android. Thành phần này cung cấp các giao diện lập trình ứng dụng (API) để ứng dụng gửi yêu cầu và nhận kết quả. Các API được tổ chức theo nhóm chức năng, bao gồm xác thực tài khoản, tải lên và truy xuất hình ảnh, quản lý album, tìm kiếm hình ảnh, quản lý dung lượng lưu trữ và tương tác với tác nhân thông minh.
+
+Khi tiếp nhận một yêu cầu, Backend cần kiểm tra thông tin xác thực, xác định tài khoản gửi yêu cầu và kiểm tra quyền thực hiện thao tác tương ứng. Sau đó, hệ thống kiểm tra tính hợp lệ của dữ liệu đầu vào, thực hiện các quy tắc nghiệp vụ và truy xuất hoặc cập nhật dữ liệu khi được phép. Kết quả xử lý được trả về ứng dụng theo một cấu trúc thống nhất để thuận tiện cho việc hiển thị và xử lý lỗi.
+
+Backend cũng chịu trách nhiệm bảo đảm sự độc lập giữa các không gian lưu trữ của người dùng. Mọi truy vấn hình ảnh, album hoặc thông tin dung lượng phải được giới hạn trong phạm vi tài khoản đã được xác thực. Không được sử dụng trực tiếp mã tài khoản do ứng dụng gửi lên như bằng chứng về quyền truy cập; thay vào đó, máy chủ phải xác định danh tính từ thông tin xác thực hợp lệ và kiểm tra quyền đối với từng đối tượng dữ liệu.
+
+Đối với chức năng tải hình ảnh lên, Backend phối hợp với hệ thống lưu trữ để tiếp nhận hoặc cấp quyền tải lên theo cơ chế được thiết kế, đồng thời kiểm tra giới hạn dung lượng của tài khoản. Thông tin mô tả hình ảnh, vị trí lưu trữ, thời điểm tải lên và các dữ liệu cần thiết khác được ghi nhận để phục vụ việc hiển thị, truy vấn và quản lý về sau. Việc cập nhật thông tin và dung lượng cần được tổ chức nhất quán nhằm hạn chế tình trạng dữ liệu bị ghi nhận sai khi quá trình tải lên thất bại hoặc bị gián đoạn.
+
+c) Lớp tác nhân thông minh (Intelligent Agent Layer)
+
+Lớp tác nhân thông minh cho phép người dùng tương tác với kho hình ảnh bằng ngôn ngữ tự nhiên thay vì phải cung cấp đầy đủ các điều kiện tìm kiếm theo biểu mẫu hoặc thao tác thủ công qua nhiều màn hình. Thành phần này có thể sử dụng một mô hình ngôn ngữ lớn (Large Language Model – LLM) thông qua dịch vụ bên ngoài hoặc một mô hình được triển khai riêng, tùy theo công nghệ và điều kiện tài nguyên mà nhóm lựa chọn.
+
+Khi nhận được yêu cầu từ người dùng, tác nhân phân tích nội dung để xác định ý định, đối tượng cần thao tác và các điều kiện liên quan. Đối với yêu cầu tìm kiếm, tác nhân chuyển đổi mô tả tự nhiên thành các điều kiện truy vấn phù hợp, chẳng hạn như nội dung hình ảnh, thời gian, địa điểm hoặc những đặc điểm được người dùng đề cập. Hệ thống sử dụng thông tin đã được ghi nhận trong kho dữ liệu để tìm kiếm và xếp hạng các kết quả phù hợp, sau đó trả về danh sách hình ảnh để người dùng xem xét.
+
+Để hỗ trợ việc tìm kiếm theo nội dung hình ảnh, hệ thống cần có cơ chế xử lý và lập chỉ mục thông tin hình ảnh sau khi tải lên. Tùy theo phương án triển khai, thông tin này có thể bao gồm siêu dữ liệu như thời gian và kích thước ảnh, mô tả nội dung ảnh do mô hình thị giác tạo ra, nhãn đối tượng hoặc biểu diễn đặc trưng phục vụ tìm kiếm ngữ nghĩa. Những dữ liệu cần thiết sẽ được lưu trữ hoặc lập chỉ mục để giảm việc phải xử lý lại toàn bộ hình ảnh trong mỗi lần truy vấn. Việc sử dụng mô hình thị giác hoặc phương pháp tìm kiếm ngữ nghĩa cụ thể cần được nhóm lựa chọn trong giai đoạn thiết kế.
+
+Đối với yêu cầu quản lý dữ liệu, tác nhân xác định thao tác mong muốn, chẳng hạn như tạo album, đổi tên hình ảnh hoặc album, thêm hình ảnh vào album hay xóa dữ liệu. Thay vì tự ý sửa đổi dữ liệu, tác nhân cần chuyển yêu cầu thành một thao tác có cấu trúc để Backend kiểm tra và xử lý. Khi yêu cầu chưa rõ ràng hoặc có nhiều cách hiểu, hệ thống yêu cầu người dùng cung cấp thêm thông tin trước khi tiếp tục.
+
+Đặc biệt, đối với các thao tác làm thay đổi dữ liệu, quy trình xử lý cần bao gồm bước trình bày nội dung thay đổi dự kiến và yêu cầu người dùng xác nhận. Chỉ khi nhận được xác nhận hợp lệ, hệ thống mới thực hiện thao tác thông qua các dịch vụ nghiệp vụ được cấp quyền. Tác nhân không được trực tiếp truy cập cơ sở dữ liệu bằng quyền không giới hạn, tự tạo câu lệnh tùy ý để thay đổi dữ liệu hoặc bỏ qua cơ chế xác thực và phân quyền. Cách tổ chức này giúp kiểm soát rủi ro do việc hiểu sai yêu cầu, đồng thời duy trì tính nhất quán và an toàn của dữ liệu.
+
+d) Lớp lưu trữ dữ liệu (Data Storage Layer)
+
+Lớp lưu trữ dữ liệu được đề xuất tổ chức thành hai nhóm chính: lưu trữ tệp hình ảnh và lưu trữ dữ liệu có cấu trúc.
+
+Nhóm thứ nhất là dịch vụ lưu trữ đối tượng trên đám mây (Object Storage), dùng để lưu nội dung hình ảnh gốc và, nếu cần, các phiên bản ảnh thu nhỏ hoặc ảnh đã xử lý. Việc tách nội dung tệp khỏi dữ liệu nghiệp vụ giúp hệ thống quản lý số lượng hình ảnh lớn mà không cần lưu toàn bộ dữ liệu nhị phân trực tiếp trong cơ sở dữ liệu. Mỗi hình ảnh có thể được liên kết với một định danh và thông tin tham chiếu đến vị trí lưu trữ tương ứng.
+
+Nhóm thứ hai là cơ sở dữ liệu dùng để quản lý tài khoản, thông tin hình ảnh, album, quan hệ giữa hình ảnh và album, thông tin dung lượng sử dụng, siêu dữ liệu phục vụ tìm kiếm và các trạng thái cần thiết cho quá trình xử lý. Cơ sở dữ liệu cần hỗ trợ việc truy vấn theo tài khoản, quản lý quan hệ dữ liệu và cập nhật các thông tin liên quan một cách nhất quán.
+
+Nếu triển khai tìm kiếm ngữ nghĩa, hệ thống có thể bổ sung một thành phần lập chỉ mục hoặc cơ sở dữ liệu vector để lưu trữ biểu diễn đặc trưng của hình ảnh và thực hiện tìm kiếm theo mức độ tương đồng. Đây là thành phần mở rộng theo nhu cầu thực tế, không bắt buộc phải triển khai như một dịch vụ độc lập ngay từ phiên bản đầu tiên. Nhóm có thể lựa chọn phương án phù hợp với quy mô dữ liệu, độ phức tạp của chức năng tìm kiếm và tài nguyên được cấp.
+
+Dữ liệu của mỗi tài khoản phải được quản lý độc lập. Việc lưu trữ thông tin tham chiếu đến hình ảnh không đồng nghĩa với việc người dùng được phép truy cập tệp tương ứng; mỗi yêu cầu truy xuất vẫn phải được xác thực và kiểm tra quyền ở phía máy chủ. Các thông tin nhạy cảm và thông tin xác thực cần được bảo vệ phù hợp, trong khi dữ liệu truyền qua mạng cần sử dụng kết nối được mã hóa.
+
+e) Luồng xử lý tổng quát của hệ thống
+
+Quy trình hoạt động tổng quát được đề xuất như sau:
+
+1. Người dùng đăng nhập vào ứng dụng Android và gửi yêu cầu thông qua giao diện tương ứng.
+
+2. Ứng dụng gửi yêu cầu đến Backend thông qua API sử dụng kết nối an toàn. Backend xác thực tài khoản, kiểm tra quyền truy cập và xác định loại yêu cầu cần xử lý.
+
+3. Nếu là yêu cầu tải hình ảnh, hệ thống kiểm tra dung lượng còn lại, tiếp nhận hình ảnh, lưu tệp vào kho lưu trữ và ghi nhận thông tin cần thiết vào cơ sở dữ liệu.
+
+4. Sau khi hình ảnh được ghi nhận, hệ thống thực hiện hoặc đưa vào hàng đợi các công việc xử lý cần thiết, chẳng hạn như trích xuất siêu dữ liệu, tạo mô tả nội dung và lập chỉ mục phục vụ tìm kiếm.
+
+5. Nếu là yêu cầu tìm kiếm bằng ngôn ngữ tự nhiên, Backend chuyển yêu cầu đến tác nhân thông minh. Tác nhân phân tích yêu cầu, sử dụng các công cụ truy vấn được cho phép để tìm kiếm trong phạm vi dữ liệu của tài khoản hiện tại, sau đó trả về kết quả phù hợp.
+
+6. Nếu là yêu cầu quản lý dữ liệu, tác nhân xác định thao tác cần thực hiện. Backend kiểm tra tính hợp lệ và quyền truy cập; đối với thao tác thay đổi dữ liệu, hệ thống trình bày phương án dự kiến và chờ người dùng xác nhận trước khi thực hiện.
+
+7. Backend trả kết quả về ứng dụng Android để hiển thị cho người dùng. Nếu xảy ra lỗi, hệ thống thông báo trạng thái phù hợp và không được xem một thao tác thất bại là đã hoàn thành.
+
+Với những yêu cầu nhiều bước, chẳng hạn như tạo album từ các hình ảnh tìm được bằng mô tả tự nhiên, hệ thống có thể chia quá trình thành các bước tìm kiếm, trình bày danh sách dự kiến, tiếp nhận điều chỉnh và xác nhận, sau đó mới thực hiện tạo album. Trạng thái xử lý cần được quản lý rõ ràng để tránh thực hiện trùng thao tác khi người dùng gửi lại yêu cầu hoặc khi kết nối mạng bị gián đoạn.
+
+f) Định hướng bảo mật, độ tin cậy và khả năng mở rộng
+
+Về bảo mật, hệ thống cần sử dụng cơ chế xác thực tài khoản, kiểm tra quyền tại Backend, mã hóa dữ liệu truyền qua mạng và hạn chế quyền truy cập vào kho lưu trữ. Các khóa bí mật và thông tin xác thực dịch vụ không được nhúng trực tiếp trong ứng dụng Android hoặc đưa lên kho mã nguồn. Đối với việc tích hợp mô hình trí tuệ nhân tạo của bên thứ ba, nhóm cần đánh giá loại dữ liệu được gửi đến dịch vụ, chính sách xử lý dữ liệu và các yêu cầu bảo vệ quyền riêng tư trước khi lựa chọn phương án triển khai.
+
+Về độ tin cậy, các thao tác ghi và xóa dữ liệu cần có cơ chế kiểm soát lỗi, ghi nhận trạng thái và xử lý trường hợp một phần quy trình thất bại. Ví dụ, khi tải hình ảnh lên không thành công, hệ thống không được ghi nhận hình ảnh như một tệp đã lưu trữ hoàn chỉnh. Tương tự, việc xóa hình ảnh cần xem xét sự nhất quán giữa tệp trong kho lưu trữ và bản ghi tương ứng trong cơ sở dữ liệu. Các hoạt động quan trọng có thể được ghi nhật ký để hỗ trợ phát hiện lỗi và kiểm tra quá trình xử lý.
+
+Về khả năng mở rộng, kiến trúc phân lớp cho phép nhóm thay đổi hoặc nâng cấp từng thành phần tương đối độc lập. Ứng dụng Android có thể được bổ sung giao diện mới mà không phải thay đổi toàn bộ cơ chế lưu trữ. Backend có thể mở rộng các API theo nhu cầu nghiệp vụ; thành phần xử lý hình ảnh có thể chuyển sang xử lý nền khi số lượng dữ liệu tăng; và mô hình trí tuệ nhân tạo có thể được thay thế hoặc nâng cấp thông qua một giao diện tích hợp thống nhất. Trong giai đoạn đầu, hệ thống có thể triển khai trên quy mô nhỏ để giảm độ phức tạp, sau đó mở rộng khi kết quả kiểm thử và nhu cầu sử dụng cho thấy cần thiết.
+
+Như vậy, kiến trúc được đề xuất phân định rõ vai trò của ứng dụng Android, Backend, tác nhân thông minh và hệ thống lưu trữ dữ liệu. Trong đó, Backend giữ vai trò kiểm soát nghiệp vụ và quyền truy cập; tác nhân thông minh hỗ trợ diễn giải yêu cầu bằng ngôn ngữ tự nhiên; còn các dịch vụ lưu trữ bảo đảm việc quản lý hình ảnh và thông tin liên quan. Cấu trúc này phù hợp với mục tiêu xây dựng hệ thống lưu trữ hình ảnh cá nhân có khả năng truy vấn và quản lý dữ liệu thông qua ngôn ngữ tự nhiên, đồng thời tạo cơ sở cho việc kiểm thử và mở rộng trong các giai đoạn tiếp theo.
+
 ### 3.2. Phần cứng
+
+Hệ thống được đề xuất triển khai theo mô hình ứng dụng di động kết hợp dịch vụ đám mây. Do hình ảnh được lưu trữ và xử lý trên hạ tầng phía máy chủ, thiết bị của người dùng không cần phải có cấu hình phần cứng quá cao. Tuy nhiên, hệ thống vẫn cần các thiết bị phù hợp để chạy ứng dụng Android, thực hiện giao tiếp qua mạng, lưu trữ dữ liệu hình ảnh trên đám mây và cung cấp tài nguyên tính toán cho các chức năng xử lý dữ liệu cũng như tác nhân thông minh.
+
+Trong phạm vi đồ án môn Nhập môn Công nghệ phần mềm, phần cứng được xem xét theo ba nhóm chính: (1) thiết bị đầu cuối của người dùng; (2) hạ tầng máy chủ và lưu trữ đám mây; và (3) thiết bị phục vụ phát triển, kiểm thử và vận hành hệ thống. Phương án ưu tiên sử dụng các thiết bị sẵn có và dịch vụ đám mây phù hợp nhằm hạn chế chi phí đầu tư ban đầu, đồng thời bảo đảm khả năng triển khai và kiểm thử các chức năng chính của đề tài.
+
+a) Thiết bị đầu cuối của người dùng
+
+Thiết bị đầu cuối là điện thoại thông minh hoặc máy tính bảng chạy hệ điều hành Android, được sử dụng để cài đặt và vận hành ứng dụng. Thiết bị cần có khả năng kết nối Internet, truy cập thư viện ảnh cục bộ, hiển thị hình ảnh và thực hiện các thao tác tương tác với tác nhân thông minh.
+
+Cấu hình phần cứng tối thiểu đề xuất cho thiết bị đầu cuối được trình bày trong bảng sau:
+
+| Thành phần | Yêu cầu đề xuất | Mục đích sử dụng |
+|---|---|---|
+| Thiết bị | Điện thoại thông minh hoặc máy tính bảng hỗ trợ Android | Chạy ứng dụng và tương tác với hệ thống |
+| Bộ xử lý (CPU) | Bộ xử lý di động đáp ứng yêu cầu của Android | Xử lý giao diện và giao tiếp mạng |
+| Bộ nhớ RAM | Tối thiểu 3 GB; khuyến nghị 4 GB trở lên | Hỗ trợ ứng dụng hoạt động và hiển thị hình ảnh |
+| Bộ nhớ trong | Đủ dung lượng cài đặt ứng dụng và lưu bộ nhớ đệm | Phục vụ cài đặt và xử lý tạm thời |
+| Màn hình | Màn hình cảm ứng | Hiển thị hình ảnh và kết quả tìm kiếm |
+| Kết nối mạng | Wi-Fi hoặc dữ liệu di động | Tải ảnh lên và truy vấn dữ liệu |
+| Camera và thư viện ảnh | Có thể truy cập thư viện ảnh; camera không bắt buộc nếu chỉ tải ảnh có sẵn | Cung cấp nguồn hình ảnh đầu vào |
+
+Các thông số trên là mức cấu hình mục tiêu ban đầu để nhóm tham khảo khi xây dựng và kiểm thử ứng dụng, không phải kết quả đo đạc về khả năng tương thích trên mọi thiết bị Android. Phiên bản Android tối thiểu và yêu cầu bộ nhớ chính thức cần được xác định dựa trên công nghệ phát triển được lựa chọn, các thư viện sử dụng và kết quả kiểm thử thực tế.
+
+Về nguyên tắc, thiết bị đầu cuối chỉ thực hiện những tác vụ cần thiết cho giao diện và giao tiếp với hệ thống. Những công việc có yêu cầu tài nguyên tính toán lớn, chẳng hạn như phân tích nội dung hình ảnh bằng mô hình trí tuệ nhân tạo hoặc lập chỉ mục phục vụ tìm kiếm, được ưu tiên thực hiện ở phía máy chủ hoặc thông qua dịch vụ chuyên dụng. Cách tổ chức này giúp ứng dụng có thể hoạt động trên nhiều thiết bị Android khác nhau mà không yêu cầu người dùng sở hữu điện thoại có cấu hình cao.
+
+Ngoài ra, thiết bị cần có đủ dung lượng trống để lựa chọn và xử lý tạm thời các hình ảnh trước khi tải lên. Tuy nhiên, dung lượng lưu trữ ảnh lâu dài của tài khoản được quản lý trên đám mây, không phụ thuộc trực tiếp vào dung lượng bộ nhớ trong của điện thoại. Việc hiển thị ảnh có thể sử dụng bộ nhớ đệm nhằm cải thiện tốc độ truy cập, nhưng bộ nhớ đệm không được xem là bản lưu trữ chính thức của dữ liệu.
+
+b) Hạ tầng máy chủ và dịch vụ lưu trữ đám mây
+
+Hạ tầng phía máy chủ là thành phần quan trọng của hệ thống, chịu trách nhiệm tiếp nhận yêu cầu từ ứng dụng, xử lý nghiệp vụ, quản lý quyền truy cập và kết nối với các dịch vụ lưu trữ dữ liệu. Do đề tài hướng đến việc lưu trữ hình ảnh trên đám mây, nhóm đề xuất ưu tiên sử dụng máy chủ ảo hoặc nền tảng triển khai ứng dụng trên đám mây thay vì tự đầu tư máy chủ vật lý trong giai đoạn đầu.
+
+Hạ tầng này bao gồm các thành phần sau:
+
+1. Máy chủ Backend: Thực thi API, xử lý các quy tắc nghiệp vụ, xác thực và phân quyền người dùng, điều phối các yêu cầu tìm kiếm và quản lý dữ liệu. Máy chủ có thể được triển khai trên máy chủ ảo hoặc nền tảng ứng dụng đám mây có khả năng chạy công nghệ Backend được nhóm lựa chọn.
+
+2. Hệ thống cơ sở dữ liệu: Lưu trữ thông tin tài khoản, thông tin và siêu dữ liệu hình ảnh, album, quan hệ giữa hình ảnh và album, dung lượng sử dụng cùng những dữ liệu phục vụ tìm kiếm. Cơ sở dữ liệu cần có cơ chế sao lưu và khả năng khôi phục phù hợp với phạm vi triển khai.
+
+3. Dịch vụ lưu trữ đối tượng: Lưu nội dung tệp hình ảnh và các phiên bản ảnh bổ sung nếu hệ thống có nhu cầu. Dịch vụ cần hỗ trợ quản lý dữ liệu theo định danh, kiểm soát quyền truy cập và mở rộng dung lượng khi số lượng hình ảnh tăng lên.
+
+4. Tài nguyên xử lý hình ảnh: Cung cấp năng lực tính toán để đọc siêu dữ liệu, tạo ảnh thu nhỏ, trích xuất đặc trưng hoặc tạo mô tả nội dung hình ảnh phục vụ truy vấn. Trong phiên bản đầu tiên, các tác vụ này có thể được thực hiện trên CPU hoặc thông qua dịch vụ xử lý ảnh và trí tuệ nhân tạo bên ngoài. Việc sử dụng GPU chỉ cần xem xét nếu nhóm triển khai mô hình có yêu cầu tính toán lớn trên hạ tầng riêng.
+
+5. Dịch vụ hỗ trợ vận hành: Bao gồm các thành phần cần thiết để theo dõi trạng thái ứng dụng, ghi nhật ký lỗi, quản lý cấu hình, lưu trữ bản sao dự phòng và kiểm tra tình trạng hoạt động của hệ thống.
+
+Đối với máy chủ Backend, nhóm có thể sử dụng cấu hình tài nguyên ban đầu ở mức thấp để phục vụ phát triển và trình diễn. Chẳng hạn, một máy chủ có 2 vCPU và 4 GB RAM có thể được xem là cấu hình khởi điểm để thử nghiệm một Backend gọn nhẹ. Đây chỉ là mức tham khảo, không phải yêu cầu đã được xác nhận hoặc bảo đảm đáp ứng mọi tải xử lý. Cấu hình thực tế cần được điều chỉnh dựa trên công nghệ triển khai, số lượng người dùng đồng thời, kích thước hình ảnh và khối lượng công việc xử lý.
+
+Trong trường hợp sử dụng cơ sở dữ liệu và dịch vụ lưu trữ do nhà cung cấp đám mây quản lý, nhóm không nhất thiết phải dành riêng một máy chủ vật lý cho từng thành phần. Các dịch vụ có thể được cung cấp độc lập hoặc cùng nằm trên một nền tảng tùy theo phương án triển khai. Đối với môi trường thử nghiệm, Backend và cơ sở dữ liệu có thể dùng chung một máy chủ nếu bảo đảm đủ tài nguyên và có cơ chế bảo vệ dữ liệu phù hợp. Khi hệ thống mở rộng, nhóm có thể tách các thành phần để dễ quản lý và nâng cấp.
+
+Dung lượng lưu trữ cần được xác định theo số lượng người dùng dự kiến, số lượng hình ảnh trung bình của mỗi người dùng và kích thước trung bình của một hình ảnh. Có thể ước lượng dung lượng dữ liệu hình ảnh theo công thức:
+
+S_ảnh = N × M × S_trung bình
+
+Trong đó:
+
+(N) là số lượng tài khoản người dùng dự kiến.
+
+(M) là số lượng hình ảnh trung bình của mỗi tài khoản.
+
+(S_) là kích thước trung bình của một hình ảnh.
+
+Dung lượng thực tế cần được cộng thêm phần dành cho siêu dữ liệu, ảnh thu nhỏ, chỉ mục tìm kiếm, bản sao dự phòng và các dữ liệu phát sinh khác nếu có. Chẳng hạn, nếu thử nghiệm với 100 tài khoản, mỗi tài khoản lưu trung bình 1.000 hình ảnh và mỗi ảnh có kích thước trung bình 3 MB, tổng dung lượng ảnh gốc ước tính là:
+
+100 × 1.000 × 3 = 300.000 MB ≈ 300 GB
+
+Tương đương khoảng 300 GB theo đơn vị thập phân, chưa tính phần dung lượng bổ sung. Đây là ví dụ minh họa cách ước lượng, không phải quy mô người dùng hoặc dung lượng đã được nhóm thống nhất. Trong phạm vi đồ án, nhóm có thể sử dụng một tập dữ liệu thử nghiệm nhỏ hơn và tăng quy mô khi cần kiểm tra khả năng đáp ứng của hệ thống.
+
+Bên cạnh dung lượng, hạ tầng cần đáp ứng yêu cầu về bảo mật và độ tin cậy. Việc truy cập dữ liệu phải được giới hạn theo tài khoản; các giao tiếp qua mạng cần sử dụng HTTPS; quyền truy cập của dịch vụ vào kho lưu trữ phải được giới hạn theo chức năng; và dữ liệu quan trọng cần có phương án sao lưu, khôi phục. Nhóm cũng cần xem xét giới hạn dung lượng, giới hạn băng thông, chi phí lưu trữ và chi phí truy xuất dữ liệu của nhà cung cấp trước khi quyết định sử dụng dịch vụ cụ thể.
+
+c) Hạ tầng phục vụ tác nhân thông minh
+
+Tác nhân thông minh là thành phần giúp người dùng truy vấn và quản lý hình ảnh bằng ngôn ngữ tự nhiên. Yêu cầu phần cứng của thành phần này phụ thuộc đáng kể vào phương án triển khai mô hình trí tuệ nhân tạo.
+
+Trong phương án ưu tiên cho đồ án, nhóm có thể tích hợp mô hình ngôn ngữ thông qua API của một nhà cung cấp dịch vụ. Khi đó, việc suy luận của mô hình được thực hiện trên hạ tầng của nhà cung cấp, còn hệ thống của nhóm chủ yếu cần tài nguyên để tiếp nhận yêu cầu, điều phối các công cụ truy vấn, kiểm tra kết quả và quản lý trạng thái hội thoại. Phương án này giúp giảm nhu cầu đầu tư GPU và đơn giản hóa việc triển khai ban đầu. Tuy nhiên, nhóm cần xem xét chi phí sử dụng, giới hạn số lượng yêu cầu, độ trễ mạng, khả năng cung cấp dịch vụ và chính sách xử lý dữ liệu của nhà cung cấp.
+
+Đối với chức năng tìm kiếm theo nội dung hình ảnh, nhóm cần xác định riêng phương án xử lý ảnh. Nếu sử dụng dịch vụ thị giác máy tính bên ngoài, hệ thống không cần trực tiếp trang bị GPU cho tác vụ đó, nhưng có thể phát sinh chi phí theo số lượng ảnh hoặc yêu cầu xử lý. Nếu tự triển khai mô hình trên máy chủ, nhóm cần đánh giá dung lượng RAM, năng lực CPU, bộ nhớ lưu mô hình và khả năng sử dụng GPU theo mô hình được chọn. Trong giai đoạn thử nghiệm, có thể bắt đầu bằng CPU hoặc một dịch vụ xử lý có sẵn để kiểm chứng quy trình trước khi cân nhắc đầu tư thêm tài nguyên tính toán.
+
+Ngoài mô hình ngôn ngữ và mô hình xử lý ảnh, hệ thống có thể cần một thành phần lập chỉ mục để hỗ trợ truy vấn trên tập hợp hình ảnh lớn. Thành phần này có thể được triển khai bằng cơ sở dữ liệu hiện có hoặc một dịch vụ chuyên dụng tùy theo phương pháp tìm kiếm. Do đó, việc sử dụng GPU, máy chủ chuyên dụng cho AI hoặc cơ sở dữ liệu vector độc lập chưa phải là yêu cầu bắt buộc ngay từ đầu; các quyết định này cần dựa trên kết quả thử nghiệm và kiến trúc phần mềm cuối cùng.
+
+d) Thiết bị phục vụ phát triển và kiểm thử
+
+Để phát triển, tích hợp và kiểm thử hệ thống, các thành viên cần có máy tính cá nhân đáp ứng yêu cầu lập trình ứng dụng Android, xây dựng Backend, quản lý cơ sở dữ liệu và chạy các công cụ kiểm thử. Nhóm có thể tận dụng máy tính sẵn có của các thành viên thay vì mua sắm thiết bị mới.
+
+Cấu hình đề xuất cho máy tính phát triển được trình bày như sau:
+| Thành phần | Cấu hình tham khảo | Mục đích sử dụng |
+|---|---|---|
+| CPU | Bộ xử lý từ 4 nhân trở lên | Biên dịch, chạy công cụ phát triển và máy chủ thử nghiệm |
+| RAM | Tối thiểu 8 GB; khuyến nghị 16 GB trở lên | Chạy môi trường lập trình, công cụ Android và các dịch vụ kiểm thử |
+| Ổ lưu trữ | SSD, dung lượng trống phù hợp với dự án | Lưu mã nguồn, thư viện, bộ dữ liệu và công cụ phát triển |
+| Hệ điều hành | Hệ điều hành tương thích với bộ công cụ phát triển được lựa chọn | Phát triển và kiểm thử ứng dụng, Backend |
+| Kết nối Internet | Kết nối ổn định | Tải thư viện, truy cập kho mã nguồn, dịch vụ đám mây và API |
+| Thiết bị kiểm thử | Điện thoại Android thực tế hoặc trình giả lập Android | Kiểm tra giao diện, tương thích thiết bị và luồng nghiệp vụ |
+
+Các mức cấu hình trên là khuyến nghị cho môi trường phát triển, không phải yêu cầu cứng đối với tất cả thành viên. Đối với những máy tính có dung lượng RAM hạn chế, nhóm có thể ưu tiên kiểm thử trên điện thoại Android thật thay vì chạy trình giả lập cùng lúc với nhiều dịch vụ khác. Việc sử dụng máy chủ đám mây cho Backend và cơ sở dữ liệu cũng giúp giảm tải cho máy tính cá nhân.
+
+Ngoài thiết bị phần cứng, nhóm cần sử dụng các công cụ phần mềm phục vụ phát triển và phối hợp như môi trường lập trình Android, công cụ phát triển Backend, hệ quản trị cơ sở dữ liệu, Git và nền tảng quản lý mã nguồn. Đây là các công cụ phần mềm, không được tính là thiết bị phần cứng, nhưng cần được xem xét trong kế hoạch triển khai tổng thể của dự án.
+
+e) Phương án trang bị và triển khai đề xuất
+
+Để phù hợp với thời gian và nguồn lực của một đồ án học phần, nhóm đề xuất tận dụng thiết bị cá nhân và sử dụng dịch vụ đám mây theo nhu cầu. Phương án triển khai được chia thành ba giai đoạn:
+
+1. Giai đoạn phát triển: Sử dụng máy tính cá nhân để xây dựng ứng dụng, Backend và các thành phần xử lý dữ liệu. Các dịch vụ có thể được chạy cục bộ hoặc sử dụng môi trường thử nghiệm trên đám mây. Dữ liệu kiểm thử cần được lựa chọn phù hợp, tránh sử dụng hình ảnh cá nhân nhạy cảm khi chưa có biện pháp bảo vệ cần thiết.
+
+2. Giai đoạn tích hợp và kiểm thử: Triển khai các thành phần cần thiết trên môi trường thống nhất, kiểm tra giao tiếp giữa ứng dụng Android, Backend, cơ sở dữ liệu, kho lưu trữ và tác nhân thông minh. Nhóm cần đánh giá thời gian phản hồi, độ chính xác của kết quả tìm kiếm, khả năng xử lý các thao tác quản lý dữ liệu, hành vi khi mất kết nối và việc kiểm soát quyền truy cập giữa các tài khoản.
+
+3. Giai đoạn trình diễn và đánh giá: Sử dụng thiết bị Android thực tế để trình diễn các chức năng chính. Backend và dữ liệu được triển khai trên môi trường có thể truy cập ổn định trong buổi đánh giá. Quy mô tài nguyên được lựa chọn theo số lượng người dùng và khối lượng dữ liệu dự kiến trong buổi trình diễn, không nhất thiết phải xây dựng hạ tầng có khả năng phục vụ số lượng người dùng lớn ngay từ đầu.
+
+Về chi phí, nhóm cần ưu tiên các gói dịch vụ miễn phí hoặc mức sử dụng thấp trong thời gian phát triển nếu điều kiện sử dụng đáp ứng yêu cầu kỹ thuật. Tuy nhiên, không nên mặc định mọi dịch vụ đều miễn phí hoặc có đủ dung lượng cho toàn bộ dự án. Trước khi triển khai, nhóm cần kiểm tra chính sách hiện hành của nhà cung cấp đối với lưu trữ, băng thông, cơ sở dữ liệu, API trí tuệ nhân tạo và thời hạn sử dụng tài nguyên. Nếu cần trả phí, nhóm phải thống nhất giới hạn chi tiêu và phân công người quản lý tài nguyên để tránh phát sinh chi phí ngoài dự kiến.
+
+Tóm lại, phương án phần cứng được đề xuất hướng đến việc tận dụng thiết bị Android và máy tính cá nhân sẵn có, kết hợp hạ tầng máy chủ và lưu trữ đám mây để đáp ứng yêu cầu của hệ thống. Các tác vụ tính toán chuyên sâu được ưu tiên chuyển sang dịch vụ phù hợp thay vì yêu cầu mỗi thiết bị người dùng phải có cấu hình cao. Phương án này giúp giảm chi phí đầu tư ban đầu, thuận lợi cho quá trình phát triển theo nhóm và vẫn tạo điều kiện để mở rộng tài nguyên khi hệ thống cần xử lý nhiều hình ảnh hoặc phục vụ nhiều người dùng hơn.
 
 ## 4. Kế hoạch phát triển
 
