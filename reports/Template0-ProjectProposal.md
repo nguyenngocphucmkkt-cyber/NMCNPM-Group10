@@ -100,9 +100,9 @@ Quy trình hoạt động tổng quát được đề xuất như sau:
 
 4. Sau khi hình ảnh được ghi nhận, hệ thống thực hiện hoặc đưa vào hàng đợi các công việc xử lý cần thiết, chẳng hạn như trích xuất siêu dữ liệu, tạo mô tả nội dung và lập chỉ mục phục vụ tìm kiếm.
 
-5. Nếu là yêu cầu tìm kiếm bằng ngôn ngữ tự nhiên, Backend chuyển yêu cầu đến tác nhân thông minh. Tác nhân phân tích yêu cầu, sử dụng các công cụ truy vấn được cho phép để tìm kiếm trong phạm vi dữ liệu của tài khoản hiện tại, sau đó trả về kết quả phù hợp.
+5. Nếu là yêu cầu tìm kiếm, hệ thống cung cấp chức năng truy vấn hình ảnh trong hai trường hợp: khi người dùng trực tiếp tìm kiếm hình ảnh và khi tác nhân thông minh cần truy xuất hình ảnh để thực hiện một yêu cầu của người dùng. Đối với tìm kiếm trực tiếp, hệ thống tiếp nhận từ khóa hoặc câu truy vấn, sau đó tìm kiếm và trả về các hình ảnh phù hợp. Đối với yêu cầu thông qua tác nhân thông minh, tác nhân phân tích ý định của người dùng, xác định thông tin cần tìm kiếm và sử dụng chức năng truy vấn để lấy danh sách hình ảnh phù hợp làm cơ sở thực hiện các bước tiếp theo. Kết quả truy vấn phải tuân thủ quyền truy cập và phạm vi dữ liệu của tài khoản người dùng.
 
-6. Nếu là yêu cầu quản lý dữ liệu, tác nhân xác định thao tác cần thực hiện. Backend kiểm tra tính hợp lệ và quyền truy cập; đối với thao tác thay đổi dữ liệu, hệ thống trình bày phương án dự kiến và chờ người dùng xác nhận trước khi thực hiện.
+6. Nếu là yêu cầu quản lý dữ liệu, hệ thống hỗ trợ hai hình thức tiếp nhận và xử lý yêu cầu quản lý dữ liệu. Đối với thao tác trực tiếp trên giao diện, khi người dùng thực hiện các chức năng như tạo album, đổi tên hình ảnh hoặc album, sắp xếp hình ảnh vào album hay xóa hình ảnh và album, Backend tiếp nhận yêu cầu từ ứng dụng Android, sau đó thực hiện thao tác tương ứng. Đối với yêu cầu thông qua hội thoại, tác nhân thông minh phân tích ý định của người dùng, xác định tác vụ cần thực hiện và gọi các chức năng Backend phù hợp. Với những thao tác làm thay đổi dữ liệu được thực hiện thông qua tác nhân thông minh, hệ thống phải hiển thị thông tin dự kiến thay đổi để người dùng kiểm tra và xác nhận trước khi thực thi. Nếu yêu cầu chưa rõ ràng, tác nhân cần hỏi lại để làm rõ trước khi tiếp tục. Trong cả hai hình thức, mọi thao tác đều phải tuân thủ quyền truy cập và phạm vi dữ liệu của tài khoản người dùng.
 
 7. Backend trả kết quả về ứng dụng Android để hiển thị cho người dùng. Nếu xảy ra lỗi, hệ thống thông báo trạng thái phù hợp và không được xem một thao tác thất bại là đã hoàn thành.
 
@@ -172,11 +172,13 @@ S_ảnh = N × M × S_trung bình
 
 Trong đó:
 
+(S_ảnh) là tổng dung lượng lưu trữ hình ảnh ước tính của hệ thống.
+
 (N) là số lượng tài khoản người dùng dự kiến.
 
 (M) là số lượng hình ảnh trung bình của mỗi tài khoản.
 
-(S_) là kích thước trung bình của một hình ảnh.
+(S_trung bình) là kích thước trung bình của một hình ảnh.
 
 Dung lượng thực tế cần được cộng thêm phần dành cho siêu dữ liệu, ảnh thu nhỏ, chỉ mục tìm kiếm, bản sao dự phòng và các dữ liệu phát sinh khác nếu có. Chẳng hạn, nếu thử nghiệm với 100 tài khoản, mỗi tài khoản lưu trung bình 1.000 hình ảnh và mỗi ảnh có kích thước trung bình 3 MB, tổng dung lượng ảnh gốc ước tính là:
 
