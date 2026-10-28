@@ -86,7 +86,7 @@ Nhóm thứ hai là cơ sở dữ liệu dùng để quản lý tài khoản, th
 
 Nếu triển khai tìm kiếm ngữ nghĩa, hệ thống có thể bổ sung một thành phần lập chỉ mục hoặc cơ sở dữ liệu vector để lưu trữ biểu diễn đặc trưng của hình ảnh và thực hiện tìm kiếm theo mức độ tương đồng. Đây là thành phần mở rộng theo nhu cầu thực tế, không bắt buộc phải triển khai như một dịch vụ độc lập ngay từ phiên bản đầu tiên. Nhóm có thể lựa chọn phương án phù hợp với quy mô dữ liệu, độ phức tạp của chức năng tìm kiếm và tài nguyên được cấp.
 
-Dữ liệu của mỗi tài khoản phải được quản lý độc lập. Việc lưu trữ thông tin tham chiếu đến hình ảnh không đồng nghĩa với việc người dùng được phép truy cập tệp tương ứng; mỗi yêu cầu truy xuất vẫn phải được xác thực và kiểm tra quyền ở phía máy chủ. Các thông tin nhạy cảm và thông tin xác thực cần được bảo vệ phù hợp, trong khi dữ liệu truyền qua mạng cần sử dụng kết nối được mã hóa.
+Dữ liệu của mỗi tài khoản phải được quản lý độc lập. Đặc biệt, tác nhân thông minh không được phép truy cập trực tiếp vào cơ sở dữ liệu, kho lưu trữ hình ảnh hoặc tự ý đọc dữ liệu thuộc tài khoản người dùng. Khi cần tìm kiếm hình ảnh hoặc thực hiện các yêu cầu quản lý dữ liệu, tác nhân chỉ được gọi các chức năng Backend đã được cho phép. Backend có trách nhiệm xác thực người dùng, kiểm tra quyền truy cập và giới hạn dữ liệu trả về trong phạm vi tài khoản tương ứng trước khi thực hiện yêu cầu. Tác nhân chỉ được sử dụng dữ liệu được Backend cung cấp để xử lý yêu cầu, không được vượt qua cơ chế phân quyền hoặc truy xuất dữ liệu của tài khoản khác. Các thông tin nhạy cảm và thông tin xác thực cần được bảo vệ phù hợp, trong khi dữ liệu truyền qua mạng cần sử dụng kết nối được mã hóa.
 
 e) Luồng xử lý tổng quát của hệ thống
 
@@ -96,21 +96,19 @@ Quy trình hoạt động tổng quát được đề xuất như sau:
 
 2. Ứng dụng gửi yêu cầu đến Backend thông qua API sử dụng kết nối an toàn. Backend xác thực tài khoản, kiểm tra quyền truy cập và xác định loại yêu cầu cần xử lý.
 
-3. Nếu là yêu cầu tải hình ảnh, hệ thống kiểm tra dung lượng còn lại, tiếp nhận hình ảnh, lưu tệp vào kho lưu trữ và ghi nhận thông tin cần thiết vào cơ sở dữ liệu.
+3. Nếu là yêu cầu tải hình ảnh, hệ thống kiểm tra dung lượng lưu trữ còn lại của tài khoản. Nếu đáp ứng yêu cầu, hệ thống tiếp nhận hình ảnh, lưu tệp vào kho lưu trữ và ghi nhận các thông tin cần thiết vào cơ sở dữ liệu. Sau đó, hệ thống thực hiện các công việc xử lý hình ảnh cần thiết, bao gồm trích xuất siêu dữ liệu, tạo mô tả nội dung và lập chỉ mục phục vụ tìm kiếm.
 
-4. Sau khi hình ảnh được ghi nhận, hệ thống thực hiện hoặc đưa vào hàng đợi các công việc xử lý cần thiết, chẳng hạn như trích xuất siêu dữ liệu, tạo mô tả nội dung và lập chỉ mục phục vụ tìm kiếm.
+4. Nếu là yêu cầu tìm kiếm, hệ thống cung cấp chức năng truy vấn hình ảnh trong hai trường hợp: khi người dùng trực tiếp tìm kiếm hình ảnh và khi tác nhân thông minh cần truy xuất hình ảnh để thực hiện một yêu cầu của người dùng. Đối với tìm kiếm trực tiếp, hệ thống tiếp nhận từ khóa hoặc câu truy vấn, sau đó tìm kiếm và trả về các hình ảnh phù hợp. Đối với yêu cầu thông qua tác nhân thông minh, tác nhân phân tích ý định của người dùng, xác định thông tin cần tìm kiếm và sử dụng chức năng truy vấn để lấy danh sách hình ảnh phù hợp làm cơ sở thực hiện các bước tiếp theo. Kết quả truy vấn phải tuân thủ quyền truy cập và phạm vi dữ liệu của tài khoản người dùng.
 
-5. Nếu là yêu cầu tìm kiếm, hệ thống cung cấp chức năng truy vấn hình ảnh trong hai trường hợp: khi người dùng trực tiếp tìm kiếm hình ảnh và khi tác nhân thông minh cần truy xuất hình ảnh để thực hiện một yêu cầu của người dùng. Đối với tìm kiếm trực tiếp, hệ thống tiếp nhận từ khóa hoặc câu truy vấn, sau đó tìm kiếm và trả về các hình ảnh phù hợp. Đối với yêu cầu thông qua tác nhân thông minh, tác nhân phân tích ý định của người dùng, xác định thông tin cần tìm kiếm và sử dụng chức năng truy vấn để lấy danh sách hình ảnh phù hợp làm cơ sở thực hiện các bước tiếp theo. Kết quả truy vấn phải tuân thủ quyền truy cập và phạm vi dữ liệu của tài khoản người dùng.
+5. Nếu là yêu cầu quản lý dữ liệu, hệ thống hỗ trợ hai hình thức tiếp nhận và xử lý yêu cầu quản lý dữ liệu. Đối với thao tác trực tiếp trên giao diện, khi người dùng thực hiện các chức năng như tạo album, đổi tên hình ảnh hoặc album, sắp xếp hình ảnh vào album hay xóa hình ảnh và album, Backend tiếp nhận yêu cầu từ ứng dụng Android, sau đó thực hiện thao tác tương ứng. Đối với yêu cầu thông qua hội thoại, tác nhân thông minh phân tích ý định của người dùng, xác định tác vụ cần thực hiện và gọi các chức năng Backend phù hợp. Với những thao tác làm thay đổi dữ liệu được thực hiện thông qua tác nhân thông minh, hệ thống phải hiển thị thông tin dự kiến thay đổi để người dùng kiểm tra và xác nhận trước khi thực thi. Nếu yêu cầu chưa rõ ràng, tác nhân cần hỏi lại để làm rõ trước khi tiếp tục. Trong cả hai hình thức, mọi thao tác đều phải tuân thủ quyền truy cập và phạm vi dữ liệu của tài khoản người dùng.
 
-6. Nếu là yêu cầu quản lý dữ liệu, hệ thống hỗ trợ hai hình thức tiếp nhận và xử lý yêu cầu quản lý dữ liệu. Đối với thao tác trực tiếp trên giao diện, khi người dùng thực hiện các chức năng như tạo album, đổi tên hình ảnh hoặc album, sắp xếp hình ảnh vào album hay xóa hình ảnh và album, Backend tiếp nhận yêu cầu từ ứng dụng Android, sau đó thực hiện thao tác tương ứng. Đối với yêu cầu thông qua hội thoại, tác nhân thông minh phân tích ý định của người dùng, xác định tác vụ cần thực hiện và gọi các chức năng Backend phù hợp. Với những thao tác làm thay đổi dữ liệu được thực hiện thông qua tác nhân thông minh, hệ thống phải hiển thị thông tin dự kiến thay đổi để người dùng kiểm tra và xác nhận trước khi thực thi. Nếu yêu cầu chưa rõ ràng, tác nhân cần hỏi lại để làm rõ trước khi tiếp tục. Trong cả hai hình thức, mọi thao tác đều phải tuân thủ quyền truy cập và phạm vi dữ liệu của tài khoản người dùng.
-
-7. Backend trả kết quả về ứng dụng Android để hiển thị cho người dùng. Nếu xảy ra lỗi, hệ thống thông báo trạng thái phù hợp và không được xem một thao tác thất bại là đã hoàn thành.
+6. Backend trả kết quả về ứng dụng Android để hiển thị cho người dùng. Nếu xảy ra lỗi, hệ thống thông báo trạng thái phù hợp và không được xem một thao tác thất bại là đã hoàn thành.
 
 Với những yêu cầu nhiều bước, chẳng hạn như tạo album từ các hình ảnh tìm được bằng mô tả tự nhiên, hệ thống có thể chia quá trình thành các bước tìm kiếm, trình bày danh sách dự kiến, tiếp nhận điều chỉnh và xác nhận, sau đó mới thực hiện tạo album. Trạng thái xử lý cần được quản lý rõ ràng để tránh thực hiện trùng thao tác khi người dùng gửi lại yêu cầu hoặc khi kết nối mạng bị gián đoạn.
 
 f) Định hướng bảo mật, độ tin cậy và khả năng mở rộng
 
-Về bảo mật, hệ thống cần sử dụng cơ chế xác thực tài khoản, kiểm tra quyền tại Backend, mã hóa dữ liệu truyền qua mạng và hạn chế quyền truy cập vào kho lưu trữ. Các khóa bí mật và thông tin xác thực dịch vụ không được nhúng trực tiếp trong ứng dụng Android hoặc đưa lên kho mã nguồn. Đối với việc tích hợp mô hình trí tuệ nhân tạo của bên thứ ba, nhóm cần đánh giá loại dữ liệu được gửi đến dịch vụ, chính sách xử lý dữ liệu và các yêu cầu bảo vệ quyền riêng tư trước khi lựa chọn phương án triển khai.
+Về bảo mật, hệ thống sử dụng cơ chế xác thực tài khoản, kiểm tra quyền truy cập tại Backend, mã hóa dữ liệu truyền qua mạng và chỉ cho phép truy cập vào kho lưu trữ của tài khoản tương ứng. Đặc biệt, tác nhân thông minh không được phép truy cập trực tiếp vào cơ sở dữ liệu, kho lưu trữ hình ảnh hoặc tự ý truy xuất dữ liệu tài khoản của người dùng. Khi cần thực hiện các chức năng tìm kiếm và quản lý hình ảnh, tác nhân chỉ được phép sử dụng các chức năng Backend được cấp quyền. Backend chịu trách nhiệm xác thực yêu cầu, kiểm tra quyền truy cập và bảo đảm dữ liệu được cung cấp hoặc thay đổi chỉ thuộc phạm vi tài khoản tương ứng. Tác nhân không được phép vượt qua cơ chế phân quyền hoặc truy cập dữ liệu của tài khoản khác. Các khóa bí mật và thông tin xác thực dịch vụ không được nhúng trực tiếp trong ứng dụng Android hoặc đưa lên kho mã nguồn. Đối với việc tích hợp mô hình trí tuệ nhân tạo của bên thứ ba, nhóm cần đánh giá loại dữ liệu được gửi đến dịch vụ, chính sách xử lý dữ liệu và các yêu cầu bảo vệ quyền riêng tư trước khi lựa chọn phương án triển khai.
 
 Về độ tin cậy, các thao tác ghi và xóa dữ liệu cần có cơ chế kiểm soát lỗi, ghi nhận trạng thái và xử lý trường hợp một phần quy trình thất bại. Ví dụ, khi tải hình ảnh lên không thành công, hệ thống không được ghi nhận hình ảnh như một tệp đã lưu trữ hoàn chỉnh. Tương tự, việc xóa hình ảnh cần xem xét sự nhất quán giữa tệp trong kho lưu trữ và bản ghi tương ứng trong cơ sở dữ liệu. Các hoạt động quan trọng có thể được ghi nhật ký để hỗ trợ phát hiện lỗi và kiểm tra quá trình xử lý.
 
@@ -134,7 +132,7 @@ Cấu hình phần cứng tối thiểu đề xuất cho thiết bị đầu cu�
 |---|---|---|
 | Thiết bị | Điện thoại thông minh hoặc máy tính bảng hỗ trợ Android | Chạy ứng dụng và tương tác với hệ thống |
 | Bộ xử lý (CPU) | Bộ xử lý di động đáp ứng yêu cầu của Android | Xử lý giao diện và giao tiếp mạng |
-| Bộ nhớ RAM | Tối thiểu 3 GB; khuyến nghị 4 GB trở lên | Hỗ trợ ứng dụng hoạt động và hiển thị hình ảnh |
+| Bộ nhớ RAM | Dự kiến tối thiểu 3 GB; khuyến nghị 4 GB trở lên | Hỗ trợ ứng dụng hoạt động và hiển thị hình ảnh |
 | Bộ nhớ trong | Đủ dung lượng cài đặt ứng dụng và lưu bộ nhớ đệm | Phục vụ cài đặt và xử lý tạm thời |
 | Màn hình | Màn hình cảm ứng | Hiển thị hình ảnh và kết quả tìm kiếm |
 | Kết nối mạng | Wi-Fi hoặc dữ liệu di động | Tải ảnh lên và truy vấn dữ liệu |
@@ -168,17 +166,17 @@ Trong trường hợp sử dụng cơ sở dữ liệu và dịch vụ lưu tr�
 
 Dung lượng lưu trữ cần được xác định theo số lượng người dùng dự kiến, số lượng hình ảnh trung bình của mỗi người dùng và kích thước trung bình của một hình ảnh. Có thể ước lượng dung lượng dữ liệu hình ảnh theo công thức:
 
-S_ảnh = N × M × S_trung bình
+$S_{ảnh} = N × M × S_{trung bình}$
 
 Trong đó:
 
-(S_ảnh) là tổng dung lượng lưu trữ hình ảnh ước tính của hệ thống.
+($S_{ảnh}$) là tổng dung lượng lưu trữ hình ảnh ước tính của hệ thống.
 
 (N) là số lượng tài khoản người dùng dự kiến.
 
 (M) là số lượng hình ảnh trung bình của mỗi tài khoản.
 
-(S_trung bình) là kích thước trung bình của một hình ảnh.
+($S_{trung bình}$) là kích thước trung bình của một hình ảnh.
 
 Dung lượng thực tế cần được cộng thêm phần dành cho siêu dữ liệu, ảnh thu nhỏ, chỉ mục tìm kiếm, bản sao dự phòng và các dữ liệu phát sinh khác nếu có. Chẳng hạn, nếu thử nghiệm với 100 tài khoản, mỗi tài khoản lưu trung bình 1.000 hình ảnh và mỗi ảnh có kích thước trung bình 3 MB, tổng dung lượng ảnh gốc ước tính là:
 
@@ -198,25 +196,7 @@ Trong phương án ưu tiên cho đồ án, nhóm có thể tích hợp mô hìn
 
 Ngoài mô hình ngôn ngữ và mô hình xử lý ảnh, hệ thống có thể cần một thành phần lập chỉ mục để hỗ trợ truy vấn trên tập hợp hình ảnh lớn. Thành phần này có thể được triển khai bằng cơ sở dữ liệu hiện có hoặc một dịch vụ chuyên dụng tùy theo phương pháp tìm kiếm. Do đó, việc sử dụng GPU, máy chủ chuyên dụng cho AI hoặc cơ sở dữ liệu vector độc lập chưa phải là yêu cầu bắt buộc ngay từ đầu; các quyết định này cần dựa trên kết quả thử nghiệm và kiến trúc phần mềm cuối cùng.
 
-d) Thiết bị phục vụ phát triển và kiểm thử
-
-Để phát triển, tích hợp và kiểm thử hệ thống, các thành viên cần có máy tính cá nhân đáp ứng yêu cầu lập trình ứng dụng Android, xây dựng Backend, quản lý cơ sở dữ liệu và chạy các công cụ kiểm thử. Nhóm có thể tận dụng máy tính sẵn có của các thành viên thay vì mua sắm thiết bị mới.
-
-Cấu hình đề xuất cho máy tính phát triển được trình bày như sau:
-| Thành phần | Cấu hình tham khảo | Mục đích sử dụng |
-|---|---|---|
-| CPU | Bộ xử lý từ 4 nhân trở lên | Biên dịch, chạy công cụ phát triển và máy chủ thử nghiệm |
-| RAM | Tối thiểu 8 GB; khuyến nghị 16 GB trở lên | Chạy môi trường lập trình, công cụ Android và các dịch vụ kiểm thử |
-| Ổ lưu trữ | SSD, dung lượng trống phù hợp với dự án | Lưu mã nguồn, thư viện, bộ dữ liệu và công cụ phát triển |
-| Hệ điều hành | Hệ điều hành tương thích với bộ công cụ phát triển được lựa chọn | Phát triển và kiểm thử ứng dụng, Backend |
-| Kết nối Internet | Kết nối ổn định | Tải thư viện, truy cập kho mã nguồn, dịch vụ đám mây và API |
-| Thiết bị kiểm thử | Điện thoại Android thực tế hoặc trình giả lập Android | Kiểm tra giao diện, tương thích thiết bị và luồng nghiệp vụ |
-
-Các mức cấu hình trên là khuyến nghị cho môi trường phát triển, không phải yêu cầu cứng đối với tất cả thành viên. Đối với những máy tính có dung lượng RAM hạn chế, nhóm có thể ưu tiên kiểm thử trên điện thoại Android thật thay vì chạy trình giả lập cùng lúc với nhiều dịch vụ khác. Việc sử dụng máy chủ đám mây cho Backend và cơ sở dữ liệu cũng giúp giảm tải cho máy tính cá nhân.
-
-Ngoài thiết bị phần cứng, nhóm cần sử dụng các công cụ phần mềm phục vụ phát triển và phối hợp như môi trường lập trình Android, công cụ phát triển Backend, hệ quản trị cơ sở dữ liệu, Git và nền tảng quản lý mã nguồn. Đây là các công cụ phần mềm, không được tính là thiết bị phần cứng, nhưng cần được xem xét trong kế hoạch triển khai tổng thể của dự án.
-
-e) Phương án trang bị và triển khai đề xuất
+d) Phương án trang bị và triển khai đề xuất
 
 Để phù hợp với thời gian và nguồn lực của một đồ án học phần, nhóm đề xuất tận dụng thiết bị cá nhân và sử dụng dịch vụ đám mây theo nhu cầu. Phương án triển khai được chia thành ba giai đoạn:
 
