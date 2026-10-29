@@ -77,14 +77,14 @@ Trong quá trình tải ảnh, hệ thống kiểm tra dung lượng còn lại 
 
 **c) Truy vấn hình ảnh**
 
-Nhóm chức năng này hỗ trợ tìm lại ảnh trong thư viện cá nhân khi người dùng chỉ nhớ một phần nội dung hoặc thông tin liên quan. Người dùng có thể tìm bằng mô tả những gì xuất hiện trong ảnh, như nội dung bài học, đặc điểm của người hoặc vật thể, đồng thời kết hợp điều kiện về thời gian và địa điểm khi có dữ liệu tương ứng. Hệ thống xác định những ảnh đáp ứng yêu cầu, sắp xếp theo mức độ phù hợp và hiển thị kết quả để người dùng xem lại.
+Nhóm chức năng này hỗ trợ tìm lại ảnh trong thư viện cá nhân khi người dùng chỉ nhớ một phần nội dung hoặc thông tin liên quan. Người dùng có thể tìm bằng mô tả những gì xuất hiện trong ảnh, như nội dung bài học, đối tượng, màu sắc hoặc bối cảnh, đồng thời kết hợp điều kiện lọc về thời gian chụp và địa điểm khi cần. Thông tin thời gian chụp và địa điểm được ghi nhận từ metadata của ảnh nếu có; thời gian tải lên được quản lý riêng và không tự động thay thế cho thời gian chụp. Hệ thống tìm các ảnh phù hợp với mô tả, áp dụng những điều kiện lọc đã chọn và sắp xếp kết quả theo mức độ phù hợp để người dùng xem lại.
 
-Từ kết quả ban đầu, người dùng có thể thêm, thay đổi hoặc bỏ điều kiện lọc để thu hẹp hay mở rộng phạm vi tìm kiếm. Truy vấn không bắt buộc phải có đủ mô tả nội dung, thời gian và địa điểm. Khi dữ liệu về ảnh chưa đủ để áp dụng một điều kiện, hệ thống cần thông báo rõ giới hạn đó; trường hợp không tìm thấy ảnh phù hợp cũng cần được phân biệt với lỗi khiến truy vấn không thể thực hiện. Các chức năng truy vấn này được sử dụng khi người dùng tìm kiếm trực tiếp hoặc khi tác nhân thông minh cần tìm ảnh để thực hiện một yêu cầu.
+Từ kết quả ban đầu, người dùng có thể thêm, thay đổi hoặc bỏ điều kiện lọc để thu hẹp hay mở rộng phạm vi tìm kiếm. Truy vấn không bắt buộc phải có đủ mô tả nội dung, thời gian và địa điểm. Khi lọc theo thời gian chụp hoặc địa điểm, kết quả chỉ bao gồm những ảnh có thông tin tương ứng và thỏa mãn điều kiện đã chọn. Ảnh thiếu thông tin để đối chiếu không được đưa vào kết quả lọc tương ứng, nhưng vẫn có thể được tìm theo nội dung khi người dùng bỏ điều kiện đó. Trường hợp không tìm thấy ảnh phù hợp cần được phân biệt với lỗi khiến truy vấn không thể thực hiện. Các chức năng truy vấn này được sử dụng khi người dùng tìm kiếm trực tiếp hoặc khi tác nhân thông minh cần tìm ảnh để thực hiện một yêu cầu.
 
 | Mã | Nhu cầu | Chức năng đáp ứng |
 |---|---|---|
 | TN-01 | Là học sinh/sinh viên, tôi muốn tìm lại ảnh chụp bài học bằng mô tả như “ảnh bảng có đồ thị parabol” để giảm thời gian tìm tài liệu khi ôn tập. | Tìm và sắp xếp ảnh theo mức độ phù hợp với mô tả nội dung hoặc đặc điểm người, vật thể; hiển thị kết quả và thông báo khi không tìm thấy ảnh phù hợp. |
-| TN-02 | Là người đi du lịch, tôi muốn kết hợp địa điểm Đà Lạt với thời gian chụp trong năm 2026 để tìm lại ảnh chuyến đi của mình. | Kết hợp tìm kiếm theo mô tả với các điều kiện lọc về thời gian, địa điểm được cung cấp. Không bắt buộc có đủ cả ba loại điều kiện. Nếu thiếu dữ liệu về ảnh để kiểm tra một điều kiện, hệ thống thông báo điều kiện đó chưa thể áp dụng. |
+| TN-02 | Là người đi du lịch, tôi muốn kết hợp địa điểm Đà Lạt với thời gian chụp trong năm 2026 để tìm lại ảnh chuyến đi của mình. | Kết hợp tìm kiếm theo mô tả với các điều kiện lọc tùy chọn về thời gian chụp và địa điểm. Chỉ đưa vào kết quả lọc những ảnh có dữ liệu tương ứng và thỏa mãn điều kiện. |
 | TN-03 | Là người tham dự hội thảo, sau khi tìm ảnh chụp các buổi thuyết trình, tôi muốn lọc kết quả theo tháng 10 năm 2026 để xem đúng những ảnh thuộc đợt tham dự cần tìm. | Cho phép thêm, thay đổi hoặc bỏ điều kiện lọc và cập nhật kết quả tìm kiếm tương ứng. |
 
 **d) Tương tác với tác nhân thông minh**
@@ -101,6 +101,13 @@ Sau khi xác định được yêu cầu, tác nhân phối hợp các chức n�
 
 Ví dụ, với yêu cầu “Tạo album ảnh đi chơi Đà Lạt vào mùa xuân năm 2026”, tác nhân sử dụng chức năng truy vấn để tìm ảnh, trình bày danh sách đề xuất và tiếp nhận các điều chỉnh. Sau khi người dùng xác nhận danh sách và tên album, hệ thống mới tạo album với những ảnh đã được chọn.
 
+Đối với việc hỏi lại để làm rõ yêu cầu (fallback), nhóm cân nhắc hai hướng thực hiện:
+
+1. Dựa trên luật (rule-based): xây dựng các điều kiện kiểm tra theo từng tác vụ để phát hiện thông tin còn thiếu hoặc đối tượng chưa xác định rõ, rồi đưa ra câu hỏi tương ứng. Ví dụ, yêu cầu đổi tên album nhưng chưa có tên mới thì hỏi tên mới; nếu có nhiều album cùng tên và ngữ cảnh chưa xác định được album cần thao tác thì yêu cầu người dùng chọn. Các điều kiện tùy chọn như thời gian và địa điểm tìm kiếm không được xem là thông tin bắt buộc phải bổ sung.
+2. Sử dụng mô hình ngôn ngữ lớn (LLM): cung cấp cho mô hình yêu cầu hiện tại, lịch sử hội thoại, mô tả các chức năng được hỗ trợ và ngữ cảnh liên quan để xác định có cần hỏi thêm hay không, đồng thời sinh câu hỏi phù hợp. Mô hình có thể được tự triển khai hoặc sử dụng thông qua API của nhà cung cấp.
+
+Hướng thực hiện cụ thể sẽ được lựa chọn sau khi thử nghiệm, dựa trên khả năng hỏi đúng thông tin cần thiết, hạn chế hỏi lại không cần thiết, thời gian phản hồi và chi phí triển khai. Việc không tìm thấy ảnh phù hợp không tự động được xem là yêu cầu thiếu thông tin để kích hoạt hỏi lại.
+
 **Các quy định liên quan**
 
 | Mã | Quy định |
@@ -110,7 +117,7 @@ Ví dụ, với yêu cầu “Tạo album ảnh đi chơi Đà Lạt vào mùa x
 | QD-03 | Ảnh chỉ được báo tải lên thành công khi đã được lưu hoàn chỉnh; thao tác thất bại không được ghi nhận như đã hoàn tất. Nếu ảnh còn đang được xử lý để phục vụ tìm kiếm sau khi lưu, hệ thống phải thể hiện trạng thái này thay vì thông báo ảnh đã sẵn sàng cho mọi loại truy vấn. |
 | QD-04 | Loại ảnh khỏi album hoặc xóa album chỉ thay đổi việc tổ chức ảnh, không xóa ảnh gốc trong thư viện. Xóa ảnh khỏi thư viện sẽ loại bỏ ảnh khỏi các album có chứa ảnh đó và cập nhật dung lượng sau khi xóa thành công. |
 | QD-05 | Tác nhân được trả trực tiếp kết quả chỉ đọc hoặc tìm kiếm. Trước khi thay đổi dữ liệu, tác nhân phải trình bày đối tượng và nội dung thay đổi, rồi chờ người dùng xác nhận hoặc hủy. Khi chưa xác nhận hoặc đã hủy, thay đổi không được thực hiện. Nếu đề xuất được chỉnh sửa hoặc đối tượng thay đổi làm cho phương án không còn đúng với nội dung đã xác nhận, hệ thống phải trình bày lại đề xuất và yêu cầu xác nhận mới. |
-| QD-06 | Truy vấn sử dụng các điều kiện người dùng cung cấp và hệ thống xác định được; không bắt buộc có cả thời gian và địa điểm. Tác nhân chỉ hỏi thêm khi yêu cầu mơ hồ hoặc thiếu ngữ cảnh cần thiết để xác định đối tượng, điều kiện hay thao tác mong muốn. Khi thiếu dữ liệu về ảnh để kiểm tra một điều kiện, hệ thống thông báo giới hạn đó, không khẳng định thông tin chưa có căn cứ. |
+| QD-06 | Truy vấn không bắt buộc có cả mô tả nội dung, thời gian và địa điểm. Khi áp dụng bộ lọc thời gian chụp hoặc địa điểm, chỉ những ảnh có dữ liệu tương ứng và thỏa mãn điều kiện mới được đưa vào kết quả. Hệ thống không tự bỏ điều kiện người dùng đã chọn. Tác nhân chỉ hỏi thêm khi yêu cầu mơ hồ hoặc thiếu ngữ cảnh cần thiết để xác định đối tượng, điều kiện hay thao tác mong muốn; không coi việc ảnh thiếu metadata là do người dùng cung cấp thiếu điều kiện. |
 | QD-07 | Tác nhân chỉ thực hiện các chức năng được hỗ trợ. Yêu cầu ngoài phạm vi hoặc lỗi xử lý phải được thông báo rõ. Trường hợp không tìm thấy ảnh phù hợp cần được phân biệt với trường hợp hệ thống không thể thực hiện truy vấn do lỗi. |
 | QD-08 | Khi yêu cầu nhiều bước chỉ hoàn thành một phần, hệ thống phải cho biết phần đã thực hiện và phần chưa hoàn thành. Việc gửi lại cùng một xác nhận không được làm lặp thao tác thay đổi dữ liệu đã thành công. Cơ chế xử lý lỗi và tiếp tục tác vụ sẽ được đặc tả ở giai đoạn phân tích, thiết kế. |
 
