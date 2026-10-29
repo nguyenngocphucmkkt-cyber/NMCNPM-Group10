@@ -21,25 +21,23 @@ Agent tự ghi log sau khi hỗ trợ một tác vụ liên quan đến đồ á
 
 Nhật ký được tổ chức theo từng tuần từ thứ Hai đến Chủ nhật và sử dụng múi giờ Việt Nam.
 
-Tên file nhật ký theo định dạng `AI-Usage-YYYY-Www.md`.
+Tên file nhật ký theo định dạng `AI-Usage-Wxx.md`, với x là số tuần và tuần đầu tính từ ngày 19/10/2026
 
 Mỗi bản ghi gồm các thông tin:
 - Timestamp (UTC+7)
 - Đường dẫn file liên quan
-- Họ tên thành viên
+- Tên thành viên
 - Mục đích sử dụng AI
 
 Agent chủ động tổ chức và cập nhật các bản ghi theo tác vụ, không trùng lặp, không làm sai lệch lịch sử.
 
 ## 4. Xác định thành viên
 
-Agent lấy `git config user.name` và đối chiếu với bảng quy đổi để xác định họ tên đầy đủ.
+Agent lấy `git config user.name` và đối chiếu với bảng quy đổi để xác định tên thành viên.
 
-| Git Username | Họ tên đầy đủ |
+| Git Username | Tên thành viên |
 |---|---|
-| DongQuanz | Ngô Nguyễn Đông Quân |
-| nguyenngocphucmkkt-cyber | Nguyễn Ngọc Phúc |
-| thanhhuy0217 | Nguyễn Lê Thanh Huy |
-| meoden2k | Nguyễn Phạm Xuân Cương |
-
-Nếu không xác định được thành viên, Agent yêu cầu người dùng xác nhận không tự suy diễn.
+| DongQuanz |  Đông Quân |
+| nguyenngocphucmkkt-cyber |  Ngọc Phúc |
+| thanhhuy0217 | Thanh Huy |
+| meoden2k | Xuân Cương |
