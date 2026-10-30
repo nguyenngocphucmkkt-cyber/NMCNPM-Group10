@@ -212,7 +212,7 @@ Tóm lại, phương án phần cứng được đề xuất hướng đến vi�
 
 ## 4. Kế hoạch phát triển
 
-Nhóm dự kiến thực hiện đồ án theo các giai đoạn dưới đây. Trong quá trình làm, thời gian và công việc có thể được điều chỉnh cho phù hợp với tiến độ thực tế.
+Nhóm lên kế hoạch thực hiện đồ án theo các giai đoạn dưới đây. Trong quá trình làm, thời gian và công việc có thể được điều chỉnh cho phù hợp với tiến độ thực tế.
 
 ### 4.1. Phân tích yêu cầu
 
@@ -222,15 +222,15 @@ Từ đó, nhóm sẽ xác định yêu cầu chức năng, phi chức năng. Ng
 
 Sau khi thống nhất phạm vi, nhóm sẽ viết User Stories, xây dựng sơ đồ và đặc tả Use Case, đồng thời phác thảo giao diện cho những luồng sử dụng chính. Các thành viên sẽ cùng xem lại tài liệu để điều chỉnh những yêu cầu còn mơ hồ hoặc chưa hợp lý.
 
-Những nội dung trên sẽ được tổng hợp trong tài liệu Phân tích yêu cầu (Template1), gồm các bên liên quan, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả Use Case cùng bản phác thảo giao diện.
+Những nội dung trên sẽ được tổng hợp trong tài liệu Phân tích yêu cầu, gồm các bên liên quan, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả Use Case cùng bản phác thảo giao diện.
 
 | STT | Công việc | Bắt đầu dự kiến | Kết thúc dự kiến | Thành phẩm dự kiến |
 |---|---|---|---|---|
 | 1 | Thống nhất phạm vi và các chức năng chính | 26/10/2026 | 27/10/2026 | Phạm vi và danh sách chức năng |
 | 2 | Mô tả bài toán, xác định các bên liên quan và yêu cầu chức năng, phi chức năng | 27/10/2026 | 29/10/2026 | Mô tả bài toán, danh sách các bên liên quan và yêu cầu |
-| 3 | Vẽ sơ đồ và viết đặc tả các Use Case chính | 29/10/2026 | 31/10/2026 | Sơ đồ và đặc tả Use Case |
-| 4 | Phác thảo giao diện các màn hình chính | 29/10/2026 | 31/10/2026 | Bản phác thảo giao diện |
-| 5 | Rà soát, chỉnh sửa và tổng hợp tài liệu | 31/10/2026 | 01/11/2026 | Tài liệu phân tích yêu cầu |
+| 3 | Vẽ sơ đồ và viết đặc tả các Use Case chính | 31/10/2026 | 1/11/2026 | Sơ đồ và đặc tả Use Case |
+| 4 | Phác thảo giao diện các màn hình chính | 2/11/2026 | 4/11/2026 | Bản phác thảo giao diện |
+| 5 | Rà soát, chỉnh sửa và tổng hợp tài liệu | 5/11/2026 | 6/11/2026 | Tài liệu phân tích yêu cầu |
 
 ### 4.2. Thiết kế phần mềm
 
@@ -240,12 +240,12 @@ Nhóm cũng sẽ thiết kế cấu trúc dữ liệu để quản lý tài kho�
 
 Dựa trên các bản phác thảo giao diện đã xây dựng ở giai đoạn phân tích yêu cầu, nhóm sẽ tiếp tục thiết kế chi tiết những màn hình chính như thư viện ảnh, tìm kiếm và hội thoại với tác nhân thông minh. Ngoài việc bố trí các thành phần trên từng màn hình, nhóm cũng cần xác định cách người dùng chuyển giữa các màn hình, xem kết quả tìm kiếm và xác nhận những thao tác do tác nhân đề xuất. Những nội dung này sẽ giúp nhóm thống nhất cách người dùng tương tác với ứng dụng trước khi bắt đầu lập trình.
 
-Các thiết kế sẽ được tổng hợp trong tài liệu Thiết kế phần mềm (Template2), bao gồm kiến trúc hệ thống, thiết kế dữ liệu, các luồng xử lý chính và giao diện ứng dụng.
+Các thiết kế sẽ được tổng hợp trong tài liệu Thiết kế phần mềm, bao gồm kiến trúc hệ thống, thiết kế dữ liệu, các luồng xử lý chính và giao diện ứng dụng.
 
 | STT | Công việc | Bắt đầu dự kiến | Kết thúc dự kiến | Thành phẩm dự kiến |
 |---|---|---|---|---|
-| 1 | Xác định các thực thể chính và quan hệ giữa chúng | 02/11/2026 | 04/11/2026 | Mô hình quan niệm |
-| 2 | Thiết kế các thành phần của hệ thống và cách kết nối | 03/11/2026 | 06/11/2026 | Sơ đồ phân rã hệ thống và mô tả kiến trúc |
+| 1 | Xác định các thực thể chính và quan hệ giữa chúng | 06/11/2026 | 07/11/2026 | Mô hình quan niệm |
+| 2 | Thiết kế các thành phần của hệ thống và cách kết nối | 05/11/2026 | 09/11/2026 | Sơ đồ phân rã hệ thống và mô tả kiến trúc |
 | 3 | Thiết kế cấu trúc lưu trữ tài khoản, ảnh, album và dữ liệu liên quan | 05/11/2026 | 09/11/2026 | Sơ đồ và đặc tả dữ liệu |
 | 4 | Thiết kế giao diện và các luồng xử lý chính | 08/11/2026 | 12/11/2026 | Bản thiết kế giao diện và mô tả luồng xử lý |
 | 5 | Rà soát và tổng hợp tài liệu thiết kế | 13/11/2026 | 15/11/2026 | Tài liệu thiết kế phần mềm |
@@ -264,8 +264,8 @@ Sản phẩm của giai đoạn này là mã nguồn và một phiên bản ứn
 |---|---|---|---|---|
 | 1 | Thiết lập môi trường và cấu trúc mã nguồn | 09/11/2026 | 11/11/2026 | Môi trường phát triển và khung ứng dụng |
 | 2 | Cài đặt đăng ký, đăng nhập, đăng xuất và kiểm tra quyền truy cập | 11/11/2026 | 16/11/2026 | Chức năng tài khoản và phân quyền |
-| 3 | Cài đặt tải ảnh, xem ảnh, quản lý album và kiểm tra dung lượng | 14/11/2026 | 23/11/2026 | Chức năng lưu trữ và quản lý thư viện ảnh |
-| 4 | Xử lý ảnh phục vụ tìm kiếm và cài đặt truy vấn hình ảnh | 16/11/2026 | 27/11/2026 | Chức năng tìm kiếm ảnh |
+| 3 | Cài đặt tải ảnh, xem ảnh, quản lý album và kiểm tra dung lượng | 16/11/2026 | 23/11/2026 | Chức năng lưu trữ và quản lý thư viện ảnh |
+| 4 | Xử lý ảnh phục vụ tìm kiếm và cài đặt truy vấn hình ảnh | 20/11/2026 | 27/11/2026 | Chức năng tìm kiếm ảnh |
 | 5 | Tích hợp tác nhân, hội thoại và xác nhận trước khi thay đổi dữ liệu | 23/11/2026 | 02/12/2026 | Chức năng tương tác với tác nhân thông minh |
 | 6 | Tích hợp các phần, chạy thử và sửa lỗi | 28/11/2026 | 06/12/2026 | Bản ứng dụng có các chức năng chính hoạt động cùng nhau |
 
@@ -304,7 +304,7 @@ Khi kết thúc giai đoạn này, nhóm dự kiến bàn giao mã nguồn, tài
 |---|---|---|---|---|
 | 1 | Cấu hình môi trường chạy và cài đặt ứng dụng trên thiết bị Android | 07/12/2026 | 09/12/2026 | Môi trường chạy và bản cài ứng dụng |
 | 2 | Kiểm tra hoạt động sau triển khai, xử lý lỗi cấu hình và kết nối | 09/12/2026 | 11/12/2026 | Bản ứng dụng chạy được trên môi trường demo |
-| 3 | Chuẩn bị ảnh mẫu và các tình huống trình diễn | 10/12/2026 | 11/12/2026 | Dữ liệu và kịch bản demo |
+| 3 | Chuẩn bị ảnh minh họa và các tình huống thuyết trình | 10/12/2026 | 11/12/2026 | Dữ liệu và kịch bản demo |
 | 4 | Hoàn thiện hướng dẫn cài đặt, sử dụng và cập nhật báo cáo | 10/12/2026 | 12/12/2026 | Tài liệu hướng dẫn và báo cáo được cập nhật |
 | 5 | Chạy thử lần cuối, kiểm tra và đóng gói bài nộp | 12/12/2026 | 13/12/2026 | Mã nguồn, bản cài ứng dụng và tài liệu bàn giao |
 
@@ -315,9 +315,9 @@ Nhóm có 4 thành viên, dự kiến phân công theo các nhóm chức năng d
 
 | Thành viên | Chức năng phụ trách chính | Phần việc phối hợp |
 |---|---|---|
-| Quân | Đăng ký, đăng nhập, đăng xuất, kiểm tra quyền truy cập và hiển thị dung lượng tài khoản | Hỗ trợ Huy kiểm tra quyền và hạn mức, hỗ trợ Phúc kiểm tra và thực hiện các thao tác đã được người dùng xác nhận |
+| Cương | Đăng ký, đăng nhập, đăng xuất, kiểm tra quyền truy cập và hiển thị dung lượng tài khoản | Hỗ trợ Huy kiểm tra quyền và hạn mức, hỗ trợ Phúc kiểm tra và thực hiện các thao tác đã được người dùng xác nhận |
 | Huy | Tải ảnh, xem ảnh, đổi tên, xóa ảnh và cập nhật dung lượng | 	Phối hợp với Cương xây dựng bước xử lý thông tin ảnh và cập nhật trạng thái phục vụ tìm kiếm |
-| Cương | Xử lý thông tin ảnh, tìm kiếm theo mô tả, lọc và hiển thị kết quả | Phối hợp với Phúc để tác nhân gọi chức năng tìm kiếm |
+| Quân | Xử lý thông tin ảnh, tìm kiếm theo mô tả, lọc và hiển thị kết quả | Phối hợp với Phúc để tác nhân gọi chức năng tìm kiếm |
 | Phúc | Quản lý album và tương tác với tác nhân, gồm hỏi lại, đề xuất thao tác và chờ xác nhận | Phối hợp với Quân, Huy và Cương để kết nối tác nhân với các chức năng đã có |
 
 Mỗi thành viên phụ trách cả giao diện Android và phần xử lý liên quan đến chức năng của mình. Những phần dùng chung như kết nối Backend, cấu trúc dữ liệu và cấu hình môi trường sẽ được cả nhóm thống nhất và chia thành các đầu việc cụ thể.
