@@ -4,6 +4,13 @@
 
 ## 1. Bảng đánh giá thành viên
 
+| MSSV | Họ tên | % đóng góp | Chữ ký |
+|---|---|:---:|---|
+| 24120505 | Ngô Nguyễn Đông Quân | 25% | Quan |
+| 24120499 | Nguyễn Phạm Xuân Cương | 25% |Cuong |
+| 24120501 | Nguyễn Lê Thanh Huy | 25% | Huy |
+| 24120214 | Nguyễn Ngọc Phúc | 25% | Phuc |
+
 ## 2. Phát biểu bài toán sơ lược
 
 ### Tên đề tài: HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU
