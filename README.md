@@ -25,10 +25,12 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 │   ├── ai-usage/
 │   │   ├── README.md
 │   │   ├── AI-Usage-T00.md
+│   │   ├── AI-Usage-T01.md
 │   │   └── AI-Usage-T0x.md
 │   └── PROJECT_CONTEXT.md
 ├── reports/
-│   └── Template0-ProjectProposal.md
+│   ├── Template0-ProjectProposal.md
+│   └── Template1-PhanTich.md
 ├── .gitignore
 ├── AGENTS.md
 ├── CONTRIBUTING.md
@@ -40,6 +42,7 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 - `docs/PROJECT_CONTEXT.md`: bối cảnh, ý tưởng đề xuất, yêu cầu môn học và các mốc đã ghi nhận.
 - `docs/DECISIONS.md`: thông tin đã xác nhận và những nội dung đang chờ nhóm thống nhất.
 - `reports/Template0-ProjectProposal.md`: bản Markdown nhóm đang dùng để soạn Project Proposal.
+- [reports/Template1-PhanTich.md](reports/Template1-PhanTich.md): mẫu Markdown để nhóm điền báo cáo phân tích yêu cầu, gồm stakeholder, yêu cầu chức năng/phi chức năng, Use Case và prototype.
 - `AGENTS.md`: hướng dẫn AI Agent, bắt buộc ghi nhận mọi prompt; cho phép gộp các prompt liên tiếp cùng mục đích theo quy tắc truy vết.
 - `docs/ai-usage/`: nhật ký theo Template (`T00`, `T01`…), bên trong chia theo tuần; `AI-Usage-T0x.md` là file mẫu.
 - `CONTRIBUTING.md`: quy ước cộng tác trong repository. Đọc tài liệu này khi cần biết thêm chi tiết về commit và review.

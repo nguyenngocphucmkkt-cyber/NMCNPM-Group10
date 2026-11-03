@@ -22,21 +22,21 @@
 
 ## 3. Bắt buộc ghi log cho mỗi prompt
 
-**Mọi prompt người dùng mà agent xử lý đều phải được ghi nhận trong `docs/ai-usage/AI-Usage-T0x.md` tương ứng. Không chờ người dùng nhắc ghi log.** Nhật ký tập trung vào mục đích và cách sử dụng AI; có thể gộp các prompt liên tiếp cùng mục đích theo quy tắc dưới đây.
+**Mọi prompt người dùng mà agent xử lý đều phải được ghi nhận trong `docs/ai-usage/AI-Usage-T0x.md` tương ứng. Không chờ người dùng nhắc ghi log.** Nhật ký ghi ngắn gọn mục đích sử dụng AI ở mức khái quát; có thể gộp các prompt liên tiếp cùng mục đích theo quy tắc dưới đây.
 
 - Ghi cả prompt hỏi đáp, giải thích, lập kế hoạch, review, sửa lỗi, yêu cầu bổ sung hoặc xác nhận, kể cả khi không sửa file dự án.
 - Ghi cả yêu cầu chưa hoàn tất, bị dừng hoặc không thực hiện được; mô tả đúng trạng thái và lý do.
 - Một prompt gồm nhiều đầu việc có thể ghi trong một bản ghi. Chỉ gộp các prompt liên tiếp nếu cùng mục đích cụ thể, thành viên, Template và tuần; cùng chủ đề nhưng khác mục đích phải tách dòng.
-- Khi gộp, bổ sung prompt mới vào bản ghi gần nhất đủ điều kiện, giữ đủ ID, mốc thời gian, kết quả đã ghi nhận và tóm tắt phần bổ sung có ý nghĩa; không cần chép nguyên văn prompt. Không tự gộp hồi cứu nhiều dòng lịch sử thành một dòng.
+- Khi gộp, bổ sung prompt mới vào bản ghi gần nhất đủ điều kiện, giữ đủ ID, mốc thời gian và ý nghĩa các mục đích đã ghi nhận; chỉ bổ sung mô tả nếu có ý mới. Không chép nguyên văn prompt hoặc tự gộp hồi cứu nhiều dòng lịch sử thành một dòng.
 - Không tạo bản ghi riêng cho từng tool call, suy luận nội bộ, thông báo tiến độ hoặc thao tác cập nhật chính nhật ký.
 - Khi tiếp tục cùng một prompt sau gián đoạn, cập nhật bản ghi đang có; không tạo bản ghi trùng.
 
 ### Trình tự thực hiện
 
 1. Đọc chỉ mục để chọn Template, đọc nhật ký hiện có và xác định thành viên.
-2. Sau khi có quyền ghi, tạo bản ghi hoặc bổ sung prompt vào bản ghi gần nhất đủ điều kiện gộp trước khi làm công việc chính. Cấp ID mới cho từng prompt, dùng thời điểm ghi nhận thực tế và đánh dấu phần mới `Đang xử lý`; giữ nguyên kết quả đã ghi nhận của các prompt trước.
+2. Sau khi có quyền ghi, tạo bản ghi hoặc bổ sung prompt vào bản ghi gần nhất đủ điều kiện gộp trước khi làm công việc chính. Cấp ID mới cho từng prompt, dùng thời điểm ghi nhận thực tế và đánh dấu phần mới `Đang xử lý`; giữ thông tin của các prompt trước.
 3. Thực hiện công việc và kiểm tra kết quả.
-4. Trước phản hồi cuối, cập nhật chính bản ghi đó: yêu cầu, phần việc AI thực hiện, kết quả và cách kiểm tra thực tế. Nếu chờ review, ghi `Chờ người dùng review`; không coi là đã được chấp thuận.
+4. Trước phản hồi cuối, cập nhật chính bản ghi đó bằng một câu khái quát về mục đích sử dụng AI và bỏ nhãn `Đang xử lý` khi đã thực hiện xong. Chỉ thêm trạng thái nếu công việc chưa hoàn tất, bị dừng hoặc cần ghi rõ đang chờ review. Kết quả và cách kiểm tra chi tiết trình bày trong phản hồi hoặc PR khi cần, không bắt buộc đưa vào log; không tự coi kết quả là đã được chấp thuận.
 5. Đọc lại log, kiểm tra đủ bản ghi cho từng prompt đã xử lý, đúng Template/tuần và không mất lịch sử. Chỉ báo đã ghi log khi ghi file thành công.
 
 Nếu không ghi được do thiếu quyền, lỗi công cụ hoặc môi trường chỉ đọc, nêu rõ trong phản hồi và cung cấp dòng log cần bổ sung. Không báo hoàn tất yêu cầu ghi log khi file chưa cập nhật; ghi bù khi có thể và chú thích thời điểm ghi bù.
@@ -75,13 +75,13 @@ Nếu không ghi được do thiếu quyền, lỗi công cụ hoặc môi trư�
 | Timestamp (UTC+7) | Thời điểm ghi nhận thực tế. Giữ nguyên khi cập nhật kết quả; nếu gộp, thêm timestamp cho từng ID theo cùng thứ tự, phân cách bằng `<br>`. Nếu cần, ghi thời điểm hoàn tất trong phần mô tả. |
 | Đường dẫn file liên quan | Tính từ gốc repository, đặt trong backtick; nhiều file phân cách bằng `<br>`. Nếu chỉ hỏi đáp, ghi `Không sửa file` và tài liệu tham chiếu nếu có. |
 | Thành viên | Xác định theo mục 6. |
-| Mục đích, kết quả và kiểm tra | Tóm tắt mục đích, cách dùng AI, phần bổ sung của các prompt được gộp nếu có, kết quả được sử dụng/đang chờ review và cách kiểm tra hoặc lý do chưa kiểm tra. |
+| Mục đích sử dụng AI | Thường một câu, tối đa hai câu ngắn: nêu AI hỗ trợ việc gì ở mức khái quát. Ví dụ: “Hỗ trợ tạo mẫu Markdown cho báo cáo phân tích yêu cầu.” Không kể lại prompt, liệt kê thao tác, cấu trúc tài liệu, lệnh kiểm tra hoặc toàn bộ kết quả. Chỉ thêm trạng thái khi cần làm rõ công việc chưa hoàn tất hoặc đang chờ review. |
 
 - Giữ mỗi bản ghi trên một dòng bảng Markdown; dùng `<br>` khi cần và escape ký tự `\|` trong ô.
 - Chỉ ghi tóm tắt cần thiết; không chép secrets, token, mật khẩu hoặc dữ liệu nhạy cảm từ prompt vào log.
 - Chỉ gộp khi đủ điều kiện tại mục 3; không bỏ sót prompt hoặc làm mất thông tin truy vết. Không bịa thời gian, người thực hiện, kết quả kiểm tra hoặc lịch sử hội thoại.
 - Giữ nguyên các bảng lịch sử bốn cột. Dùng bảng năm cột cho mục tuần mới; nếu bổ sung vào tuần cũ, thêm bảng năm cột dưới nhãn `Bản ghi theo quy ước mới`.
-- Sau khi kết thúc prompt, không xóa hoặc sửa lịch sử để làm thay đổi sự kiện. Khi cần đính chính, thêm bản ghi nêu ID hoặc timestamp được đính chính và lý do.
+- Sau khi kết thúc prompt, không xóa hoặc sửa lịch sử để làm thay đổi sự kiện. Khi người dùng yêu cầu rút gọn cách diễn đạt, có thể sửa mô tả nhưng phải giữ nguyên ID, timestamp, thành viên và ý nghĩa sự việc. Khi cần đính chính sự kiện, thêm bản ghi nêu ID hoặc timestamp được đính chính và lý do.
 - Trước khi ghi, đọc lại file để tránh ghi đè bản ghi vừa được người khác thêm. Khi giải quyết conflict phải giữ đủ bản ghi của các bên.
 
 ## 6. Xác định thành viên
