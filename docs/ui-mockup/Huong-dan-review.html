@@ -1,0 +1,525 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Hướng dẫn review phần Huy</title><style>body{max-width:1120px;margin:48px auto;padding:0 32px;font:16px/1.65 Segoe UI,sans-serif;color:#252525}h1,h2,h3{line-height:1.3}h2{margin-top:44px}img{max-width:100%;height:auto}table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:10px;border:1px solid #ddd;vertical-align:top;text-align:left}th{background:#f2f2ee}a{color:#444}code{background:#eee;padding:2px 5px}@media print{body{margin:0}h2{break-before:page}tr{break-inside:avoid}}</style><h1>Template1 — Sơ đồ Use Case và bản mẫu của Thanh Huy</h1>
+<p>Bản nháp để nhóm review, cập nhật ngày 05/11/2026. <a href="index.html">Mở bản mẫu tương tác</a> · <a href="images/usecase-complete.svg">Xem sơ đồ chung</a>.</p>
+<h2>1. Nguồn và phạm vi</h2>
+<ul>
+<li>Proposal đã nằm trong main: <a href="https://github.com/nguyenngocphucmkkt-cyber/NMCNPM-Group10/blob/dca46d100a4413674963d10c5f3347f76518fb46/reports/Template0-ProjectProposal.md">dca46d1</a>.</li>
+<li>Bản mới của Cương: <a href="https://github.com/nguyenngocphucmkkt-cyber/NMCNPM-Group10/blob/4e20a34/docs/ACC%26LIB_SPEC.md">đặc tả tài khoản và thư viện, 4e20a34</a>. Đã đọc đủ 6 FR-TK, 15 FR-TV và 13 đặc tả UC-TK/UC-TV. Đây là nội dung trên nhánh đang làm, chưa nằm trong main.</li>
+<li>Bản của Phúc: <a href="https://github.com/nguyenngocphucmkkt-cyber/NMCNPM-Group10/blob/beafc49/reports/Template1-PhanTich.md">Template1, beafc49</a>, thuộc <a href="https://github.com/nguyenngocphucmkkt-cyber/NMCNPM-Group10/pull/10">PR #10</a>. Đã đọc 7 FR-TN và 18 FR-AI; phần đặc tả Use Case còn là mẫu.</li>
+<li>Phạm vi: thư viện ảnh cá nhân trên Android, lưu trữ đám mây, tìm kiếm trực tiếp và tương tác qua hội thoại. Không thêm quản trị viên, chia sẻ công khai, thanh toán, chỉnh sửa nội dung ảnh hoặc đồng bộ tự động.</li>
+<li>Bản HTML dùng dữ liệu mẫu, không kết nối Backend hay LLM. Tìm kiếm trả các trạng thái minh họa, các thao tác chuyển giữa các trạng thái thiết kế; chưa phải ứng dụng lưu trữ hay tìm kiếm thật.</li>
+</ul>
+<h2>2. Một sơ đồ Use Case toàn hệ thống</h2>
+<p><img src="images/usecase-complete.png" alt="Sơ đồ Use Case hợp nhất" /></p>
+<p>Sơ đồ gồm 19 ca sử dụng trên cùng một ảnh, với một tác nhân Người dùng và một ranh giới hệ thống. Các cụm chỉ giúp đọc dễ hơn, không phải các hệ thống tách biệt. Các đường liền nối từ người dùng đến từng ca sử dụng là các quan hệ độc lập; chúng không biểu diễn trình tự thao tác.</p>
+<p>Giữ nguyên 13 mã và tên Use Case do Cương đặc tả. Sáu mã UC-TN/UC-AI có dấu * là đề xuất của Huy để biểu diễn yêu cầu của Phúc; cần nhóm thống nhất trước khi ghép báo cáo. Bản trước có 20 mã U001–U020; bản này có 19 vì gộp Thêm ảnh và Loại ảnh vào UC-TV-09 theo đặc tả của Cương, không bỏ hai thao tác đó.</p>
+<h3>Quan hệ và cách đọc</h3>
+<ul>
+<li>UC-AI-01 <code>include</code> UC-TN-01: tìm qua hội thoại sử dụng chức năng tìm kiếm ảnh.</li>
+<li>UC-AI-02 <code>include</code> UC-AI-04: tác vụ thay đổi dữ liệu phải trình bày đề xuất để người dùng duyệt. Duyệt gồm xem rồi xác nhận hoặc hủy; hủy thì không ghi dữ liệu.</li>
+<li>UC-AI-03 <code>extend</code> UC-AI-01 và UC-AI-02 khi thiếu thông tin bắt buộc hoặc chưa rõ đối tượng/ý định. Không mặc định hỏi lại vì nhiều kết quả, không có kết quả hoặc thiếu metadata tùy chọn.</li>
+<li>UC-AI-05 <code>extend</code> UC-AI-04 khi người dùng chọn sửa đề xuất; đề xuất sửa phải được xác nhận lại.</li>
+<li>Xem thông tin qua hội thoại thuộc UC-TV-02/UC-TV-06 và không cần duyệt thay đổi. UC-AI-02 chỉ mô hình hóa các tác vụ thay đổi dữ liệu.</li>
+<li>Đăng nhập là điều kiện tiên quyết của các ca sử dụng dữ liệu. Kiểm tra quyền, dung lượng, trạng thái tải lên và cập nhật dung lượng là các bước/quy tắc trong kịch bản liên quan, không phải những mục tiêu mới của người dùng.</li>
+<li>Agent, Backend và kho lưu trữ nằm trong hệ thống; không phải tác nhân ngoài. Không nối <code>include</code> từ mọi thao tác quản lý tới tìm kiếm vì có thể thao tác trên ảnh/album đã xác định.</li>
+</ul>
+<h3>Đối chiếu yêu cầu và màn hình</h3>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Use Case</th>
+<th>Yêu cầu nguồn</th>
+<th>Màn hình / trạng thái</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UC-TK-01</td>
+<td>Đăng ký tài khoản</td>
+<td>FR-TK-01</td>
+<td>S02</td>
+</tr>
+<tr>
+<td>UC-TK-02</td>
+<td>Đăng nhập</td>
+<td>FR-TK-02</td>
+<td>S01, S34</td>
+</tr>
+<tr>
+<td>UC-TK-03</td>
+<td>Đăng xuất</td>
+<td>FR-TK-03</td>
+<td>S17</td>
+</tr>
+<tr>
+<td>UC-TV-01</td>
+<td>Tải ảnh lên</td>
+<td>FR-TV-01–03, FR-TV-15</td>
+<td>S03, S04, S05, S33</td>
+</tr>
+<tr>
+<td>UC-TV-02</td>
+<td>Xem thư viện ảnh và thông tin ảnh</td>
+<td>FR-TV-04–05</td>
+<td>S03, S06, S07</td>
+</tr>
+<tr>
+<td>UC-TV-03</td>
+<td>Đổi tên ảnh</td>
+<td>FR-TV-06</td>
+<td>S08</td>
+</tr>
+<tr>
+<td>UC-TV-04</td>
+<td>Xóa ảnh</td>
+<td>FR-TV-07, FR-TV-15</td>
+<td>S09</td>
+</tr>
+<tr>
+<td>UC-TV-05</td>
+<td>Tạo album</td>
+<td>FR-TV-08</td>
+<td>S10, S12</td>
+</tr>
+<tr>
+<td>UC-TV-06</td>
+<td>Xem album</td>
+<td>FR-TV-09</td>
+<td>S10, S11</td>
+</tr>
+<tr>
+<td>UC-TV-07</td>
+<td>Đổi tên album</td>
+<td>FR-TV-10</td>
+<td>S10, S11, S13</td>
+</tr>
+<tr>
+<td>UC-TV-08</td>
+<td>Xóa album</td>
+<td>FR-TV-11</td>
+<td>S10, S11, S16</td>
+</tr>
+<tr>
+<td>UC-TV-09</td>
+<td>Quản lý ảnh trong album</td>
+<td>FR-TV-12–13</td>
+<td>S10, S11, S14, S15</td>
+</tr>
+<tr>
+<td>UC-TV-10</td>
+<td>Xem dung lượng lưu trữ</td>
+<td>FR-TV-14</td>
+<td>S17, S33</td>
+</tr>
+<tr>
+<td>UC-TN-01</td>
+<td>Tìm kiếm ảnh</td>
+<td>FR-TN-01–07</td>
+<td>S18, S19, S20, S21, S22</td>
+</tr>
+<tr>
+<td>UC-AI-01</td>
+<td>Tìm kiếm ảnh qua hội thoại</td>
+<td>FR-AI-01–07</td>
+<td>S23, S25, S31, S32, S39</td>
+</tr>
+<tr>
+<td>UC-AI-02</td>
+<td>Quản lý ảnh, album qua hội thoại</td>
+<td>FR-AI-08–18</td>
+<td>S23, S26, S28, S29, S30, S31, S36, S40, S41</td>
+</tr>
+<tr>
+<td>UC-AI-03</td>
+<td>Làm rõ yêu cầu</td>
+<td>FR-AI-03–04, FR-AI-07, FR-AI-15</td>
+<td>S24, S35</td>
+</tr>
+<tr>
+<td>UC-AI-04</td>
+<td>Duyệt đề xuất</td>
+<td>FR-AI-08–11</td>
+<td>S26, S28, S36, S37, S40, S41</td>
+</tr>
+<tr>
+<td>UC-AI-05</td>
+<td>Điều chỉnh đề xuất</td>
+<td>FR-AI-09–10</td>
+<td>S27, S37, S38</td>
+</tr>
+</tbody>
+</table>
+<p>FR-TK-04–06 áp dụng xuyên suốt các ca sử dụng dữ liệu. FR-TV-02–03 và FR-TV-15 được bao phủ trong tải/xóa ảnh. FR-TV-12–13 đều thuộc UC-TV-09. FR-TN-01–07 thuộc UC-TN-01; FR-AI-01–18 được phân bổ vào các ca hội thoại và luồng phụ trong bảng. Các trạng thái lỗi, thử lại, xác nhận và kiểm soát quyền không nhất thiết mỗi trạng thái phải thành một hình bầu dục riêng.</p>
+<h2>3. Bản mẫu giao diện</h2>
+<h3>Cách xem</h3>
+<p>Mở <code>index.html</code> bằng trình duyệt. Tab Bấm thử cho phép nhập biểu mẫu và chuyển bước. Tab 45 màn hình &amp; trạng thái là danh mục, gồm cả các trạng thái thay thế. Tab Use Case &amp; luồng giữ các sơ đồ đã có. Có thể mở SVG để phóng to mà không vỡ chữ.</p>
+<p>Giao diện giữ nét phác thảo đen trắng ban đầu. Đã bỏ các lời gợi ý mô tả/yêu cầu và chú thích riêng tư lặp lại trong app. Ba mục mới S42–S44 là đề xuất giao diện của Huy, chưa gán mã FR/UC: Ảnh nổi bật, Kỷ niệm và Yêu thích. Có thể mở ảnh, đánh dấu/bỏ yêu thích, xem số ảnh và danh sách cập nhật trong phiên bấm thử. Mục Kỷ niệm lấy ngày chụp mẫu 05/11/2025, tách biệt với ngày tải lên 05/11/2026. Chưa chốt thuật toán chọn ảnh nổi bật hay tạo kỷ niệm.</p>
+<p>Bảng bên phải đã dùng mã UC-TK/UC-TV của Cương và mã đề xuất UC-TN/UC-AI. Các trường đăng ký, quy tắc tên trùng và hạn mức vẫn cần chốt. Số 2,2/5 GB chỉ là dữ liệu minh họa.</p>
+<p>S45 bổ sung lịch sử hội thoại: mở lại tin nhắn, xem ảnh trong kết quả cũ, tìm cuộc trò chuyện và tiếp tục nhắn với ngữ cảnh riêng. Tin nhắn lưu cục bộ trong trình duyệt để thử tải lại trang; không đồng bộ tài khoản/máy chủ. Hai hội thoại ban đầu là dữ liệu mẫu. Bấm Đặt lại bản mẫu sẽ khôi phục dữ liệu mẫu. Lịch sử chỉ hiển thị tác vụ cũ, không thực thi lại các thao tác đã xác nhận. Chính sách lưu/xóa lịch sử của sản phẩm thật chưa được nhóm đặc tả.</p>
+<p><img src="mockup-overview.png" alt="Bốn màn hình minh họa" /></p>
+<h3>Luồng cần trình bày với nhóm</h3>
+<table>
+<thead>
+<tr>
+<th>Luồng</th>
+<th>Màn hình</th>
+<th>Điểm cần thể hiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tài khoản</td>
+<td>S01/S02 → S03; S17 → S01</td>
+<td>Đăng ký, đăng nhập, đăng xuất; lỗi xác thực S34.</td>
+</tr>
+<tr>
+<td>Tải ảnh</td>
+<td>S03 → S04 → S05 → S06</td>
+<td>Kiểm tra dung lượng; phân biệt lưu thành công với xử lý tìm kiếm; lỗi từng ảnh.</td>
+</tr>
+<tr>
+<td>Quản lý ảnh</td>
+<td>S03 → S06 → S08/S09</td>
+<td>Chỉ đổi tên; xóa thư viện loại cả tham chiếu album. S07 thể hiện thiếu metadata.</td>
+</tr>
+<tr>
+<td>Tạo album trực tiếp</td>
+<td>S10 → S12 → S11</td>
+<td>Nhập tên, tạo album trống; có thể thêm ảnh sau qua S14, đúng UC-TV-05 của Cương.</td>
+</tr>
+<tr>
+<td>Quản lý album</td>
+<td>S11 → S13–S16</td>
+<td>Đổi tên, thêm/loại ảnh, xóa album; giữ ảnh gốc khi loại ảnh hoặc xóa album.</td>
+</tr>
+<tr>
+<td>Tìm trực tiếp</td>
+<td>S18 → S19 (tùy chọn) → S20</td>
+<td>Mô tả và/hoặc bộ lọc; hiện điều kiện; phân biệt kết quả rỗng S21 với lỗi S22.</td>
+</tr>
+<tr>
+<td>Tìm qua hội thoại</td>
+<td>S23 → S25</td>
+<td>Dùng ngữ cảnh liên quan, hiển thị điều kiện đã hiểu; kết quả chỉ đọc không cần duyệt.</td>
+</tr>
+<tr>
+<td>Tạo album qua hội thoại</td>
+<td>S23 → S26 → S28 → S11</td>
+<td>Duyệt tên và ảnh; có thể sửa S27/S38 hoặc hủy; xác nhận mới thực hiện.</td>
+</tr>
+<tr>
+<td>Làm rõ yêu cầu</td>
+<td>S23 → S24/S35</td>
+<td>Hỏi tên còn thiếu hoặc phân biệt loại khỏi album với xóa khỏi thư viện.</td>
+</tr>
+<tr>
+<td>Lỗi và trạng thái tác vụ</td>
+<td>S29/S30/S37</td>
+<td>Phần hoàn thành, trạng thái chưa biết, đề xuất cần duyệt lại; không thực hiện lặp.</td>
+</tr>
+<tr>
+<td>Địa điểm không có kết quả</td>
+<td>S32 → S39</td>
+<td>Chỉ tìm gần đúng khi người dùng chọn; kết quả ghi chưa xác minh địa điểm.</td>
+</tr>
+</tbody>
+</table>
+<p><img src="images/flow-search.png" alt="Luồng tìm trực tiếp" /></p>
+<p><img src="images/flow-agent.png" alt="Luồng tạo album qua hội thoại" /></p>
+<p><img src="images/flow-upload.png" alt="Luồng tải ảnh" /></p>
+<h3>Danh mục màn hình</h3>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Màn hình / trạng thái</th>
+<th>Use Case</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="images/S01.png">S01</a></td>
+<td>Chào bạn trở lại</td>
+<td>UC-TK-02</td>
+<td>Đăng nhập bằng tài khoản của người dùng.</td>
+</tr>
+<tr>
+<td><a href="images/S02.png">S02</a></td>
+<td>Tạo tài khoản</td>
+<td>UC-TK-01</td>
+<td>Các trường biểu mẫu là đề xuất giao diện, cần thống nhất với Cương.</td>
+</tr>
+<tr>
+<td><a href="images/S03.png">S03</a></td>
+<td>Thư viện</td>
+<td>UC-TV-01, UC-TV-02</td>
+<td>Điểm vào chính, tải lên thủ công; không biểu diễn đồng bộ tự động.</td>
+</tr>
+<tr>
+<td><a href="images/S04.png">S04</a></td>
+<td>Tải ảnh lên</td>
+<td>UC-TV-01</td>
+<td>Bộ chọn ảnh thiết bị minh họa; giới hạn loại ảnh chưa được nhóm chốt.</td>
+</tr>
+<tr>
+<td><a href="images/S05.png">S05</a></td>
+<td>Kết quả tải lên</td>
+<td>UC-TV-01</td>
+<td>Phân biệt lưu thành công, xử lý tìm kiếm và lỗi tải; chỉ thử lại ảnh lỗi.</td>
+</tr>
+<tr>
+<td><a href="images/S06.png">S06</a></td>
+<td>Thông tin ảnh</td>
+<td>UC-TV-02</td>
+<td>Ngày chụp không được thay bằng ngày tải lên. Dữ liệu không có hiển thị Chưa có.</td>
+</tr>
+<tr>
+<td><a href="images/S07.png">S07</a></td>
+<td>Thông tin ảnh</td>
+<td>UC-TV-02</td>
+<td>Ngày chụp không được thay bằng ngày tải lên. Dữ liệu không có hiển thị Chưa có.</td>
+</tr>
+<tr>
+<td><a href="images/S08.png">S08</a></td>
+<td>Đổi tên ảnh</td>
+<td>UC-TV-03</td>
+<td>Chỉ đổi tên, không chỉnh sửa nội dung ảnh.</td>
+</tr>
+<tr>
+<td><a href="images/S09.png">S09</a></td>
+<td>Xóa ảnh khỏi thư viện</td>
+<td>UC-TV-04</td>
+<td>Không có thùng rác là đề xuất PR #10; cần thống nhất với Cương.</td>
+</tr>
+<tr>
+<td><a href="images/S10.png">S10</a></td>
+<td>Album</td>
+<td>UC-TV-05, UC-TV-06, UC-TV-07, UC-TV-09, UC-TV-08</td>
+<td>Danh sách album; mỗi album là tập tham chiếu đến ảnh gốc.</td>
+</tr>
+<tr>
+<td><a href="images/S11.png">S11</a></td>
+<td>Đà Lạt 2026</td>
+<td>UC-TV-06, UC-TV-07, UC-TV-09, UC-TV-08</td>
+<td>Phân biệt loại ảnh khỏi album với xóa ảnh khỏi thư viện.</td>
+</tr>
+<tr>
+<td><a href="images/S12.png">S12</a></td>
+<td>Tạo album</td>
+<td>UC-TV-05</td>
+<td>Theo UC-TV-05 của Cương: nhập tên và tạo album. Có thể thêm ảnh sau qua UC-TV-09.</td>
+</tr>
+<tr>
+<td><a href="images/S13.png">S13</a></td>
+<td>Đổi tên album</td>
+<td>UC-TV-07</td>
+<td>Quy tắc tên trùng chưa chốt; bản mẫu không áp đặt quy tắc mới.</td>
+</tr>
+<tr>
+<td><a href="images/S14.png">S14</a></td>
+<td>Thêm ảnh vào album</td>
+<td>UC-TV-09</td>
+<td>Chọn ảnh trong thư viện hiện tại; không tải thêm bản sao lên đám mây.</td>
+</tr>
+<tr>
+<td><a href="images/S15.png">S15</a></td>
+<td>Loại ảnh khỏi album</td>
+<td>UC-TV-09</td>
+<td>Thao tác chỉ gỡ liên kết với album hiện tại, giữ nguyên ảnh gốc.</td>
+</tr>
+<tr>
+<td><a href="images/S16.png">S16</a></td>
+<td>Xóa album</td>
+<td>UC-TV-08</td>
+<td>Không xóa ảnh gốc; không làm giảm dung lượng ảnh.</td>
+</tr>
+<tr>
+<td><a href="images/S17.png">S17</a></td>
+<td>Tài khoản &amp; dung lượng</td>
+<td>UC-TK-03, UC-TV-10</td>
+<td>2,2/5 GB chỉ là dữ liệu minh họa, không chốt tên gói hay hạn mức.</td>
+</tr>
+<tr>
+<td><a href="images/S18.png">S18</a></td>
+<td>Tìm kiếm</td>
+<td>UC-TN-01</td>
+<td>Có thể tìm bằng mô tả, bộ lọc hoặc kết hợp; không bắt buộc đủ ba điều kiện.</td>
+</tr>
+<tr>
+<td><a href="images/S19.png">S19</a></td>
+<td>Bộ lọc tìm kiếm</td>
+<td>UC-TN-01</td>
+<td>Ngày tải lên là bổ sung PR #10, cần nhóm duyệt. Không tự thay ngày chụp.</td>
+</tr>
+<tr>
+<td><a href="images/S20.png">S20</a></td>
+<td>Kết quả tìm kiếm</td>
+<td>UC-TN-01</td>
+<td>Xếp theo độ phù hợp, không cam kết mọi kết quả đều khớp đầy đủ mô tả.</td>
+</tr>
+<tr>
+<td><a href="images/S21.png">S21</a></td>
+<td>Không tìm thấy ảnh</td>
+<td>UC-TN-01</td>
+<td>Giữ nguyên điều kiện đã chọn; người dùng chủ động thay đổi bộ lọc.</td>
+</tr>
+<tr>
+<td><a href="images/S22.png">S22</a></td>
+<td>Chưa tìm kiếm được</td>
+<td>UC-TN-01</td>
+<td>Lỗi kết nối khác với không có kết quả; thử lại giữ nguyên truy vấn.</td>
+</tr>
+<tr>
+<td><a href="images/S23.png">S23</a></td>
+<td>Trợ lý ảnh</td>
+<td>UC-AI-01, UC-AI-02</td>
+<td>Gửi yêu cầu, xem tin nhắn trong cuộc trò chuyện hiện tại và mở lịch sử. Lịch sử minh họa lưu trong trình duyệt này; không đồng bộ máy chủ.</td>
+</tr>
+<tr>
+<td><a href="images/S45.png">S45</a></td>
+<td>Lịch sử hội thoại</td>
+<td></td>
+<td>Mở lại hội thoại để xem và nhắn tiếp. Ngữ cảnh riêng từng cuộc; tin nhắn cũ không có nút thực thi lại tác vụ. Hai hội thoại ban đầu là dữ liệu mẫu.</td>
+</tr>
+<tr>
+<td><a href="images/S24.png">S24</a></td>
+<td>Làm rõ yêu cầu</td>
+<td>UC-AI-03</td>
+<td>Chỉ hỏi điều kiện cần thiết. Ví dụ này thiếu tên album mới.</td>
+</tr>
+<tr>
+<td><a href="images/S25.png">S25</a></td>
+<td>Tìm kiếm ảnh qua Trợ lý</td>
+<td>UC-AI-01</td>
+<td>Luồng S23 → nhập yêu cầu tìm ảnh → S25. Kết quả minh họa chỉ đọc, không cần duyệt; có thể nói tiếp hoặc tạo album.</td>
+</tr>
+<tr>
+<td><a href="images/S26.png">S26</a></td>
+<td>Đề xuất tạo album</td>
+<td>UC-AI-02, UC-AI-04</td>
+<td>Chỉ bấm xác nhận mới tạo album; hủy giữ nguyên dữ liệu.</td>
+</tr>
+<tr>
+<td><a href="images/S27.png">S27</a></td>
+<td>Điều chỉnh đề xuất</td>
+<td>UC-AI-05</td>
+<td>Sửa nội dung làm hết hiệu lực xác nhận cũ; cần duyệt lại đề xuất mới.</td>
+</tr>
+<tr>
+<td><a href="images/S28.png">S28</a></td>
+<td>Album đã được tạo</td>
+<td>UC-AI-02, UC-AI-04</td>
+<td>Chỉ thông báo thành công khi hệ thống xác nhận. Gửi xác nhận lặp không tạo bản sao.</td>
+</tr>
+<tr>
+<td><a href="images/S29.png">S29</a></td>
+<td>Tác vụ hoàn thành một phần</td>
+<td>UC-AI-02</td>
+<td>Giữ phần thành công là phương án PR #10; thử lại chỉ phần thiếu sau khi kiểm tra trạng thái.</td>
+</tr>
+<tr>
+<td><a href="images/S30.png">S30</a></td>
+<td>Đang kiểm tra kết quả</td>
+<td>UC-AI-02</td>
+<td>Không cho xác nhận lại khi chưa biết tác vụ trước đã hoàn tất chưa.</td>
+</tr>
+<tr>
+<td><a href="images/S31.png">S31</a></td>
+<td>Yêu cầu chưa được hỗ trợ</td>
+<td>UC-AI-01, UC-AI-02</td>
+<td>Không tự chuyển sang tác vụ khác hoặc báo thành công.</td>
+</tr>
+<tr>
+<td><a href="images/S32.png">S32</a></td>
+<td>Thử cách tìm khác</td>
+<td>UC-AI-01</td>
+<td>Chỉ áp dụng sau khi nhóm duyệt fallback địa điểm. Bỏ lọc địa điểm cần người dùng chọn tiếp tục.</td>
+</tr>
+<tr>
+<td><a href="images/S33.png">S33</a></td>
+<td>Không đủ dung lượng</td>
+<td>UC-TV-01, UC-TV-10</td>
+<td>Từ chối tải thêm khi vượt hạn mức, không tự mua hoặc nâng cấp gói.</td>
+</tr>
+<tr>
+<td><a href="images/S34.png">S34</a></td>
+<td>Chưa đăng nhập được</td>
+<td>UC-TK-02</td>
+<td>Nhánh lỗi xác thực, cho phép sửa và thử lại.</td>
+</tr>
+<tr>
+<td><a href="images/S35.png">S35</a></td>
+<td>Bạn muốn xóa theo cách nào?</td>
+<td>UC-AI-03</td>
+<td>Hỏi phân biệt loại khỏi album và xóa khỏi thư viện, rồi mới lập đề xuất.</td>
+</tr>
+<tr>
+<td><a href="images/S36.png">S36</a></td>
+<td>Đề xuất đổi tên album</td>
+<td>UC-AI-02, UC-AI-04</td>
+<td>Sau làm rõ tên mới, vẫn phải xác nhận trước khi đổi tên.</td>
+</tr>
+<tr>
+<td><a href="images/S37.png">S37</a></td>
+<td>Đề xuất cần được duyệt lại</td>
+<td>UC-AI-04, UC-AI-05</td>
+<td>Đối tượng thay đổi làm đề xuất cũ không còn hợp lệ; không dùng lại xác nhận cũ.</td>
+</tr>
+<tr>
+<td><a href="images/S38.png">S38</a></td>
+<td>Chọn thêm ảnh</td>
+<td>UC-AI-05</td>
+<td>Thêm ảnh vào đề xuất, chưa thay đổi album hoặc dữ liệu.</td>
+</tr>
+<tr>
+<td><a href="images/S39.png">S39</a></td>
+<td>Kết quả gần đúng</td>
+<td>UC-AI-01</td>
+<td>Kết quả phải ghi rõ chưa xác minh địa điểm, giữ điều kiện thời gian còn lại.</td>
+</tr>
+<tr>
+<td><a href="images/S40.png">S40</a></td>
+<td>Đề xuất loại ảnh khỏi album</td>
+<td>UC-AI-02, UC-AI-04</td>
+<td>Chỉ gỡ liên kết với album; ảnh gốc vẫn còn trong thư viện. Xác nhận mới thực hiện.</td>
+</tr>
+<tr>
+<td><a href="images/S41.png">S41</a></td>
+<td>Đề xuất xóa ảnh khỏi thư viện</td>
+<td>UC-AI-02, UC-AI-04</td>
+<td>Xóa ảnh gốc và loại ảnh khỏi mọi album chứa nó. Xác nhận mới thực hiện.</td>
+</tr>
+<tr>
+<td><a href="images/S42.png">S42</a></td>
+<td>Yêu thích</td>
+<td></td>
+<td>Đánh dấu/bỏ yêu thích từng ảnh và cập nhật danh sách trong bản mẫu. Không tạo bản sao ảnh.</td>
+</tr>
+<tr>
+<td><a href="images/S43.png">S43</a></td>
+<td>Ảnh nổi bật</td>
+<td></td>
+<td>Bộ ảnh minh họa được chọn sẵn để review bố cục; chưa chốt thuật toán chọn ảnh nổi bật.</td>
+</tr>
+<tr>
+<td><a href="images/S44.png">S44</a></td>
+<td>Kỷ niệm</td>
+<td></td>
+<td>Ngày này năm trước dựa trên ngày chụp mẫu 05/11/2025, không lấy ngày tải lên 05/11/2026 thay thế.</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Những điểm cần nhóm thống nhất</h2>
+<ol>
+<li>Mã TN/AI và mức chia các hành vi hỗ trợ. Mã TK/TV đã theo Cương.</li>
+<li>Trường đăng ký/đăng nhập, tên trùng, định dạng và kích thước ảnh, cách tính dung lượng, hạn mức gói.</li>
+<li>Múi giờ và khoảng ngày tương đối, địa danh được hỗ trợ và phương án tìm gần đúng khi không có metadata phù hợp.</li>
+<li>Không có thùng rác/khôi phục, giữ phần tác vụ đã thành công và thử lại phần thiếu là đề xuất ở PR #10, chưa coi là quyết định đã được duyệt.</li>
+<li>Luồng thử lại phần tác vụ của Phúc cần được thống nhất với yêu cầu giữ trạng thái nhất quán của Cương; sơ đồ không tự quyết định cơ chế giao dịch.</li>
+</ol>
+<h2>5. Cách dựng và chỉnh sửa</h2>
+<p>Kết hợp <a href="https://github.com/coleam00/excalidraw-diagram-skill">Excalidraw Diagram Skill</a> cho bố cục, phân cấp chữ và kiểm tra bản xuất với <a href="https://github.com/muthuishere/hand-drawn-diagrams">Hand Drawn Diagrams</a> cho nét phác thảo, nguồn Excalidraw và kiểm tra cấu trúc. Các quy tắc hình học UML được ưu tiên khi khác gợi ý minh họa chung của skill: Use Case là hình bầu dục, tác nhân là hình người, quan hệ có ký hiệu chuẩn.</p>
+<p>Nguồn Excalidraw chỉnh sửa được, PNG để chèn báo cáo, SVG để phóng to. SVG/PNG nhúng Patrick Hand để hiển thị đủ dấu tiếng Việt; trình chỉnh sửa dùng font mặc định có thể hiển thị hơi khác. Giấy phép nằm trong <code>FONT-LICENSE.txt</code>.</p>
+<p><a href="editable-sources.zip">Tải bộ nguồn Excalidraw có thể chỉnh sửa</a>. <a href="edit-usecase-complete.html">Mở sơ đồ chung trong trình chỉnh sửa</a>.</p>
+</html>
