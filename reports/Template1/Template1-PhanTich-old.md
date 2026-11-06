@@ -76,12 +76,17 @@ Các quyết định cụ thể về ngôn ngữ lập trình, framework Android
 
 ### 3.1. Danh sách các stakeholder
 
-Liệt kê và giải thích vai trò của từng stakeholder của phần mềm. Theo biểu mẫu, nhóm có thể dùng Context Diagram để thể hiện các bên liên quan và quan hệ với hệ thống.
+Các bên liên quan của hệ thống bao gồm người sử dụng trực tiếp, nhóm phát triển và vận hành phần mềm, giảng viên đánh giá đồ án, cùng những nhà cung cấp dịch vụ kỹ thuật cần thiết. Mỗi bên có vai trò, nhu cầu và mức độ tương tác khác nhau đối với hệ thống.
 
 | STT | Stakeholder | Mô tả |
 |---|---|---|
-| 1 | [Điền bên liên quan] | [Điền vai trò, mối quan tâm và tương tác với hệ thống] |
-| 2 | [Điền bên liên quan] | [Điền vai trò, mối quan tâm và tương tác với hệ thống] |
+| 1 | Người dùng chưa có tài khoản | Là những cá nhân có nhu cầu sử dụng dịch vụ lưu trữ và quản lý hình ảnh nhưng chưa đăng ký tài khoản. Họ tương tác với các chức năng đăng ký và đăng nhập, quan tâm đến sự đơn giản của quy trình tạo tài khoản và tính bảo mật của thông tin cá nhân. |
+| 2 | Người dùng đã đăng nhập | Là đối tượng sử dụng chính của hệ thống. Họ sử dụng ứng dụng Android để tải lên, xem, tìm kiếm và quản lý hình ảnh, tổ chức album, theo dõi dung lượng lưu trữ và tương tác với tác nhân thông minh. Nhóm này quan tâm đến khả năng tìm kiếm chính xác, thao tác thuận tiện, tốc độ phản hồi, tính an toàn và sự riêng tư của dữ liệu. |
+| 3 | Nhóm phát triển phần mềm | Là nhóm sinh viên thực hiện đồ án, chịu trách nhiệm thu thập và phân tích yêu cầu, thiết kế kiến trúc, xây dựng ứng dụng Android, Backend, thành phần truy vấn và tác nhân thông minh. Nhóm cũng thực hiện kiểm thử, tích hợp và hoàn thiện sản phẩm. Các thành viên cần bảo đảm các chức năng hoạt động đúng yêu cầu, có khả năng tích hợp và phù hợp với nguồn lực dự án. |
+| 4 | Nhóm vận hành và bảo trì hệ thống | Chịu trách nhiệm triển khai, cấu hình, theo dõi tình trạng hoạt động, phát hiện và xử lý lỗi, sao lưu dữ liệu và cập nhật phần mềm. Trong phạm vi đồ án, vai trò này do nhóm phát triển đảm nhiệm. Mối quan tâm chính là tính ổn định, khả năng giám sát, bảo trì và khôi phục hệ thống khi có sự cố. |
+| 5 | Giảng viên hướng dẫn và đánh giá đồ án | Là bên liên quan đến việc xác định phạm vi, theo dõi tiến độ và đánh giá kết quả thực hiện theo yêu cầu học phần. Giảng viên quan tâm đến tính đầy đủ và nhất quán của tài liệu phân tích, thiết kế, kiểm thử; mức độ đáp ứng yêu cầu và khả năng vận hành, trình diễn của sản phẩm. |
+| 6 | Nhà cung cấp hạ tầng và dịch vụ lưu trữ đám mây | Cung cấp tài nguyên phục vụ triển khai Backend, lưu trữ hình ảnh, cơ sở dữ liệu và các dịch vụ liên quan tùy theo phương án triển khai. Đây là bên liên quan kỹ thuật gián tiếp, ảnh hưởng đến khả năng lưu trữ, độ sẵn sàng, an toàn dữ liệu, giới hạn tài nguyên và chi phí vận hành của hệ thống. |
+| 7 | Nhà cung cấp dịch vụ trí tuệ nhân tạo (nếu sử dụng) | Cung cấp API hoặc hạ tầng suy luận cho mô hình ngôn ngữ, mô hình xử lý hình ảnh hay các chức năng trí tuệ nhân tạo khác khi nhóm lựa chọn tích hợp dịch vụ bên ngoài. Bên này ảnh hưởng đến chất lượng xử lý yêu cầu, thời gian phản hồi, chi phí và chính sách bảo vệ dữ liệu được gửi đến dịch vụ. |
 
 **Context Diagram (nếu sử dụng):**
 

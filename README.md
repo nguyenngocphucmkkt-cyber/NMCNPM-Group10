@@ -29,8 +29,14 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 │   │   └── AI-Usage-T0x.md
 │   └── PROJECT_CONTEXT.md
 ├── reports/
-│   ├── Template0-ProjectProposal.md
-│   └── Template1-PhanTich.md
+│   ├── Template0/
+│   │   └── Template0-ProjectProposal.md
+│   └── Template1/
+│       ├── Template1-PhanTich.md
+│       ├── Template1-Example.md
+│       ├── Template1-PhanTich.pdf
+│       ├── Template1-PhanTich.html
+│       └── Template1-PhanTich-old.md
 ├── .gitignore
 ├── AGENTS.md
 ├── CONTRIBUTING.md
@@ -41,8 +47,8 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 - `docs/course-references/`: thư mục và 5 tài liệu giảng viên hiện chỉ có trên máy local, chưa được Git track và push lên GitHub. Các file này không có trong bản repository thành viên nhận được khi clone.
 - `docs/PROJECT_CONTEXT.md`: bối cảnh, ý tưởng đề xuất, yêu cầu môn học và các mốc đã ghi nhận.
 - `docs/DECISIONS.md`: thông tin đã xác nhận và những nội dung đang chờ nhóm thống nhất.
-- `reports/Template0-ProjectProposal.md`: bản Markdown nhóm đang dùng để soạn Project Proposal.
-- [reports/Template1-PhanTich.md](reports/Template1-PhanTich.md): mẫu Markdown để nhóm điền báo cáo phân tích yêu cầu, gồm stakeholder, yêu cầu chức năng/phi chức năng, Use Case và prototype.
+- `reports/Template0/Template0-ProjectProposal.md`: bản Markdown nhóm đang dùng để soạn Project Proposal.
+- [reports/Template1/Template1-PhanTich.md](reports/Template1/Template1-PhanTich.md): mẫu Markdown để nhóm điền báo cáo phân tích yêu cầu, gồm stakeholder, yêu cầu chức năng/phi chức năng, Use Case và prototype. Cùng thư mục có bản tham chiếu `Template1-Example.md` cần giữ nguyên, các bản PDF/HTML và bản cũ.
 - `AGENTS.md`: hướng dẫn AI Agent, bắt buộc ghi nhận mọi prompt; cho phép gộp các prompt liên tiếp cùng mục đích theo quy tắc truy vết.
 - `docs/ai-usage/`: nhật ký theo Template (`T00`, `T01`…), bên trong chia theo tuần; `AI-Usage-T0x.md` là file mẫu.
 - `CONTRIBUTING.md`: quy ước cộng tác trong repository. Đọc tài liệu này khi cần biết thêm chi tiết về commit và review.
@@ -51,7 +57,7 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 
 ## 3. Project Proposal
 
-**Hạn hoàn thành: 31/10/2026.** File làm việc chính là [`reports/Template0-ProjectProposal.md`](reports/Template0-ProjectProposal.md). Template hiện có các phần cần hoàn thiện:
+**Hạn hoàn thành: 31/10/2026.** File làm việc chính là [`reports/Template0/Template0-ProjectProposal.md`](reports/Template0/Template0-ProjectProposal.md). Template hiện có các phần cần hoàn thiện:
 
 1. **Bảng đánh giá thành viên**.
 2. **Phát biểu bài toán sơ lược**.
@@ -78,7 +84,7 @@ git switch -c docs/ten-thay-doi
 3. Xem lại nội dung và diff, sau đó commit với thông điệp ngắn, dễ hiểu.
 
 ```bash
-git add reports/Template0-ProjectProposal.md
+git add reports/Template0/Template0-ProjectProposal.md
 git commit -m "docs: update project proposal"
 git push -u origin docs/ten-thay-doi
 ```
