@@ -46,6 +46,7 @@ Tác nhân giúp người dùng tìm kiếm, xem thông tin và quản lý ảnh
 
 - Người dùng nhập yêu cầu bằng ngôn ngữ tự nhiên trên màn hình hội thoại. Ứng dụng chỉ cho gửi khi tin nhắn có nội dung ngoài khoảng trắng.
 - Khi gửi thành công, ứng dụng hiển thị tin nhắn và trạng thái đang xử lý. Tùy yêu cầu, người dùng có thể nhận được thông tin, danh sách ảnh, câu hỏi bổ sung hoặc đề xuất thao tác.
+- Nếu tin nhắn chưa gửi được, ứng dụng giữ lại nội dung và cho phép người dùng thử gửi lại khi có mạng. Nếu chưa rõ hệ thống đã nhận tin hay chưa, ứng dụng kiểm tra trạng thái của lần gửi trước để tránh gửi trùng.
 - Nếu yêu cầu nằm ngoài phạm vi hỗ trợ, tác nhân giải thích giới hạn. Ví dụ, với yêu cầu “xóa người đứng phía sau trong ảnh”, tác nhân báo rằng ứng dụng chưa hỗ trợ chỉnh sửa nội dung ảnh.
 
 **2. Tìm kiếm và điều chỉnh yêu cầu qua hội thoại**
@@ -105,6 +106,8 @@ Trong mỗi tài khoản, tên ảnh và tên album được kiểm tra trùng r
 
 ## Đặc tả Use Case
 
+Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc tại mục **Xem và xác nhận đề xuất** và **Thông báo kết quả và xử lý gián đoạn**. Nếu kiểm tra lại mà người dùng không còn quyền thực hiện, ứng dụng báo lý do và dừng thao tác. Nếu mất kết nối sau khi xác nhận, hệ thống kiểm tra kết quả trước khi cho thử lại. Khi tác vụ đã hoàn thành một phần, ứng dụng cho biết phần đã làm và chỉ tiếp tục phần còn thiếu. Nếu nội dung cần thực hiện khác với đề xuất đã duyệt, ứng dụng yêu cầu xác nhận lại.
+
 ### Tìm kiếm hình ảnh
 
 | Trường | Nội dung |
@@ -129,8 +132,8 @@ Trong mỗi tài khoản, tên ảnh và tên album được kiểm tra trùng r
 | Tác nhân | Người dùng |
 | Điều kiện tiên quyết | Người dùng đã đăng nhập. |
 | Kết quả | Ứng dụng hiển thị các điều kiện tác nhân đã hiểu và danh sách ảnh tìm được, hoặc thông báo không có ảnh phù hợp. |
-| Kịch bản chính | 1. Người dùng mở một cuộc trò chuyện và gửi yêu cầu “Tìm ảnh đi biển ở Đà Nẵng năm 2026”.<br>2. Tác nhân hiểu “đi biển” là mô tả nội dung ảnh, “Đà Nẵng” là địa điểm và “năm 2026” là năm tải lên vì người dùng chưa nêu loại thời gian.<br>3. Ứng dụng hiển thị các điều kiện đã hiểu. Hệ thống tìm ảnh trong thư viện của tài khoản hiện tại.<br>4. Tác nhân trả danh sách ảnh theo độ phù hợp. Người dùng có thể chạm vào ảnh để xem chi tiết.<br>5. Nếu người dùng nói tiếp “Đổi sang năm 2025”, tác nhân giữ mô tả và địa điểm, đổi năm tải lên rồi thực hiện lại từ bước 3. |
-| Kịch bản phụ | **2a. Yêu cầu chưa rõ.** Nếu chưa xác định được địa danh, khoảng ngày hoặc chưa rõ người dùng muốn tìm mới hay chỉnh lượt trước, tác nhân hỏi lại. Khi người dùng trả lời, tác nhân tiếp tục từ bước 2.<br>**2b. Địa danh chưa được hỗ trợ.** Tác nhân báo giới hạn để người dùng có thể đổi hoặc bỏ điều kiện địa điểm.<br>**3a. Mất kết nối hoặc lỗi xử lý.** Ứng dụng báo lần tìm kiếm chưa hoàn tất và cho phép thử lại với các điều kiện đã hiểu.<br>**4a. Không có ảnh phù hợp.** Tác nhân thông báo không tìm thấy ảnh theo các điều kiện hiện tại. Nếu truy vấn có bộ lọc địa điểm, tác nhân đưa ra lựa chọn **Tìm gần đúng** và hiển thị mô tả thay thế cùng các điều kiện sẽ giữ. Khi người dùng đồng ý, hệ thống bỏ bộ lọc địa điểm, tìm lại theo mô tả thay thế và ghi rõ địa điểm trong kết quả chưa được xác minh. |
+| Kịch bản chính | 1. Người dùng mở một cuộc trò chuyện và gửi yêu cầu “Tìm ảnh đi biển ở Đà Nẵng năm 2026”.<br>2. Tác nhân hiểu “đi biển” là mô tả nội dung ảnh, “Đà Nẵng” là địa điểm và “năm 2026” là năm tải lên vì người dùng chưa nêu loại thời gian.<br>3. Ứng dụng hiển thị các điều kiện đã hiểu. Hệ thống tìm ảnh trong thư viện của tài khoản hiện tại.<br>4. Ứng dụng hiển thị kết quả theo quy tắc của nhóm **Truy vấn hình ảnh**. Nếu có mô tả, ảnh phù hợp hơn được đưa lên trước. Nếu chỉ có bộ lọc, ảnh được xếp theo loại thời gian đã chọn, hoặc theo thời gian tải lên nếu chỉ lọc địa điểm. Người dùng có thể chạm vào ảnh để xem chi tiết.<br>5. Nếu người dùng nói tiếp “Đổi sang năm 2025”, tác nhân giữ mô tả và địa điểm, đổi năm tải lên rồi thực hiện lại từ bước 3. |
+| Kịch bản phụ | **2a. Yêu cầu chưa rõ.** Nếu chưa xác định được địa danh, khoảng ngày hoặc chưa rõ người dùng muốn tìm mới hay chỉnh lượt trước, tác nhân hỏi lại. Khi người dùng trả lời, tác nhân tiếp tục từ bước 2.<br>**2b. Địa danh chưa được hỗ trợ.** Tác nhân báo giới hạn để người dùng có thể đổi hoặc bỏ điều kiện địa điểm. Sau khi người dùng đổi hoặc bỏ điều kiện địa điểm, quay lại bước 2.<br>**3a. Mất kết nối hoặc lỗi xử lý.** Ứng dụng báo lần tìm kiếm chưa hoàn tất và cho phép thử lại với các điều kiện đã hiểu.<br>**4a. Không có ảnh phù hợp.** Tác nhân thông báo không tìm thấy ảnh theo các điều kiện hiện tại. Nếu truy vấn có bộ lọc địa điểm, tác nhân đưa ra lựa chọn **Tìm gần đúng** và hiển thị mô tả thay thế cùng các điều kiện sẽ giữ. Khi người dùng đồng ý, hệ thống bỏ bộ lọc địa điểm, tìm lại theo mô tả thay thế và ghi rõ địa điểm trong kết quả chưa được xác minh. |
 | Ràng buộc phi chức năng | Chờ đối chiếu với các yêu cầu liên quan ở mục 3.2.2. |
 
 ### Tạo album từ ảnh tìm được
@@ -158,7 +161,7 @@ Trong mỗi tài khoản, tên ảnh và tên album được kiểm tra trùng r
 | Điều kiện tiên quyết | Người dùng đã đăng nhập. |
 | Kết quả | Ứng dụng hiển thị tin nhắn của cuộc trò chuyện đã chọn. Nếu người dùng gửi tiếp, tin nhắn mới được ghi vào cuộc trò chuyện đó. |
 | Kịch bản chính | 1. Người dùng mở lịch sử hội thoại.<br>2. Ứng dụng hiển thị các cuộc trò chuyện của tài khoản hiện tại.<br>3. Người dùng chọn một cuộc trò chuyện.<br>4. Ứng dụng hiển thị tin nhắn đã gửi và phản hồi của tác nhân.<br>5. Nếu muốn tiếp tục, người dùng gửi tin nhắn mới. Ví dụ, sau khi mở lại cuộc trò chuyện có yêu cầu “Tìm ảnh đi biển tải lên năm 2026”, người dùng nói “Đổi sang năm 2025”. Tác nhân giữ mô tả “đi biển” và cập nhật năm tải lên. |
-| Kịch bản phụ | **2a. Chưa có cuộc trò chuyện.** Ứng dụng thông báo lịch sử đang trống và cho phép bắt đầu cuộc trò chuyện mới.<br>**3a. Người dùng chọn Cuộc trò chuyện mới.** Ứng dụng mở cuộc trò chuyện với ngữ cảnh riêng.<br>**5a. Chưa rõ người dùng muốn tiếp tục yêu cầu cũ hay bắt đầu yêu cầu mới.** Tác nhân hỏi lại để xác định các điều kiện cần giữ.<br>**5b. Người dùng muốn thực hiện lại một yêu cầu thay đổi dữ liệu.** Tác nhân kiểm tra dữ liệu hiện tại và đưa ra đề xuất để người dùng xác nhận. |
+| Kịch bản phụ | **2a. Chưa có cuộc trò chuyện.** Ứng dụng thông báo lịch sử đang trống và cho phép bắt đầu cuộc trò chuyện mới.<br>**2b. Không tải được lịch sử hoặc tin nhắn.** Ứng dụng báo chưa tải được và cho phép thử lại. Nếu lỗi xảy ra khi tải danh sách cuộc trò chuyện, quay lại bước 2. Nếu lỗi xảy ra khi mở một cuộc trò chuyện, quay lại bước 4.<br>**3a. Người dùng chọn Cuộc trò chuyện mới.** Ứng dụng mở cuộc trò chuyện với ngữ cảnh riêng.<br>**5a. Chưa rõ người dùng muốn tiếp tục yêu cầu cũ hay bắt đầu yêu cầu mới.** Tác nhân hỏi lại để xác định các điều kiện cần giữ.<br>**5b. Người dùng muốn thực hiện lại một yêu cầu thay đổi dữ liệu.** Tác nhân kiểm tra dữ liệu hiện tại và đưa ra đề xuất để người dùng xác nhận. |
 | Ràng buộc phi chức năng | Chờ đối chiếu với mục 3.2.2. |
 
 ### Xem thông tin ảnh hoặc album qua hội thoại
