@@ -22,11 +22,23 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 │   │   ├── Template2-ThietKe.docx
 │   │   └── Template3-KiemThu.docx
 │   ├── DECISIONS.md
+│   ├── ai-usage/
+│   │   ├── README.md
+│   │   ├── AI-Usage-T00.md
+│   │   ├── AI-Usage-T01.md
+│   │   └── AI-Usage-T0x.md
 │   └── PROJECT_CONTEXT.md
 ├── reports/
-│   ├── AI-Usage.md
-│   └── Template0-ProjectProposal.md
+│   ├── Template0/
+│   │   └── Template0-ProjectProposal.md
+│   └── Template1/
+│       ├── Template1-PhanTich.md
+│       ├── Template1-Example.md
+│       ├── Template1-PhanTich.pdf
+│       ├── Template1-PhanTich.html
+│       └── Template1-PhanTich-old.md
 ├── .gitignore
+├── AGENTS.md
 ├── CONTRIBUTING.md
 └── README.md
 ```
@@ -35,15 +47,17 @@ Nhóm đang ở giai đoạn lập kế hoạch và hoàn thiện Project Propos
 - `docs/course-references/`: thư mục và 5 tài liệu giảng viên hiện chỉ có trên máy local, chưa được Git track và push lên GitHub. Các file này không có trong bản repository thành viên nhận được khi clone.
 - `docs/PROJECT_CONTEXT.md`: bối cảnh, ý tưởng đề xuất, yêu cầu môn học và các mốc đã ghi nhận.
 - `docs/DECISIONS.md`: thông tin đã xác nhận và những nội dung đang chờ nhóm thống nhất.
-- `reports/Template0-ProjectProposal.md`: bản Markdown nhóm đang dùng để soạn Project Proposal.
-- `reports/AI-Usage.md`: khung ghi nhận việc sử dụng AI; cần đối chiếu hướng dẫn chính thức của môn học.
+- `reports/Template0/Template0-ProjectProposal.md`: bản Markdown nhóm đang dùng để soạn Project Proposal.
+- [reports/Template1/Template1-PhanTich.md](reports/Template1/Template1-PhanTich.md): mẫu Markdown để nhóm điền báo cáo phân tích yêu cầu, gồm stakeholder, yêu cầu chức năng/phi chức năng, Use Case và prototype. Cùng thư mục có bản tham chiếu `Template1-Example.md` cần giữ nguyên, các bản PDF/HTML và bản cũ.
+- `AGENTS.md`: hướng dẫn AI Agent, bắt buộc ghi nhận mọi prompt; cho phép gộp các prompt liên tiếp cùng mục đích theo quy tắc truy vết.
+- `docs/ai-usage/`: nhật ký theo Template (`T00`, `T01`…), bên trong chia theo tuần; `AI-Usage-T0x.md` là file mẫu.
 - `CONTRIBUTING.md`: quy ước cộng tác trong repository. Đọc tài liệu này khi cần biết thêm chi tiết về commit và review.
 - `.gitignore`: các loại file tạm, thông tin nhạy cảm và metadata không nên đưa vào Git.
 - `README.md`: hướng dẫn tổng quan và cách bắt đầu làm việc với repository.
 
 ## 3. Project Proposal
 
-**Hạn hoàn thành: 31/10/2026.** File làm việc chính là [`reports/Template0-ProjectProposal.md`](reports/Template0-ProjectProposal.md). Template hiện có các phần cần hoàn thiện:
+**Hạn hoàn thành: 31/10/2026.** File làm việc chính là [`reports/Template0/Template0-ProjectProposal.md`](reports/Template0/Template0-ProjectProposal.md). Template hiện có các phần cần hoàn thiện:
 
 1. **Bảng đánh giá thành viên**.
 2. **Phát biểu bài toán sơ lược**.
@@ -70,7 +84,7 @@ git switch -c docs/ten-thay-doi
 3. Xem lại nội dung và diff, sau đó commit với thông điệp ngắn, dễ hiểu.
 
 ```bash
-git add reports/Template0-ProjectProposal.md
+git add reports/Template0/Template0-ProjectProposal.md
 git commit -m "docs: update project proposal"
 git push -u origin docs/ten-thay-doi
 ```
@@ -91,6 +105,7 @@ git push -u origin docs/ten-thay-doi
 - [CONTRIBUTING.md](CONTRIBUTING.md): quy ước cộng tác chi tiết hơn.
 - [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): bối cảnh dự án và yêu cầu môn học.
 - [docs/DECISIONS.md](docs/DECISIONS.md): nội dung đã xác nhận và các quyết định còn mở.
-- [reports/AI-Usage.md](reports/AI-Usage.md): khung nhật ký sử dụng AI, cần đối chiếu hướng dẫn chính thức.
+- [AGENTS.md](AGENTS.md): quy ước làm việc và ghi nhận mọi prompt của AI Agent.
+- [docs/ai-usage/README.md](docs/ai-usage/README.md): chỉ mục nhật ký sử dụng AI theo Template.
 
 Soạn và lưu báo cáo gốc ở định dạng Markdown (`.md`) trong repository để Git ghi nhận lịch sử thay đổi và hỗ trợ review. Khi nộp, cần có file Markdown gốc (`.md`) và bản PDF (`.pdf`) hoặc HTML (`.html`), theo yêu cầu của giảng viên. Kiểm tra định dạng đầu ra trước khi nộp; không thay thế bản Markdown nguồn bằng bản PDF/HTML.

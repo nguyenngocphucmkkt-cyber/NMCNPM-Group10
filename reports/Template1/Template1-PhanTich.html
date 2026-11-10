@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi" xml:lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Template 1 - Phan tich yeu cau</title>
+  <style>
+
+html {
+color: #1a1a1a;
+color: light-dark(#1a1a1a, #fdfdfd);
+background-color: #fdfdfd;
+background-color: light-dark(#fdfdfd, #1a1a1a);
+color-scheme: light dark;
+}
+body {
+margin: 0 auto;
+max-width: 36em;
+padding-left: 50px;
+padding-right: 50px;
+padding-top: 50px;
+padding-bottom: 50px;
+hyphens: auto;
+overflow-wrap: break-word;
+text-rendering: optimizeLegibility;
+font-kerning: normal;
+}
+@media (max-width: 600px) {
+body {
+font-size: 0.9em;
+padding: 12px;
+}
+h1 {
+font-size: 1.8em;
+}
+}
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+}
+p {
+margin: 1em 0;
+}
+a, a:visited {
+color: inherit;
+}
+img {
+max-width: 100%;
+}
+svg {
+height: auto;
+max-width: 100%;
+}
+h1, h2, h3, h4, h5, h6 {
+margin-top: 1.4em;
+}
+h5, h6 {
+font-size: 1em;
+font-style: italic;
+}
+h6 {
+font-weight: normal;
+}
+ol, ul {
+padding-left: 1.7em;
+margin-top: 1em;
+}
+li > ol, li > ul {
+margin-top: 0;
+}
+blockquote {
+margin: 1em 0 1em 1.7em;
+padding-left: 1em;
+border-left: 2px solid;
+border-color: #e6e6e6;
+border-color: light-dark(#e6e6e6, #4c4c4c);
+color: #606060;
+color: light-dark(#606060, #b6b6b6);
+}
+code {
+white-space: pre-wrap;
+font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+font-size: 85%;
+margin: 0;
+hyphens: manual;
+}
+pre {
+margin: 1em 0;
+overflow: auto;
+}
+pre code {
+padding: 0;
+overflow: visible;
+overflow-wrap: normal;
+}
+.sourceCode {
+background-color: transparent;
+overflow: visible;
+}
+hr {
+border: none;
+border-top: 1px solid currentColor;
+height: 1px;
+margin: 1em 0;
+}
+table {
+margin: 1em 0;
+border-collapse: collapse;
+width: 100%;
+overflow-x: auto;
+display: block;
+font-variant-numeric: lining-nums tabular-nums;
+}
+table caption {
+margin-bottom: 0.75em;
+}
+tbody {
+margin-top: 0.5em;
+border-top: 1px solid currentColor;
+border-bottom: 1px solid currentColor;
+}
+th {
+border-top: 1px solid currentColor;
+padding: 0.25em 0.5em 0.25em 0.5em;
+}
+td {
+padding: 0.125em 0.5em 0.25em 0.5em;
+}
+header {
+margin-bottom: 4em;
+text-align: center;
+}
+#TOC li {
+list-style: none;
+}
+#TOC ul {
+padding-left: 1.3em;
+}
+#TOC > ul {
+padding-left: 0;
+}
+#TOC a:not(:hover) {
+text-decoration: none;
+}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+<style>
+@page { size: A4; margin: 19mm 18mm 20mm; }
+* { box-sizing: border-box; }
+html { background: #fff; color: #111; }
+body { margin: 0; padding: 0; max-width: none; font: 11pt/1.4 Arial, sans-serif; }
+h1, h2, h3, h4 { color: #111; line-height: 1.25; break-after: avoid; }
+h1 { font-size: 20pt; text-align: center; margin: 15pt 0 18pt; }
+h2 { font-size: 16pt; margin: 18pt 0 10pt; }
+h3 { font-size: 12pt; margin: 17pt 0 7pt; }
+h4 { font-size: 11pt; margin: 13pt 0 7pt; }
+p { margin: 0 0 9pt; }
+table { display: table; width: 100% !important; border-collapse: collapse; margin: 9pt 0 12pt; table-layout: fixed; font-size: 10pt; line-height: 1.35; }
+th, td { border: 0.7pt solid #151515; padding: 5pt 6pt; vertical-align: middle; overflow-wrap: break-word; }
+th { background: #548dd0; color: #fff; font-weight: bold; text-align: center; }
+td p { margin: 0; }
+td p + p { margin-top: 5pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+.stakeholders { break-inside: avoid; }
+.stakeholders col:nth-child(1) { width: 8.4% !important; }
+.stakeholders col:nth-child(2) { width: 13.8% !important; }
+.stakeholders col:nth-child(3) { width: 14.6% !important; }
+.stakeholders col:nth-child(4) { width: 63.2% !important; }
+.stakeholders td:first-child:not([rowspan]) { text-align: center; }
+.stakeholders td[rowspan] { text-align: left; }
+code { font-size: 9pt; }
+ol, ul { padding-left: 1.6em; }
+li { margin-bottom: 4pt; }
+img { max-width: 100%; }
+@media screen { body { max-width: 174mm; margin: 30px auto; } }
+@media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+.functional col:nth-child(1) { width: 21% !important; }
+.functional col:nth-child(2) { width: 25% !important; }
+.functional col:nth-child(3) { width: 54% !important; }
+.usecase col:nth-child(1) { width: 28% !important; }
+.usecase col:nth-child(2) { width: 72% !important; }
+.usecase td:first-child { font-weight: bold; }
+.usecase td { vertical-align: top; }
+.usecase td ol { margin: 0; }
+
+</style>
+</head>
+<body>
+<p><em>KHÔNG SỬA TRỰC TIẾP FILE NÀY, VUI LÒNG ĐỌC &amp; SO SÁNH TEMPLATE BẢN PDF VỚI NHIỆM VỤ BẢN THÂN TRƯỚC ĐỂ XÁC ĐỊNH CÁCH TRÌNH BÀY PHÙ HỢP CHỨ ĐỪNG PROMPT AI THẲNG VỚI TEMPLATE NÀY. NẾU CÓ CONFLICT/MODIFY –&gt; BÁO LÊN NHÓM ĐỂ SỬA</em></p>
+<h1 id="phân-tích-yêu-cầu">PHÂN TÍCH YÊU CẦU</h1>
+<p><strong>Tên đề tài:</strong> HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</p>
+<p><strong>Môn học:</strong> Nhập môn Công nghệ phần mềm</p>
+<p><strong>Nhóm:</strong> 10</p>
+<h2 id="hướng-dẫn-điền">Hướng dẫn điền</h2>
+<p>Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, miễn là phù hợp.</p>
+<h2 id="bảng-đánh-giá-thành-viên">1. Bảng đánh giá thành viên</h2>
+<table>
+<thead>
+<tr>
+<th>MSSV</th>
+<th>Họ tên</th>
+<th style="text-align: center;">% đóng góp (tối đa 100%)</th>
+<th>Chữ ký</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24120505</td>
+<td>Ngô Nguyễn Đông Quân</td>
+<td style="text-align: center;">[Điền tỷ lệ]</td>
+<td>[Điền chữ ký]</td>
+</tr>
+<tr>
+<td>24120499</td>
+<td>Nguyễn Phạm Xuân Cương</td>
+<td style="text-align: center;">[Điền tỷ lệ]</td>
+<td>[Điền chữ ký]</td>
+</tr>
+<tr>
+<td>24120501</td>
+<td>Nguyễn Lê Thanh Huy</td>
+<td style="text-align: center;">[Điền tỷ lệ]</td>
+<td>[Điền chữ ký]</td>
+</tr>
+<tr>
+<td>24120214</td>
+<td>Nguyễn Ngọc Phúc</td>
+<td style="text-align: center;">[Điền tỷ lệ]</td>
+<td>[Điền chữ ký]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mô-tả-bài-toán">2. Mô tả bài toán</h2>
+<p><em>Nhóm sinh viên phát biểu bài toán tại đây, mô tả khoảng 1 - 2 trang nghiệp vụ bài toán của phần mềm, bao gồm cả môi trường hoạt động (Ví dụ: Web browser hỗ trợ HTML5, server: Apache…) và các ràng buộc về thiết kế &amp; triển khai (Ví dụ: ngôn ngữ lập trình Java, cơ sở dữ liệu Oracle, chuẩn tài liệu…).</em></p>
+<p>[Nội dung mô tả bài toán]</p>
+<h2 id="tổng-quan-yêu-cầu">3. Tổng quan yêu cầu</h2>
+<section id="stakeholder-table" class="stakeholders">
+<h3 id="danh-sách-các-stakeholder">3.1. Danh sách các stakeholder</h3>
+<p><em>Nhóm sinh viên liệt kê (hoặc vẽ Context Diagram) và giải thích vai trò của từng Stakeholder của phần mềm.</em></p>
+<!-- Grid Table: ô Stakeholder ở tiêu đề và ô của hai hàng đầu gộp 2 cột;
+     ô Nhóm phát triển phần mềm gộp 5 hàng. Giữ các đường biên thẳng cột. -->
+<table style="width:97%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 13%" />
+<col style="width: 15%" />
+<col style="width: 62%" />
+</colgroup>
+<thead>
+<tr>
+<th>STT</th>
+<th colspan="2">Stakeholder</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td colspan="2">[Chủ dự án]</td>
+<td>[Mô tả vai trò của stakeholder]</td>
+</tr>
+<tr>
+<td>2</td>
+<td colspan="2">[Supervisor]</td>
+<td>[Mô tả vai trò của stakeholder]</td>
+</tr>
+<tr>
+<td>3</td>
+<td rowspan="5">[Nhóm phát triển phần mềm]</td>
+<td>[Project manager]</td>
+<td>[Mô tả vai trò]</td>
+</tr>
+<tr>
+<td>4</td>
+<td>[Business analyst]</td>
+<td>[Mô tả vai trò]</td>
+</tr>
+<tr>
+<td>5</td>
+<td>[Designer]</td>
+<td>[Mô tả vai trò]</td>
+</tr>
+<tr>
+<td>6</td>
+<td>[Developer]</td>
+<td>[Mô tả vai trò]</td>
+</tr>
+<tr>
+<td>7</td>
+<td>[Tester]</td>
+<td>[Mô tả vai trò]</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="danh-sách-yêu-cầu">3.2. Danh sách yêu cầu</h3>
+<h4 id="đặc-tả-yêu-cầu-chức-năng">3.2.1. Đặc tả yêu cầu chức năng</h4>
+<p>[Mô tả các yêu cầu chức năng của hệ thống bằng ngôn ngữ tự nhiên. Có thể sử dụng kết hợp các biểu mẫu, quy định. <strong>Đánh số và phân nhóm các yêu cầu.</strong>]</p>
+<!-- Nhóm các chức năng liên quan trong cùng ô gộp; số 1, 2, 3 là thứ tự trình bày.
+     Chỉ thêm mã yêu cầu riêng khi cần tham chiếu đến từng yêu cầu từ đặc tả/kiểm thử. -->
+<div id="functional-table" class="functional">
+<table style="width:99%;">
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 24%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th><p>Nhóm</p></th>
+<th><p>Chức năng</p></th>
+<th><p>Chi tiết</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2"><p>[Tên nhóm chức năng]</p></td>
+<td><p>1. [Tên chức năng]</p></td>
+<td><p>[Mô tả yêu cầu của chức năng]</p>
+<p>[Điều kiện, kết quả hoặc quy định liên quan]</p></td>
+</tr>
+<tr>
+<td><p>2. [Tên chức năng]</p></td>
+<td><p>[Mô tả yêu cầu tiếp theo trong cùng nhóm]</p></td>
+</tr>
+<tr>
+<td><p>[Tên nhóm tiếp theo]</p></td>
+<td><p>3. [Tên chức năng]</p></td>
+<td><p>[Mô tả yêu cầu của nhóm tiếp theo]</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 id="đặc-tả-yêu-cầu-phi-chức-năng">3.2.2. Đặc tả yêu cầu phi chức năng</h4>
+<p>[Mô tả các yêu cầu phi chức năng của hệ thống bằng ngôn ngữ tự nhiên.]</p>
+<p><strong>[Tên nhóm yêu cầu, ví dụ: hiệu năng hoặc bảo mật]</strong></p>
+<ul>
+<li>[Nội dung yêu cầu và điều kiện áp dụng]</li>
+<li>[Yêu cầu tiếp theo; nêu tiêu chí có thể kiểm tra khi phù hợp]</li>
+</ul>
+<!-- Lặp lại nhóm trên khi cần; chỉ điền ngưỡng hoặc giới hạn đã thống nhất.
+     Chưa cần mã riêng nếu vẫn có thể tham chiếu rõ bằng tên nhóm và nội dung. -->
+<h2 id="đặc-tả-yêu-cầu">4. Đặc tả yêu cầu</h2>
+<h3 id="sơ-đồ-use-case">4.1. Sơ đồ Use Case</h3>
+<p><em>Sơ đồ Use Case của hệ thống (sinh viên có thể vẽ bằng các phần mềm: StarUML, Visio, Rational Rose, …).</em></p>
+<p>[Hình sơ đồ Use Case]</p>
+<!-- Nếu sơ đồ lớn, chia theo nhóm chức năng ở mục 3.2.1; giữ thống nhất tên Use Case. -->
+<h3 id="đặc-tả-use-case">4.2. Đặc tả Use Case</h3>
+<h4 id="đặc-tả-use-case-1">4.2.1. Đặc tả Use Case 1</h4>
+<!-- Giữ U001 để tham chiếu từ sơ đồ, prototype và kiểm thử; các Use Case tiếp theo dùng U002, U003...
+     2a là nhánh tại bước 2, không phải mã yêu cầu mới. Chỉ giữ các bước/nhánh cần dùng. -->
+<div class="usecase">
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 71%" />
+</colgroup>
+<tbody>
+<tr>
+<td><p>Use case ID</p></td>
+<td><p>U001</p></td>
+</tr>
+<tr>
+<td><p>Tên Use Case</p></td>
+<td><p>[Tên Use Case]</p></td>
+</tr>
+<tr>
+<td><p>Tóm tắt</p></td>
+<td><p>[Mục tiêu và mô tả ngắn gọn]</p></td>
+</tr>
+<tr>
+<td><p>Tác nhân</p></td>
+<td><p>[Tác nhân tham gia]</p></td>
+</tr>
+<tr>
+<td><p>Điều kiện tiên quyết</p></td>
+<td><p>[Điều kiện trước khi bắt đầu]</p></td>
+</tr>
+<tr>
+<td><p>Kết quả</p></td>
+<td><p>[Trạng thái sau khi thực hiện]</p></td>
+</tr>
+<tr>
+<td><p>Kịch bản chính</p></td>
+<td><ol type="1">
+<li><p>[Hành động của tác nhân]</p></li>
+<li><p>[Phản hồi của hệ thống]</p></li>
+<li><p>[Bước tiếp theo đến khi đạt mục tiêu]</p></li>
+</ol></td>
+</tr>
+<tr>
+<td><p>Kịch bản phụ</p></td>
+<td><p>2a. [Điều kiện phát sinh tại bước 2]</p>
+<p>[Phản hồi và bước quay lại hoặc trạng thái kết thúc]</p>
+<p>[Nếu không có, ghi Không áp dụng]</p></td>
+</tr>
+<tr>
+<td><p>Ràng buộc phi chức năng</p></td>
+<td><p>[Yêu cầu ở mục 3.2.2 áp dụng cho Use Case này; nếu không có, ghi Không áp dụng]</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="bản-mẫu-prototype">5. Bản mẫu (Prototype)</h2>
+<p><em>Nhóm sinh viên trình bày hình vẽ prototype, wireframe của phần mềm ở mục này, có thể sử dụng các công cụ Pencil, Axure RP, Balsamiq Mockups, … để thực hiện.</em></p>
+<p>[Hình prototype, wireframe]</p>
+<!-- Khi bổ sung nhiều hình, nhóm theo chức năng và ghi tên hoặc Use Case liên quan.
+     Chưa cần mã màn hình riêng. -->
+</body>
+</html>
