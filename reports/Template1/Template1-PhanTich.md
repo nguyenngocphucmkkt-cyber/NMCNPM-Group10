@@ -166,7 +166,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   trước còn đang xử lý, kết quả đến muộn của yêu cầu   |
 |                     |                         |   trước sẽ không ghi đè kết quả của yêu cầu mới.       |
 +---------------------+-------------------------+--------------------------------------------------------+
-| Tương tác với tác   | 6\. Gửi yêu cầu và nhận | Tác nhân giúp người dùng tìm kiếm, xem thông tin và    |
+| Tương tác với tác   | 1\. Gửi yêu cầu và nhận | Tác nhân giúp người dùng tìm kiếm, xem thông tin và    |
 | nhân thông minh     | phản hồi                | quản lý ảnh hoặc album qua hội thoại. Tác nhân chỉ sử  |
 |                     |                         | dụng các chức năng ứng dụng hỗ trợ và chỉ làm việc với |
 |                     |                         | dữ liệu của tài khoản đang đăng nhập.                  |
@@ -188,7 +188,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   phía sau trong ảnh”, tác nhân báo rằng ứng dụng chưa |
 |                     |                         |   hỗ trợ chỉnh sửa nội dung ảnh.                       |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 7\. Tìm kiếm và điều    | - Tác nhân xác định nội dung cần tìm và các bộ lọc từ  |
+|                     | 2\. Tìm kiếm và điều    | - Tác nhân xác định nội dung cần tìm và các bộ lọc từ  |
 |                     | chỉnh yêu cầu qua hội   |   câu chat, rồi dùng chức năng truy vấn hình ảnh. Ứng  |
 |                     | thoại                   |   dụng hiển thị các điều kiện mà tác nhân đã hiểu để   |
 |                     |                         |   người dùng kiểm tra.                                 |
@@ -230,7 +230,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   lại. Kết quả được ghi rõ là chưa xác minh địa điểm   |
 |                     |                         |   bằng thông tin vị trí của ảnh.                       |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 8\. Hỏi lại khi yêu cầu | - Tác nhân hỏi đúng thông tin còn thiếu. Ví dụ, với    |
+|                     | 3\. Hỏi lại khi yêu cầu | - Tác nhân hỏi đúng thông tin còn thiếu. Ví dụ, với    |
 |                     | chưa rõ                 |   câu “Đổi tên album Du lịch”, tác nhân hỏi người dùng |
 |                     |                         |   muốn đặt tên mới là gì.                              |
 |                     |                         | - Với thao tác cần xác định một ảnh hoặc album cụ thể, |
@@ -243,7 +243,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   cầu. Nếu đã tìm xong mà không có ảnh, tác nhân báo   |
 |                     |                         |   kết quả theo các điều kiện hiện tại.                 |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 9\. Xem và xác nhận đề  | - Với yêu cầu tìm ảnh hoặc xem thông tin, tác nhân trả |
+|                     | 4\. Xem và xác nhận đề  | - Với yêu cầu tìm ảnh hoặc xem thông tin, tác nhân trả |
 |                     | xuất                    |   kết quả sau khi đã hiểu yêu cầu và hệ thống đã kiểm  |
 |                     |                         |   tra quyền truy cập.                                  |
 |                     |                         | - Trước khi tạo, đổi tên, thêm, loại hoặc xóa dữ liệu, |
@@ -273,7 +273,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   cho phép thử lại sau khi xác định phần nào đã hoàn   |
 |                     |                         |   thành.                                               |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 10\. Tạo album từ kết   | - Với yêu cầu như “Tạo album ảnh đi biển năm 2026”,    |
+|                     | 5\. Tạo album từ kết   | - Với yêu cầu như “Tạo album ảnh đi biển năm 2026”,    |
 |                     | quả tìm kiếm            |   tác nhân tìm ảnh rồi đưa ra tên album dự kiến và     |
 |                     |                         |   danh sách ảnh đề xuất.                               |
 |                     |                         | - Trước khi xác nhận, người dùng có thể xem danh sách, |
@@ -289,7 +289,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   nhân báo kết quả và cho người dùng sửa điều kiện để  |
 |                     |                         |   tìm lại.                                             |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 11\. Xem thông tin và   | - **Tạo album rỗng.** Khi người dùng yêu cầu tạo album |
+|                     | 6\. Xem thông tin và   | - **Tạo album rỗng.** Khi người dùng yêu cầu tạo album |
 |                     | quản lý ảnh, album qua  |   chưa có ảnh, tác nhân hiển thị tên dự kiến và ghi rõ |
 |                     | hội thoại               |   album chưa chứa ảnh. Hệ thống tạo album sau khi      |
 |                     |                         |   người dùng xác nhận và tên album hợp lệ.             |
@@ -332,7 +332,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         | ảnh trùng tên, hệ thống thêm số vào tên ảnh mới, chẳng |
 |                     |                         | hạn `bien (1).jpg`, và giữ cả hai ảnh.                 |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 12\. Thông báo kết quả  | - Tác nhân thông báo kết quả dựa trên trạng thái hệ    |
+|                     | 7\. Thông báo kết quả  | - Tác nhân thông báo kết quả dựa trên trạng thái hệ    |
 |                     | và xử lý gián đoạn      |   thống ghi nhận. Nếu yêu cầu có nhiều bước và mới     |
 |                     |                         |   hoàn thành một phần, tác nhân cho biết phần đã làm   |
 |                     |                         |   và phần còn thiếu. Ví dụ, album đã được tạo nhưng    |
@@ -349,7 +349,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   lại. Việc gửi lại cùng một xác nhận không làm lặp    |
 |                     |                         |   thao tác đã thành công.                              |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 13\. Xem lại lịch sử    | - Ứng dụng lưu các cuộc trò chuyện theo tài khoản.     |
+|                     | 8\. Xem lại lịch sử    | - Ứng dụng lưu các cuộc trò chuyện theo tài khoản.     |
 |                     | hội thoại               |   Người dùng có thể mở danh sách cuộc trò chuyện trước |
 |                     |                         |   đó và chọn một cuộc để xem lại tin nhắn cùng phản    |
 |                     |                         |   hồi của tác nhân.                                    |
@@ -395,11 +395,11 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 
 Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc tại mục **Xem và xác nhận đề xuất** và **Thông báo kết quả và xử lý gián đoạn**. Nếu kiểm tra lại mà người dùng không còn quyền thực hiện, ứng dụng báo lý do và dừng thao tác. Nếu mất kết nối sau khi xác nhận, hệ thống kiểm tra kết quả trước khi cho thử lại. Khi tác vụ đã hoàn thành một phần, ứng dụng cho biết phần đã làm và chỉ tiếp tục phần còn thiếu. Nếu nội dung cần thực hiện khác với đề xuất đã duyệt, ứng dụng yêu cầu xác nhận lại.
 
-#### 4.2.1. Tìm kiếm hình ảnh
+#### 4.2.17. Tìm kiếm hình ảnh
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U001                                                                   |
+| Use case ID                | U017                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Tìm kiếm hình ảnh                                                      |
 +----------------------------+------------------------------------------------------------------------+
@@ -453,11 +453,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.2. Tìm kiếm ảnh qua hội thoại
+#### 4.2.18. Tìm kiếm ảnh qua hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U002                                                                   |
+| Use case ID                | U018                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Tìm kiếm ảnh qua hội thoại                                             |
 +----------------------------+------------------------------------------------------------------------+
@@ -512,11 +512,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.3. Tạo album từ ảnh tìm được
+#### 4.2.19. Tạo album từ ảnh tìm được
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U003                                                                   |
+| Use case ID                | U019                                                                  |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Tạo album từ ảnh tìm được                                              |
 +----------------------------+------------------------------------------------------------------------+
@@ -578,11 +578,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.4. Xem lại và tiếp tục hội thoại
+#### 4.2.20. Xem lại và tiếp tục hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U004                                                                   |
+| Use case ID                | U020                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Xem lại và tiếp tục hội thoại                                          |
 +----------------------------+------------------------------------------------------------------------+
@@ -631,11 +631,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.5. Xem thông tin ảnh hoặc album qua hội thoại
+#### 4.2.21. Xem thông tin ảnh hoặc album qua hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U005                                                                   |
+| Use case ID                | U021                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Xem thông tin ảnh hoặc album qua hội thoại                             |
 +----------------------------+------------------------------------------------------------------------+
@@ -669,11 +669,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.6. Tạo album rỗng qua hội thoại
+#### 4.2.22. Tạo album rỗng qua hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U006                                                                   |
+| Use case ID                | U022                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Tạo album rỗng qua hội thoại                                           |
 +----------------------------+------------------------------------------------------------------------+
@@ -707,11 +707,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.7. Đổi tên ảnh hoặc album qua hội thoại
+#### 4.2.23. Đổi tên ảnh hoặc album qua hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U007                                                                   |
+| Use case ID                | U023                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Đổi tên ảnh hoặc album qua hội thoại                                   |
 +----------------------------+------------------------------------------------------------------------+
@@ -753,11 +753,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.8. Thêm hoặc loại ảnh khỏi album qua hội thoại
+#### 4.2.24. Thêm hoặc loại ảnh khỏi album qua hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U008                                                                   |
+| Use case ID                | U024                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Thêm hoặc loại ảnh khỏi album qua hội thoại                            |
 +----------------------------+------------------------------------------------------------------------+
@@ -803,11 +803,11 @@ Các Use Case thay đổi dữ liệu qua hội thoại áp dụng quy tắc t�
 +----------------------------+------------------------------------------------------------------------+
 :::
 
-#### 4.2.9. Xóa ảnh hoặc album qua hội thoại
+#### 4.2.25. Xóa ảnh hoặc album qua hội thoại
 
 ::: {.usecase}
 +----------------------------+------------------------------------------------------------------------+
-| Use case ID                | U009                                                                   |
+| Use case ID                | U025                                                                   |
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Xóa ảnh hoặc album qua hội thoại                                       |
 +----------------------------+------------------------------------------------------------------------+
