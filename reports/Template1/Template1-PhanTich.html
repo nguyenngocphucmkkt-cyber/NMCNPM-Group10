@@ -219,9 +219,8 @@ img { max-width: 100%; }
 .usecase td ol { margin: 0; }
 
 </style>
-</head>
+<style>@media print { .stakeholders { break-inside: auto; } #stakeholder-table tbody, .usecase-section { break-inside: avoid; } #tổng-quan-yêu-cầu { break-before: page; } }</style></head>
 <body>
-<p><em>KHÔNG SỬA TRỰC TIẾP FILE NÀY, VUI LÒNG ĐỌC &amp; SO SÁNH TEMPLATE BẢN PDF VỚI NHIỆM VỤ BẢN THÂN TRƯỚC ĐỂ XÁC ĐỊNH CÁCH TRÌNH BÀY PHÙ HỢP CHỨ ĐỪNG PROMPT AI THẲNG VỚI TEMPLATE NÀY. NẾU CÓ CONFLICT/MODIFY –&gt; BÁO LÊN NHÓM ĐỂ SỬA</em></p>
 <h1 id="phân-tích-yêu-cầu">PHÂN TÍCH YÊU CẦU</h1>
 <p><strong>Tên đề tài:</strong> HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</p>
 <p><strong>Môn học:</strong> Nhập môn Công nghệ phần mềm</p>
@@ -266,68 +265,124 @@ img { max-width: 100%; }
 </tbody>
 </table>
 <h2 id="mô-tả-bài-toán">2. Mô tả bài toán</h2>
-<p><em>Nhóm sinh viên phát biểu bài toán tại đây, mô tả khoảng 1 - 2 trang nghiệp vụ bài toán của phần mềm, bao gồm cả môi trường hoạt động (Ví dụ: Web browser hỗ trợ HTML5, server: Apache…) và các ràng buộc về thiết kế &amp; triển khai (Ví dụ: ngôn ngữ lập trình Java, cơ sở dữ liệu Oracle, chuẩn tài liệu…).</em></p>
-<p>[Nội dung mô tả bài toán]</p>
+<h3 id="bối-cảnh-và-vấn-đề-cần-giải-quyết">2.1. Bối cảnh và vấn đề cần giải quyết</h3>
+<p>Điện thoại thông minh được sử dụng hằng ngày để chụp và lưu ảnh học tập, công việc, gia đình, du lịch. Theo thời gian, thư viện cá nhân có thể tích lũy hàng nghìn ảnh. Các ứng dụng như Google Photos hỗ trợ lưu trữ, đồng bộ và truy cập ảnh, nhưng việc tìm lại một ảnh cụ thể hoặc tổ chức ảnh theo nhu cầu vẫn có thể cần nhiều thao tác thủ công.</p>
+<p>Người dùng thường chỉ nhớ một vài chi tiết trong ảnh, thay vì tên tệp, ngày chụp hay album chứa ảnh. Chẳng hạn, họ muốn tìm lại ảnh chụp cùng một người bạn mặc áo len đỏ trong buổi nhận bằng khen, nhưng không nhớ thời điểm chụp. Việc duyệt theo thời gian hoặc dựa vào thông tin mô tả có sẵn khiến họ phải xem qua nhiều ảnh để tìm được ảnh mong muốn.</p>
+<p>Việc tổ chức ảnh cũng gặp khó khăn tương tự. Để tạo album cho một chuyến du lịch, người dùng phải tìm, chọn từng ảnh rồi thêm vào album; các thao tác này tiếp tục lặp lại khi cần bổ sung hoặc sắp xếp lại.</p>
+<p>Nhóm đề xuất xây dựng Hệ thống lưu trữ hình ảnh tích hợp tác nhân thông minh phục vụ truy vấn dữ liệu, cung cấp thư viện ảnh cá nhân trên đám mây qua ứng dụng Android. Người dùng có thể tìm ảnh bằng mô tả ngôn ngữ tự nhiên và giao yêu cầu quản lý ảnh qua hội thoại. Tác nhân sử dụng các chức năng tìm kiếm, quản lý dữ liệu của hệ thống để phối hợp xử lý yêu cầu nhiều bước, giúp giảm thao tác thủ công.</p>
+<h3 id="nghiệp-vụ-và-phạm-vi-hệ-thống">2.2. Nghiệp vụ và phạm vi hệ thống</h3>
+<p>Hệ thống hướng đến cá nhân sử dụng điện thoại thông minh hằng ngày để chụp, lưu giữ và xem lại ảnh. Người dùng đăng ký, đăng nhập để sử dụng thư viện riêng, gồm ảnh, album và thông tin dung lượng. Mỗi tài khoản chỉ được truy cập, tìm kiếm và thay đổi dữ liệu thuộc quyền sở hữu của mình.</p>
+<p>Dữ liệu quản lý gồm tài khoản, tệp ảnh, siêu dữ liệu ảnh, album, quan hệ ảnh–album, dung lượng và dữ liệu phục vụ tìm kiếm. Mỗi ảnh được ghi nhận tên, kích thước tệp, thời điểm tải lên, thời gian chụp và địa điểm nếu có. Thời gian chụp được phân biệt với thời điểm tải lên. Trạng thái xử lý cho biết ảnh đã được lưu trữ hay đã sẵn sàng cho tìm kiếm theo nội dung.</p>
+<p>Khi tải ảnh từ thiết bị Android, hệ thống kiểm tra tài khoản và dung lượng còn lại, lưu ảnh, ghi nhận thông tin rồi xử lý để phục vụ tìm kiếm. Người dùng có thể duyệt thư viện, xem chi tiết, đổi tên, xóa ảnh; tạo, đổi tên, xóa album và thêm hoặc loại ảnh khỏi album. Việc xóa album hoặc loại ảnh khỏi album chỉ thay đổi cách tổ chức thư viện, không xóa tệp ảnh gốc.</p>
+<p>Trong phạm vi môn học, nhóm giới hạn miền bài toán truy vấn ở hai nhu cầu chính, phù hợp với thời gian và nguồn lực thực hiện:</p>
+<ol type="1">
+<li><strong>Tìm lại ảnh đời thường dựa trên thông tin ngữ nghĩa của ảnh.</strong> Người dùng nhớ sự vật, hoạt động hoặc chi tiết trong ảnh nhưng không nhớ thời gian chụp hay vị trí lưu trữ. Ảnh sinh hoạt thường được chụp tại những không gian quen thuộc như nhà ở, lớp học, nơi làm việc, nên nhiều ảnh có bối cảnh tương tự nhau. Người dùng có thể mô tả “ảnh bữa cơm gia đình có bánh sinh nhật” hoặc “ảnh bàn học có chiếc cốc màu đỏ” để tìm ảnh, rồi bổ sung chi tiết nhằm thu hẹp kết quả khi cần.</li>
+<li><strong>Tìm lại ảnh về các chuyến du lịch, chủ yếu là ảnh cảnh vật.</strong> Người dùng tìm ảnh qua những đặc điểm còn nhớ như biển, núi, hồ nước, đường phố hoặc cảnh hoàng hôn. Ví dụ, họ muốn tìm ảnh bãi biển, ảnh phong cảnh đồi núi hoặc ảnh hoàng hôn trên biển trong chuyến đi Đà Nẵng. Mô tả có thể kết hợp với thời gian, địa điểm hoặc album của chuyến đi khi có thông tin tương ứng.</li>
+</ol>
+<p>Kết quả tìm kiếm được giới hạn trong thư viện của tài khoản hiện tại. Hệ thống tìm theo nội dung mô tả và trả về các ảnh phù hợp để người dùng xem xét. Điều kiện về thời gian chụp, địa điểm dựa trên siêu dữ liệu hoặc thông tin đã ghi nhận gắn với ảnh; hệ thống không mặc định suy ra chính xác nơi chụp chỉ từ cảnh vật. Ảnh thiếu thông tin sẽ bị loại khỏi kết quả khi áp dụng bộ lọc tương ứng. Hệ thống cần thông báo giới hạn này; người dùng vẫn có thể tìm theo nội dung khi bỏ bộ lọc đó.</p>
+<p>Bên cạnh tìm kiếm trực tiếp, người dùng có thể giao yêu cầu qua hội thoại. Tác nhân phân tích yêu cầu và phối hợp các chức năng mà hệ thống hỗ trợ; người dùng được bổ sung, điều chỉnh qua nhiều lượt. Khi yêu cầu còn mơ hồ hoặc thiếu thông tin, tác nhân phải hỏi lại trước khi tiếp tục.</p>
+<p>Ví dụ, với yêu cầu “Tạo album ảnh phong cảnh ở Đà Lạt trong tháng 3 năm 2026”, tác nhân tìm ảnh phù hợp, đề xuất danh sách ảnh và tên album. Người dùng xem xét, bổ sung hoặc loại ảnh rồi xác nhận trước khi hệ thống tạo album. Bước xác nhận áp dụng cho mọi thao tác thay đổi dữ liệu qua tác nhân; yêu cầu chỉ đọc hoặc tìm kiếm có thể trả kết quả trực tiếp. Các thao tác đều chịu kiểm tra quyền truy cập và hạn mức dung lượng như khi thực hiện trực tiếp trên giao diện.</p>
+<p>Đồ án tập trung vào bốn nhóm chức năng: tài khoản và quyền truy cập; lưu trữ và quản lý thư viện; truy vấn ảnh; tương tác với tác nhân thông minh. Thao tác chỉnh sửa chỉ gồm đổi tên ảnh, album; phần mềm không chỉnh sửa nội dung ảnh như cắt, ghép hay áp dụng bộ lọc hình ảnh. Các gói dung lượng phục vụ quản lý giới hạn lưu trữ, chưa triển khai thanh toán trực tuyến. Phiên bản này tập trung vào Android, chưa có ứng dụng riêng cho iOS hoặc nền tảng web.</p>
+<h3 id="môi-trường-hoạt-động">2.3. Môi trường hoạt động</h3>
+<p>Người dùng sử dụng điện thoại hoặc máy tính bảng Android, cấp quyền truy cập những ảnh cần tải lên và kết nối Internet để lưu trữ, tìm kiếm, quản lý ảnh, tương tác với tác nhân. Phiên bản Android tối thiểu và cấu hình thiết bị hỗ trợ sẽ được xác định khi lựa chọn công nghệ và kiểm thử.</p>
+<p>Hệ thống dự kiến hoạt động theo mô hình máy khách–máy chủ. Ứng dụng Android gửi yêu cầu đến máy chủ xử lý nghiệp vụ; tệp ảnh nằm trong kho lưu trữ đám mây, còn tài khoản, siêu dữ liệu và album được quản lý trong cơ sở dữ liệu. Thành phần tìm kiếm và tác nhân được tích hợp phía máy chủ, sử dụng mô hình triển khai riêng hoặc dịch vụ bên ngoài tùy phương án được chọn.</p>
+<p>Nhóm phát triển, kiểm thử trên máy tính cá nhân, thiết bị Android thực tế hoặc máy giả lập. Môi trường trình diễn phải kết nối được ứng dụng với máy chủ, kho ảnh, cơ sở dữ liệu và các thành phần xử lý để chạy trọn vẹn những luồng nghiệp vụ chính.</p>
+<h3 id="ràng-buộc-thiết-kế-và-triển-khai">2.4. Ràng buộc thiết kế và triển khai</h3>
+<p>Thiết kế cần tách trách nhiệm của ứng dụng Android, xử lý nghiệp vụ, tác nhân và lưu trữ dữ liệu. Máy chủ kiểm tra quyền truy cập và quy tắc nghiệp vụ. Tác nhân chỉ được gọi những chức năng được cấp phép trong phạm vi tài khoản hiện tại, tuân theo quy trình xác nhận tại mục 2.2.</p>
+<p>Dữ liệu truyền qua mạng phải được mã hóa; khóa bí mật của dịch vụ được giữ ở phía máy chủ, không nhúng vào ứng dụng hoặc đưa vào kho mã nguồn. Nếu dùng dịch vụ trí tuệ nhân tạo bên ngoài, nhóm cần xác định dữ liệu gửi đi và xem xét chính sách xử lý của nhà cung cấp. Yêu cầu chi tiết về bảo mật, quyền riêng tư và tính nhất quán dữ liệu được đặc tả ở các mục tương ứng.</p>
+<p>Việc chọn công nghệ Android, máy chủ, cơ sở dữ liệu, lưu trữ và mô hình trí tuệ nhân tạo phải xét đến khả năng tích hợp, thời gian, kinh phí và thiết bị của nhóm. Giới hạn dung lượng, kích thước ảnh, quy mô thử nghiệm và các ngưỡng hiệu năng sẽ được thống nhất trong quá trình thiết kế, kiểm thử.</p>
 <h2 id="tổng-quan-yêu-cầu">3. Tổng quan yêu cầu</h2>
-<section id="stakeholder-table" class="stakeholders">
-<h3 id="danh-sách-các-stakeholder">3.1. Danh sách các stakeholder</h3>
-<p><em>Nhóm sinh viên liệt kê (hoặc vẽ Context Diagram) và giải thích vai trò của từng Stakeholder của phần mềm.</em></p>
-<!-- Grid Table: ô Stakeholder ở tiêu đề và ô của hai hàng đầu gộp 2 cột;
-     ô Nhóm phát triển phần mềm gộp 5 hàng. Giữ các đường biên thẳng cột. -->
-<table style="width:97%;">
+<h3 id="danh-sách-các-bên-liên-quan">3.1. Danh sách các bên liên quan</h3>
+<p>Các bên dưới đây tham gia xác định yêu cầu, phát triển, sử dụng hoặc cung cấp điều kiện vận hành hệ thống. Trong phạm vi đồ án, bốn thành viên nhóm 10 đảm nhiệm cả vai trò đề xuất dự án, phát triển và vận hành; các vai trò quản lý, phân tích, thiết kế, lập trình, kiểm thử được kiêm nhiệm theo phân công.</p>
+<div id="stakeholder-table" class="stakeholders">
+<table style="width:98%;">
 <colgroup>
-<col style="width: 7%" />
-<col style="width: 13%" />
+<col style="width: 4%" />
 <col style="width: 15%" />
-<col style="width: 62%" />
+<col style="width: 19%" />
+<col style="width: 59%" />
 </colgroup>
 <thead>
 <tr>
-<th>STT</th>
-<th colspan="2">Stakeholder</th>
-<th>Mô tả</th>
+<th><p>STT</p></th>
+<th colspan="2"><p>Các bên liên quan</p></th>
+<th><p>Mô tả</p></th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>1</td>
-<td colspan="2">[Chủ dự án]</td>
-<td>[Mô tả vai trò của stakeholder]</td>
+<tbody><tr>
+<td><p>1</p></td>
+<td colspan="2"><p>Chủ dự án</p></td>
+<td><p>Trong phạm vi đồ án, nhóm sinh viên đề xuất và tổ chức thực hiện đề tài. Vai trò này xác định mục tiêu của sản phẩm: giúp người dùng lưu giữ ảnh cá nhân, tìm ảnh đời thường và ảnh du lịch, đồng thời giảm thao tác quản lý qua tác nhân thông minh.</p>
+<p>Thống nhất phạm vi chức năng, mức sử dụng tài nguyên và chi phí dịch vụ; cân đối các yêu cầu với thời gian học phần. Xem xét kết quả tích hợp, dữ liệu trình diễn và tài liệu bàn giao để quyết định những nội dung cần hoàn thiện trước khi nộp.</p></td>
 </tr>
 <tr>
-<td>2</td>
-<td colspan="2">[Supervisor]</td>
-<td>[Mô tả vai trò của stakeholder]</td>
-</tr>
-<tr>
-<td>3</td>
-<td rowspan="5">[Nhóm phát triển phần mềm]</td>
-<td>[Project manager]</td>
-<td>[Mô tả vai trò]</td>
-</tr>
-<tr>
-<td>4</td>
-<td>[Business analyst]</td>
-<td>[Mô tả vai trò]</td>
-</tr>
-<tr>
-<td>5</td>
-<td>[Designer]</td>
-<td>[Mô tả vai trò]</td>
-</tr>
-<tr>
-<td>6</td>
-<td>[Developer]</td>
-<td>[Mô tả vai trò]</td>
-</tr>
-<tr>
-<td>7</td>
-<td>[Tester]</td>
-<td>[Mô tả vai trò]</td>
+<td><p>2</p></td>
+<td colspan="2"><p>Giảng viên hướng dẫn và đánh giá</p></td>
+<td><p>Góp ý cách phát biểu bài toán, giới hạn truy vấn và mức độ phù hợp của đề tài với học phần. Hướng dẫn phương pháp phân tích, thiết kế và kiểm thử; nhận xét tính nhất quán giữa tài liệu, yêu cầu đã xác định và sản phẩm.</p>
+<p>Đánh giá qua báo cáo, bằng chứng làm việc và trình diễn các luồng chính: tải ảnh, tìm bằng mô tả, yêu cầu tác nhân tổ chức ảnh và xác nhận thay đổi. Quan tâm đến cách nhóm giải thích giới hạn, kiểm chứng kết quả và thể hiện đóng góp thực tế của từng thành viên.</p></td>
 </tr>
 </tbody>
+<tbody>
+<tr>
+<td><p>3</p></td>
+<td rowspan="5"><p>Nhóm phát triển phần mềm</p></td>
+<td><p>Quản lý dự án</p></td>
+<td><p>Chia công việc và theo dõi tiến độ trên Jira, phối hợp cập nhật tài liệu và tích hợp qua Git. Sắp xếp các phần phụ thuộc nhau: lưu ảnh và ghi nhận thông tin trước, kết nối tìm kiếm và tác nhân sau.</p>
+<p>Theo dõi các điểm bàn giao giữa tài khoản, thư viện ảnh, tìm kiếm và tác nhân; tổ chức xử lý lỗi khi tích hợp, thay đổi phạm vi hoặc thiếu tài nguyên. Bảo đảm các thành viên có dữ liệu thử nghiệm, môi trường dùng chung và thời gian kiểm tra luồng hoàn chỉnh trước khi trình diễn.</p></td>
+</tr>
+<tr>
+<td><p>4</p></td>
+<td><p>Phân tích nghiệp vụ</p></td>
+<td><p>Làm rõ người dùng nhớ những chi tiết nào khi tìm ảnh đời thường, cách họ tìm cảnh vật trong chuyến đi và cách thu hẹp một tập kết quả có nhiều ảnh tương tự. Chuyển các nhu cầu đó thành yêu cầu chức năng, phi chức năng và đặc tả ca sử dụng có thể kiểm tra.</p>
+<p>Xác định các quy tắc dễ gây hiểu khác nhau: thời gian chụp và tải lên, ảnh đã lưu và ảnh sẵn sàng tìm kiếm, ảnh thiếu địa điểm, xóa album và xóa ảnh gốc. Làm rõ khi nào tác nhân phải hỏi lại, nội dung cần trình bày và phạm vi thao tác mà người dùng xác nhận.</p></td>
+</tr>
+<tr>
+<td><p>5</p></td>
+<td><p>Thiết kế</p></td>
+<td><p>Thiết kế luồng trên Android từ tải ảnh, duyệt thư viện đến nhập mô tả, xem kết quả và chuyển sang hội thoại. Làm rõ cách hiển thị ảnh đang xử lý, kết quả không phù hợp hoặc thiếu thông tin để lọc, giúp người dùng biết có thể điều chỉnh yêu cầu ra sao.</p>
+<p>Thiết kế bước xem trước ảnh và album dự kiến thay đổi để người dùng kiểm tra trước khi xác nhận. Phối hợp thiết kế các thành phần và dữ liệu trao đổi giữa ứng dụng, máy chủ, kho ảnh và tác nhân, bảo đảm luồng giao diện phù hợp với quy tắc nghiệp vụ.</p></td>
+</tr>
+<tr>
+<td><p>6</p></td>
+<td><p>Lập trình</p></td>
+<td><p>Xây dựng ứng dụng Android, chức năng máy chủ và tích hợp kho ảnh, cơ sở dữ liệu, xử lý ảnh phục vụ tìm kiếm, hội thoại với tác nhân. Thực hiện đầy đủ luồng lưu ảnh, cập nhật trạng thái, nhận truy vấn và trả kết quả trong thư viện của đúng tài khoản.</p>
+<p>Kiểm tra quyền và dung lượng tại máy chủ; thực thi thao tác do tác nhân đề xuất sau xác nhận hợp lệ. Xử lý lỗi tải ảnh, mất kết nối và lỗi dịch vụ; giữ nhất quán dữ liệu ảnh, album và dung lượng khi thêm, xóa hoặc gửi lại yêu cầu.</p></td>
+</tr>
+<tr>
+<td><p>7</p></td>
+<td><p>Kiểm thử</p></td>
+<td><p>Chuẩn bị bộ ảnh và câu truy vấn có kết quả tham chiếu cho cả ảnh sinh hoạt có bối cảnh lặp lại và ảnh cảnh vật du lịch. Kiểm tra khả năng tìm đúng nội dung, kết hợp bộ lọc và xử lý trường hợp thiếu siêu dữ liệu hoặc không có ảnh phù hợp.</p>
+<p>Kiểm tra tách biệt dữ liệu giữa các tài khoản, hạn mức lưu trữ, ảnh chưa xử lý xong và lỗi kết nối. Với tác nhân, kiểm tra hỏi lại, điều chỉnh đề xuất, xác nhận hoặc hủy thao tác và việc gửi lại yêu cầu. Ghi nhận sai lệch, kiểm tra lại sau sửa và cung cấp bằng chứng cho kết quả đánh giá.</p></td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<td><p>8</p></td>
+<td colspan="2"><p>Nhóm vận hành và bảo trì</p></td>
+<td><p>Do các thành viên trong nhóm đảm nhiệm, phụ trách cấu hình và duy trì máy chủ, cơ sở dữ liệu, kho ảnh, dịch vụ xử lý trên môi trường tích hợp và trình diễn. Quản lý khóa dịch vụ, theo dõi dung lượng, lỗi xử lý ảnh, lỗi truy vấn và tình trạng kết nối đến nhà cung cấp.</p>
+<p>Thực hiện sao lưu, khôi phục và cập nhật khi cần; kiểm tra sự tương ứng giữa tệp ảnh, thông tin trong cơ sở dữ liệu và dữ liệu phục vụ tìm kiếm sau thay đổi. Quan tâm đến khả năng tái lập môi trường, phát hiện sự cố và duy trì chi phí trong giới hạn của nhóm.</p></td>
+</tr>
+<tr>
+<td><p>9</p></td>
+<td colspan="2"><p>Người sử dụng</p></td>
+<td><p>Là cá nhân sử dụng điện thoại thông minh hằng ngày, sở hữu ảnh và cung cấp yêu cầu tìm kiếm. Cùng một người có thể tìm ảnh sinh hoạt qua chi tiết còn nhớ trong nhiều ảnh có bối cảnh giống nhau, hoặc tìm ảnh cảnh vật trong một chuyến du lịch và kết hợp thời gian, địa điểm, album khi có thông tin.</p>
+<p>Họ tải lên, xem, đổi tên, xóa ảnh và tổ chức album; có thể thao tác trực tiếp hoặc trao đổi với tác nhân. Khi kết quả chưa đúng, họ cần xem ảnh để đối chiếu và bổ sung mô tả. Với thao tác thay đổi dữ liệu qua tác nhân, họ kiểm tra danh sách ảnh, nội dung dự kiến thay đổi rồi xác nhận hoặc hủy.</p>
+<p>Mối quan tâm chính là tìm lại được ảnh mong muốn, hiểu trạng thái xử lý và giới hạn kết quả, thao tác thuận tiện trên điện thoại, quản lý được dung lượng và bảo vệ thư viện riêng. Phản hồi khi dùng thử giúp nhóm điều chỉnh cách diễn đạt yêu cầu, hiển thị kết quả và các bước hội thoại.</p></td>
+</tr>
+<tr>
+<td><p>10</p></td>
+<td colspan="2"><p>Nhà cung cấp hạ tầng và lưu trữ</p></td>
+<td><p>Cung cấp tài nguyên chạy máy chủ, lưu tệp ảnh và cơ sở dữ liệu theo phương án triển khai của nhóm. Hạn mức lưu trữ, băng thông, khả năng truy cập, sao lưu và chi phí của dịch vụ ảnh hưởng đến quy mô ảnh thử nghiệm, tốc độ tải ảnh và tính liên tục khi trình diễn.</p>
+<p>Điều kiện sử dụng và chính sách dữ liệu là căn cứ để nhóm lựa chọn, cấu hình dịch vụ và lập phương án khôi phục. Việc phân quyền theo tài khoản trong ứng dụng vẫn do nhóm thiết kế và kiểm tra tại máy chủ.</p></td>
+</tr>
+<tr>
+<td><p>11</p></td>
+<td colspan="2"><p>Nhà cung cấp dịch vụ trí tuệ nhân tạo (nếu sử dụng)</p></td>
+<td><p>Tham gia khi nhóm dùng dịch vụ bên ngoài để xử lý nội dung ảnh hoặc diễn giải yêu cầu hội thoại. Chất lượng xử lý, độ trễ, hạn mức yêu cầu và chi phí ảnh hưởng đến việc chuẩn bị dữ liệu tìm kiếm, kết quả truy vấn và phản hồi của tác nhân.</p>
+<p>Chính sách đối với ảnh, mô tả và nội dung hội thoại gửi đi ảnh hưởng đến lựa chọn tích hợp và bảo vệ dữ liệu cá nhân. Nhóm cần xác định dữ liệu thực sự cần cung cấp, kiểm soát đầu ra và xử lý khi dịch vụ lỗi; quyền tìm kiếm và thay đổi thư viện vẫn được kiểm tra bởi máy chủ của hệ thống.</p></td>
+</tr></tbody>
 </table>
-</section>
+</div>
 <h3 id="danh-sách-yêu-cầu">3.2. Danh sách yêu cầu</h3>
 <h4 id="đặc-tả-yêu-cầu-chức-năng">3.2.1. Đặc tả yêu cầu chức năng</h4>
 <p>[Mô tả các yêu cầu chức năng của hệ thống bằng ngôn ngữ tự nhiên. Có thể sử dụng kết hợp các biểu mẫu, quy định. <strong>Đánh số và phân nhóm các yêu cầu.</strong>]</p>
@@ -380,7 +435,7 @@ img { max-width: 100%; }
 <p><em>Sơ đồ Use Case của hệ thống (sinh viên có thể vẽ bằng các phần mềm: StarUML, Visio, Rational Rose, …).</em></p>
 <p>[Hình sơ đồ Use Case]</p>
 <!-- Nếu sơ đồ lớn, chia theo nhóm chức năng ở mục 3.2.1; giữ thống nhất tên Use Case. -->
-<h3 id="đặc-tả-use-case">4.2. Đặc tả Use Case</h3>
+<div class="usecase-section"><h3 id="đặc-tả-use-case">4.2. Đặc tả Use Case</h3>
 <h4 id="đặc-tả-use-case-1">4.2.1. Đặc tả Use Case 1</h4>
 <!-- Giữ U001 để tham chiếu từ sơ đồ, prototype và kiểm thử; các Use Case tiếp theo dùng U002, U003...
      2a là nhánh tại bước 2, không phải mã yêu cầu mới. Chỉ giữ các bước/nhánh cần dùng. -->
@@ -436,10 +491,12 @@ img { max-width: 100%; }
 </tbody>
 </table>
 </div>
+</div>
 <h2 id="bản-mẫu-prototype">5. Bản mẫu (Prototype)</h2>
 <p><em>Nhóm sinh viên trình bày hình vẽ prototype, wireframe của phần mềm ở mục này, có thể sử dụng các công cụ Pencil, Axure RP, Balsamiq Mockups, … để thực hiện.</em></p>
 <p>[Hình prototype, wireframe]</p>
 <!-- Khi bổ sung nhiều hình, nhóm theo chức năng và ghi tên hoặc Use Case liên quan.
      Chưa cần mã màn hình riêng. -->
+
 </body>
 </html>
