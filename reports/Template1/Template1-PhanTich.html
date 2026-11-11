@@ -219,7 +219,33 @@ img { max-width: 100%; }
 .usecase td ol { margin: 0; }
 
 </style>
-<style>@media print { .stakeholders { break-inside: auto; } #stakeholder-table tbody, .usecase-section { break-inside: avoid; } #tổng-quan-yêu-cầu { break-before: page; } }</style></head>
+<style>@media print { .stakeholders { break-inside: auto; } #stakeholder-table tbody, .usecase-section { break-inside: avoid; } #tổng-quan-yêu-cầu { break-before: page; } }</style><style id="approved-table-layout">
+html { color-scheme: light; background: #fff; }
+body { font-family: Arial, sans-serif; }
+.nfr-group { margin: 0 0 9pt; }
+.nfr-group > p:first-child { margin: 13pt 0 6pt; font-size: 11pt; }
+.nfr-group ul { margin: 0; padding-left: 1.55em; }
+.nfr-group li { margin: 0 0 5pt; }
+.nfr-group li p { margin: 0; }
+.nfr-group table th:first-child { width: 34%; }
+.nfr-group table col:first-child { width: 34% !important; }
+.nfr-group table col:last-child { width: 66% !important; }
+table td { padding: 0; }
+.table-cell-content { padding: 7pt 6pt; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.print-fragment-footer { display: none; }
+@media print {
+  #tổng-quan-yêu-cầu { break-before: auto; }
+  #stakeholder-table tbody, .usecase-section { break-inside: auto; }
+  #stakeholder-table tr { break-inside: auto; }
+  .nfr-group { break-inside: auto; }
+  .nfr-group > p:first-child { break-after: avoid; }
+  .nfr-group li { break-inside: avoid; }
+  .nfr-section { break-inside: auto; }
+  thead { display: table-header-group; }
+  .print-fragment-footer { display: table-footer-group; }
+  .print-fragment-footer td { height: 2pt; padding: 0; border: 0; border-top: 0.8pt solid #151515; background: #fff; font-size: 0; line-height: 0; }
+}
+</style></head>
 <body>
 <h1 id="phân-tích-yêu-cầu">PHÂN TÍCH YÊU CẦU</h1>
 <p><strong>Tên đề tài:</strong> HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</p>
@@ -239,31 +265,31 @@ img { max-width: 100%; }
 </thead>
 <tbody>
 <tr>
-<td>24120505</td>
-<td>Ngô Nguyễn Đông Quân</td>
-<td style="text-align: center;">[Điền tỷ lệ]</td>
-<td>[Điền chữ ký]</td>
+<td><div class="table-cell-content">24120505</div></td>
+<td><div class="table-cell-content">Ngô Nguyễn Đông Quân</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
 </tr>
 <tr>
-<td>24120499</td>
-<td>Nguyễn Phạm Xuân Cương</td>
-<td style="text-align: center;">[Điền tỷ lệ]</td>
-<td>[Điền chữ ký]</td>
+<td><div class="table-cell-content">24120499</div></td>
+<td><div class="table-cell-content">Nguyễn Phạm Xuân Cương</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
 </tr>
 <tr>
-<td>24120501</td>
-<td>Nguyễn Lê Thanh Huy</td>
-<td style="text-align: center;">[Điền tỷ lệ]</td>
-<td>[Điền chữ ký]</td>
+<td><div class="table-cell-content">24120501</div></td>
+<td><div class="table-cell-content">Nguyễn Lê Thanh Huy</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
 </tr>
 <tr>
-<td>24120214</td>
-<td>Nguyễn Ngọc Phúc</td>
-<td style="text-align: center;">[Điền tỷ lệ]</td>
-<td>[Điền chữ ký]</td>
+<td><div class="table-cell-content">24120214</div></td>
+<td><div class="table-cell-content">Nguyễn Ngọc Phúc</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
 </tr>
 </tbody>
-</table>
+<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="4"></td></tr></tfoot></table>
 <h2 id="mô-tả-bài-toán">2. Mô tả bài toán</h2>
 <h3 id="bối-cảnh-và-vấn-đề-cần-giải-quyết">2.1. Bối cảnh và vấn đề cần giải quyết</h3>
 <p>Điện thoại thông minh được sử dụng hằng ngày để chụp và lưu ảnh học tập, công việc, gia đình, du lịch. Theo thời gian, thư viện cá nhân có thể tích lũy hàng nghìn ảnh. Các ứng dụng như Google Photos hỗ trợ lưu trữ, đồng bộ và truy cập ảnh, nhưng việc tìm lại một ảnh cụ thể hoặc tổ chức ảnh theo nhu cầu vẫn có thể cần nhiều thao tác thủ công.</p>
@@ -310,78 +336,78 @@ img { max-width: 100%; }
 </tr>
 </thead>
 <tbody><tr>
-<td><p>1</p></td>
-<td colspan="2"><p>Chủ dự án</p></td>
-<td><p>Trong phạm vi đồ án, nhóm sinh viên đề xuất và tổ chức thực hiện đề tài. Vai trò này xác định mục tiêu của sản phẩm: giúp người dùng lưu giữ ảnh cá nhân, tìm ảnh đời thường và ảnh du lịch, đồng thời giảm thao tác quản lý qua tác nhân thông minh.</p>
-<p>Thống nhất phạm vi chức năng, mức sử dụng tài nguyên và chi phí dịch vụ; cân đối các yêu cầu với thời gian học phần. Xem xét kết quả tích hợp, dữ liệu trình diễn và tài liệu bàn giao để quyết định những nội dung cần hoàn thiện trước khi nộp.</p></td>
+<td><div class="table-cell-content"><p>1</p></div></td>
+<td colspan="2"><div class="table-cell-content"><p>Chủ dự án</p></div></td>
+<td><div class="table-cell-content"><p>Trong phạm vi đồ án, nhóm sinh viên đề xuất và tổ chức thực hiện đề tài. Vai trò này xác định mục tiêu của sản phẩm: giúp người dùng lưu giữ ảnh cá nhân, tìm ảnh đời thường và ảnh du lịch, đồng thời giảm thao tác quản lý qua tác nhân thông minh.</p>
+<p>Thống nhất phạm vi chức năng, mức sử dụng tài nguyên và chi phí dịch vụ; cân đối các yêu cầu với thời gian học phần. Xem xét kết quả tích hợp, dữ liệu trình diễn và tài liệu bàn giao để quyết định những nội dung cần hoàn thiện trước khi nộp.</p></div></td>
 </tr>
 <tr>
-<td><p>2</p></td>
-<td colspan="2"><p>Giảng viên hướng dẫn và đánh giá</p></td>
-<td><p>Góp ý cách phát biểu bài toán, giới hạn truy vấn và mức độ phù hợp của đề tài với học phần. Hướng dẫn phương pháp phân tích, thiết kế và kiểm thử; nhận xét tính nhất quán giữa tài liệu, yêu cầu đã xác định và sản phẩm.</p>
-<p>Đánh giá qua báo cáo, bằng chứng làm việc và trình diễn các luồng chính: tải ảnh, tìm bằng mô tả, yêu cầu tác nhân tổ chức ảnh và xác nhận thay đổi. Quan tâm đến cách nhóm giải thích giới hạn, kiểm chứng kết quả và thể hiện đóng góp thực tế của từng thành viên.</p></td>
-</tr>
-</tbody>
-<tbody>
-<tr>
-<td><p>3</p></td>
-<td rowspan="5"><p>Nhóm phát triển phần mềm</p></td>
-<td><p>Quản lý dự án</p></td>
-<td><p>Chia công việc và theo dõi tiến độ trên Jira, phối hợp cập nhật tài liệu và tích hợp qua Git. Sắp xếp các phần phụ thuộc nhau: lưu ảnh và ghi nhận thông tin trước, kết nối tìm kiếm và tác nhân sau.</p>
-<p>Theo dõi các điểm bàn giao giữa tài khoản, thư viện ảnh, tìm kiếm và tác nhân; tổ chức xử lý lỗi khi tích hợp, thay đổi phạm vi hoặc thiếu tài nguyên. Bảo đảm các thành viên có dữ liệu thử nghiệm, môi trường dùng chung và thời gian kiểm tra luồng hoàn chỉnh trước khi trình diễn.</p></td>
-</tr>
-<tr>
-<td><p>4</p></td>
-<td><p>Phân tích nghiệp vụ</p></td>
-<td><p>Làm rõ người dùng nhớ những chi tiết nào khi tìm ảnh đời thường, cách họ tìm cảnh vật trong chuyến đi và cách thu hẹp một tập kết quả có nhiều ảnh tương tự. Chuyển các nhu cầu đó thành yêu cầu chức năng, phi chức năng và đặc tả ca sử dụng có thể kiểm tra.</p>
-<p>Xác định các quy tắc dễ gây hiểu khác nhau: thời gian chụp và tải lên, ảnh đã lưu và ảnh sẵn sàng tìm kiếm, ảnh thiếu địa điểm, xóa album và xóa ảnh gốc. Làm rõ khi nào tác nhân phải hỏi lại, nội dung cần trình bày và phạm vi thao tác mà người dùng xác nhận.</p></td>
-</tr>
-<tr>
-<td><p>5</p></td>
-<td><p>Thiết kế</p></td>
-<td><p>Thiết kế luồng trên Android từ tải ảnh, duyệt thư viện đến nhập mô tả, xem kết quả và chuyển sang hội thoại. Làm rõ cách hiển thị ảnh đang xử lý, kết quả không phù hợp hoặc thiếu thông tin để lọc, giúp người dùng biết có thể điều chỉnh yêu cầu ra sao.</p>
-<p>Thiết kế bước xem trước ảnh và album dự kiến thay đổi để người dùng kiểm tra trước khi xác nhận. Phối hợp thiết kế các thành phần và dữ liệu trao đổi giữa ứng dụng, máy chủ, kho ảnh và tác nhân, bảo đảm luồng giao diện phù hợp với quy tắc nghiệp vụ.</p></td>
-</tr>
-<tr>
-<td><p>6</p></td>
-<td><p>Lập trình</p></td>
-<td><p>Xây dựng ứng dụng Android, chức năng máy chủ và tích hợp kho ảnh, cơ sở dữ liệu, xử lý ảnh phục vụ tìm kiếm, hội thoại với tác nhân. Thực hiện đầy đủ luồng lưu ảnh, cập nhật trạng thái, nhận truy vấn và trả kết quả trong thư viện của đúng tài khoản.</p>
-<p>Kiểm tra quyền và dung lượng tại máy chủ; thực thi thao tác do tác nhân đề xuất sau xác nhận hợp lệ. Xử lý lỗi tải ảnh, mất kết nối và lỗi dịch vụ; giữ nhất quán dữ liệu ảnh, album và dung lượng khi thêm, xóa hoặc gửi lại yêu cầu.</p></td>
-</tr>
-<tr>
-<td><p>7</p></td>
-<td><p>Kiểm thử</p></td>
-<td><p>Chuẩn bị bộ ảnh và câu truy vấn có kết quả tham chiếu cho cả ảnh sinh hoạt có bối cảnh lặp lại và ảnh cảnh vật du lịch. Kiểm tra khả năng tìm đúng nội dung, kết hợp bộ lọc và xử lý trường hợp thiếu siêu dữ liệu hoặc không có ảnh phù hợp.</p>
-<p>Kiểm tra tách biệt dữ liệu giữa các tài khoản, hạn mức lưu trữ, ảnh chưa xử lý xong và lỗi kết nối. Với tác nhân, kiểm tra hỏi lại, điều chỉnh đề xuất, xác nhận hoặc hủy thao tác và việc gửi lại yêu cầu. Ghi nhận sai lệch, kiểm tra lại sau sửa và cung cấp bằng chứng cho kết quả đánh giá.</p></td>
+<td><div class="table-cell-content"><p>2</p></div></td>
+<td colspan="2"><div class="table-cell-content"><p>Giảng viên hướng dẫn và đánh giá</p></div></td>
+<td><div class="table-cell-content"><p>Góp ý cách phát biểu bài toán, giới hạn truy vấn và mức độ phù hợp của đề tài với học phần. Hướng dẫn phương pháp phân tích, thiết kế và kiểm thử; nhận xét tính nhất quán giữa tài liệu, yêu cầu đã xác định và sản phẩm.</p>
+<p>Đánh giá qua báo cáo, bằng chứng làm việc và trình diễn các luồng chính: tải ảnh, tìm bằng mô tả, yêu cầu tác nhân tổ chức ảnh và xác nhận thay đổi. Quan tâm đến cách nhóm giải thích giới hạn, kiểm chứng kết quả và thể hiện đóng góp thực tế của từng thành viên.</p></div></td>
 </tr>
 </tbody>
 <tbody>
 <tr>
-<td><p>8</p></td>
-<td colspan="2"><p>Nhóm vận hành và bảo trì</p></td>
-<td><p>Do các thành viên trong nhóm đảm nhiệm, phụ trách cấu hình và duy trì máy chủ, cơ sở dữ liệu, kho ảnh, dịch vụ xử lý trên môi trường tích hợp và trình diễn. Quản lý khóa dịch vụ, theo dõi dung lượng, lỗi xử lý ảnh, lỗi truy vấn và tình trạng kết nối đến nhà cung cấp.</p>
-<p>Thực hiện sao lưu, khôi phục và cập nhật khi cần; kiểm tra sự tương ứng giữa tệp ảnh, thông tin trong cơ sở dữ liệu và dữ liệu phục vụ tìm kiếm sau thay đổi. Quan tâm đến khả năng tái lập môi trường, phát hiện sự cố và duy trì chi phí trong giới hạn của nhóm.</p></td>
+<td><div class="table-cell-content"><p>3</p></div></td>
+<td rowspan="5"><div class="table-cell-content"><p>Nhóm phát triển phần mềm</p></div></td>
+<td><div class="table-cell-content"><p>Quản lý dự án</p></div></td>
+<td><div class="table-cell-content"><p>Chia công việc và theo dõi tiến độ trên Jira, phối hợp cập nhật tài liệu và tích hợp qua Git. Sắp xếp các phần phụ thuộc nhau: lưu ảnh và ghi nhận thông tin trước, kết nối tìm kiếm và tác nhân sau.</p>
+<p>Theo dõi các điểm bàn giao giữa tài khoản, thư viện ảnh, tìm kiếm và tác nhân; tổ chức xử lý lỗi khi tích hợp, thay đổi phạm vi hoặc thiếu tài nguyên. Bảo đảm các thành viên có dữ liệu thử nghiệm, môi trường dùng chung và thời gian kiểm tra luồng hoàn chỉnh trước khi trình diễn.</p></div></td>
 </tr>
 <tr>
-<td><p>9</p></td>
-<td colspan="2"><p>Người sử dụng</p></td>
-<td><p>Là cá nhân sử dụng điện thoại thông minh hằng ngày, sở hữu ảnh và cung cấp yêu cầu tìm kiếm. Cùng một người có thể tìm ảnh sinh hoạt qua chi tiết còn nhớ trong nhiều ảnh có bối cảnh giống nhau, hoặc tìm ảnh cảnh vật trong một chuyến du lịch và kết hợp thời gian, địa điểm, album khi có thông tin.</p>
+<td><div class="table-cell-content"><p>4</p></div></td>
+<td><div class="table-cell-content"><p>Phân tích nghiệp vụ</p></div></td>
+<td><div class="table-cell-content"><p>Làm rõ người dùng nhớ những chi tiết nào khi tìm ảnh đời thường, cách họ tìm cảnh vật trong chuyến đi và cách thu hẹp một tập kết quả có nhiều ảnh tương tự. Chuyển các nhu cầu đó thành yêu cầu chức năng, phi chức năng và đặc tả ca sử dụng có thể kiểm tra.</p>
+<p>Xác định các quy tắc dễ gây hiểu khác nhau: thời gian chụp và tải lên, ảnh đã lưu và ảnh sẵn sàng tìm kiếm, ảnh thiếu địa điểm, xóa album và xóa ảnh gốc. Làm rõ khi nào tác nhân phải hỏi lại, nội dung cần trình bày và phạm vi thao tác mà người dùng xác nhận.</p></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><p>5</p></div></td>
+<td><div class="table-cell-content"><p>Thiết kế</p></div></td>
+<td><div class="table-cell-content"><p>Thiết kế luồng trên Android từ tải ảnh, duyệt thư viện đến nhập mô tả, xem kết quả và chuyển sang hội thoại. Làm rõ cách hiển thị ảnh đang xử lý, kết quả không phù hợp hoặc thiếu thông tin để lọc, giúp người dùng biết có thể điều chỉnh yêu cầu ra sao.</p>
+<p>Thiết kế bước xem trước ảnh và album dự kiến thay đổi để người dùng kiểm tra trước khi xác nhận. Phối hợp thiết kế các thành phần và dữ liệu trao đổi giữa ứng dụng, máy chủ, kho ảnh và tác nhân, bảo đảm luồng giao diện phù hợp với quy tắc nghiệp vụ.</p></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><p>6</p></div></td>
+<td><div class="table-cell-content"><p>Lập trình</p></div></td>
+<td><div class="table-cell-content"><p>Xây dựng ứng dụng Android, chức năng máy chủ và tích hợp kho ảnh, cơ sở dữ liệu, xử lý ảnh phục vụ tìm kiếm, hội thoại với tác nhân. Thực hiện đầy đủ luồng lưu ảnh, cập nhật trạng thái, nhận truy vấn và trả kết quả trong thư viện của đúng tài khoản.</p>
+<p>Kiểm tra quyền và dung lượng tại máy chủ; thực thi thao tác do tác nhân đề xuất sau xác nhận hợp lệ. Xử lý lỗi tải ảnh, mất kết nối và lỗi dịch vụ; giữ nhất quán dữ liệu ảnh, album và dung lượng khi thêm, xóa hoặc gửi lại yêu cầu.</p></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><p>7</p></div></td>
+<td><div class="table-cell-content"><p>Kiểm thử</p></div></td>
+<td><div class="table-cell-content"><p>Chuẩn bị bộ ảnh và câu truy vấn có kết quả tham chiếu cho cả ảnh sinh hoạt có bối cảnh lặp lại và ảnh cảnh vật du lịch. Kiểm tra khả năng tìm đúng nội dung, kết hợp bộ lọc và xử lý trường hợp thiếu siêu dữ liệu hoặc không có ảnh phù hợp.</p>
+<p>Kiểm tra tách biệt dữ liệu giữa các tài khoản, hạn mức lưu trữ, ảnh chưa xử lý xong và lỗi kết nối. Với tác nhân, kiểm tra hỏi lại, điều chỉnh đề xuất, xác nhận hoặc hủy thao tác và việc gửi lại yêu cầu. Ghi nhận sai lệch, kiểm tra lại sau sửa và cung cấp bằng chứng cho kết quả đánh giá.</p></div></td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<td><div class="table-cell-content"><p>8</p></div></td>
+<td colspan="2"><div class="table-cell-content"><p>Nhóm vận hành và bảo trì</p></div></td>
+<td><div class="table-cell-content"><p>Do các thành viên trong nhóm đảm nhiệm, phụ trách cấu hình và duy trì máy chủ, cơ sở dữ liệu, kho ảnh, dịch vụ xử lý trên môi trường tích hợp và trình diễn. Quản lý khóa dịch vụ, theo dõi dung lượng, lỗi xử lý ảnh, lỗi truy vấn và tình trạng kết nối đến nhà cung cấp.</p>
+<p>Thực hiện sao lưu, khôi phục và cập nhật khi cần; kiểm tra sự tương ứng giữa tệp ảnh, thông tin trong cơ sở dữ liệu và dữ liệu phục vụ tìm kiếm sau thay đổi. Quan tâm đến khả năng tái lập môi trường, phát hiện sự cố và duy trì chi phí trong giới hạn của nhóm.</p></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><p>9</p></div></td>
+<td colspan="2"><div class="table-cell-content"><p>Người sử dụng</p></div></td>
+<td><div class="table-cell-content"><p>Là cá nhân sử dụng điện thoại thông minh hằng ngày, sở hữu ảnh và cung cấp yêu cầu tìm kiếm. Cùng một người có thể tìm ảnh sinh hoạt qua chi tiết còn nhớ trong nhiều ảnh có bối cảnh giống nhau, hoặc tìm ảnh cảnh vật trong một chuyến du lịch và kết hợp thời gian, địa điểm, album khi có thông tin.</p>
 <p>Họ tải lên, xem, đổi tên, xóa ảnh và tổ chức album; có thể thao tác trực tiếp hoặc trao đổi với tác nhân. Khi kết quả chưa đúng, họ cần xem ảnh để đối chiếu và bổ sung mô tả. Với thao tác thay đổi dữ liệu qua tác nhân, họ kiểm tra danh sách ảnh, nội dung dự kiến thay đổi rồi xác nhận hoặc hủy.</p>
-<p>Mối quan tâm chính là tìm lại được ảnh mong muốn, hiểu trạng thái xử lý và giới hạn kết quả, thao tác thuận tiện trên điện thoại, quản lý được dung lượng và bảo vệ thư viện riêng. Phản hồi khi dùng thử giúp nhóm điều chỉnh cách diễn đạt yêu cầu, hiển thị kết quả và các bước hội thoại.</p></td>
+<p>Mối quan tâm chính là tìm lại được ảnh mong muốn, hiểu trạng thái xử lý và giới hạn kết quả, thao tác thuận tiện trên điện thoại, quản lý được dung lượng và bảo vệ thư viện riêng. Phản hồi khi dùng thử giúp nhóm điều chỉnh cách diễn đạt yêu cầu, hiển thị kết quả và các bước hội thoại.</p></div></td>
 </tr>
 <tr>
-<td><p>10</p></td>
-<td colspan="2"><p>Nhà cung cấp hạ tầng và lưu trữ</p></td>
-<td><p>Cung cấp tài nguyên chạy máy chủ, lưu tệp ảnh và cơ sở dữ liệu theo phương án triển khai của nhóm. Hạn mức lưu trữ, băng thông, khả năng truy cập, sao lưu và chi phí của dịch vụ ảnh hưởng đến quy mô ảnh thử nghiệm, tốc độ tải ảnh và tính liên tục khi trình diễn.</p>
-<p>Điều kiện sử dụng và chính sách dữ liệu là căn cứ để nhóm lựa chọn, cấu hình dịch vụ và lập phương án khôi phục. Việc phân quyền theo tài khoản trong ứng dụng vẫn do nhóm thiết kế và kiểm tra tại máy chủ.</p></td>
+<td><div class="table-cell-content"><p>10</p></div></td>
+<td colspan="2"><div class="table-cell-content"><p>Nhà cung cấp hạ tầng và lưu trữ</p></div></td>
+<td><div class="table-cell-content"><p>Cung cấp tài nguyên chạy máy chủ, lưu tệp ảnh và cơ sở dữ liệu theo phương án triển khai của nhóm. Hạn mức lưu trữ, băng thông, khả năng truy cập, sao lưu và chi phí của dịch vụ ảnh hưởng đến quy mô ảnh thử nghiệm, tốc độ tải ảnh và tính liên tục khi trình diễn.</p>
+<p>Điều kiện sử dụng và chính sách dữ liệu là căn cứ để nhóm lựa chọn, cấu hình dịch vụ và lập phương án khôi phục. Việc phân quyền theo tài khoản trong ứng dụng vẫn do nhóm thiết kế và kiểm tra tại máy chủ.</p></div></td>
 </tr>
 <tr>
-<td><p>11</p></td>
-<td colspan="2"><p>Nhà cung cấp dịch vụ trí tuệ nhân tạo (nếu sử dụng)</p></td>
-<td><p>Tham gia khi nhóm dùng dịch vụ bên ngoài để xử lý nội dung ảnh hoặc diễn giải yêu cầu hội thoại. Chất lượng xử lý, độ trễ, hạn mức yêu cầu và chi phí ảnh hưởng đến việc chuẩn bị dữ liệu tìm kiếm, kết quả truy vấn và phản hồi của tác nhân.</p>
-<p>Chính sách đối với ảnh, mô tả và nội dung hội thoại gửi đi ảnh hưởng đến lựa chọn tích hợp và bảo vệ dữ liệu cá nhân. Nhóm cần xác định dữ liệu thực sự cần cung cấp, kiểm soát đầu ra và xử lý khi dịch vụ lỗi; quyền tìm kiếm và thay đổi thư viện vẫn được kiểm tra bởi máy chủ của hệ thống.</p></td>
+<td><div class="table-cell-content"><p>11</p></div></td>
+<td colspan="2"><div class="table-cell-content"><p>Nhà cung cấp dịch vụ trí tuệ nhân tạo (nếu sử dụng)</p></div></td>
+<td><div class="table-cell-content"><p>Tham gia khi nhóm dùng dịch vụ bên ngoài để xử lý nội dung ảnh hoặc diễn giải yêu cầu hội thoại. Chất lượng xử lý, độ trễ, hạn mức yêu cầu và chi phí ảnh hưởng đến việc chuẩn bị dữ liệu tìm kiếm, kết quả truy vấn và phản hồi của tác nhân.</p>
+<p>Chính sách đối với ảnh, mô tả và nội dung hội thoại gửi đi ảnh hưởng đến lựa chọn tích hợp và bảo vệ dữ liệu cá nhân. Nhóm cần xác định dữ liệu thực sự cần cung cấp, kiểm soát đầu ra và xử lý khi dịch vụ lỗi; quyền tìm kiếm và thay đổi thư viện vẫn được kiểm tra bởi máy chủ của hệ thống.</p></div></td>
 </tr></tbody>
-</table>
+<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="4"></td></tr></tfoot></table>
 </div>
 <h3 id="danh-sách-yêu-cầu">3.2. Danh sách yêu cầu</h3>
 <h4 id="đặc-tả-yêu-cầu-chức-năng">3.2.1. Đặc tả yêu cầu chức năng</h4>
@@ -404,32 +430,101 @@ img { max-width: 100%; }
 </thead>
 <tbody>
 <tr>
-<td rowspan="2"><p>[Tên nhóm chức năng]</p></td>
-<td><p>1. [Tên chức năng]</p></td>
-<td><p>[Mô tả yêu cầu của chức năng]</p>
-<p>[Điều kiện, kết quả hoặc quy định liên quan]</p></td>
+<td rowspan="2"><div class="table-cell-content"><p>[Tên nhóm chức năng]</p></div></td>
+<td><div class="table-cell-content"><p>1. [Tên chức năng]</p></div></td>
+<td><div class="table-cell-content"><p>[Mô tả yêu cầu của chức năng]</p>
+<p>[Điều kiện, kết quả hoặc quy định liên quan]</p></div></td>
 </tr>
 <tr>
-<td><p>2. [Tên chức năng]</p></td>
-<td><p>[Mô tả yêu cầu tiếp theo trong cùng nhóm]</p></td>
+<td><div class="table-cell-content"><p>2. [Tên chức năng]</p></div></td>
+<td><div class="table-cell-content"><p>[Mô tả yêu cầu tiếp theo trong cùng nhóm]</p></div></td>
 </tr>
 <tr>
-<td><p>[Tên nhóm tiếp theo]</p></td>
-<td><p>3. [Tên chức năng]</p></td>
-<td><p>[Mô tả yêu cầu của nhóm tiếp theo]</p></td>
+<td><div class="table-cell-content"><p>[Tên nhóm tiếp theo]</p></div></td>
+<td><div class="table-cell-content"><p>3. [Tên chức năng]</p></div></td>
+<td><div class="table-cell-content"><p>[Mô tả yêu cầu của nhóm tiếp theo]</p></div></td>
 </tr>
 </tbody>
-</table>
+<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="3"></td></tr></tfoot></table>
 </div>
-<h4 id="đặc-tả-yêu-cầu-phi-chức-năng">3.2.2. Đặc tả yêu cầu phi chức năng</h4>
-<p>[Mô tả các yêu cầu phi chức năng của hệ thống bằng ngôn ngữ tự nhiên.]</p>
-<p><strong>[Tên nhóm yêu cầu, ví dụ: hiệu năng hoặc bảo mật]</strong></p>
+<section class="nfr-section"><h4 id="đặc-tả-yêu-cầu-phi-chức-năng">3.2.2. Đặc tả yêu cầu phi chức năng</h4>
+<p>Các yêu cầu áp dụng cho cả thao tác trực tiếp và thao tác qua tác nhân.</p>
+<div class="nfr-group">
+<p><strong>Bảo mật và quyền riêng tư</strong></p>
 <ul>
-<li>[Nội dung yêu cầu và điều kiện áp dụng]</li>
-<li>[Yêu cầu tiếp theo; nêu tiêu chí có thể kiểm tra khi phù hợp]</li>
+<li>Ứng dụng và máy chủ giao tiếp qua HTTPS. Kết nối tới kho ảnh và dịch vụ AI phải được mã hóa. Máy chủ kiểm tra phiên và quyền sở hữu trước khi trả về hoặc thay đổi ảnh, album, kết quả tìm kiếm và hội thoại. Không cho phép truy cập dữ liệu tài khoản khác bằng cách thay mã định danh hoặc dùng đường dẫn ảnh công khai.</li>
+<li>Mật khẩu được lưu bằng hàm băm dành cho mật khẩu. Phiên hết hạn hoặc bị vô hiệu hóa phải bị từ chối. Khi đổi tài khoản, ứng dụng phải xóa dữ liệu riêng của tài khoản trước khỏi phần hiển thị và bộ nhớ đệm có thể truy cập.</li>
+<li>Khóa dịch vụ chỉ được giữ ở máy chủ. Dữ liệu gửi cho AI phải giới hạn ở nội dung cần cho tác vụ. Không gửi mật khẩu, thông tin phiên hay khóa dịch vụ. Nhật ký kỹ thuật không lưu các thông tin xác thực này hoặc toàn bộ ảnh, hội thoại cá nhân.</li>
 </ul>
-<!-- Lặp lại nhóm trên khi cần; chỉ điền ngưỡng hoặc giới hạn đã thống nhất.
-     Chưa cần mã riêng nếu vẫn có thể tham chiếu rõ bằng tên nhóm và nội dung. -->
+</div>
+<div class="nfr-group">
+<p><strong>Toàn vẹn và nhất quán dữ liệu</strong></p>
+<ul>
+<li>Một ảnh chỉ được báo lưu thành công khi có tệp hoàn chỉnh và bản ghi truy xuất tương ứng. Lỗi giữa hai bước phải được ghi nhận để xử lý, không tạo ảnh hỏng trong thư viện. Dung lượng tính theo tệp đã lưu, không tính lặp khi ảnh thuộc nhiều album và không vượt hạn mức khi nhiều lượt tải chạy đồng thời.</li>
+<li>Sau khi báo xóa ảnh thành công, ảnh không còn được trả về trong thư viện, album hoặc tìm kiếm. Xóa album và gỡ ảnh khỏi album chỉ xóa quan hệ tổ chức, giữ tệp gốc và dung lượng của ảnh đó.</li>
+<li>Trạng thái lưu ảnh phải độc lập với trạng thái xử lý tìm kiếm. Lỗi xử lý nội dung không làm mất ảnh đã lưu và không ngăn xem, đổi tên hoặc xóa ảnh khi dịch vụ thư viện vẫn hoạt động.</li>
+</ul>
+</div>
+<div class="nfr-group">
+<p><strong>Chất lượng tìm kiếm</strong></p>
+<ul>
+<li>Mọi ảnh trả về phải thỏa tất cả bộ lọc đang áp dụng. Ngày chụp và ngày tải lên là khác nhau, ảnh thiếu metadata tương ứng bị loại khỏi bộ lọc đó. Địa điểm suy từ cảnh vật không được dùng như vị trí chụp đã xác minh.</li>
+</ul>
+</div>
+<div class="nfr-group">
+<p><strong>Độ tin cậy và an toàn thao tác</strong></p>
+<ul>
+<li>Mỗi xác nhận qua tác nhân chỉ cho phép thực hiện đúng thao tác, đối tượng và nội dung đã hiển thị. Máy chủ phải kiểm tra lại quyền và dữ liệu trước khi ghi. Nếu nội dung thực hiện thay đổi, phải lấy xác nhận mới. Đầu ra của mô hình không được bỏ qua các bước kiểm tra này.</li>
+<li>Gửi lại cùng một xác nhận sau mất mạng không được tạo thêm album hoặc lặp thay đổi đã thành công. Hệ thống phải lưu được trạng thái tác vụ để kiểm tra kết quả và chỉ tiếp tục phần còn thiếu. Tác nhân chỉ báo hoàn tất theo trạng thái thực tế đó.</li>
+</ul>
+</div>
+<div class="nfr-group">
+<p><strong>Hiệu năng và khả năng đáp ứng</strong></p>
+<p>Các mốc phản hồi giao diện được vận dụng từ <a href="https://www.nngroup.com/articles/response-times-3-important-limits/">hướng dẫn của Nielsen Norman Group</a>. Chúng áp dụng cho phản hồi và thông báo trạng thái, không phải thời gian hoàn tất xử lý mạng hay AI.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Yêu cầu phản hồi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Chọn ảnh hoặc thay đổi điều kiện trên giao diện</div></td>
+<td><div class="table-cell-content">Thể hiện lựa chọn trong tối đa 0,1 giây.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Gửi yêu cầu tải ảnh, tìm kiếm hoặc hội thoại</div></td>
+<td><div class="table-cell-content">Hiển thị trạng thái đang gửi hoặc đang xử lý trong tối đa 1 giây, không chờ máy chủ trả kết quả.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Tác vụ kéo dài hơn 10 giây</div></td>
+<td><div class="table-cell-content">Tiếp tục báo trạng thái hoặc bước đang thực hiện. Cho phép rời màn hình và xem lại kết quả mà không gửi lặp tác vụ.</div></td>
+</tr>
+</tbody>
+<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="2"></td></tr></tfoot></table>
+<ul>
+<li>Danh sách dùng ảnh thu nhỏ và tải theo từng phần. Tải ảnh và xử lý AI không khóa giao diện. Lời gọi dịch vụ phải có giới hạn chờ theo cấu hình của phương án tích hợp. Khi hết thời gian chờ, ứng dụng phải báo lỗi hoặc trạng thái chưa rõ kết quả. Với thao tác ghi, phải kiểm tra trạng thái trước khi cho thực hiện lại.</li>
+</ul>
+</div>
+<div class="nfr-group">
+<p><strong>Tính dễ sử dụng và tương thích</strong></p>
+<ul>
+<li>Ứng dụng phải phân biệt ảnh đang tải, đã lưu nhưng chưa sẵn sàng tìm kiếm và đã xử lý xong. Phân biệt kết quả rỗng với lỗi truy vấn. Khi thử lại, giữ mô tả, bộ lọc và tin nhắn đã nhập. Kết quả đến muộn của lượt tìm trước không ghi đè lượt mới.</li>
+<li>Giao diện tiếng Việt phải thích ứng với kích thước cửa sổ trên điện thoại và máy tính bảng. Tên ảnh, điều kiện tìm và nội dung xác nhận phải đọc được ở cỡ chữ lớn nhất hệ thống hỗ trợ, gồm mức 200% trên Android 14 trở lên theo <a href="https://developer.android.com/about/versions/14/summary">hướng dẫn Android</a>. Nút xác nhận, hủy không bị che hoặc nằm ngoài vùng có thể cuộn tới.</li>
+</ul>
+</div>
+<div class="nfr-group">
+<p><strong>Bảo trì và vận hành</strong></p>
+<ul>
+<li>Hạn mức, định dạng và kích thước ảnh, thời gian chờ và thông tin kết nối được quản lý bằng cấu hình. Nhật ký lỗi phải xác định được thời điểm, mã tác vụ và bước thất bại để đối chiếu tệp ảnh, bản ghi và dung lượng. Tuân thủ yêu cầu bảo mật ở trên.</li>
+</ul>
+</div>
+</section>
 <h2 id="đặc-tả-yêu-cầu">4. Đặc tả yêu cầu</h2>
 <h3 id="sơ-đồ-use-case">4.1. Sơ đồ Use Case</h3>
 <p><em>Sơ đồ Use Case của hệ thống (sinh viên có thể vẽ bằng các phần mềm: StarUML, Visio, Rational Rose, …).</em></p>
@@ -447,49 +542,49 @@ img { max-width: 100%; }
 </colgroup>
 <tbody>
 <tr>
-<td><p>Use case ID</p></td>
-<td><p>U001</p></td>
+<td><div class="table-cell-content"><p>Use case ID</p></div></td>
+<td><div class="table-cell-content"><p>U001</p></div></td>
 </tr>
 <tr>
-<td><p>Tên Use Case</p></td>
-<td><p>[Tên Use Case]</p></td>
+<td><div class="table-cell-content"><p>Tên Use Case</p></div></td>
+<td><div class="table-cell-content"><p>[Tên Use Case]</p></div></td>
 </tr>
 <tr>
-<td><p>Tóm tắt</p></td>
-<td><p>[Mục tiêu và mô tả ngắn gọn]</p></td>
+<td><div class="table-cell-content"><p>Tóm tắt</p></div></td>
+<td><div class="table-cell-content"><p>[Mục tiêu và mô tả ngắn gọn]</p></div></td>
 </tr>
 <tr>
-<td><p>Tác nhân</p></td>
-<td><p>[Tác nhân tham gia]</p></td>
+<td><div class="table-cell-content"><p>Tác nhân</p></div></td>
+<td><div class="table-cell-content"><p>[Tác nhân tham gia]</p></div></td>
 </tr>
 <tr>
-<td><p>Điều kiện tiên quyết</p></td>
-<td><p>[Điều kiện trước khi bắt đầu]</p></td>
+<td><div class="table-cell-content"><p>Điều kiện tiên quyết</p></div></td>
+<td><div class="table-cell-content"><p>[Điều kiện trước khi bắt đầu]</p></div></td>
 </tr>
 <tr>
-<td><p>Kết quả</p></td>
-<td><p>[Trạng thái sau khi thực hiện]</p></td>
+<td><div class="table-cell-content"><p>Kết quả</p></div></td>
+<td><div class="table-cell-content"><p>[Trạng thái sau khi thực hiện]</p></div></td>
 </tr>
 <tr>
-<td><p>Kịch bản chính</p></td>
-<td><ol type="1">
+<td><div class="table-cell-content"><p>Kịch bản chính</p></div></td>
+<td><div class="table-cell-content"><ol type="1">
 <li><p>[Hành động của tác nhân]</p></li>
 <li><p>[Phản hồi của hệ thống]</p></li>
 <li><p>[Bước tiếp theo đến khi đạt mục tiêu]</p></li>
-</ol></td>
+</ol></div></td>
 </tr>
 <tr>
-<td><p>Kịch bản phụ</p></td>
-<td><p>2a. [Điều kiện phát sinh tại bước 2]</p>
+<td><div class="table-cell-content"><p>Kịch bản phụ</p></div></td>
+<td><div class="table-cell-content"><p>2a. [Điều kiện phát sinh tại bước 2]</p>
 <p>[Phản hồi và bước quay lại hoặc trạng thái kết thúc]</p>
-<p>[Nếu không có, ghi Không áp dụng]</p></td>
+<p>[Nếu không có, ghi Không áp dụng]</p></div></td>
 </tr>
 <tr>
-<td><p>Ràng buộc phi chức năng</p></td>
-<td><p>[Yêu cầu ở mục 3.2.2 áp dụng cho Use Case này; nếu không có, ghi Không áp dụng]</p></td>
+<td><div class="table-cell-content"><p>Ràng buộc phi chức năng</p></div></td>
+<td><div class="table-cell-content"><p>[Yêu cầu ở mục 3.2.2 áp dụng cho Use Case này; nếu không có, ghi Không áp dụng]</p></div></td>
 </tr>
 </tbody>
-</table>
+<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
 </div>
 <h2 id="bản-mẫu-prototype">5. Bản mẫu (Prototype)</h2>

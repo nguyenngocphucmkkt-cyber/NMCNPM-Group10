@@ -214,15 +214,77 @@ Các bên dưới đây tham gia xác định yêu cầu, phát triển, sử d�
 
 #### 3.2.2. Đặc tả yêu cầu phi chức năng
 
-[Mô tả các yêu cầu phi chức năng của hệ thống bằng ngôn ngữ tự nhiên.]
+Các yêu cầu áp dụng cho cả thao tác trực tiếp và thao tác qua tác nhân.
 
-**[Tên nhóm yêu cầu, ví dụ: hiệu năng hoặc bảo mật]**
+::: {.nfr-group}
 
-- [Nội dung yêu cầu và điều kiện áp dụng]
-- [Yêu cầu tiếp theo; nêu tiêu chí có thể kiểm tra khi phù hợp]
+**Bảo mật và quyền riêng tư**
 
-<!-- Lặp lại nhóm trên khi cần; chỉ điền ngưỡng hoặc giới hạn đã thống nhất.
-     Chưa cần mã riêng nếu vẫn có thể tham chiếu rõ bằng tên nhóm và nội dung. -->
+- Ứng dụng và máy chủ giao tiếp qua HTTPS. Kết nối tới kho ảnh và dịch vụ AI phải được mã hóa. Máy chủ kiểm tra phiên và quyền sở hữu trước khi trả về hoặc thay đổi ảnh, album, kết quả tìm kiếm và hội thoại. Không cho phép truy cập dữ liệu tài khoản khác bằng cách thay mã định danh hoặc dùng đường dẫn ảnh công khai.
+- Mật khẩu được lưu bằng hàm băm dành cho mật khẩu. Phiên hết hạn hoặc bị vô hiệu hóa phải bị từ chối. Khi đổi tài khoản, ứng dụng phải xóa dữ liệu riêng của tài khoản trước khỏi phần hiển thị và bộ nhớ đệm có thể truy cập.
+- Khóa dịch vụ chỉ được giữ ở máy chủ. Dữ liệu gửi cho AI phải giới hạn ở nội dung cần cho tác vụ. Không gửi mật khẩu, thông tin phiên hay khóa dịch vụ. Nhật ký kỹ thuật không lưu các thông tin xác thực này hoặc toàn bộ ảnh, hội thoại cá nhân.
+
+:::
+
+::: {.nfr-group}
+
+**Toàn vẹn và nhất quán dữ liệu**
+
+- Một ảnh chỉ được báo lưu thành công khi có tệp hoàn chỉnh và bản ghi truy xuất tương ứng. Lỗi giữa hai bước phải được ghi nhận để xử lý, không tạo ảnh hỏng trong thư viện. Dung lượng tính theo tệp đã lưu, không tính lặp khi ảnh thuộc nhiều album và không vượt hạn mức khi nhiều lượt tải chạy đồng thời.
+- Sau khi báo xóa ảnh thành công, ảnh không còn được trả về trong thư viện, album hoặc tìm kiếm. Xóa album và gỡ ảnh khỏi album chỉ xóa quan hệ tổ chức, giữ tệp gốc và dung lượng của ảnh đó.
+- Trạng thái lưu ảnh phải độc lập với trạng thái xử lý tìm kiếm. Lỗi xử lý nội dung không làm mất ảnh đã lưu và không ngăn xem, đổi tên hoặc xóa ảnh khi dịch vụ thư viện vẫn hoạt động.
+
+:::
+
+::: {.nfr-group}
+
+**Chất lượng tìm kiếm**
+
+- Mọi ảnh trả về phải thỏa tất cả bộ lọc đang áp dụng. Ngày chụp và ngày tải lên là khác nhau, ảnh thiếu metadata tương ứng bị loại khỏi bộ lọc đó. Địa điểm suy từ cảnh vật không được dùng như vị trí chụp đã xác minh.
+
+:::
+
+::: {.nfr-group}
+
+**Độ tin cậy và an toàn thao tác**
+
+- Mỗi xác nhận qua tác nhân chỉ cho phép thực hiện đúng thao tác, đối tượng và nội dung đã hiển thị. Máy chủ phải kiểm tra lại quyền và dữ liệu trước khi ghi. Nếu nội dung thực hiện thay đổi, phải lấy xác nhận mới. Đầu ra của mô hình không được bỏ qua các bước kiểm tra này.
+- Gửi lại cùng một xác nhận sau mất mạng không được tạo thêm album hoặc lặp thay đổi đã thành công. Hệ thống phải lưu được trạng thái tác vụ để kiểm tra kết quả và chỉ tiếp tục phần còn thiếu. Tác nhân chỉ báo hoàn tất theo trạng thái thực tế đó.
+
+:::
+
+::: {.nfr-group}
+
+**Hiệu năng và khả năng đáp ứng**
+
+Các mốc phản hồi giao diện được vận dụng từ [hướng dẫn của Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/). Chúng áp dụng cho phản hồi và thông báo trạng thái, không phải thời gian hoàn tất xử lý mạng hay AI.
+
+| Tình huống | Yêu cầu phản hồi |
+|---|---|
+| Chọn ảnh hoặc thay đổi điều kiện trên giao diện | Thể hiện lựa chọn trong tối đa 0,1 giây. |
+| Gửi yêu cầu tải ảnh, tìm kiếm hoặc hội thoại | Hiển thị trạng thái đang gửi hoặc đang xử lý trong tối đa 1 giây, không chờ máy chủ trả kết quả. |
+| Tác vụ kéo dài hơn 10 giây | Tiếp tục báo trạng thái hoặc bước đang thực hiện. Cho phép rời màn hình và xem lại kết quả mà không gửi lặp tác vụ. |
+
+- Danh sách dùng ảnh thu nhỏ và tải theo từng phần. Tải ảnh và xử lý AI không khóa giao diện. Lời gọi dịch vụ phải có giới hạn chờ theo cấu hình của phương án tích hợp. Khi hết thời gian chờ, ứng dụng phải báo lỗi hoặc trạng thái chưa rõ kết quả. Với thao tác ghi, phải kiểm tra trạng thái trước khi cho thực hiện lại.
+
+:::
+
+::: {.nfr-group}
+
+**Tính dễ sử dụng và tương thích**
+
+- Ứng dụng phải phân biệt ảnh đang tải, đã lưu nhưng chưa sẵn sàng tìm kiếm và đã xử lý xong. Phân biệt kết quả rỗng với lỗi truy vấn. Khi thử lại, giữ mô tả, bộ lọc và tin nhắn đã nhập. Kết quả đến muộn của lượt tìm trước không ghi đè lượt mới.
+- Giao diện tiếng Việt phải thích ứng với kích thước cửa sổ trên điện thoại và máy tính bảng. Tên ảnh, điều kiện tìm và nội dung xác nhận phải đọc được ở cỡ chữ lớn nhất hệ thống hỗ trợ, gồm mức 200% trên Android 14 trở lên theo [hướng dẫn Android](https://developer.android.com/about/versions/14/summary). Nút xác nhận, hủy không bị che hoặc nằm ngoài vùng có thể cuộn tới.
+
+:::
+
+::: {.nfr-group}
+
+**Bảo trì và vận hành**
+
+- Hạn mức, định dạng và kích thước ảnh, thời gian chờ và thông tin kết nối được quản lý bằng cấu hình. Nhật ký lỗi phải xác định được thời điểm, mã tác vụ và bước thất bại để đối chiếu tệp ảnh, bản ghi và dung lượng. Tuân thủ yêu cầu bảo mật ở trên.
+
+:::
 
 ## 4. Đặc tả yêu cầu
 

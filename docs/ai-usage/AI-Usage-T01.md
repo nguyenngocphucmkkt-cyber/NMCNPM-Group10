@@ -4,7 +4,7 @@
 
 **Template:** T01 – Phân tích yêu cầu
 
-**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 11/11/2026 19:17:38 (UTC+7)
+**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 11/11/2026 20:54:12 (UTC+7)
 
 ## W03 – 02/11/2026 đến 08/11/2026
 
@@ -23,3 +23,5 @@
 |---|---|---|---|---|
 | T01-20261111-001 | 11/11/2026 19:16:45 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Đông Quân | Hỗ trợ cải thiện bản nháp phần mô tả bài toán và các bên liên quan, cập nhật nội dung đã duyệt vào báo cáo chính thức. |
 | T01-20261111-002<br>T01-20261111-003 | 11/11/2026 19:17:38<br>11/11/2026 19:17:38 | Không sửa file báo cáo; tham chiếu `reports/Template1/Template1-PhanTich.md`<br>Nguồn local ngoài repository: `../Template1-LinkTree.pdf` | Đông Quân | Hỗ trợ xác định thông tin đầu vào cần thiết để đặc tả yêu cầu phi chức năng, đối chiếu báo cáo của nhóm với bản mẫu tham khảo. |
+| T01-20261111-004 | 11/11/2026 20:48:23 | `reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Đông Quân | Hỗ trợ sửa template và dàn trang các bảng trong báo cáo phân tích yêu cầu. |
+| T01-20261111-005 | 11/11/2026 20:54:12 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Đông Quân | Hỗ trợ cải thiện bản nháp yêu cầu phi chức năng theo góp ý và cập nhật nội dung đã duyệt vào báo cáo chính thức. |
