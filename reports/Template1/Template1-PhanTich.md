@@ -91,17 +91,16 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   Không thay ngày chụp bằng ngày tải lên, không suy    |
 |                     |                         |   GPS từ cảnh vật hoặc dùng tọa độ mặc định.           |
 |                     |                         |                                                        |
-|                     |                         | - Dùng bộ mã hóa ảnh clip-ViT-B-32, tương thích với    |
-|                     |                         |   Multilingual CLIP, tạo vector ảnh 512 chiều. Lưu     |
-|                     |                         |   theo mã ảnh, tên và phiên bản mô hình, liên kết với  |
-|                     |                         |   tài khoản sở hữu.                                    |
+|                     |                         | - Dùng bộ mã hóa ảnh PE-Core-L14-336 tạo vector ảnh    |
+|                     |                         |   1.024 chiều. Lưu theo mã ảnh, tên và phiên bản mô    |
+|                     |                         |   hình, liên kết với tài khoản sở hữu.                 |
 |                     |                         |                                                        |
 |                     |                         | - Dùng PaddleOCR nhận dạng chữ tiếng Việt và tiếng     |
 |                     |                         |   Anh. Lưu văn bản gốc và bản chuẩn hóa để tìm kiếm.   |
 |                     |                         |   Không có chữ là kết quả rỗng, không phải lỗi.        |
 |                     |                         |                                                        |
 |                     |                         | - PostgreSQL lưu metadata, OCR và trạng thái. Tiện ích |
-|                     |                         |   pgvector lưu embedding với cột vector(512). Ghi      |
+|                     |                         |   pgvector lưu embedding với cột vector(1024). Ghi     |
 |                     |                         |   riêng trạng thái metadata, embedding và OCR: chờ,    |
 |                     |                         |   đang xử lý, thành công hoặc thất bại.                |
 |                     |                         |                                                        |
@@ -126,9 +125,27 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   truy vấn dữ liệu của chủ sở hữu trong Supabase       |
 |                     |                         |   PostgreSQL.                                          |
 |                     |                         |                                                        |
-|                     |                         | - Dùng clip-ViT-B-32-multilingual-v1 của Multilingual  |
-|                     |                         |   CLIP tạo embedding truy vấn. Dùng pgvector so sánh   |
-|                     |                         |   cosine với embedding ảnh clip-ViT-B-32 đã lưu.       |
+|                     |                         | - Dịch mô tả nội dung tiếng Việt sang tiếng Anh bằng   |
+|                     |                         |   Helsinki-NLP/opus-mt-vi-en tự chạy. Mô tả đã là      |
+|                     |                         |   tiếng Anh thì bỏ qua bước dịch.                      |
+|                     |                         |                                                        |
+|                     |                         | - Chỉ dịch mô tả nội dung. Giữ nguyên từ khóa OCR, tên |
+|                     |                         |   ảnh, album và giá trị các bộ lọc.                    |
+|                     |                         |                                                        |
+|                     |                         | - Dùng bộ mã hóa văn bản đi kèm PE-Core-L14-336 tạo    |
+|                     |                         |   vector truy vấn 1.024 chiều. Dùng pgvector so sánh   |
+|                     |                         |   cosine với vector ảnh được tạo cùng checkpoint.      |
+|                     |                         |                                                        |
+|                     |                         | - Kiểm tra mô tả sau dịch bằng tokenizer của PE. Nếu   |
+|                     |                         |   vượt giới hạn 32 token, yêu cầu người dùng rút gọn   |
+|                     |                         |   và giữ đầu vào. Không tự cắt điều kiện.              |
+|                     |                         |                                                        |
+|                     |                         | - Khi dịch hoặc tạo embedding lỗi, báo tìm kiếm chưa   |
+|                     |                         |   hoàn tất và cho thử lại. Không tự bỏ phần tìm nội    |
+|                     |                         |   dung hoặc thông báo kết quả rỗng.                    |
+|                     |                         |                                                        |
+|                     |                         | - Không dịch hoặc tạo embedding khi yêu cầu chỉ tìm    |
+|                     |                         |   theo chữ OCR hoặc dùng bộ lọc.                       |
 |                     |                         |                                                        |
 |                     |                         | - Với tìm kiếm theo chữ, đối chiếu văn bản OCR đã      |
 |                     |                         |   chuẩn hóa trong PostgreSQL, hỗ trợ gõ không dấu và   |
@@ -148,6 +165,22 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         | - Áp dụng đồng thời tất cả bộ lọc đã chọn. Không tự bỏ |
 |                     |                         |   điều kiện. Ảnh thiếu metadata không đáp ứng bộ lọc   |
 |                     |                         |   cần dữ liệu đó.                                      |
+|                     |                         |                                                        |
+|                     |                         | - Backend kiểm tra giới hạn gửi trước khi phân tích,   |
+|                     |                         |   dịch hoặc tạo embedding. Áp dụng chung cho tìm trực  |
+|                     |                         |   tiếp và tìm qua Trợ lý AI.                           |
+|                     |                         |                                                        |
+|                     |                         | - Mức ban đầu là 10 yêu cầu mới/phút/tài khoản và tối  |
+|                     |                         |   đa một yêu cầu tìm đang chạy. Các mức này được cấu   |
+|                     |                         |   hình và điều chỉnh sau kiểm thử.                     |
+|                     |                         |                                                        |
+|                     |                         | - Vượt giới hạn thì trả HTTP 429, thông báo thời gian  |
+|                     |                         |   chờ và giữ đầu vào. Không tự gửi lại liên tục hoặc   |
+|                     |                         |   tạo truy vấn lịch sử cho lượt bị chặn.               |
+|                     |                         |                                                        |
+|                     |                         | - Gửi lại cùng mã yêu cầu thì trả trạng thái hoặc kết  |
+|                     |                         |   quả đã có. Không chạy tìm kiếm hoặc ghi lịch sử hai  |
+|                     |                         |   lần.                                                 |
 |                     |                         |                                                        |
 |                     |                         | - Yêu cầu ít nhất một mô tả, từ khóa hoặc bộ lọc.      |
 |                     |                         |   Thông báo lỗi nếu ngày bắt đầu sau ngày kết thúc.    |
@@ -288,19 +321,54 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     | kiếm                    | thực hiện qua Trợ lý AI.                               |
 |                     |                         |                                                        |
 |                     |                         | - Lưu câu yêu cầu, điều kiện đã hiểu, thời điểm và     |
-|                     |                         |   trạng thái tìm kiếm theo tài khoản.                  |
+|                     |                         |   trạng thái tìm kiếm theo tài khoản. Mỗi lượt có mã   |
+|                     |                         |   truy vấn riêng.                                      |
 |                     |                         |                                                        |
-|                     |                         | - Hiển thị lịch sử từ mới đến cũ. Cho phép mở một mục  |
-|                     |                         |   để xem lại yêu cầu và điều kiện đã áp dụng.          |
+|                     |                         | - Lưu danh sách mã ảnh kết quả theo từng truy vấn, giữ |
+|                     |                         |   thứ tự hiển thị và số lượng kết quả đã trả. Không    |
+|                     |                         |   sao chép tệp ảnh hoặc lưu URL có thời hạn.           |
 |                     |                         |                                                        |
-|                     |                         | - Cho phép sửa điều kiện hoặc tìm lại bằng điều kiện   |
-|                     |                         |   đã lưu. Lượt tìm mới sử dụng dữ liệu thư viện hiện   |
-|                     |                         |   tại.                                                 |
+|                     |                         | - Mỗi tài khoản lưu tối đa 10 lượt tìm gần nhất. Giới  |
+|                     |                         |   hạn tính theo lượt tìm, không theo số ảnh trong kết  |
+|                     |                         |   quả.                                                 |
 |                     |                         |                                                        |
-|                     |                         | - Cho phép xóa từng mục hoặc toàn bộ lịch sử sau khi   |
-|                     |                         |   xác nhận. Không làm mất ảnh hoặc album.              |
+|                     |                         | - Khi lưu lượt mới vượt giới hạn, tự xóa mục cũ nhất   |
+|                     |                         |   cùng danh sách kết quả lịch sử tương ứng. Chỉ loại   |
+|                     |                         |   mục cũ khi lưu lượt mới thành công. Không xóa ảnh    |
+|                     |                         |   hoặc album trong thư viện.                           |
+|                     |                         |                                                        |
+|                     |                         | - Lượt tìm không có kết quả vẫn được lưu. Xem lại hoặc |
+|                     |                         |   thử lưu lại cùng mã không tạo lượt mới và không thay |
+|                     |                         |   đổi thứ tự lịch sử.                                  |
+|                     |                         |                                                        |
+|                     |                         | - Hiển thị lịch sử từ mới đến cũ. Mở một mục để xem    |
+|                     |                         |   câu yêu cầu, điều kiện, thời điểm, trạng thái và     |
+|                     |                         |   danh sách ảnh kết quả theo thứ tự đã lưu.            |
+|                     |                         |                                                        |
+|                     |                         | - Xem lịch sử không tự chạy lại tìm kiếm. Backend kiểm |
+|                     |                         |   tra quyền và cấp URL mới cho ảnh còn được phép xem.  |
+|                     |                         |   Cho mở ảnh để xem chi tiết.                          |
+|                     |                         |                                                        |
+|                     |                         | - Ảnh đã xóa hoặc không còn quyền truy cập được đánh   |
+|                     |                         |   dấu “Ảnh không còn khả dụng”. Không thay bằng ảnh    |
+|                     |                         |   khác hoặc tự tìm lại để bù kết quả.                  |
+|                     |                         |                                                        |
+|                     |                         | - Cho sửa điều kiện hoặc tìm lại bằng điều kiện đã     |
+|                     |                         |   lưu. Tìm lại sử dụng dữ liệu thư viện hiện tại, tạo  |
+|                     |                         |   mã truy vấn mới và lưu kết quả riêng. Không ghi đè   |
+|                     |                         |   yêu cầu hoặc kết quả của lượt cũ.                    |
+|                     |                         |                                                        |
+|                     |                         | - Cho xóa từng mục hoặc toàn bộ lịch sử sau khi xác    |
+|                     |                         |   nhận. Xóa câu yêu cầu, điều kiện và danh sách kết    |
+|                     |                         |   quả đã lưu của các lượt tìm được chọn. Không xóa tệp |
+|                     |                         |   ảnh hoặc album trong thư viện.                       |
 |                     |                         |                                                        |
 |                     |                         | - Không tự đưa lịch sử vào ngữ cảnh của yêu cầu mới.   |
+|                     |                         |                                                        |
+|                     |                         | - Nếu lưu lịch sử thất bại, vẫn hiển thị kết quả tìm   |
+|                     |                         |   kiếm và báo “Chưa lưu được lịch sử tìm kiếm”. Cho    |
+|                     |                         |   thử lưu lại bằng cùng mã truy vấn, không chạy lại    |
+|                     |                         |   tìm kiếm hoặc tạo bản ghi trùng.                     |
 |                     |                         |                                                        |
 |                     |                         | - Nếu chưa có lịch sử hoặc không tải được dữ liệu,     |
 |                     |                         |   thông báo trạng thái tương ứng và cho phép thử lại   |
@@ -332,13 +400,13 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 
 ### 4.2. Đặc tả Use Case
 
-#### 4.2.17. Tìm kiếm hình ảnh
+#### 4.2.17. Tìm kiếm hình ảnh trực tiếp
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U017                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Tìm kiếm hình ảnh                                                    |
+| Tên Use Case             | Tìm kiếm hình ảnh trực tiếp                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Tìm ảnh bằng nội dung, chữ trong ảnh, thời gian, địa điểm hoặc kết   |
 |                          | hợp điều kiện.                                                       |
@@ -355,10 +423,13 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | 2. Nhập mô tả hoặc chữ cần tìm và chọn bộ lọc. Ví dụ: nhập “ảnh đi   |
 |                          | biển”, chọn thời gian tải lên trong năm 2026 rồi nhấn Tìm kiếm.      |
 |                          |                                                                      |
-|                          | 3. Ứng dụng kiểm tra đầu vào và hiển thị trạng thái đang tìm.        |
+|                          | 3. Backend xác thực, kiểm tra đầu vào, giới hạn gửi và mã yêu cầu.   |
+|                          | Ứng dụng hiển thị đang tìm khi yêu cầu được tiếp nhận.               |
 |                          |                                                                      |
-|                          | 4. Hệ thống tìm trong dữ liệu của tài khoản hiện tại. Chỉ dùng dữ    |
-|                          | liệu đã xử lý thành công cho cách tìm tương ứng.                     |
+|                          | 4. Với tìm nội dung, hệ thống dịch mô tả sang tiếng Anh, kiểm tra    |
+|                          | giới hạn token rồi tạo embedding bằng PE-Core-L14-336. Tìm trong dữ  |
+|                          | liệu đã xử lý thành công của tài khoản hiện tại. Tìm chữ OCR và lọc  |
+|                          | metadata sử dụng dữ liệu gốc, không qua bước dịch.                   |
 |                          |                                                                      |
 |                          | 5. Hệ thống kết hợp các điều kiện, chỉ giữ ảnh phù hợp, loại kết quả |
 |                          | lặp và xếp hạng.                                                     |
@@ -369,14 +440,28 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 | Kịch bản phụ             | **3a. Thiếu điều kiện:** báo “Vui lòng nhập nội dung tìm kiếm hoặc   |
 |                          | chọn bộ lọc”. Quay lại bước 2.                                       |
 |                          |                                                                      |
-|                          | **3b. Khoảng ngày sai:** báo ngày bắt đầu sau ngày kết thúc và giữ   |
-|                          | đầu vào. Quay lại bước 2.                                            |
+|                          | **3b. Khoảng ngày sai:** báo ngày bắt đầu sau ngày kết thúc. Giữ đầu |
+|                          | vào và quay lại bước 2.                                              |
+|                          |                                                                      |
+|                          | **3c. Vượt giới hạn gửi:** trả HTTP 429 và báo “Bạn tìm kiếm quá     |
+|                          | nhanh. Vui lòng thử lại sau {số giây} giây”. Giữ đầu vào, không tạo  |
+|                          | tác vụ tìm kiếm hoặc truy vấn lịch sử cho lượt bị chặn.              |
+|                          |                                                                      |
+|                          | **3d. Đang xử lý hoặc gửi trùng:** thông báo yêu cầu đang chạy. Gửi  |
+|                          | lại cùng mã thì trả trạng thái hoặc kết quả đã có, không chạy tìm    |
+|                          | kiếm lần thứ hai.                                                    |
 |                          |                                                                      |
 |                          | **4a. Còn ảnh chưa xử lý:** báo kết quả chỉ dựa trên phần dữ liệu    |
 |                          | sẵn sàng. Cho tìm lại khi xử lý xong.                                |
 |                          |                                                                      |
 |                          | **4b. Lỗi hoặc mất kết nối:** báo chưa hoàn tất. Giữ điều kiện và    |
 |                          | cho thử lại từ bước 3. Một nguồn lỗi thì báo chưa đầy đủ.            |
+|                          |                                                                      |
+|                          | **4c. Dịch hoặc tạo embedding lỗi:** báo “Chưa xử lý được mô tả tìm  |
+|                          | kiếm”. Giữ đầu vào và cho thử lại, không báo kết quả rỗng.           |
+|                          |                                                                      |
+|                          | **4d. Mô tả vượt 32 token sau dịch:** báo “Mô tả tìm kiếm quá dài.   |
+|                          | Vui lòng rút gọn”. Quay lại bước 2, không tự cắt điều kiện.          |
 |                          |                                                                      |
 |                          | **5a. Không có ảnh phù hợp:** báo “Không tìm thấy ảnh phù hợp”.      |
 |                          | Không tự bỏ bộ lọc. Người dùng có thể sửa điều kiện tại bước 2.      |
@@ -386,38 +471,46 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          |                                                                      |
 |                          | **6b. Có lượt tìm mới:** phản hồi cũ không ghi đè kết quả mới.       |
 +--------------------------+----------------------------------------------------------------------+
-| Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ trả ảnh của tài khoản hiện tại,     |
-|                          |   kiểm tra quyền khi mở chi tiết hoặc cấp lại đường dẫn.             |
+| Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ trả ảnh của tài khoản hiện tại.     |
+|                          |   Kiểm tra quyền khi mở chi tiết hoặc cấp lại đường dẫn.             |
 |                          |                                                                      |
-|                          | - Chất lượng tìm kiếm: mọi ảnh thỏa các bộ lọc. Xếp theo mức độ phù  |
-|                          |   hợp khi có nội dung hoặc chữ, theo loại thời gian đã chọn khi chỉ  |
-|                          |   lọc. Chỉ lọc địa điểm thì dùng thời gian tải lên.                  |
+|                          | - Chất lượng tìm kiếm: ảnh và truy vấn dùng cùng checkpoint PE Core, |
+|                          |   vector 1.024 chiều. Mọi ảnh phải thỏa các bộ lọc đã chọn.          |
 |                          |                                                                      |
-|                          | - Hiệu năng và khả năng đáp ứng: báo đang tìm trong tối đa 1 giây.   |
-|                          |   Tải ảnh thu nhỏ theo từng phần và không khóa giao diện.            |
+|                          | - Thứ tự kết quả: xếp theo mức độ phù hợp khi tìm nội dung hoặc chữ. |
+|                          |   Khi chỉ lọc, xếp mới đến cũ theo loại thời gian đã chọn. Chỉ lọc   |
+|                          |   địa điểm thì dùng thời gian tải lên.                               |
+|                          |                                                                      |
+|                          | - Kiểm soát tải: mức ban đầu là 10 yêu cầu mới/phút/tài khoản và tối |
+|                          |   đa một yêu cầu tìm đang chạy. Kiểm tra tại Backend, áp dụng chung  |
+|                          |   với Trợ lý AI. Các mức được cấu hình sau kiểm thử.                 |
+|                          |                                                                      |
+|                          | - Hiệu năng: báo trạng thái trong tối đa 1 giây. Tải ảnh thu nhỏ     |
+|                          |   theo từng phần và không khóa giao diện.                            |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.18. Tìm kiếm ảnh bằng ngôn ngữ tự nhiên
+#### 4.2.18. Tìm kiếm ảnh bằng Trợ lý AI
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U018                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Tìm kiếm ảnh bằng ngôn ngữ tự nhiên                                  |
+| Tên Use Case             | Tìm kiếm ảnh bằng Trợ lý AI                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Chuyển yêu cầu tiếng Việt thành điều kiện tìm ảnh trong một lượt độc |
-|                          | lập.                                                                 |
+|                          | lập. Lưu yêu cầu và danh sách ảnh kết quả vào lịch sử.               |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
 | Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
 |                          | AI.                                                                  |
 +--------------------------+----------------------------------------------------------------------+
-| Kết quả                  | Hiển thị điều kiện đã hiểu và kết quả tìm kiếm. Lượt tìm được ghi    |
-|                          | vào lịch sử nếu lưu thành công.                                      |
+| Kết quả                  | Hiển thị điều kiện đã hiểu và kết quả tìm kiếm. Lưu lượt tìm cùng    |
+|                          | danh sách ảnh kết quả nếu ghi lịch sử thành công.                    |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản chính           | 1. Người dùng gửi “Tìm ảnh đi biển ở Đà Nẵng năm 2026”.              |
+| Kịch bản chính           | 1. Người dùng gửi “Tìm ảnh đi biển ở Đà Nẵng năm 2026”. Backend xác  |
+|                          | thực, kiểm tra giới hạn gửi và mã yêu cầu trước khi phân tích.       |
 |                          |                                                                      |
 |                          | 2. Hệ thống xác định nội dung, chữ cần tìm, thời gian và địa điểm.   |
 |                          | Nếu nêu thời gian nhưng thiếu loại, mặc định là thời gian tải lên.   |
@@ -425,13 +518,20 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | 3. Ứng dụng hiển thị điều kiện đã hiểu. Backend kiểm tra tham số và  |
 |                          | quyền truy cập.                                                      |
 |                          |                                                                      |
-|                          | 4. Hệ thống thực hiện phần tìm kiếm và tổng hợp kết quả của U017.    |
+|                          | 4. Hệ thống thực hiện phần tìm kiếm và tổng hợp kết quả của U017, sử |
+|                          | dụng cùng mã yêu cầu đã tiếp nhận.                                   |
 |                          |                                                                      |
-|                          | 5. Ứng dụng hiển thị kết quả và ghi lịch sử. Người dùng có thể sửa   |
-|                          | điều kiện rồi gửi lượt tìm mới.                                      |
+|                          | 5. Ứng dụng hiển thị kết quả. Hệ thống lưu mã truy vấn, câu yêu cầu, |
+|                          | điều kiện, thời điểm, trạng thái và danh sách mã ảnh theo thứ tự.    |
+|                          | Nếu vượt 10 lượt lịch sử, chỉ loại mục cũ nhất khi lưu mới thành     |
+|                          | công. Người dùng có thể sửa điều kiện rồi gửi lượt tìm mới.          |
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản phụ             | **1a. Yêu cầu trống:** báo “Vui lòng nhập yêu cầu” và không gửi. Giữ |
 |                          | màn hình nhập.                                                       |
+|                          |                                                                      |
+|                          | **1b. Vượt giới hạn, đang xử lý hoặc gửi trùng:** xử lý theo U017.   |
+|                          | Kiểm tra trước bước phân tích. Lượt gọi nội bộ U017 không tính thành |
+|                          | yêu cầu mới hoặc ghi lịch sử hai lần.                                |
 |                          |                                                                      |
 |                          | **2a. Điều kiện chưa rõ:** hiển thị trường bổ sung hoặc lựa chọn.    |
 |                          | Người dùng hoàn thiện rồi tiếp tục từ bước 2.                        |
@@ -440,26 +540,34 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | hạn. Cho sửa hoặc bỏ điều kiện tại bước 1.                           |
 |                          |                                                                      |
 |                          | **3a. Điều kiện không hợp lệ:** nêu trường cần sửa. Chưa gọi tìm     |
-|                          | kiếm. Quay lại bước 2.                                               |
+|                          | kiếm và quay lại bước 2.                                             |
 |                          |                                                                      |
-|                          | **4a. Lỗi, chưa đầy đủ hoặc không có kết quả:** áp dụng các nhánh    |
-|                          | tương ứng của U017. Không tự nới điều kiện.                          |
+|                          | **4a. Dịch lỗi, mô tả quá dài hoặc tìm kiếm lỗi:** áp dụng nhánh     |
+|                          | tương ứng của U017. Giữ yêu cầu và cho sửa hoặc thử lại.             |
 |                          |                                                                      |
-|                          | **5a. Lưu lịch sử lỗi:** vẫn hiển thị kết quả. Báo riêng lỗi lưu và  |
-|                          | cho thử lưu lại mà không chạy lại tìm kiếm.                          |
+|                          | **4b. Không có kết quả hoặc kết quả chưa đầy đủ:** thông báo đúng    |
+|                          | trạng thái và lưu lượt tìm tương ứng. Không tự nới điều kiện.        |
+|                          |                                                                      |
+|                          | **5a. Lưu lịch sử lỗi:** vẫn hiển thị kết quả và báo “Chưa lưu được  |
+|                          | lịch sử tìm kiếm”. Cho thử lưu cùng mã, không chạy lại tìm kiếm hoặc |
+|                          | xóa mục lịch sử cũ khi chưa lưu được lượt mới.                       |
 +--------------------------+----------------------------------------------------------------------+
 | Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ phân tích dữ liệu cần cho yêu cầu   |
 |                          |   hiện tại và chỉ truy vấn thư viện của tài khoản hiện tại.          |
 |                          |                                                                      |
-|                          | - Tính dễ sử dụng và tương thích: hiển thị điều kiện đã hiểu, không  |
-|                          |   dùng ngữ cảnh của lần tìm trước. Ngày tương đối tính tại lúc gửi   |
-|                          |   theo múi giờ Việt Nam.                                             |
+|                          | - Tính dễ sử dụng: hiển thị điều kiện đã hiểu. Mỗi yêu cầu xử lý độc |
+|                          |   lập, không lấy lịch sử làm ngữ cảnh. Ngày tương đối tính tại lúc   |
+|                          |   gửi theo múi giờ Việt Nam.                                         |
 |                          |                                                                      |
-|                          | - Độ tin cậy và an toàn thao tác: phân biệt lỗi tìm và lỗi lưu lịch  |
-|                          |   sử. Không ghi thêm mục lịch sử khi thử lưu lại cùng lượt tìm.      |
+|                          | - Toàn vẹn dữ liệu: mỗi lượt có mã truy vấn riêng. Lưu mã ảnh và thứ |
+|                          |   tự kết quả, không sao chép tệp hoặc lưu URL có thời hạn. Thử lưu   |
+|                          |   lại cùng lượt không tạo bản ghi trùng.                             |
 |                          |                                                                      |
-|                          | - Hiệu năng và khả năng đáp ứng: báo đang xử lý trong tối đa 1 giây  |
-|                          |   và giữ yêu cầu khi lỗi.                                            |
+|                          | - Giới hạn lưu: tối đa 10 lượt gần nhất/tài khoản. Lượt không có kết |
+|                          |   quả vẫn được lưu. Loại lịch sử cũ không xóa ảnh hoặc album.        |
+|                          |                                                                      |
+|                          | - Hiệu năng: báo đang xử lý trong tối đa 1 giây và giữ yêu cầu khi   |
+|                          |   lỗi.                                                               |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
@@ -543,27 +651,32 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 | Tên Use Case             | Quản lý lịch sử tìm kiếm bằng Trợ lý AI                              |
 +--------------------------+----------------------------------------------------------------------+
-| Tóm tắt                  | Xem, dùng lại hoặc xóa các lần tìm kiếm đã gửi qua Trợ lý AI.        |
+| Tóm tắt                  | Xem yêu cầu và ảnh kết quả đã lưu, tìm lại hoặc xóa lịch sử tìm kiếm |
+|                          | thực hiện qua Trợ lý AI.                                             |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
 | Điều kiện tiên quyết     | Người dùng đã đăng nhập và có kết nối Internet.                      |
 +--------------------------+----------------------------------------------------------------------+
-| Kết quả                  | Hiển thị lịch sử, tạo lượt tìm mới hoặc xóa lịch sử được xác nhận.   |
-|                          | Không thay đổi ảnh và album.                                         |
+| Kết quả                  | Hiển thị lịch sử cùng ảnh kết quả, tạo lượt tìm mới hoặc xóa đúng    |
+|                          | lịch sử đã xác nhận. Không thay đổi ảnh và album trong thư viện.     |
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản chính           | 1. Người dùng mở Lịch sử tìm kiếm.                                   |
 |                          |                                                                      |
-|                          | 2. Ứng dụng tải các mục của tài khoản hiện tại, xếp từ mới đến cũ.   |
+|                          | 2. Ứng dụng tải tối đa 10 lượt gần nhất của tài khoản hiện tại, xếp  |
+|                          | từ mới đến cũ theo thời điểm tìm.                                    |
 |                          |                                                                      |
-|                          | 3. Người dùng chọn mục “Tìm ảnh đi biển năm 2026” để xem yêu cầu,    |
-|                          | điều kiện, thời điểm và trạng thái.                                  |
+|                          | 3. Người dùng chọn mục “Tìm ảnh đi biển năm 2026”. Ứng dụng hiển thị |
+|                          | câu yêu cầu, điều kiện, thời điểm, trạng thái và danh sách ảnh kết   |
+|                          | quả theo thứ tự đã lưu. Backend kiểm tra quyền và cấp URL mới cho    |
+|                          | ảnh còn khả dụng. Việc xem lịch sử không chạy lại tìm kiếm.          |
 |                          |                                                                      |
 |                          | 4. Người dùng chọn Tìm lại, kiểm tra và sửa điều kiện nếu cần rồi    |
 |                          | gửi.                                                                 |
 |                          |                                                                      |
-|                          | 5. Hệ thống tìm trên thư viện hiện tại theo U018 và lưu thành lượt   |
-|                          | tìm mới.                                                             |
+|                          | 5. Hệ thống tìm trên thư viện hiện tại theo U018. Tạo mã truy vấn    |
+|                          | mới và lưu kết quả riêng, không ghi đè lượt cũ. Nếu vượt giới hạn,   |
+|                          | chỉ loại mục cũ nhất sau khi lưu lượt mới thành công.                |
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản phụ             | **2a. Chưa có lịch sử:** báo “Bạn chưa có lịch sử tìm kiếm”. Cho mở  |
 |                          | màn hình Trợ lý AI.                                                  |
@@ -571,27 +684,53 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | **2b. Không tải được danh sách:** báo lỗi, không xem là lịch sử      |
 |                          | trống. Cho thử lại bước 2.                                           |
 |                          |                                                                      |
-|                          | **3a. Không tải được chi tiết hoặc mục đã bị xóa:** báo trạng thái.  |
-|                          | Cho thử tải lại hoặc trở về danh sách.                               |
+|                          | **3a. Không tải được chi tiết:** báo lỗi và cho thử lại. Không tự    |
+|                          | chạy tìm kiếm để thay kết quả đã lưu.                                |
 |                          |                                                                      |
-|                          | **3b. Xóa một mục hoặc toàn bộ:** hiển thị phạm vi và yêu cầu xác    |
-|                          | nhận. Xác nhận thì xóa các mục đã hiển thị, hủy thì giữ nguyên. Mục  |
-|                          | mới phát sinh sau lúc xem đề xuất không bị xóa.                      |
+|                          | **3b. Mục đã xóa hoặc bị loại do giới hạn lưu:** báo “Lượt tìm này   |
+|                          | không còn trong lịch sử” và tải lại danh sách.                       |
 |                          |                                                                      |
-|                          | **3c. Xóa gặp gián đoạn:** kiểm tra trạng thái trước khi thử lại.    |
-|                          | Tải lại danh sách sau khi đã xác định kết quả.                       |
+|                          | **3c. Ảnh đã xóa hoặc mất quyền:** đánh dấu “Ảnh không còn khả       |
+|                          | dụng”, không cấp URL hoặc thay bằng ảnh khác. Giữ thông tin lượt tìm |
+|                          | và cho người dùng chủ động chọn Tìm lại.                             |
 |                          |                                                                      |
-|                          | **5a. Thư viện đã thay đổi:** trả kết quả hiện tại, không khôi phục  |
-|                          | kết quả cũ hoặc tự lặp thao tác quản lý ảnh từ yêu cầu cũ.           |
+|                          | **3d. Lượt tìm không có ảnh hoặc chỉ có kết quả một phần:** hiển thị |
+|                          | đúng trạng thái và phần kết quả đã lưu. Không báo như lỗi tải.       |
+|                          |                                                                      |
+|                          | **3e. Xóa một mục hoặc toàn bộ:** hiển thị phạm vi và yêu cầu xác    |
+|                          | nhận. Xác nhận thì xóa yêu cầu, điều kiện và danh sách kết quả lịch  |
+|                          | sử tương ứng. Hủy thì giữ nguyên. Mục mới phát sinh ngoài phạm vi đã |
+|                          | xác nhận không bị xóa.                                               |
+|                          |                                                                      |
+|                          | **3f. Xóa gặp gián đoạn:** kiểm tra trạng thái trước khi thử lại.    |
+|                          | Tải lại danh sách khi đã xác định kết quả.                           |
+|                          |                                                                      |
+|                          | **5a. Thư viện đã thay đổi:** trả kết quả hiện tại, có thể khác kết  |
+|                          | quả lịch sử. Không khôi phục ảnh đã xóa hoặc tự thực hiện lại thao   |
+|                          | tác quản lý ảnh từ yêu cầu cũ.                                       |
+|                          |                                                                      |
+|                          | **5b. Vượt giới hạn gửi hoặc lỗi lưu:** áp dụng nhánh tương ứng của  |
+|                          | U018. Không tạo lượt trùng khi thử lưu lại cùng mã truy vấn.         |
 +--------------------------+----------------------------------------------------------------------+
 | Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ xem, tìm lại và xóa lịch sử của tài |
 |                          |   khoản hiện tại. Không dùng lịch sử làm ngữ cảnh tự động.           |
 |                          |                                                                      |
-|                          | - Toàn vẹn và nhất quán dữ liệu: tìm lại tạo lượt mới. Xóa lịch sử   |
-|                          |   không xóa ảnh, album hoặc hủy tác vụ đang thực hiện.               |
+|                          | - Giới hạn lưu: tối đa 10 lượt gần nhất/tài khoản. Xem lại hoặc thử  |
+|                          |   lưu lại cùng mã không thay đổi thứ tự lịch sử.                     |
 |                          |                                                                      |
-|                          | - Tính dễ sử dụng và tương thích: phân biệt lịch sử trống với lỗi    |
-|                          |   tải và giữ điều kiện khi sửa để tìm lại.                           |
+|                          | - Toàn vẹn dữ liệu: lưu yêu cầu, điều kiện, trạng thái và danh sách  |
+|                          |   mã ảnh theo thứ tự trong PostgreSQL. Không nhân bản tệp ảnh hoặc   |
+|                          |   lưu URL có thời hạn.                                               |
+|                          |                                                                      |
+|                          | - Nhất quán kết quả: xem lại dùng danh sách đã lưu. Tìm lại dùng thư |
+|                          |   viện hiện tại và tạo lượt mới. Lọc thời gian dùng khoảng ngày đã   |
+|                          |   lưu, trừ khi người dùng sửa điều kiện.                             |
+|                          |                                                                      |
+|                          | - An toàn dữ liệu: xóa hoặc tự loại lịch sử không xóa ảnh, album     |
+|                          |   hoặc hủy tác vụ đang thực hiện.                                    |
+|                          |                                                                      |
+|                          | - Tính dễ sử dụng: phân biệt lịch sử trống, lỗi tải, kết quả chưa    |
+|                          |   đầy đủ và ảnh không còn khả dụng.                                  |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
