@@ -4,7 +4,7 @@
 
 **Template:** T01 – Phân tích yêu cầu
 
-**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 09/11/2026 08:49:49 (UTC+7)
+**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 11/11/2026 21:24:17 (UTC+7)
 
 ## W03 – 02/11/2026 đến 08/11/2026
 
@@ -25,3 +25,5 @@
 | ID prompt | Timestamp (UTC+7) | Đường dẫn file liên quan | Thành viên | Mục đích sử dụng AI |
 |---|---|---|---|---|
 | T01-20261109-001 | 09/11/2026 08:49:49 | `docs/ai-usage/AI-Usage-T01.md` | Ngọc Phúc | Hỗ trợ khôi phục bản ghi nhật ký AI từ nhánh cũ sang nhánh v2. |
+| T01-20261111-001 | 11/11/2026 21:24:17 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ chuyển báo cáo phân tích yêu cầu từ Markdown sang HTML và xuất PDF; một số dòng bảng nguồn còn lỗi định dạng cần review. |
+| T01-20261111-002 | 11/11/2026 21:28:44 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ sửa cú pháp bảng Markdown và xuất lại HTML, PDF của báo cáo phân tích yêu cầu. |
