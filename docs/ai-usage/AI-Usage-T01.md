@@ -25,3 +25,5 @@
 |---|---|---|---|---|
 | T01-20261109-001 | 09/11/2026 19:21:43 | `reports/Template1-PhanTich.md`<br>`reports/Template0-ProjectProposal.md`| Xuân Cương | Kiểm tra tính nhất quán và khả thi giữa các đặc tả Use Case với yêu cầu của nhóm chức năng Tài khoản và thư viện, đồng thời đề xuất các phương án chỉnh sửa và cải thiện. |
 | T01-20261110-001 | 10/11/2026 22:59:17 | `reports/Template1-PhanTich.md`<br>`reports/Template1-PhanTich-old.md`| Xuân Cương | Hỗ trợ đồng nhất format với Template1. |
+| T01-20261112-001 | 12/11/2026 13:18:50 | `reports/Template1/Template1-PhanTich.md` | Xuân Cương | Hỗ trợ điều chỉnh mô tả các yêu cầu và đề xuất phương án gộp chung hoặc thu gọn các use case. |
+| T01-20261112-002 | 12/11/2026 13:42:19 | `reports/Template1/Template1-PhanTich.md` | Xuân Cương | Hỗ trợ phân tích yêu cầu của nhóm chức năng Tài khoản và Thư viện ảnh để đề xuất các dịch vụ tích hợp phục vụ xác thực, quản lý tài khoản và lưu trữ ảnh. |
