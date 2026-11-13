@@ -4,7 +4,7 @@
 
 **Template:** T01 – Phân tích yêu cầu
 
-**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 11/11/2026 21:28:44 (UTC+7)
+**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 13/11/2026 19:16:53 (UTC+7)
 
 ## W03 – 02/11/2026 đến 08/11/2026
 
@@ -31,3 +31,4 @@
 | T01-20261111-005 | 11/11/2026 20:54:12 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Đông Quân | Hỗ trợ cải thiện bản nháp yêu cầu phi chức năng theo góp ý và cập nhật nội dung đã duyệt vào báo cáo chính thức. |
 | T01-20261111-006 | 11/11/2026 21:24:17 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ chuyển báo cáo phân tích yêu cầu từ Markdown sang HTML và xuất PDF; một số dòng bảng nguồn còn lỗi định dạng cần review. |
 | T01-20261111-007 | 11/11/2026 21:28:44 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ sửa cú pháp bảng Markdown và xuất lại HTML, PDF của báo cáo phân tích yêu cầu. |
+| T01-20261113-004 | 13/11/2026 19:16:53 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Đông Quân | Hỗ trợ đồng nhất giao diện HTML của PR14 với PR17 và xuất lại PDF. |
