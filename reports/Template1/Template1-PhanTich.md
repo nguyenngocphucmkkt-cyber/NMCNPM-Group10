@@ -168,7 +168,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |                                                        |
 |                     |                         | - Backend kiểm tra giới hạn gửi trước khi phân tích,   |
 |                     |                         |   dịch hoặc tạo embedding. Áp dụng chung cho tìm trực  |
-|                     |                         |   tiếp và tìm qua Trợ lý AI.                           |
+|                     |                         |   tiếp và tìm qua tác nhân thông minh.                 |
 |                     |                         |                                                        |
 |                     |                         | - Mức ban đầu là 10 yêu cầu mới/phút/tài khoản và tối  |
 |                     |                         |   đa một yêu cầu tìm đang chạy. Các mức này được cấu   |
@@ -194,15 +194,16 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     | 3\. Tổng hợp kết quả    | Hệ thống tổng hợp, sắp xếp và hiển thị kết quả theo    |
 |                     | tìm kiếm                | điều kiện tìm kiếm đang áp dụng.                       |
 |                     |                         |                                                        |
-|                     |                         | - Tổng hợp kết quả từ các nguồn được sử dụng trong     |
-|                     |                         |   truy vấn. Nếu cùng một ảnh xuất hiện ở nhiều nguồn,  |
-|                     |                         |   chỉ hiển thị ảnh đó một lần.                         |
+|                     |                         | - Tìm kiếm trong phạm vi các bộ lọc đã chọn. Các luồng |
+|                     |                         |   chấm điểm cho từng mã ảnh theo nội dung, chữ OCR và  |
+|                     |                         |   metadata. Tổng hợp điểm để xếp hạng, ưu tiên ảnh phù |
+|                     |                         |   hợp nhiều tiêu chí hơn.                              |
 |                     |                         |                                                        |
 |                     |                         | - Với tìm theo nội dung, chỉ giữ ảnh đạt ngưỡng phù    |
 |                     |                         |   hợp được xác định qua kiểm thử.                      |
 |                     |                         |                                                        |
-|                     |                         | - Khi tìm theo nội dung hoặc chữ, xếp ảnh theo mức độ  |
-|                     |                         |   phù hợp.                                             |
+|                     |                         | - Khi tìm theo nội dung hoặc chữ, xếp ảnh theo điểm    |
+|                     |                         |   tổng hợp từ cao xuống thấp.                          |
 |                     |                         |                                                        |
 |                     |                         | - Khi chỉ dùng bộ lọc, xếp ảnh mới đến cũ theo loại    |
 |                     |                         |   thời gian đã chọn. Nếu chỉ lọc địa điểm, xếp theo    |
@@ -230,8 +231,8 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         | - Kết quả đến muộn của lượt trước không được ghi đè    |
 |                     |                         |   kết quả của lượt tìm mới.                            |
 +---------------------+-------------------------+--------------------------------------------------------+
-| Tương tác với Trợ   | 1\. Truy vấn thư viện   | Người dùng nhập yêu cầu tìm ảnh hoặc xem thông tin     |
-| lý AI               | bằng ngôn ngữ tự nhiên  | ảnh, album bằng tiếng Việt.                            |
+| Tương tác với tác   | 1\. Truy vấn thư viện   | Người dùng nhập yêu cầu tìm ảnh hoặc xem thông tin     |
+| nhân thông minh     | bằng ngôn ngữ tự nhiên  | ảnh, album bằng tiếng Việt.                            |
 |                     |                         |                                                        |
 |                     |                         | - Mỗi yêu cầu được xử lý độc lập, không sử dụng ngữ    |
 |                     |                         |   cảnh của các lần tìm trước.                          |
@@ -318,7 +319,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   kết quả đang hiển thị của yêu cầu mới.               |
 |                     +-------------------------+--------------------------------------------------------+
 |                     | 4\. Quản lý lịch sử tìm | Người dùng xem và sử dụng lại các yêu cầu tìm kiếm đã  |
-|                     | kiếm                    | thực hiện qua Trợ lý AI.                               |
+|                     | kiếm                    | thực hiện qua tác nhân thông minh.                     |
 |                     |                         |                                                        |
 |                     |                         | - Lưu câu yêu cầu, điều kiện đã hiểu, thời điểm và     |
 |                     |                         |   trạng thái tìm kiếm theo tài khoản. Mỗi lượt có mã   |
@@ -431,8 +432,9 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | liệu đã xử lý thành công của tài khoản hiện tại. Tìm chữ OCR và lọc  |
 |                          | metadata sử dụng dữ liệu gốc, không qua bước dịch.                   |
 |                          |                                                                      |
-|                          | 5. Hệ thống kết hợp các điều kiện, chỉ giữ ảnh phù hợp, loại kết quả |
-|                          | lặp và xếp hạng.                                                     |
+|                          | 5. Hệ thống chấm điểm cho từng mã ảnh qua các luồng tìm kiếm và tổng |
+|                          | hợp điểm để xếp hạng. Ưu tiên ảnh phù hợp nhiều tiêu chí hơn, trong  |
+|                          | phạm vi các bộ lọc đã chọn.                                          |
 |                          |                                                                      |
 |                          | 6. Ứng dụng hiển thị ảnh thu nhỏ, tên và điều kiện đang áp dụng.     |
 |                          | Người dùng mở chi tiết hoặc sửa điều kiện để tìm lại.                |
@@ -477,34 +479,34 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | - Chất lượng tìm kiếm: ảnh và truy vấn dùng cùng checkpoint PE Core, |
 |                          |   vector 1.024 chiều. Mọi ảnh phải thỏa các bộ lọc đã chọn.          |
 |                          |                                                                      |
-|                          | - Thứ tự kết quả: xếp theo mức độ phù hợp khi tìm nội dung hoặc chữ. |
-|                          |   Khi chỉ lọc, xếp mới đến cũ theo loại thời gian đã chọn. Chỉ lọc   |
-|                          |   địa điểm thì dùng thời gian tải lên.                               |
+|                          | - Thứ tự kết quả: khi tìm theo nội dung hoặc chữ, xếp theo điểm tổng |
+|                          |   hợp từ các luồng. Khi chỉ dùng bộ lọc, xếp mới đến cũ theo loại    |
+|                          |   thời gian đã chọn. Chỉ lọc địa điểm thì dùng thời gian tải lên.    |
 |                          |                                                                      |
 |                          | - Kiểm soát tải: mức ban đầu là 10 yêu cầu mới/phút/tài khoản và tối |
 |                          |   đa một yêu cầu tìm đang chạy. Kiểm tra tại Backend, áp dụng chung  |
-|                          |   với Trợ lý AI. Các mức được cấu hình sau kiểm thử.                 |
+|                          |   với tác nhân thông minh. Các mức được cấu hình sau kiểm thử.       |
 |                          |                                                                      |
 |                          | - Hiệu năng: báo trạng thái trong tối đa 1 giây. Tải ảnh thu nhỏ     |
 |                          |   theo từng phần và không khóa giao diện.                            |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.18. Tìm kiếm ảnh bằng Trợ lý AI
+#### 4.2.18. Tìm kiếm ảnh bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U018                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Tìm kiếm ảnh bằng Trợ lý AI                                          |
+| Tên Use Case             | Tìm kiếm ảnh bằng tác nhân thông minh                                |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Chuyển yêu cầu tiếng Việt thành điều kiện tìm ảnh trong một lượt độc |
 |                          | lập. Lưu yêu cầu và danh sách ảnh kết quả vào lịch sử.               |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kết quả                  | Hiển thị điều kiện đã hiểu và kết quả tìm kiếm. Lưu lượt tìm cùng    |
 |                          | danh sách ảnh kết quả nếu ghi lịch sử thành công.                    |
@@ -571,21 +573,21 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.19. Tạo album từ ảnh tìm được bằng Trợ lý AI
+#### 4.2.19. Tạo album từ ảnh tìm được bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U019                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Tạo album từ ảnh tìm được bằng Trợ lý AI                             |
+| Tên Use Case             | Tạo album từ ảnh tìm được bằng tác nhân thông minh                   |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Tìm ảnh theo yêu cầu và tạo album từ danh sách đã được người dùng    |
 |                          | duyệt.                                                               |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kết quả                  | Album và danh sách ảnh được cập nhật theo xác nhận. Nếu chưa hoàn    |
 |                          | tất, hiển thị đúng phần đã làm và còn thiếu.                         |
@@ -643,16 +645,16 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.20. Quản lý lịch sử tìm kiếm bằng Trợ lý AI
+#### 4.2.20. Quản lý lịch sử tìm kiếm bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U020                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Quản lý lịch sử tìm kiếm bằng Trợ lý AI                              |
+| Tên Use Case             | Quản lý lịch sử tìm kiếm bằng tác nhân thông minh                    |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Xem yêu cầu và ảnh kết quả đã lưu, tìm lại hoặc xóa lịch sử tìm kiếm |
-|                          | thực hiện qua Trợ lý AI.                                             |
+|                          | thực hiện qua tác nhân thông minh.                                   |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
@@ -679,7 +681,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | chỉ loại mục cũ nhất sau khi lưu lượt mới thành công.                |
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản phụ             | **2a. Chưa có lịch sử:** báo “Bạn chưa có lịch sử tìm kiếm”. Cho mở  |
-|                          | màn hình Trợ lý AI.                                                  |
+|                          | màn hình tác nhân thông minh.                                        |
 |                          |                                                                      |
 |                          | **2b. Không tải được danh sách:** báo lỗi, không xem là lịch sử      |
 |                          | trống. Cho thử lại bước 2.                                           |
@@ -734,21 +736,21 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.21. Xem thông tin ảnh hoặc album bằng Trợ lý AI
+#### 4.2.21. Xem thông tin ảnh hoặc album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U021                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Xem thông tin ảnh hoặc album bằng Trợ lý AI                          |
+| Tên Use Case             | Xem thông tin ảnh hoặc album bằng tác nhân thông minh                |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Đọc thông tin hiện có của một ảnh hoặc album được xác định trong yêu |
 |                          | cầu.                                                                 |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kết quả                  | Hiển thị thông tin thực tế hoặc báo thông tin chưa có. Không thay    |
 |                          | đổi thư viện.                                                        |
@@ -788,20 +790,20 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.22. Tạo album rỗng bằng Trợ lý AI
+#### 4.2.22. Tạo album rỗng bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U022                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Tạo album rỗng bằng Trợ lý AI                                        |
+| Tên Use Case             | Tạo album rỗng bằng tác nhân thông minh                              |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Tạo album chưa chứa ảnh với tên đã xác nhận.                         |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kết quả                  | Album được tạo đúng tên và chưa chứa ảnh, hoặc báo rõ trạng thái     |
 |                          | chưa hoàn tất.                                                       |
@@ -839,20 +841,20 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.23. Đổi tên ảnh hoặc album bằng Trợ lý AI
+#### 4.2.23. Đổi tên ảnh hoặc album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U023                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Đổi tên ảnh hoặc album bằng Trợ lý AI                                |
+| Tên Use Case             | Đổi tên ảnh hoặc album bằng tác nhân thông minh                      |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Đổi tên một ảnh hoặc album sau khi xem và xác nhận đề xuất.          |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kết quả                  | Đúng đối tượng hiển thị tên mới đã xác nhận. Các dữ liệu khác được   |
 |                          | giữ nguyên.                                                          |
@@ -897,20 +899,20 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.24. Thêm hoặc loại ảnh khỏi album bằng Trợ lý AI
+#### 4.2.24. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U024                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Thêm hoặc loại ảnh khỏi album bằng Trợ lý AI                         |
+| Tên Use Case             | Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh               |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Cập nhật thành viên album theo danh sách ảnh đã xác nhận.            |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kết quả                  | Album được cập nhật đúng danh sách đã duyệt. Ảnh bị loại khỏi album  |
 |                          | vẫn còn trong thư viện.                                              |
@@ -961,31 +963,31 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.25. Xóa ảnh hoặc album bằng Trợ lý AI
+#### 4.2.25. Xóa ảnh hoặc album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U025                                                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Tên Use Case             | Xóa ảnh hoặc album bằng Trợ lý AI                                    |
+| Tên Use Case             | Xóa ảnh hoặc album bằng tác nhân thông minh                          |
 +--------------------------+----------------------------------------------------------------------+
 | Tóm tắt                  | Xóa đúng đối tượng và phạm vi người dùng đã xem, xác nhận.           |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
-| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình Trợ lý   |
-|                          | AI.                                                                  |
+| Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
+|                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
-| Kết quả                  | Xóa album giữ ảnh gốc. Xóa ảnh loại ảnh khỏi thư viện, các album và  |
-|                          | tìm kiếm. Báo rõ phần dọn dữ liệu còn chờ.                           |
+| Kết quả                  | Xóa album vẫn giữ ảnh gốc. Xóa ảnh loại ảnh khỏi thư viện, các album |
+|                          | và tìm kiếm. Báo rõ phần đã xóa và phần chưa hoàn tất.               |
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản chính           | 1. Người dùng gửi “Xóa album Hè 2026”.                               |
 |                          |                                                                      |
 |                          | 2. Hệ thống xác định đối tượng và phạm vi xóa.                       |
 |                          |                                                                      |
 |                          | 3. Ứng dụng hiển thị đối tượng, số ảnh ảnh hưởng và hậu quả. Nêu rõ  |
-|                          | xóa album giữ ảnh gốc, xóa ảnh khỏi thư viện không thể khôi phục qua |
-|                          | ứng dụng.                                                            |
+|                          | xóa album vẫn giữ ảnh gốc, xóa ảnh khỏi thư viện thì không thể khôi  |
+|                          | phục qua ứng dụng.                                                   |
 |                          |                                                                      |
 |                          | 4. Người dùng kiểm tra rồi xác nhận đề xuất hiện tại.                |
 |                          |                                                                      |
@@ -994,8 +996,9 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          |                                                                      |
 |                          | 6. Ứng dụng thông báo đối tượng đã xóa và phần chưa hoàn tất nếu có. |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản phụ             | **2a. Chưa rõ phạm vi:** cho chọn loại khỏi album hoặc xóa khỏi thư  |
-|                          | viện. Nếu chỉ loại khỏi album, chuyển U024.                          |
+| Kịch bản phụ             | **2a. Yêu cầu bỏ ảnh chưa rõ:** hỏi người dùng muốn loại ảnh khỏi    |
+|                          | album hay xóa ảnh khỏi thư viện. Chỉ lập đề xuất sau khi làm rõ. Nếu |
+|                          | chỉ loại khỏi album, chuyển U024.                                    |
 |                          |                                                                      |
 |                          | **2b. Có nhiều đối tượng phù hợp:** cho chọn trước khi hiển thị đề   |
 |                          | xuất.                                                                |
@@ -1006,13 +1009,12 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          | tra và xác nhận lại”. Hiển thị đề xuất mới và quay lại bước 4. Nếu   |
 |                          | đối tượng đã bị xóa, thông báo và kết thúc.                          |
 |                          |                                                                      |
-|                          | **5b. Chỉ xóa được một phần:** nêu rõ đối tượng đã xóa và chưa xóa.  |
-|                          | Chỉ tiếp tục phần còn thiếu sau khi kiểm tra lại quyền, phạm vi.     |
+|                          | **5b. Xóa chưa hoàn tất:** thông báo đối tượng đã xóa và phần chưa   |
+|                          | hoàn tất. Ảnh đã được hệ thống ghi nhận xóa không được xem hoặc tìm  |
+|                          | kiếm. Khi thử lại, chỉ xử lý phần chưa hoàn tất sau khi kiểm tra lại |
+|                          | quyền và phạm vi.                                                    |
 |                          |                                                                      |
-|                          | **5c. Lỗi dọn tệp hoặc dữ liệu xử lý:** ảnh đã đánh dấu xóa không    |
-|                          | được tìm hoặc mở lại. Ghi nhận phần còn chờ để thử lại.              |
-|                          |                                                                      |
-|                          | **5d. Mất mạng, chưa rõ kết quả:** tra cứu trạng thái trước khi cho  |
+|                          | **5c. Mất mạng, chưa rõ kết quả:** tra cứu trạng thái trước khi cho  |
 |                          | thực hiện lại.                                                       |
 +--------------------------+----------------------------------------------------------------------+
 | Ràng buộc phi chức năng  | - Độ tin cậy và an toàn thao tác: không xóa ngoài phạm vi đã duyệt.  |
@@ -1026,7 +1028,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                          |   cập lại ảnh. Không cấp mới đường dẫn cho ảnh đã xóa.               |
 |                          |                                                                      |
 |                          | - Tính dễ sử dụng và tương thích: thông báo rõ không thể khôi phục   |
-|                          |   ảnh qua ứng dụng, phân biệt hoàn tất với còn chờ dọn dữ liệu.      |
+|                          | ảnh qua ứng dụng, phân biệt đã xóa với xóa chưa hoàn tất.            |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
