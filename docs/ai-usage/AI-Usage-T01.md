@@ -6,8 +6,6 @@
 
 **Thời gian ghi nhận:** 03/11/2026 18:58:22 – 12/11/2026 23:52:37 (UTC+7)
 
-Bốn bản ghi của Thanh Huy được bổ sung hồi cứu ngày 13/11/2026, tóm tắt bốn nhóm công việc về sơ đồ use case. Timestamp là các mốc yêu cầu đã đối chiếu với hội thoại gốc. ID được cấp khi bổ sung theo ngày của mốc yêu cầu tương ứng. Các đường dẫn `usecase/` là vị trí lưu trữ khi công bố bản nháp.
-
 ## W03 – 02/11/2026 đến 08/11/2026
 
 | ID prompt | Timestamp (UTC+7) | Đường dẫn file liên quan | Thành viên | Mục đích sử dụng AI |
