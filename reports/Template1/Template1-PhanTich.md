@@ -173,19 +173,8 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         | - Người dùng chọn “Quên mật khẩu” và nhập email đã     |
 |                     |                         |   đăng ký. Hệ thống gửi mã xác thực đến email đó.      |
 |                     |                         |                                                        |
-|                     |                         | - Người dùng nhập mã xác thực. Mã có thời hạn và dùng  |
-|                     |                         |   một lần.                                             |
-|                     |                         |                                                        |
-|                     |                         | - Nếu mã sai, hệ thống yêu cầu nhập lại.               |
-|                     |                         |                                                        |
-|                     |                         | - Nếu chưa nhận được mã, người dùng chọn “Gửi lại mã”  |
-|                     |                         |   để nhận mã mới qua email.                            |
-|                     |                         |                                                        |
-|                     |                         | - Nếu mã hết hạn, người dùng có thể yêu cầu gửi mã     |
-|                     |                         |   mới.                                                 |
-|                     |                         |                                                        |
-|                     |                         | - Nếu mã đúng và còn hiệu lực, người dùng được đặt mật |
-|                     |                         |   khẩu mới theo quy định mật khẩu khi đăng ký.         |
+|                     |                         | - Sau khi xác thực mã thành công, người dùng đặt mật   |
+|                     |                         |   khẩu mới hợp lệ và nhập lại để xác nhận.             |
 |                     |                         |                                                        |
 |                     |                         | - Sau khi đổi thành công, đăng nhập lại bằng mật khẩu  |
 |                     |                         |   mới.                                                 |
@@ -233,8 +222,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   lập mật khẩu”, nhập mã xác thực gửi đến email của    |
 |                     |                         |   tài khoản rồi đặt mật khẩu mới.                      |
 |                     |                         |                                                        |
-|                     |                         | - Mật khẩu mới có ít nhất 8 ký tự, gồm chữ hoa, chữ    |
-|                     |                         |   thường và số. Phần xác nhận phải khớp.               |
+|                     |                         | - Mật khẩu mới hợp lệ, phần xác nhận phải khớp.        |
 |                     |                         |                                                        |
 |                     |                         | - Sau khi thiết lập, người dùng có thể đăng nhập bằng  |
 |                     |                         |   Google hoặc email/mật khẩu vào cùng tài khoản và thư |
@@ -346,9 +334,8 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                     |                         |   để xem các ảnh bên trong. Album chưa có ảnh được     |
 |                     |                         |   hiển thị ở trạng thái trống.                         |
 |                     |                         |                                                        |
-|                     |                         | - Người dùng có thể đổi tên album. Tên mới không được  |
-|                     |                         |   bỏ trống, toàn dấu cách hoặc trùng với tên album     |
-|                     |                         |   khác của mình. Các ảnh trong album vẫn giữ nguyên.   |
+|                     |                         | - Người dùng có thể đổi tên album. Tên mới phải hợp    |
+|                     |                         |   lệ. Các ảnh trong album vẫn giữ nguyên.              |
 |                     |                         |                                                        |
 |                     |                         | - Nếu tên không hợp lệ hoặc không lưu được, báo lỗi và |
 |                     |                         |   giữ tên cũ.                                          |
@@ -644,8 +631,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            |                                                                        |
 |                            | 6. Người dùng nhập mật khẩu mới và xác nhận mật khẩu mới.              |
 |                            |                                                                        |
-|                            | 7. Hệ thống kiểm tra mật khẩu có ít nhất 8 ký tự, gồm chữ hoa, chữ     |
-|                            |    thường và số; phần xác nhận phải khớp.                              |
+|                            | 7. Hệ thống kiểm tra mật khẩu mới hợp lệ và phần xác nhận khớp.        |
 |                            |                                                                        |
 |                            | 8. Hệ thống lưu mật khẩu mới và đánh dấu mã đã dùng.                   |
 |                            |                                                                        |
@@ -778,12 +764,9 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            |                                                                        |
 |                            | 2.2. Hệ thống kiểm tra mật khẩu hiện tại khi đổi mật khẩu hoặc mã xác  |
 |                            |    thực còn hiệu lực, chưa sử dụng khi thiết lập lần đầu. Mật khẩu mới |
-|                            |    có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số. Phần xác nhận    |
-|                            |    phải khớp.                                                          |
+|                            |    phải hợp lệ, phần xác nhận phải khớp.                               |
 |                            |                                                                        |
-|                            | 2.3. Hệ thống lưu mật khẩu cho đúng tài khoản hiện tại và báo thành    |
-|                            |    công. Tài khoản đã đăng nhập Google có thể dùng thêm email/mật khẩu |
-|                            |    để truy cập cùng thư viện.                                          |
+|                            | 2.3. Hệ thống lưu mật khẩu và thông báo thành công.                    |
 |                            |                                                                        |
 |                            | 3. Đổi ảnh đại diện.                                                   |
 |                            |                                                                        |
@@ -828,10 +811,8 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            | - Dễ sử dụng: lỗi phải gắn với thông tin hoặc thao tác cần sửa. Hủy    |
 |                            |   trước khi lưu không làm thay đổi thông tin hiện tại.                 |
 |                            |                                                                        |
-|                            | - Liên kết tài khoản: người dùng đã đăng nhập Google cần xác nhận mã   |
-|                            |   gửi qua email trước khi đặt mật khẩu. Sau đó, có thể dùng Google     |
-|                            |   hoặc email và mật khẩu để vào cùng tài khoản, sử dụng cùng thư viện  |
-|                            |   ảnh. Mật khẩu Google vẫn giữ nguyên.                                 |
+|                            | - Liên kết tài khoản: đăng nhập bằng Google hoặc email và mật khẩu đều |
+|                            |   truy cập cùng tài khoản và thư viện. Mật khẩu Google vẫn giữ nguyên. |
 +----------------------------+------------------------------------------------------------------------+
 
 :::
@@ -903,10 +884,6 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            | 6a. Nếu chỉ một phần ảnh được lưu, hệ thống báo rõ ảnh thành công và   |
 |                            |    ảnh lỗi. Người dùng có thể thử lại riêng các ảnh lỗi, không tải lại |
 |                            |    những ảnh đã lưu.                                                   |
-|                            |                                                                        |
-|                            | 6b. Nếu ảnh đã lưu nhưng chưa xử lý xong, người dùng vẫn xem được      |
-|                            |    trong thư viện tuy nhiên chưa xuất hiện trong kết quả tìm kiếm cho  |
-|                            |    đến khi xử lý hoàn tất.                                             |
 +----------------------------+------------------------------------------------------------------------+
 | Ràng buộc phi chức năng    | - Bảo mật: ảnh phải được mã hóa khi truyền và chỉ cho phép truy cập    |
 |                            |   trong phạm vi tài khoản sở hữu. Backend kiểm tra cả nội dung tệp,    |
@@ -1192,8 +1169,8 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            | 6. Hệ thống thông báo kết quả. Người dùng có thể xem hoặc đổi tên      |
 |                            |    album theo U012.                                                    |
 +----------------------------+------------------------------------------------------------------------+
-| Kịch bản phụ               | 3a. Người dùng có thể bỏ chọn ảnh hoặc tạo album trống. Những ảnh bỏ   |
-|                            |    chọn vẫn được giữ trong thư viện.                                   |
+| Kịch bản phụ               | 3a. Người dùng có thể bỏ chọn ảnh trước khi tạo album. Ảnh bỏ chọn vẫn |
+|                            |    được giữ trong thư viện.                                            |
 |                            |                                                                        |
 |                            | 4a. Nếu tên không hợp lệ, hệ thống yêu cầu sửa tên tại bước 3 hoặc hủy |
 |                            |    tạo album.                                                          |
@@ -1260,9 +1237,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            |                                                                        |
 |                            | 2.3. Người dùng nhập tên mới rồi nhấn “Lưu tên mới”.                   |
 |                            |                                                                        |
-|                            | 2.4. Hệ thống kiểm tra tên mới không được để trống, không gồm toàn     |
-|                            |    khoảng trắng và không trùng tên album khác trong tài khoản. Nếu hợp |
-|                            |    lệ, hệ thống lưu tên mới.                                           |
+|                            | 2.4. Hệ thống kiểm tra tên mới hợp lệ rồi lưu lại.                     |
 |                            |                                                                        |
 |                            | 2.5. Hệ thống thông báo kết quả, hiển thị tên mới và giữ nguyên các    |
 |                            |    ảnh trong album.                                                    |
@@ -1320,8 +1295,6 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +----------------------------+------------------------------------------------------------------------+
 | Kết quả                    | - Các ảnh đã chọn được thêm vào hoặc gỡ khỏi album theo kết quả đã     |
 |                            |   lưu.                                                                 |
-|                            |                                                                        |
-|                            | - Ảnh gốc và các album khác được giữ nguyên.                           |
 +----------------------------+------------------------------------------------------------------------+
 | Kịch bản chính             | 1. Thêm ảnh vào album.                                                 |
 |                            |                                                                        |
@@ -1335,30 +1308,25 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            | 1.4. Người dùng xác nhận thêm những ảnh đã chọn vào album.             |
 |                            |                                                                        |
 |                            | 1.5. Hệ thống thêm ảnh chưa có trong album, thông báo kết quả và cập   |
-|                            |    nhật danh sách. Một ảnh có thể thuộc nhiều album mà không tạo thêm  |
-|                            |    bản sao.                                                            |
+|                            |    nhật danh sách. Một ảnh có thể thuộc nhiều album.                   |
 |                            |                                                                        |
 |                            | 2. Gỡ ảnh khỏi album.                                                  |
 |                            |                                                                        |
 |                            | 2.1. Người dùng chọn thao tác gỡ ảnh khỏi album.                       |
 |                            |                                                                        |
-|                            | 2.2. Hệ thống cung cấp danh sách ảnh đang thuộc album và cho biết ảnh  |
-|                            |    gốc sẽ được giữ lại.                                                |
+|                            | 2.2. Hệ thống hiển thị danh sách ảnh trong album.                      |
 |                            |                                                                        |
 |                            | 2.3. Người dùng chọn những ảnh cần gỡ.                                 |
 |                            |                                                                        |
 |                            | 2.4. Người dùng xác nhận gỡ những ảnh đã chọn khỏi album.              |
 |                            |                                                                        |
-|                            | 2.5. Hệ thống cập nhật danh sách ảnh trong album. Các ảnh vừa gỡ vẫn   |
-|                            |    có trong thư viện và các album khác.                                |
+|                            | 2.5. Hệ thống gỡ các ảnh đã chọn khỏi album và cập nhật danh sách.     |
 +----------------------------+------------------------------------------------------------------------+
 | Kịch bản phụ               | 1.3a, 2.3a. Nếu người dùng hủy trước khi gửi yêu cầu, ảnh và album     |
 |                            |    không thay đổi.                                                     |
 |                            |                                                                        |
 |                            | 1.4a, 2.4a. Nếu không có ảnh được chọn, ứng dụng không gửi yêu cầu cập |
 |                            |    nhật.                                                               |
-|                            |                                                                        |
-|                            | 1.5a. Nếu ảnh đã có trong album, hệ thống bỏ qua, không thêm lần nữa.  |
 |                            |                                                                        |
 |                            | 1.5b, 2.5a. Nếu cập nhật thất bại, hệ thống báo kết quả những ảnh đã   |
 |                            |    thêm hoặc gỡ và những ảnh chưa thực hiện được, không báo thành công |
@@ -1388,8 +1356,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 +----------------------------+------------------------------------------------------------------------+
 | Tên Use Case               | Xóa album                                                              |
 +----------------------------+------------------------------------------------------------------------+
-| Tóm tắt                    | Người dùng xóa album không còn cần dùng. Các ảnh gốc vẫn được giữ      |
-|                            | trong thư viện.                                                        |
+| Tóm tắt                    | Người dùng xóa album không còn cần dùng.                               |
 +----------------------------+------------------------------------------------------------------------+
 | Tác nhân                   | Người dùng đã đăng nhập.                                               |
 +----------------------------+------------------------------------------------------------------------+
@@ -1398,8 +1365,6 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            | - Album cần xóa tồn tại và thuộc tài khoản hiện tại.                   |
 +----------------------------+------------------------------------------------------------------------+
 | Kết quả                    | - Album được xóa khỏi danh sách của người dùng.                        |
-|                            |                                                                        |
-|                            | - Các ảnh vẫn được giữ trong thư viện và các album khác.               |
 +----------------------------+------------------------------------------------------------------------+
 | Kịch bản chính             | 1. Người dùng chọn album cần xóa.                                      |
 |                            |                                                                        |
@@ -1408,8 +1373,7 @@ Các phần placeholder chỉ để gợi ý, có thể thay thế tùy ý, mi�
 |                            |                                                                        |
 |                            | 3. Người dùng nhấn “Xóa album” để xác nhận.                            |
 |                            |                                                                        |
-|                            | 4. Hệ thống xóa album cùng các liên kết với ảnh, giữ nguyên ảnh gốc,   |
-|                            |    trạng thái yêu thích và các album khác.                             |
+|                            | 4. Hệ thống xóa album cùng các liên kết với ảnh.                       |
 |                            |                                                                        |
 |                            | 5. Hệ thống thông báo kết quả và cập nhật danh sách album.             |
 +----------------------------+------------------------------------------------------------------------+
