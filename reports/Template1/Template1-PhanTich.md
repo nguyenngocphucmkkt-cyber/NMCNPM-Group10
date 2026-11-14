@@ -1944,11 +1944,11 @@ Sơ đồ Use Case chưa được bổ sung.
 
 :::
 
-#### 4.2.17. Tìm kiếm hình ảnh trực tiếp
+#### 4.2.16. Tìm kiếm hình ảnh trực tiếp
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U017                                                                 |
+| Use case ID              | U016                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Tìm kiếm hình ảnh trực tiếp                                          |
 +--------------------------+----------------------------------------------------------------------+
@@ -1982,8 +1982,8 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          | 6. Ứng dụng hiển thị ảnh thu nhỏ, tên và điều kiện đang áp dụng. Với |
 |                          | tìm trực tiếp, hệ thống lưu truy vấn, bộ lọc, thời điểm, trạng thái  |
 |                          | và danh sách photo_id theo thứ tự vào search_id riêng. Người dùng mở |
-|                          | chi tiết hoặc sửa điều kiện để tìm lại. Nếu U017 được gọi từ tác     |
-|                          | nhân thông minh, kết quả được lưu vào hội thoại theo U018, không tạo |
+|                          | chi tiết hoặc sửa điều kiện để tìm lại. Nếu U016 được gọi từ tác     |
+|                          | nhân thông minh, kết quả được lưu vào hội thoại theo U017, không tạo |
 |                          | thêm lịch sử tìm trực tiếp.                                          |
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản phụ             | **1a. Xem lịch sử:** hiển thị tối đa 10 lượt tìm trực tiếp gần nhất. |
@@ -2057,11 +2057,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.18. Tìm kiếm ảnh bằng tác nhân thông minh
+#### 4.2.17. Tìm kiếm ảnh bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U018                                                                 |
+| Use case ID              | U017                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Tìm kiếm ảnh bằng tác nhân thông minh                                |
 +--------------------------+----------------------------------------------------------------------+
@@ -2087,7 +2087,7 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          | được người dùng đề cập mới được thay đổi.                            |
 |                          |                                                                      |
 |                          | 4. Ứng dụng hiển thị đầy đủ điều kiện đã hiểu. Backend kiểm tra điều |
-|                          | kiện và thực hiện tìm kiếm theo U017.                                |
+|                          | kiện và thực hiện tìm kiếm theo U016.                                |
 |                          |                                                                      |
 |                          | 5. Ứng dụng hiển thị kết quả. Hệ thống lưu tin nhắn, phản hồi, trạng |
 |                          | thái và danh sách ảnh mới nhất theo conversation_id.                 |
@@ -2099,7 +2099,7 @@ Sơ đồ Use Case chưa được bổ sung.
 | Kịch bản phụ             | **1a. Yêu cầu trống:** báo “Vui lòng nhập yêu cầu”, không gửi và giữ |
 |                          | màn hình nhập.                                                       |
 |                          |                                                                      |
-|                          | **2a. Vượt giới hạn hoặc gửi trùng:** xử lý theo U017. Lượt gọi nội  |
+|                          | **2a. Vượt giới hạn hoặc gửi trùng:** xử lý theo U016. Lượt gọi nội  |
 |                          | bộ không được tính thêm hoặc ghi lịch sử hai lần.                    |
 |                          |                                                                      |
 |                          | **2b. Hội thoại không còn khả dụng:** thông báo và cho mở hội thoại  |
@@ -2124,7 +2124,7 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          | bước 3. Chưa thực hiện tìm kiếm.                                     |
 |                          |                                                                      |
 |                          | **4b. Tìm kiếm lỗi, chưa đầy đủ hoặc không có kết quả:** áp dụng     |
-|                          | nhánh tương ứng của U017. Không tự bỏ điều kiện hoặc dùng ảnh cũ     |
+|                          | nhánh tương ứng của U016. Không tự bỏ điều kiện hoặc dùng ảnh cũ     |
 |                          | thay kết quả lượt mới.                                               |
 |                          |                                                                      |
 |                          | **5a. Lưu hội thoại thất bại:** vẫn hiển thị kết quả và báo “Chưa    |
@@ -2152,11 +2152,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.19. Tạo album từ ảnh tìm được bằng tác nhân thông minh
+#### 4.2.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U019                                                                 |
+| Use case ID              | U018                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Tạo album từ ảnh tìm được bằng tác nhân thông minh                   |
 +--------------------------+----------------------------------------------------------------------+
@@ -2174,7 +2174,7 @@ Sơ đồ Use Case chưa được bổ sung.
 | Kịch bản chính           | 1. Người dùng gửi “Tạo album Biển 2026 từ ảnh đi biển tải lên năm    |
 |                          | 2026”.                                                               |
 |                          |                                                                      |
-|                          | 2. Hệ thống xác định điều kiện và tìm ảnh theo U017.                 |
+|                          | 2. Hệ thống xác định điều kiện và tìm ảnh theo U016.                 |
 |                          |                                                                      |
 |                          | 3. Ứng dụng hiển thị tên album dự kiến và danh sách ảnh đề xuất.     |
 |                          |                                                                      |
@@ -2200,7 +2200,7 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          |                                                                      |
 |                          | **4a. Người dùng hủy:** đóng đề xuất. Không tạo album.               |
 |                          |                                                                      |
-|                          | **4b. Danh sách ảnh đã bỏ hết:** cho chọn thêm ảnh hoặc chuyển U022  |
+|                          | **4b. Danh sách ảnh đã bỏ hết:** cho chọn thêm ảnh hoặc chuyển U021  |
 |                          | nếu người dùng muốn tạo album rỗng.                                  |
 |                          |                                                                      |
 |                          | **5a. Tên trùng, không hợp lệ hoặc ảnh không khả dụng:** nếu trùng   |
@@ -2224,11 +2224,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.20. Quản lý lịch sử hội thoại bằng tác nhân thông minh
+#### 4.2.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U020                                                                 |
+| Use case ID              | U019                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Quản lý lịch sử hội thoại bằng tác nhân thông minh                   |
 +--------------------------+----------------------------------------------------------------------+
@@ -2307,11 +2307,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.21. Xem thông tin ảnh hoặc album bằng tác nhân thông minh
+#### 4.2.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U021                                                                 |
+| Use case ID              | U020                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Xem thông tin ảnh hoặc album bằng tác nhân thông minh                |
 +--------------------------+----------------------------------------------------------------------+
@@ -2361,11 +2361,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.22. Tạo album rỗng bằng tác nhân thông minh
+#### 4.2.21. Tạo album rỗng bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U022                                                                 |
+| Use case ID              | U021                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Tạo album rỗng bằng tác nhân thông minh                              |
 +--------------------------+----------------------------------------------------------------------+
@@ -2412,11 +2412,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.23. Đổi tên ảnh hoặc album bằng tác nhân thông minh
+#### 4.2.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U023                                                                 |
+| Use case ID              | U022                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Đổi tên ảnh hoặc album bằng tác nhân thông minh                      |
 +--------------------------+----------------------------------------------------------------------+
@@ -2476,11 +2476,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.24. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh
+#### 4.2.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U024                                                                 |
+| Use case ID              | U023                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh               |
 +--------------------------+----------------------------------------------------------------------+
@@ -2540,11 +2540,11 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.25. Xóa ảnh hoặc album bằng tác nhân thông minh
+#### 4.2.24. Xóa ảnh hoặc album bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
-| Use case ID              | U025                                                                 |
+| Use case ID              | U024                                                                 |
 +==========================+======================================================================+
 | Tên Use Case             | Xóa ảnh hoặc album bằng tác nhân thông minh                          |
 +--------------------------+----------------------------------------------------------------------+
@@ -2575,7 +2575,7 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 | Kịch bản phụ             | **2a. Yêu cầu bỏ ảnh chưa rõ:** hỏi người dùng muốn loại ảnh khỏi    |
 |                          | album hay xóa ảnh khỏi thư viện. Chỉ lập đề xuất sau khi làm rõ. Nếu |
-|                          | chỉ loại khỏi album, chuyển U024.                                    |
+|                          | chỉ loại khỏi album, chuyển U023.                                    |
 |                          |                                                                      |
 |                          | **2b. Có nhiều đối tượng phù hợp:** cho chọn trước khi hiển thị đề   |
 |                          | xuất.                                                                |

@@ -432,9 +432,9 @@ table td { padding: 0; }
 </colgroup>
 <thead>
 <tr>
-<th>Nhóm</th>
-<th>Chức năng</th>
-<th>Chi tiết</th>
+<th><div class="table-cell-content">Nhóm</div></th>
+<th><div class="table-cell-content">Chức năng</div></th>
+<th><div class="table-cell-content">Chi tiết</div></th>
 </tr>
 </thead>
 <tbody>
@@ -618,7 +618,7 @@ table td { padding: 0; }
 </ul></div></td>
 </tr>
 <tr>
-<td rowspan="3"><div class="table-cell-content">Truy vấn hình ảnh</div></td>
+<td rowspan="4"><div class="table-cell-content">Truy vấn hình ảnh</div></td>
 <td><div class="table-cell-content">1. Tiếp nhận và xử lý hình ảnh</div></td>
 <td><div class="table-cell-content"><p>Hệ thống chuẩn bị dữ liệu tìm kiếm sau khi chức năng tải lên đã lưu ảnh thành công.</p>
 <ul>
@@ -674,14 +674,36 @@ table td { padding: 0; }
 </ul></div></td>
 </tr>
 <tr>
+<td><div class="table-cell-content">4. Quản lý lịch sử tìm kiếm</div></td>
+<td><div class="table-cell-content"><p>Người dùng xem lại, tìm lại hoặc xóa các lượt tìm trực tiếp đã thực hiện.</p>
+<ul>
+<li><p>Mỗi lần tìm trực tiếp tạo search_id riêng. Lưu truy vấn, bộ lọc, thời điểm, trạng thái và danh sách photo_id theo thứ tự kết quả trong PostgreSQL.</p></li>
+<li><p>Mỗi tài khoản giữ tối đa 10 lượt gần nhất. Khi lưu lượt mới vượt giới hạn, chỉ xóa mục cũ nhất sau khi lưu mới thành công. Không xóa ảnh gốc.</p></li>
+<li><p>Mở lịch sử để xem kết quả đã lưu, không tự tìm lại. Kiểm tra quyền và cấp URL mới. Ảnh không còn khả dụng được đánh dấu rõ.</p></li>
+<li><p>Cho sửa điều kiện rồi tìm lại. Lượt mới dùng thư viện hiện tại và có search_id mới. Không kế thừa ngữ cảnh từ các lượt khác hoặc hội thoại.</p></li>
+<li><p>Cho xóa một mục hoặc toàn bộ lịch sử sau xác nhận. Chỉ xóa bản ghi lịch sử, giữ nguyên ảnh và album trong thư viện.</p></li>
+<li><p>Lượt tìm không có ảnh vẫn được lưu. Nếu lưu lịch sử thất bại, giữ kết quả đang xem và cho thử lưu lại. Không chạy lại tìm kiếm hoặc tạo thêm mục lịch sử cho cùng một lượt tìm.</p></li>
+</ul></div></td>
+</tr>
+<tr>
 <td rowspan="4"><div class="table-cell-content">Tương tác với tác nhân thông minh</div></td>
 <td><div class="table-cell-content">1. Truy vấn thư viện bằng ngôn ngữ tự nhiên</div></td>
 <td><div class="table-cell-content"><p>Người dùng nhập yêu cầu tìm ảnh hoặc xem thông tin ảnh, album bằng tiếng Việt.</p>
 <ul>
-<li><p>Mỗi yêu cầu được xử lý độc lập, không sử dụng ngữ cảnh của các lần tìm trước.</p></li>
-<li><p>Phân tích ý định, đối tượng và điều kiện tìm kiếm. Chuyển thành dữ liệu có cấu trúc để Backend kiểm tra.</p></li>
-<li><p>Nếu yêu cầu thiếu thông tin hoặc mơ hồ, thông báo để người dùng bổ sung hoặc chọn trên giao diện.</p></li>
-<li><p>Nếu không nêu loại thời gian, mặc định dùng thời gian tải lên. Mốc thời gian tương đối được tính theo thời điểm gửi và múi giờ Việt Nam.</p></li>
+<li><p>Mỗi cuộc hội thoại có conversation_id riêng. Cho tạo cuộc mới hoặc mở lại cuộc đã lưu để tiếp tục.</p></li>
+<li><p>Yêu cầu nối tiếp dùng trạng thái của cuộc hội thoại hiện tại. Chỉ cập nhật điều kiện được nêu và giữ các điều kiện còn lại.</p></li>
+<li><p>Cuộc hội thoại mới bắt đầu với ngữ cảnh rỗng. Không lấy trạng thái từ cuộc hội thoại khác.</p></li>
+<li><p>Hệ thống lưu trạng thái của từng hội thoại, gồm tác vụ đang thực hiện, bộ lọc hiện tại, ảnh hoặc album được chọn và thông tin còn thiếu.</p></li>
+<li><p>Khi gọi API, hệ thống gửi trạng thái hiện tại, yêu cầu mới và các lượt trao đổi gần nhất trong giới hạn token.</p></li>
+<li><p>Nếu hội thoại dài, hệ thống ưu tiên giữ trạng thái và yêu cầu mới, sau đó bổ sung các lượt trao đổi gần nhất còn vừa giới hạn.</p></li>
+<li><p>Sau mỗi lượt, hệ thống cập nhật những thông tin đã thay đổi và giữ nguyên các thông tin còn lại.</p></li>
+<li><p>Nếu yêu cầu chưa đủ thông tin, hệ thống hỏi phần còn thiếu và lưu lại những thông tin đã xác định.</p></li>
+<li><p>Câu trả lời tiếp theo được dùng để hoàn thiện tác vụ đang chờ. Người dùng không phải nhập lại toàn bộ yêu cầu.</p></li>
+<li><p>Khi đã đủ thông tin để thay đổi ảnh hoặc album, hệ thống hiển thị đề xuất và chờ người dùng xác nhận.</p></li>
+<li><p>Nếu người dùng hủy hoặc chuyển sang tác vụ khác, đề xuất cũ không còn hiệu lực.</p></li>
+<li><p>Với yêu cầu nối tiếp, hệ thống giữ loại thời gian đã chọn, trừ khi người dùng yêu cầu thay đổi.</p></li>
+<li><p>Nếu chưa xác định loại thời gian từ yêu cầu hoặc trạng thái hội thoại, hệ thống mặc định dùng thời gian tải lên.</p></li>
+<li><p>Các mốc tương đối mới được xác định theo thời điểm gửi yêu cầu và múi giờ Việt Nam.</p></li>
 <li><p>Hiển thị điều kiện đã hiểu. Tìm và tổng hợp ảnh theo các chức năng của nhóm Truy vấn hình ảnh.</p></li>
 <li><p>Với yêu cầu xem thông tin, trả dữ liệu hiện có từ Backend. Thông báo rõ thông tin thiếu, không tự suy đoán.</p></li>
 <li><p>Chỉ truy cập dữ liệu của tài khoản hiện tại. Yêu cầu ngoài phạm vi hỗ trợ phải được thông báo rõ.</p></li>
@@ -716,22 +738,17 @@ table td { padding: 0; }
 </ul></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content">4. Quản lý lịch sử tìm kiếm</div></td>
-<td><div class="table-cell-content"><p>Người dùng xem và sử dụng lại các yêu cầu tìm kiếm đã thực hiện qua tác nhân thông minh.</p>
+<td><div class="table-cell-content">4. Quản lý lịch sử hội thoại</div></td>
+<td><div class="table-cell-content"><p>Người dùng xem lại, tiếp tục hoặc xóa các cuộc hội thoại với tác nhân thông minh.</p>
 <ul>
-<li><p>Lưu câu yêu cầu, điều kiện đã hiểu, thời điểm và trạng thái tìm kiếm theo tài khoản. Mỗi lượt có mã truy vấn riêng.</p></li>
-<li><p>Lưu danh sách mã ảnh kết quả theo từng truy vấn, giữ thứ tự hiển thị và số lượng kết quả đã trả. Không sao chép tệp ảnh hoặc lưu URL có thời hạn.</p></li>
-<li><p>Mỗi tài khoản lưu tối đa 10 lượt tìm gần nhất. Giới hạn tính theo lượt tìm, không theo số ảnh trong kết quả.</p></li>
-<li><p>Khi lưu lượt mới vượt giới hạn, tự xóa mục cũ nhất cùng danh sách kết quả lịch sử tương ứng. Chỉ loại mục cũ khi lưu lượt mới thành công. Không xóa ảnh hoặc album trong thư viện.</p></li>
-<li><p>Lượt tìm không có kết quả vẫn được lưu. Xem lại hoặc thử lưu lại cùng mã không tạo lượt mới và không thay đổi thứ tự lịch sử.</p></li>
-<li><p>Hiển thị lịch sử từ mới đến cũ. Mở một mục để xem câu yêu cầu, điều kiện, thời điểm, trạng thái và danh sách ảnh kết quả theo thứ tự đã lưu.</p></li>
-<li><p>Xem lịch sử không tự chạy lại tìm kiếm. Backend kiểm tra quyền và cấp URL mới cho ảnh còn được phép xem. Cho mở ảnh để xem chi tiết.</p></li>
-<li><p>Ảnh đã xóa hoặc không còn quyền truy cập được đánh dấu “Ảnh không còn khả dụng”. Không thay bằng ảnh khác hoặc tự tìm lại để bù kết quả.</p></li>
-<li><p>Cho sửa điều kiện hoặc tìm lại bằng điều kiện đã lưu. Tìm lại sử dụng dữ liệu thư viện hiện tại, tạo mã truy vấn mới và lưu kết quả riêng. Không ghi đè yêu cầu hoặc kết quả của lượt cũ.</p></li>
-<li><p>Cho xóa từng mục hoặc toàn bộ lịch sử sau khi xác nhận. Xóa câu yêu cầu, điều kiện và danh sách kết quả đã lưu của các lượt tìm được chọn. Không xóa tệp ảnh hoặc album trong thư viện.</p></li>
-<li><p>Không tự đưa lịch sử vào ngữ cảnh của yêu cầu mới.</p></li>
-<li><p>Nếu lưu lịch sử thất bại, vẫn hiển thị kết quả tìm kiếm và báo “Chưa lưu được lịch sử tìm kiếm”. Cho thử lưu lại bằng cùng mã truy vấn, không chạy lại tìm kiếm hoặc tạo bản ghi trùng.</p></li>
-<li><p>Nếu chưa có lịch sử hoặc không tải được dữ liệu, thông báo trạng thái tương ứng và cho phép thử lại khi lỗi.</p></li>
+<li><p>Lưu toàn bộ tin nhắn, phản hồi và trạng thái hội thoại trong PostgreSQL theo conversation_id và tài khoản, kể cả yêu cầu không tìm ảnh.</p></li>
+<li><p>Hiển thị danh sách hội thoại theo lần cập nhật gần nhất. Mở một cuộc để xem các tin nhắn theo thứ tự và tiếp tục trao đổi.</p></li>
+<li><p>Chỉ lưu và hiển thị danh sách ảnh của phản hồi mới nhất. Lưu photo_id và thứ tự, không sao chép ảnh hoặc lưu URL có thời hạn.</p></li>
+<li><p>Nếu phản hồi mới nhất không trả ảnh, chỉ hiển thị nội dung và trạng thái của phản hồi đó. Không lấy ảnh từ lượt trước để thay thế.</p></li>
+<li><p>Khi mở lại, kiểm tra quyền và cấp URL mới cho ảnh còn khả dụng. Việc xem lịch sử không chạy lại tìm kiếm hoặc thao tác quản lý ảnh.</p></li>
+<li><p>Khi tiếp tục hội thoại, khôi phục đúng trạng thái. Kiểm tra lại quyền và dữ liệu trước khi thao tác, không tự dùng lại xác nhận cũ.</p></li>
+<li><p>Cho xóa một cuộc hoặc toàn bộ lịch sử sau xác nhận. Xóa tin nhắn, trạng thái và kết quả liên quan, không xóa ảnh hoặc album trong thư viện.</p></li>
+<li><p>Phân biệt lịch sử trống với lỗi tải. Nếu lỗi lưu, giữ nội dung đang xem và cho lưu lại cùng mã yêu cầu, không thực hiện lại tác vụ.</p></li>
 </ul></div></td>
 </tr>
 </tbody>
@@ -827,11 +844,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U001</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Đăng ký tài khoản</div></td>
@@ -903,11 +922,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U002</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Đăng nhập</div></td>
@@ -984,11 +1005,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U003</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Khôi phục mật khẩu</div></td>
@@ -1059,11 +1082,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U004</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Đăng xuất</div></td>
@@ -1118,11 +1143,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U005</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Cập nhật thông tin tài khoản</div></td>
@@ -1200,11 +1227,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U006</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Tải ảnh lên</div></td>
@@ -1272,11 +1301,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U007</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Xem thư viện, ảnh và kỷ niệm</div></td>
@@ -1349,11 +1380,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U008</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Đánh dấu hoặc bỏ yêu thích ảnh</div></td>
@@ -1408,11 +1441,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U009</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Đổi tên ảnh</div></td>
@@ -1473,11 +1508,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U010</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Xóa ảnh</div></td>
@@ -1537,11 +1574,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U011</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Tạo album</div></td>
@@ -1603,11 +1642,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U012</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Xem và đổi tên album</div></td>
@@ -1681,11 +1722,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U013</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Thêm hoặc gỡ ảnh khỏi album</div></td>
@@ -1755,11 +1798,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U014</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Xóa album</div></td>
@@ -1818,11 +1863,13 @@ table td { padding: 0; }
 <col style="width: 28%"/>
 <col style="width: 71%"/>
 </colgroup>
-<thead><tr>
+<thead>
+<tr>
 <th><div class="table-cell-content">Use case ID</div></th>
 <th><div class="table-cell-content">U015</div></th>
-</tr></thead><tbody>
-
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
 <td><div class="table-cell-content">Xem dung lượng lưu trữ</div></td>
@@ -1874,7 +1921,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="tìm-kiếm-hình-ảnh-trực-tiếp">4.2.17. Tìm kiếm hình ảnh trực tiếp</h4>
+<h4 id="tìm-kiếm-hình-ảnh-trực-tiếp">4.2.16. Tìm kiếm hình ảnh trực tiếp</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -1884,7 +1931,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U017</div></th>
+<th><div class="table-cell-content">U016</div></th>
 </tr>
 </thead>
 <tbody>
@@ -1916,12 +1963,15 @@ table td { padding: 0; }
 <li><p>Backend xác thực, kiểm tra đầu vào, giới hạn gửi và mã yêu cầu. Ứng dụng hiển thị đang tìm khi yêu cầu được tiếp nhận.</p></li>
 <li><p>Với tìm nội dung, hệ thống dịch mô tả sang tiếng Anh, kiểm tra giới hạn token rồi tạo embedding bằng PE-Core-L14-336. Tìm trong dữ liệu đã xử lý thành công của tài khoản hiện tại. Tìm chữ OCR và lọc metadata sử dụng dữ liệu gốc, không qua bước dịch.</p></li>
 <li><p>Hệ thống chấm điểm cho từng mã ảnh qua các luồng tìm kiếm và tổng hợp điểm để xếp hạng. Ưu tiên ảnh phù hợp nhiều tiêu chí hơn, trong phạm vi các bộ lọc đã chọn.</p></li>
-<li><p>Ứng dụng hiển thị ảnh thu nhỏ, tên và điều kiện đang áp dụng. Người dùng mở chi tiết hoặc sửa điều kiện để tìm lại.</p></li>
+<li><p>Ứng dụng hiển thị ảnh thu nhỏ, tên và điều kiện đang áp dụng. Với tìm trực tiếp, hệ thống lưu truy vấn, bộ lọc, thời điểm, trạng thái và danh sách photo_id theo thứ tự vào search_id riêng. Người dùng mở chi tiết hoặc sửa điều kiện để tìm lại. Nếu U016 được gọi từ tác nhân thông minh, kết quả được lưu vào hội thoại theo U017, không tạo thêm lịch sử tìm trực tiếp.</p></li>
 </ol></div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản phụ</div></td>
-<td><div class="table-cell-content"><p><strong>3a. Thiếu điều kiện:</strong> báo “Vui lòng nhập nội dung tìm kiếm hoặc chọn bộ lọc”. Quay lại bước 2.</p>
+<td><div class="table-cell-content"><p><strong>1a. Xem lịch sử:</strong> hiển thị tối đa 10 lượt tìm trực tiếp gần nhất. Người dùng chọn một mục để xem truy vấn, bộ lọc, thời điểm, trạng thái và kết quả theo search_id, không chạy tìm kiếm. Ảnh không còn khả dụng được đánh dấu rõ. Chọn Tìm lại thì nạp điều kiện vào bước 2, dùng khoảng ngày đã lưu trừ khi sửa và tạo search_id mới.</p>
+<p><strong>1b. Xóa lịch sử:</strong> hiển thị các mục sẽ xóa và yêu cầu xác nhận. Chỉ xóa các mục đã xác nhận, không xóa ảnh gốc hoặc mục mới phát sinh ngoài phạm vi đó.</p>
+<p><strong>1c. Lịch sử trống hoặc lỗi tải:</strong> nếu chưa có lịch sử thì thông báo danh sách trống. Nếu tải thất bại thì báo lỗi và cho thử lại.</p>
+<p><strong>3a. Thiếu điều kiện:</strong> báo “Vui lòng nhập nội dung tìm kiếm hoặc chọn bộ lọc”. Quay lại bước 2.</p>
 <p><strong>3b. Khoảng ngày sai:</strong> báo ngày bắt đầu sau ngày kết thúc. Giữ đầu vào và quay lại bước 2.</p>
 <p><strong>3c. Vượt giới hạn gửi:</strong> trả HTTP 429 và báo “Bạn tìm kiếm quá nhanh. Vui lòng thử lại sau {số giây} giây”. Giữ đầu vào, không tạo tác vụ tìm kiếm hoặc truy vấn lịch sử cho lượt bị chặn.</p>
 <p><strong>3d. Đang xử lý hoặc gửi trùng:</strong> thông báo yêu cầu đang chạy. Gửi lại cùng mã thì trả trạng thái hoặc kết quả đã có, không chạy tìm kiếm lần thứ hai.</p>
@@ -1931,7 +1981,8 @@ table td { padding: 0; }
 <p><strong>4d. Mô tả vượt 32 token sau dịch:</strong> báo “Mô tả tìm kiếm quá dài. Vui lòng rút gọn”. Quay lại bước 2, không tự cắt điều kiện.</p>
 <p><strong>5a. Không có ảnh phù hợp:</strong> báo “Không tìm thấy ảnh phù hợp”. Không tự bỏ bộ lọc. Người dùng có thể sửa điều kiện tại bước 2.</p>
 <p><strong>6a. Ảnh không còn khả dụng:</strong> báo khi mở chi tiết và loại ảnh khỏi danh sách hiện tại.</p>
-<p><strong>6b. Có lượt tìm mới:</strong> phản hồi cũ không ghi đè kết quả mới.</p></div></td>
+<p><strong>6b. Có lượt tìm mới:</strong> phản hồi cũ không ghi đè kết quả mới.</p>
+<p><strong>6c. Lưu lịch sử thất bại:</strong> vẫn hiển thị kết quả và báo “Chưa lưu được lịch sử tìm kiếm”. Cho phép lưu lại kết quả đã có, không tìm kiếm lại hoặc tạo thêm mục lịch sử cho cùng lượt tìm. Chỉ xóa mục cũ sau khi lưu lượt mới thành công.</p></div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Ràng buộc phi chức năng</div></td>
@@ -1946,7 +1997,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="tìm-kiếm-ảnh-bằng-tác-nhân-thông-minh">4.2.18. Tìm kiếm ảnh bằng tác nhân thông minh</h4>
+<h4 id="tìm-kiếm-ảnh-bằng-tác-nhân-thông-minh">4.2.17. Tìm kiếm ảnh bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -1956,7 +2007,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U018</div></th>
+<th><div class="table-cell-content">U017</div></th>
 </tr>
 </thead>
 <tbody>
@@ -1966,7 +2017,7 @@ table td { padding: 0; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Tóm tắt</div></td>
-<td><div class="table-cell-content">Chuyển yêu cầu tiếng Việt thành điều kiện tìm ảnh trong một lượt độc lập. Lưu yêu cầu và danh sách ảnh kết quả vào lịch sử.</div></td>
+<td><div class="table-cell-content">Người dùng tìm ảnh bằng ngôn ngữ tự nhiên và có thể tiếp tục điều chỉnh yêu cầu trong cùng hội thoại.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Tác nhân</div></td>
@@ -1978,43 +2029,48 @@ table td { padding: 0; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Kết quả</div></td>
-<td><div class="table-cell-content">Hiển thị điều kiện đã hiểu và kết quả tìm kiếm. Lưu lượt tìm cùng danh sách ảnh kết quả nếu ghi lịch sử thành công.</div></td>
+<td><div class="table-cell-content">Ứng dụng hiển thị điều kiện tìm kiếm và danh sách ảnh phù hợp. Hệ thống cập nhật trạng thái hội thoại và lưu kết quả mới nhất.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản chính</div></td>
 <td><div class="table-cell-content"><ol type="1">
-<li><p>Người dùng gửi “Tìm ảnh đi biển ở Đà Nẵng năm 2026”. Backend xác thực, kiểm tra giới hạn gửi và mã yêu cầu trước khi phân tích.</p></li>
-<li><p>Hệ thống xác định nội dung, chữ cần tìm, thời gian và địa điểm. Nếu nêu thời gian nhưng thiếu loại, mặc định là thời gian tải lên.</p></li>
-<li><p>Ứng dụng hiển thị điều kiện đã hiểu. Backend kiểm tra tham số và quyền truy cập.</p></li>
-<li><p>Hệ thống thực hiện phần tìm kiếm và tổng hợp kết quả của U017, sử dụng cùng mã yêu cầu đã tiếp nhận.</p></li>
-<li><p>Ứng dụng hiển thị kết quả. Hệ thống lưu mã truy vấn, câu yêu cầu, điều kiện, thời điểm, trạng thái và danh sách mã ảnh theo thứ tự. Nếu vượt 10 lượt lịch sử, chỉ loại mục cũ nhất khi lưu mới thành công. Người dùng có thể sửa điều kiện rồi gửi lượt tìm mới.</p></li>
+<li><p>Người dùng tạo hội thoại mới hoặc mở hội thoại đã lưu, rồi gửi “Tìm ảnh đi biển ở Đà Nẵng năm 2026”.</p></li>
+<li><p>Backend kiểm tra quyền truy cập hội thoại, giới hạn gửi và mã yêu cầu trước khi phân tích.</p></li>
+<li><p>Hệ thống phân tích yêu cầu dựa trên trạng thái hiện tại và các lượt trao đổi liên quan. Với yêu cầu nối tiếp, chỉ những điều kiện được người dùng đề cập mới được thay đổi.</p></li>
+<li><p>Ứng dụng hiển thị đầy đủ điều kiện đã hiểu. Backend kiểm tra điều kiện và thực hiện tìm kiếm theo U016.</p></li>
+<li><p>Ứng dụng hiển thị kết quả. Hệ thống lưu tin nhắn, phản hồi, trạng thái và danh sách ảnh mới nhất theo conversation_id.</p></li>
+<li><p>Người dùng có thể tiếp tục điều chỉnh yêu cầu. Ví dụ, “Đổi sang năm 2025” chỉ thay đổi năm, giữ nguyên nội dung và địa điểm. Hệ thống tiếp tục xử lý từ bước 2.</p></li>
 </ol></div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản phụ</div></td>
-<td><div class="table-cell-content"><p><strong>1a. Yêu cầu trống:</strong> báo “Vui lòng nhập yêu cầu” và không gửi. Giữ màn hình nhập.</p>
-<p><strong>1b. Vượt giới hạn, đang xử lý hoặc gửi trùng:</strong> xử lý theo U017. Kiểm tra trước bước phân tích. Lượt gọi nội bộ U017 không tính thành yêu cầu mới hoặc ghi lịch sử hai lần.</p>
-<p><strong>2a. Điều kiện chưa rõ:</strong> hiển thị trường bổ sung hoặc lựa chọn. Người dùng hoàn thiện rồi tiếp tục từ bước 2.</p>
-<p><strong>2b. Địa danh chưa hỗ trợ hoặc yêu cầu ngoài phạm vi:</strong> báo giới hạn. Cho sửa hoặc bỏ điều kiện tại bước 1.</p>
-<p><strong>3a. Điều kiện không hợp lệ:</strong> nêu trường cần sửa. Chưa gọi tìm kiếm và quay lại bước 2.</p>
-<p><strong>4a. Dịch lỗi, mô tả quá dài hoặc tìm kiếm lỗi:</strong> áp dụng nhánh tương ứng của U017. Giữ yêu cầu và cho sửa hoặc thử lại.</p>
-<p><strong>4b. Không có kết quả hoặc kết quả chưa đầy đủ:</strong> thông báo đúng trạng thái và lưu lượt tìm tương ứng. Không tự nới điều kiện.</p>
-<p><strong>5a. Lưu lịch sử lỗi:</strong> vẫn hiển thị kết quả và báo “Chưa lưu được lịch sử tìm kiếm”. Cho thử lưu cùng mã, không chạy lại tìm kiếm hoặc xóa mục lịch sử cũ khi chưa lưu được lượt mới.</p></div></td>
+<td><div class="table-cell-content"><p><strong>1a. Yêu cầu trống:</strong> báo “Vui lòng nhập yêu cầu”, không gửi và giữ màn hình nhập.</p>
+<p><strong>2a. Vượt giới hạn hoặc gửi trùng:</strong> xử lý theo U016. Lượt gọi nội bộ không được tính thêm hoặc ghi lịch sử hai lần.</p>
+<p><strong>2b. Hội thoại không còn khả dụng:</strong> thông báo và cho mở hội thoại khác hoặc tạo mới. Không truy cập dữ liệu khi không có quyền.</p>
+<p><strong>3a. Thiếu thông tin:</strong> hệ thống hỏi phần còn thiếu và giữ những điều kiện đã xác định. Sau khi người dùng bổ sung, tiếp tục bước 3.</p>
+<p><strong>3b. Tham chiếu chưa rõ:</strong> yêu cầu người dùng bổ sung hoặc chọn đối tượng. Không lấy thông tin từ hội thoại khác để suy đoán.</p>
+<p><strong>3c. Không tải được trạng thái:</strong> giữ yêu cầu mới và cho phép thử lại. Không tự bỏ ngữ cảnh của hội thoại.</p>
+<p><strong>3d. Ngữ cảnh vượt giới hạn:</strong> ưu tiên trạng thái và yêu cầu mới. Nếu vẫn vượt giới hạn, yêu cầu người dùng rút gọn nội dung.</p>
+<p><strong>3e. Yêu cầu ngoài phạm vi hỗ trợ:</strong> thông báo giới hạn và cho người dùng sửa yêu cầu.</p>
+<p><strong>4a. Điều kiện không hợp lệ:</strong> chỉ rõ thông tin cần sửa và quay lại bước 3. Chưa thực hiện tìm kiếm.</p>
+<p><strong>4b. Tìm kiếm lỗi, chưa đầy đủ hoặc không có kết quả:</strong> áp dụng nhánh tương ứng của U016. Không tự bỏ điều kiện hoặc dùng ảnh cũ thay kết quả lượt mới.</p>
+<p><strong>5a. Lưu hội thoại thất bại:</strong> vẫn hiển thị kết quả và báo “Chưa lưu được hội thoại”. Cho phép lưu lại bằng cùng mã yêu cầu, không thực hiện lại tìm kiếm.</p>
+<p><strong>6a. Tạo hội thoại mới:</strong> bắt đầu với ngữ cảnh rỗng. Nếu yêu cầu có tham chiếu chưa rõ, yêu cầu bổ sung.</p></div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Ràng buộc phi chức năng</div></td>
 <td><div class="table-cell-content"><ul>
-<li><p>Bảo mật và quyền riêng tư: chỉ phân tích dữ liệu cần cho yêu cầu hiện tại và chỉ truy vấn thư viện của tài khoản hiện tại.</p></li>
-<li><p>Tính dễ sử dụng: hiển thị điều kiện đã hiểu. Mỗi yêu cầu xử lý độc lập, không lấy lịch sử làm ngữ cảnh. Ngày tương đối tính tại lúc gửi theo múi giờ Việt Nam.</p></li>
-<li><p>Toàn vẹn dữ liệu: mỗi lượt có mã truy vấn riêng. Lưu mã ảnh và thứ tự kết quả, không sao chép tệp hoặc lưu URL có thời hạn. Thử lưu lại cùng lượt không tạo bản ghi trùng.</p></li>
-<li><p>Giới hạn lưu: tối đa 10 lượt gần nhất/tài khoản. Lượt không có kết quả vẫn được lưu. Loại lịch sử cũ không xóa ảnh hoặc album.</p></li>
-<li><p>Hiệu năng: báo đang xử lý trong tối đa 1 giây và giữ yêu cầu khi lỗi.</p></li>
+<li><p>Bảo mật: chỉ sử dụng hội thoại và dữ liệu của tài khoản hiện tại. Kiểm tra lại quyền khi mở ảnh hoặc cấp đường dẫn.</p></li>
+<li><p>Toàn vẹn dữ liệu: tin nhắn, trạng thái và kết quả phải thuộc đúng conversation_id. Lưu lại cùng mã yêu cầu không tạo bản ghi trùng.</p></li>
+<li><p>Quản lý ngữ cảnh: gửi trạng thái, yêu cầu mới và các lượt gần nhất trong giới hạn token. Không gửi toàn bộ lịch sử mỗi lần gọi API.</p></li>
+<li><p>Tính dễ sử dụng: hiển thị các điều kiện được giữ lại và thay đổi. Ngày tương đối mới tính tại lúc gửi theo múi giờ Việt Nam. Nếu chưa có loại thời gian, mặc định dùng thời gian tải lên.</p></li>
+<li><p>Hiệu năng: hiển thị trạng thái trong tối đa 1 giây. Giới hạn ngữ cảnh hội thoại được kiểm tra riêng với giới hạn 32 token của PE.</p></li>
 </ul></div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="tạo-album-từ-ảnh-tìm-được-bằng-tác-nhân-thông-minh">4.2.19. Tạo album từ ảnh tìm được bằng tác nhân thông minh</h4>
+<h4 id="tạo-album-từ-ảnh-tìm-được-bằng-tác-nhân-thông-minh">4.2.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2024,7 +2080,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U019</div></th>
+<th><div class="table-cell-content">U018</div></th>
 </tr>
 </thead>
 <tbody>
@@ -2052,7 +2108,7 @@ table td { padding: 0; }
 <td><div class="table-cell-content">Kịch bản chính</div></td>
 <td><div class="table-cell-content"><ol type="1">
 <li><p>Người dùng gửi “Tạo album Biển 2026 từ ảnh đi biển tải lên năm 2026”.</p></li>
-<li><p>Hệ thống xác định điều kiện và tìm ảnh theo U017.</p></li>
+<li><p>Hệ thống xác định điều kiện và tìm ảnh theo U016.</p></li>
 <li><p>Ứng dụng hiển thị tên album dự kiến và danh sách ảnh đề xuất.</p></li>
 <li><p>Người dùng sửa tên, thêm hoặc bỏ ảnh rồi xác nhận đề xuất hiện tại.</p></li>
 <li><p>Backend kiểm tra lại quyền, tên album và tình trạng các ảnh đã duyệt.</p></li>
@@ -2066,7 +2122,7 @@ table td { padding: 0; }
 <p><strong>2b. Tìm kiếm lỗi hoặc chưa đầy đủ:</strong> báo rõ phạm vi. Chỉ lập đề xuất từ phần ảnh đã tìm được nếu người dùng chọn tiếp tục.</p>
 <p><strong>2c. Không tìm thấy ảnh:</strong> chưa tạo album. Cho sửa điều kiện và tìm lại từ bước 2.</p>
 <p><strong>4a. Người dùng hủy:</strong> đóng đề xuất. Không tạo album.</p>
-<p><strong>4b. Danh sách ảnh đã bỏ hết:</strong> cho chọn thêm ảnh hoặc chuyển U022 nếu người dùng muốn tạo album rỗng.</p>
+<p><strong>4b. Danh sách ảnh đã bỏ hết:</strong> cho chọn thêm ảnh hoặc chuyển U021 nếu người dùng muốn tạo album rỗng.</p>
 <p><strong>5a. Tên trùng, không hợp lệ hoặc ảnh không khả dụng:</strong> nếu trùng tên, báo “Tên album đã được sử dụng”. Với lỗi khác, chỉ rõ tên hoặc ảnh cần sửa. Cập nhật đề xuất và xác nhận lại tại bước 4.</p>
 <p><strong>6a. Chỉ thêm được một phần:</strong> báo album đã tạo và các ảnh còn thiếu. Thử lại chỉ thêm phần chưa hoàn thành vào album đó.</p>
 <p><strong>6b. Chưa rõ kết quả sau mất mạng:</strong> kiểm tra mã yêu cầu trước khi tiếp tục. Không tạo lại album đã tạo.</p></div></td>
@@ -2082,7 +2138,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="quản-lý-lịch-sử-tìm-kiếm-bằng-tác-nhân-thông-minh">4.2.20. Quản lý lịch sử tìm kiếm bằng tác nhân thông minh</h4>
+<h4 id="quản-lý-lịch-sử-hội-thoại-bằng-tác-nhân-thông-minh">4.2.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2092,17 +2148,17 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U020</div></th>
+<th><div class="table-cell-content">U019</div></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><div class="table-cell-content">Tên Use Case</div></td>
-<td><div class="table-cell-content">Quản lý lịch sử tìm kiếm bằng tác nhân thông minh</div></td>
+<td><div class="table-cell-content">Quản lý lịch sử hội thoại bằng tác nhân thông minh</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Tóm tắt</div></td>
-<td><div class="table-cell-content">Xem yêu cầu và ảnh kết quả đã lưu, tìm lại hoặc xóa lịch sử tìm kiếm thực hiện qua tác nhân thông minh.</div></td>
+<td><div class="table-cell-content">Xem lại, tiếp tục hoặc xóa hội thoại. Hiển thị danh sách ảnh gắn với phản hồi mới nhất nếu phản hồi đó có trả ảnh.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Tác nhân</div></td>
@@ -2114,46 +2170,44 @@ table td { padding: 0; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Kết quả</div></td>
-<td><div class="table-cell-content">Hiển thị lịch sử cùng ảnh kết quả, tạo lượt tìm mới hoặc xóa đúng lịch sử đã xác nhận. Không thay đổi ảnh và album trong thư viện.</div></td>
+<td><div class="table-cell-content">Hiển thị các tin nhắn và kết quả mới nhất, tiếp tục đúng hội thoại hoặc xóa lịch sử đã xác nhận. Không tự thực hiện lại tác vụ cũ.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản chính</div></td>
 <td><div class="table-cell-content"><ol type="1">
-<li><p>Người dùng mở Lịch sử tìm kiếm.</p></li>
-<li><p>Ứng dụng tải tối đa 10 lượt gần nhất của tài khoản hiện tại, xếp từ mới đến cũ theo thời điểm tìm.</p></li>
-<li><p>Người dùng chọn mục “Tìm ảnh đi biển năm 2026”. Ứng dụng hiển thị câu yêu cầu, điều kiện, thời điểm, trạng thái và danh sách ảnh kết quả theo thứ tự đã lưu. Backend kiểm tra quyền và cấp URL mới cho ảnh còn khả dụng. Việc xem lịch sử không chạy lại tìm kiếm.</p></li>
-<li><p>Người dùng chọn Tìm lại, kiểm tra và sửa điều kiện nếu cần rồi gửi.</p></li>
-<li><p>Hệ thống tìm trên thư viện hiện tại theo U018. Tạo mã truy vấn mới và lưu kết quả riêng, không ghi đè lượt cũ. Nếu vượt giới hạn, chỉ loại mục cũ nhất sau khi lưu lượt mới thành công.</p></li>
+<li><p>Người dùng mở Lịch sử hội thoại.</p></li>
+<li><p>Ứng dụng tải các cuộc hội thoại của tài khoản, xếp theo lần cập nhật gần nhất.</p></li>
+<li><p>Người dùng chọn một cuộc. Hệ thống hiển thị toàn bộ tin nhắn theo thứ tự và danh sách ảnh của phản hồi mới nhất nếu có. Backend kiểm tra quyền và cấp URL mới cho ảnh còn khả dụng.</p></li>
+<li><p>Người dùng nhập yêu cầu mới trong cuộc đã chọn. Hệ thống khôi phục trạng thái theo conversation_id và chỉ lấy ngữ cảnh cần thiết trong giới hạn token.</p></li>
+<li><p>Hệ thống chuyển yêu cầu đến chức năng tương ứng. Sau khi xử lý, lưu tin nhắn, phản hồi, trạng thái và kết quả mới nhất vào đúng hội thoại.</p></li>
 </ol></div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản phụ</div></td>
-<td><div class="table-cell-content"><p><strong>2a. Chưa có lịch sử:</strong> báo “Bạn chưa có lịch sử tìm kiếm”. Cho mở màn hình tác nhân thông minh.</p>
-<p><strong>2b. Không tải được danh sách:</strong> báo lỗi, không xem là lịch sử trống. Cho thử lại bước 2.</p>
-<p><strong>3a. Không tải được chi tiết:</strong> báo lỗi và cho thử lại. Không tự chạy tìm kiếm để thay kết quả đã lưu.</p>
-<p><strong>3b. Mục đã xóa hoặc bị loại do giới hạn lưu:</strong> báo “Lượt tìm này không còn trong lịch sử” và tải lại danh sách.</p>
-<p><strong>3c. Ảnh đã xóa hoặc mất quyền:</strong> đánh dấu “Ảnh không còn khả dụng”, không cấp URL hoặc thay bằng ảnh khác. Giữ thông tin lượt tìm và cho người dùng chủ động chọn Tìm lại.</p>
-<p><strong>3d. Lượt tìm không có ảnh hoặc chỉ có kết quả một phần:</strong> hiển thị đúng trạng thái và phần kết quả đã lưu. Không báo như lỗi tải.</p>
-<p><strong>3e. Xóa một mục hoặc toàn bộ:</strong> hiển thị phạm vi và yêu cầu xác nhận. Xác nhận thì xóa yêu cầu, điều kiện và danh sách kết quả lịch sử tương ứng. Hủy thì giữ nguyên. Mục mới phát sinh ngoài phạm vi đã xác nhận không bị xóa.</p>
-<p><strong>3f. Xóa gặp gián đoạn:</strong> kiểm tra trạng thái trước khi thử lại. Tải lại danh sách khi đã xác định kết quả.</p>
-<p><strong>5a. Thư viện đã thay đổi:</strong> trả kết quả hiện tại, có thể khác kết quả lịch sử. Không khôi phục ảnh đã xóa hoặc tự thực hiện lại thao tác quản lý ảnh từ yêu cầu cũ.</p>
-<p><strong>5b. Vượt giới hạn gửi hoặc lỗi lưu:</strong> áp dụng nhánh tương ứng của U018. Không tạo lượt trùng khi thử lưu lại cùng mã truy vấn.</p></div></td>
+<td><div class="table-cell-content"><p><strong>2a. Chưa có hội thoại:</strong> báo “Bạn chưa có lịch sử hội thoại” và cho tạo cuộc mới.</p>
+<p><strong>2b. Không tải được dữ liệu:</strong> báo lỗi và cho thử lại. Không hiển thị như lịch sử trống.</p>
+<p><strong>3a. Hội thoại đã xóa hoặc mất quyền:</strong> báo không còn khả dụng và tải lại danh sách. Không dùng dữ liệu cũ để khôi phục.</p>
+<p><strong>3b. Phản hồi mới nhất không có ảnh:</strong> chỉ hiển thị nội dung và trạng thái tương ứng. Không dùng danh sách ảnh của lượt trước.</p>
+<p><strong>3c. Ảnh không còn khả dụng:</strong> đánh dấu rõ, không cấp URL hoặc thay bằng ảnh khác. Không tự tìm lại để bù kết quả.</p>
+<p><strong>3d. Xóa một cuộc hoặc toàn bộ:</strong> hiển thị phạm vi và yêu cầu xác nhận. Xác nhận thì xóa tin nhắn, trạng thái và kết quả của các cuộc đã chọn. Hủy thì giữ nguyên. Không xóa ảnh, album hoặc mục mới ngoài phạm vi đã xác nhận.</p>
+<p><strong>3e. Xóa gặp gián đoạn:</strong> kiểm tra trạng thái trước khi thử lại. Phản hồi đến muộn không khôi phục hội thoại đã xóa.</p>
+<p><strong>4a. Không tải được trạng thái:</strong> giữ câu mới và cho thử lại. Không tự xử lý như cuộc hội thoại mới.</p>
+<p><strong>5a. Đối tượng hoặc quyền đã thay đổi:</strong> xử lý theo dữ liệu hiện tại. Nếu cần thay đổi đề xuất, hiển thị lại để xác nhận trước khi thao tác.</p>
+<p><strong>5b. Lưu hội thoại thất bại:</strong> giữ kết quả đang xem và báo lỗi. Thử lưu cùng mã yêu cầu, không thực hiện lại tác vụ.</p></div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Ràng buộc phi chức năng</div></td>
 <td><div class="table-cell-content"><ul>
-<li><p>Bảo mật và quyền riêng tư: chỉ xem, tìm lại và xóa lịch sử của tài khoản hiện tại. Không dùng lịch sử làm ngữ cảnh tự động.</p></li>
-<li><p>Giới hạn lưu: tối đa 10 lượt gần nhất/tài khoản. Xem lại hoặc thử lưu lại cùng mã không thay đổi thứ tự lịch sử.</p></li>
-<li><p>Toàn vẹn dữ liệu: lưu yêu cầu, điều kiện, trạng thái và danh sách mã ảnh theo thứ tự trong PostgreSQL. Không nhân bản tệp ảnh hoặc lưu URL có thời hạn.</p></li>
-<li><p>Nhất quán kết quả: xem lại dùng danh sách đã lưu. Tìm lại dùng thư viện hiện tại và tạo lượt mới. Lọc thời gian dùng khoảng ngày đã lưu, trừ khi người dùng sửa điều kiện.</p></li>
-<li><p>An toàn dữ liệu: xóa hoặc tự loại lịch sử không xóa ảnh, album hoặc hủy tác vụ đang thực hiện.</p></li>
-<li><p>Tính dễ sử dụng: phân biệt lịch sử trống, lỗi tải, kết quả chưa đầy đủ và ảnh không còn khả dụng.</p></li>
+<li><p>Bảo mật: chỉ chủ tài khoản được xem, tiếp tục hoặc xóa hội thoại. Kiểm tra quyền khi truy cập ảnh hoặc album được nhắc đến.</p></li>
+<li><p>Toàn vẹn: tin nhắn và trạng thái được lưu theo conversation_id. Chỉ giữ danh sách ảnh gắn với phản hồi mới nhất, không sao chép ảnh hoặc lưu URL có thời hạn.</p></li>
+<li><p>Tính nhất quán: mở lịch sử không chạy lại tác vụ. Tiếp tục hội thoại không làm xác nhận cũ có hiệu lực trở lại.</p></li>
+<li><p>Hiệu năng: tải tin nhắn theo từng phần. Chỉ đưa trạng thái và các lượt liên quan vào ngữ cảnh API, không gửi toàn bộ lịch sử.</p></li>
 </ul></div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="xem-thông-tin-ảnh-hoặc-album-bằng-tác-nhân-thông-minh">4.2.21. Xem thông tin ảnh hoặc album bằng tác nhân thông minh</h4>
+<h4 id="xem-thông-tin-ảnh-hoặc-album-bằng-tác-nhân-thông-minh">4.2.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2163,7 +2217,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U021</div></th>
+<th><div class="table-cell-content">U020</div></th>
 </tr>
 </thead>
 <tbody>
@@ -2215,7 +2269,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="tạo-album-rỗng-bằng-tác-nhân-thông-minh">4.2.22. Tạo album rỗng bằng tác nhân thông minh</h4>
+<h4 id="tạo-album-rỗng-bằng-tác-nhân-thông-minh">4.2.21. Tạo album rỗng bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2225,7 +2279,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U022</div></th>
+<th><div class="table-cell-content">U021</div></th>
 </tr>
 </thead>
 <tbody>
@@ -2277,7 +2331,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="đổi-tên-ảnh-hoặc-album-bằng-tác-nhân-thông-minh">4.2.23. Đổi tên ảnh hoặc album bằng tác nhân thông minh</h4>
+<h4 id="đổi-tên-ảnh-hoặc-album-bằng-tác-nhân-thông-minh">4.2.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2287,7 +2341,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U023</div></th>
+<th><div class="table-cell-content">U022</div></th>
 </tr>
 </thead>
 <tbody>
@@ -2323,7 +2377,8 @@ table td { padding: 0; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản phụ</div></td>
-<td><div class="table-cell-content"><p><strong>2a. Thiếu tên hoặc có nhiều đối tượng phù hợp:</strong> cho nhập bổ sung hoặc chọn đối tượng. Tiếp tục tại bước 2.</p>
+<td><div class="table-cell-content"><p><strong>2a. Thiếu thông tin:</strong> nếu chưa xác định được ảnh hoặc album, hệ thống yêu cầu người dùng chọn đối tượng. Nếu đã biết đối tượng nhưng chưa có tên mới, hệ thống giữ đối tượng đã chọn và hỏi tên mới.</p>
+<p>Ví dụ, người dùng nói “Đổi tên album này” khi đang chọn album Đà Lạt. Hệ thống hỏi “Bạn muốn đổi tên album Đà Lạt thành gì?”. Khi người dùng trả lời “Du lịch hè”, hệ thống hiển thị tên cũ và tên mới, rồi tiếp tục bước 3 để chờ xác nhận trước khi đổi tên.</p>
 <p><strong>2b. Tên mới bằng tên hiện tại:</strong> thông báo không có thay đổi và kết thúc.</p>
 <p><strong>3a. Người dùng hủy:</strong> giữ nguyên tên.</p>
 <p><strong>4a. Tên trùng hoặc không hợp lệ:</strong> nếu tên trùng, báo “Tên này đã được sử dụng”. Với tên không hợp lệ, chỉ rõ yêu cầu cần sửa. Cho sửa đề xuất và xác nhận lại tại bước 3.</p>
@@ -2341,7 +2396,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="thêm-hoặc-loại-ảnh-khỏi-album-bằng-tác-nhân-thông-minh">4.2.24. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh</h4>
+<h4 id="thêm-hoặc-loại-ảnh-khỏi-album-bằng-tác-nhân-thông-minh">4.2.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2351,7 +2406,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U024</div></th>
+<th><div class="table-cell-content">U023</div></th>
 </tr>
 </thead>
 <tbody>
@@ -2406,7 +2461,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<h4 id="xóa-ảnh-hoặc-album-bằng-tác-nhân-thông-minh">4.2.25. Xóa ảnh hoặc album bằng tác nhân thông minh</h4>
+<h4 id="xóa-ảnh-hoặc-album-bằng-tác-nhân-thông-minh">4.2.24. Xóa ảnh hoặc album bằng tác nhân thông minh</h4>
 <div class="usecase">
 <table>
 <colgroup>
@@ -2416,7 +2471,7 @@ table td { padding: 0; }
 <thead>
 <tr>
 <th><div class="table-cell-content">Use case ID</div></th>
-<th><div class="table-cell-content">U025</div></th>
+<th><div class="table-cell-content">U024</div></th>
 </tr>
 </thead>
 <tbody>
@@ -2453,7 +2508,7 @@ table td { padding: 0; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Kịch bản phụ</div></td>
-<td><div class="table-cell-content"><p><strong>2a. Yêu cầu bỏ ảnh chưa rõ:</strong> hỏi người dùng muốn loại ảnh khỏi album hay xóa ảnh khỏi thư viện. Chỉ lập đề xuất sau khi làm rõ. Nếu chỉ loại khỏi album, chuyển U024.</p>
+<td><div class="table-cell-content"><p><strong>2a. Yêu cầu bỏ ảnh chưa rõ:</strong> hỏi người dùng muốn loại ảnh khỏi album hay xóa ảnh khỏi thư viện. Chỉ lập đề xuất sau khi làm rõ. Nếu chỉ loại khỏi album, chuyển U023.</p>
 <p><strong>2b. Có nhiều đối tượng phù hợp:</strong> cho chọn trước khi hiển thị đề xuất.</p>
 <p><strong>4a. Người dùng hủy:</strong> giữ nguyên dữ liệu.</p>
 <p><strong>5a. Phạm vi đã thay đổi:</strong> báo “Dữ liệu đã thay đổi. Vui lòng kiểm tra và xác nhận lại”. Hiển thị đề xuất mới và quay lại bước 4. Nếu đối tượng đã bị xóa, thông báo và kết thúc.</p>
