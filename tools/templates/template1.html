@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi" xml:lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Template 1 - Phan tich yeu cau</title>
+  <style>
+
+html {
+color: #1a1a1a;
+color: light-dark(#1a1a1a, #fdfdfd);
+background-color: #fdfdfd;
+background-color: light-dark(#fdfdfd, #1a1a1a);
+color-scheme: light dark;
+}
+body {
+margin: 0 auto;
+max-width: 36em;
+padding-left: 50px;
+padding-right: 50px;
+padding-top: 50px;
+padding-bottom: 50px;
+hyphens: auto;
+overflow-wrap: break-word;
+text-rendering: optimizeLegibility;
+font-kerning: normal;
+}
+@media (max-width: 600px) {
+body {
+font-size: 0.9em;
+padding: 12px;
+}
+h1 {
+font-size: 1.8em;
+}
+}
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+}
+p {
+margin: 1em 0;
+}
+a, a:visited {
+color: inherit;
+}
+img {
+max-width: 100%;
+}
+svg {
+height: auto;
+max-width: 100%;
+}
+h1, h2, h3, h4, h5, h6 {
+margin-top: 1.4em;
+}
+h5, h6 {
+font-size: 1em;
+font-style: italic;
+}
+h6 {
+font-weight: normal;
+}
+ol, ul {
+padding-left: 1.7em;
+margin-top: 1em;
+}
+li > ol, li > ul {
+margin-top: 0;
+}
+blockquote {
+margin: 1em 0 1em 1.7em;
+padding-left: 1em;
+border-left: 2px solid;
+border-color: #e6e6e6;
+border-color: light-dark(#e6e6e6, #4c4c4c);
+color: #606060;
+color: light-dark(#606060, #b6b6b6);
+}
+code {
+white-space: pre-wrap;
+font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+font-size: 85%;
+margin: 0;
+hyphens: manual;
+}
+pre {
+margin: 1em 0;
+overflow: auto;
+}
+pre code {
+padding: 0;
+overflow: visible;
+overflow-wrap: normal;
+}
+.sourceCode {
+background-color: transparent;
+overflow: visible;
+}
+hr {
+border: none;
+border-top: 1px solid currentColor;
+height: 1px;
+margin: 1em 0;
+}
+table {
+margin: 1em 0;
+border-collapse: collapse;
+width: 100%;
+overflow-x: auto;
+display: block;
+font-variant-numeric: lining-nums tabular-nums;
+}
+table caption {
+margin-bottom: 0.75em;
+}
+tbody {
+margin-top: 0.5em;
+border-top: 1px solid currentColor;
+border-bottom: 1px solid currentColor;
+}
+th {
+border-top: 1px solid currentColor;
+padding: 0.25em 0.5em 0.25em 0.5em;
+}
+td {
+padding: 0.125em 0.5em 0.25em 0.5em;
+}
+header {
+margin-bottom: 4em;
+text-align: center;
+}
+#TOC li {
+list-style: none;
+}
+#TOC ul {
+padding-left: 1.3em;
+}
+#TOC > ul {
+padding-left: 0;
+}
+#TOC a:not(:hover) {
+text-decoration: none;
+}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+<style>
+@page { size: A4; margin: 19mm 18mm 20mm; }
+* { box-sizing: border-box; }
+html { background: #fff; color: #111; }
+body { margin: 0; padding: 0; max-width: none; font: 11pt/1.4 Arial, sans-serif; }
+h1, h2, h3, h4 { color: #111; line-height: 1.25; break-after: avoid; }
+h1 { font-size: 20pt; text-align: center; margin: 15pt 0 18pt; }
+h2 { font-size: 16pt; margin: 18pt 0 10pt; }
+h3 { font-size: 12pt; margin: 17pt 0 7pt; }
+h4 { font-size: 11pt; margin: 13pt 0 7pt; }
+p { margin: 0 0 9pt; }
+table { display: table; width: 100% !important; border-collapse: collapse; margin: 9pt 0 12pt; table-layout: fixed; font-size: 10pt; line-height: 1.35; }
+th, td { border: 0.7pt solid #151515; padding: 5pt 6pt; vertical-align: middle; overflow-wrap: break-word; }
+th { background: #548dd0; color: #fff; font-weight: bold; text-align: center; }
+td p { margin: 0; }
+td p + p { margin-top: 5pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+.stakeholders { break-inside: avoid; }
+.stakeholders col:nth-child(1) { width: 8.4% !important; }
+.stakeholders col:nth-child(2) { width: 13.8% !important; }
+.stakeholders col:nth-child(3) { width: 14.6% !important; }
+.stakeholders col:nth-child(4) { width: 63.2% !important; }
+.stakeholders td:first-child:not([rowspan]) { text-align: center; }
+.stakeholders td[rowspan] { text-align: left; }
+code { font-size: 9pt; }
+ol, ul { padding-left: 1.6em; }
+li { margin-bottom: 4pt; }
+img { max-width: 100%; }
+@media screen { body { max-width: 174mm; margin: 30px auto; } }
+@media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+.functional col:nth-child(1) { width: 21% !important; }
+.functional col:nth-child(2) { width: 25% !important; }
+.functional col:nth-child(3) { width: 54% !important; }
+.usecase col:nth-child(1) { width: 28% !important; }
+.usecase col:nth-child(2) { width: 72% !important; }
+.usecase td:first-child { font-weight: bold; }
+.usecase td { vertical-align: top; }
+.usecase td ol { margin: 0; }
+
+</style>
+<style>@media print { .stakeholders { break-inside: auto; } #stakeholder-table tbody, .usecase-section { break-inside: avoid; } #tổng-quan-yêu-cầu { break-before: page; } }</style><style id="approved-table-layout">
+html { color-scheme: light; background: #fff; }
+body { font-family: Arial, sans-serif; }
+.nfr-group { margin: 0 0 9pt; }
+.nfr-group > p:first-child { margin: 13pt 0 6pt; font-size: 11pt; }
+.nfr-group ul { margin: 0; padding-left: 1.55em; }
+.nfr-group li { margin: 0 0 5pt; }
+.nfr-group li p { margin: 0; }
+.nfr-group table th:first-child { width: 34%; }
+.nfr-group table col:first-child { width: 34% !important; }
+.nfr-group table col:last-child { width: 66% !important; }
+table td { padding: 0; }
+.table-cell-content { padding: 7pt 6pt; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.print-fragment-footer { display: none; }
+@media print {
+  #tổng-quan-yêu-cầu { break-before: auto; }
+  #stakeholder-table tbody, .usecase-section { break-inside: auto; }
+  #stakeholder-table tr { break-inside: auto; }
+  .nfr-group { break-inside: auto; }
+  .nfr-group > p:first-child { break-after: avoid; }
+  .nfr-group li { break-inside: avoid; }
+  .nfr-section { break-inside: auto; }
+  thead { display: table-header-group; }
+  .print-fragment-footer { display: table-footer-group; }
+  .print-fragment-footer td { height: 2pt; padding: 0; border: 0; border-top: 0.8pt solid #151515; background: #fff; font-size: 0; line-height: 0; }
+}
+</style>
+<style id="pr17-print-layout">
+@media print {
+  #functional-table tr, .usecase tr { break-inside: auto; page-break-inside: auto; }
+  #functional-table p, #functional-table li, .usecase p, .usecase li { break-inside: avoid; }
+  #functional-table p:has(> strong:only-child) { break-after: avoid; }
+  .usecase tbody tr:nth-child(-n+3) { break-after: avoid; }
+}
+</style><style id="usecase-pagination">
+.usecase th { padding: 0; }
+@media print {
+  .usecase thead { display: table-header-group; break-inside: avoid; }
+  .usecase tfoot { display: table-footer-group; break-inside: avoid; }
+}
+</style></head>
+<body>
+<section aria-label="Trang bìa" class="report-cover">
+<div class="cover-heading">NMCNPM - Group 10</div>
+<div class="cover-banner"><h1>Phân tích yêu cầu</h1></div>
+<div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
+<div class="cover-institution"><img alt="Logo Đại học Khoa học tự nhiên" src="data:image/png;base64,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"/><div>Bộ môn Công nghệ phần mềm<br/>Khoa Công nghệ thông tin<br/>Đại học Khoa học tự nhiên TP HCM</div></div>
+</section>
+<!-- report-content-start -->{{REPORT_BODY}}<!-- report-content-end -->
+</body></html>

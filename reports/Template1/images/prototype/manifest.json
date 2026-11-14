@@ -1,0 +1,695 @@
+{
+  "figmaFile": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht",
+  "version": "V10",
+  "uniqueScreens": 82,
+  "screens": [
+    {
+      "usecase": "U001",
+      "title": "Đăng ký tài khoản",
+      "figmaNode": "191:7988",
+      "path": "images/prototype/01-tai-khoan/dang-ky.png",
+      "caption": "Giao diện đăng ký tài khoản",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-7988"
+    },
+    {
+      "usecase": "U001",
+      "title": "Đăng ký tài khoản",
+      "figmaNode": "284:4652",
+      "path": "images/prototype/01-tai-khoan/xac-nhan-email.png",
+      "caption": "Nhập mã xác nhận email",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=284-4652"
+    },
+    {
+      "usecase": "U001",
+      "title": "Đăng ký tài khoản",
+      "figmaNode": "285:4767",
+      "path": "images/prototype/01-tai-khoan/ma-xac-thuc-khong-hop-le.png",
+      "caption": "Thông báo mã xác thực không hợp lệ",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-4767"
+    },
+    {
+      "usecase": "U001",
+      "title": "Đăng ký tài khoản",
+      "figmaNode": "285:4868",
+      "path": "images/prototype/01-tai-khoan/dang-ky-thanh-cong.png",
+      "caption": "Thông báo đăng ký tài khoản thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-4868"
+    },
+    {
+      "usecase": "U002",
+      "title": "Đăng nhập",
+      "figmaNode": "191:7948",
+      "path": "images/prototype/01-tai-khoan/dang-nhap.png",
+      "caption": "Giao diện đăng nhập",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-7948"
+    },
+    {
+      "usecase": "U002",
+      "title": "Đăng nhập",
+      "figmaNode": "191:7965",
+      "path": "images/prototype/01-tai-khoan/dang-nhap-khong-thanh-cong.png",
+      "caption": "Thông báo đăng nhập chưa thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-7965"
+    },
+    {
+      "usecase": "U002",
+      "title": "Đăng nhập",
+      "figmaNode": "285:5366",
+      "path": "images/prototype/01-tai-khoan/dang-nhap-google.png",
+      "caption": "Giao diện tiếp tục với Google",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5366"
+    },
+    {
+      "usecase": "U002",
+      "title": "Đăng nhập",
+      "figmaNode": "285:5465",
+      "path": "images/prototype/01-tai-khoan/lien-ket-tai-khoan.png",
+      "caption": "Xác nhận liên kết tài khoản",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5465"
+    },
+    {
+      "usecase": "U003",
+      "title": "Khôi phục mật khẩu",
+      "figmaNode": "285:4957",
+      "path": "images/prototype/01-tai-khoan/quen-mat-khau.png",
+      "caption": "Nhập email để khôi phục mật khẩu",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-4957"
+    },
+    {
+      "usecase": "U003",
+      "title": "Khôi phục mật khẩu",
+      "figmaNode": "285:5058",
+      "path": "images/prototype/01-tai-khoan/xac-nhan-khoi-phuc.png",
+      "caption": "Nhập mã xác nhận khôi phục",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5058"
+    },
+    {
+      "usecase": "U003",
+      "title": "Khôi phục mật khẩu",
+      "figmaNode": "285:5166",
+      "path": "images/prototype/01-tai-khoan/dat-mat-khau-moi.png",
+      "caption": "Giao diện đặt mật khẩu mới",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5166"
+    },
+    {
+      "usecase": "U003",
+      "title": "Khôi phục mật khẩu",
+      "figmaNode": "285:5277",
+      "path": "images/prototype/01-tai-khoan/khoi-phuc-thanh-cong.png",
+      "caption": "Thông báo đặt lại mật khẩu thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5277"
+    },
+    {
+      "usecase": "U004",
+      "title": "Đăng xuất",
+      "figmaNode": "191:8009",
+      "path": "images/prototype/01-tai-khoan/tai-khoan.png",
+      "caption": "Chọn Đăng xuất tại màn hình Tài khoản",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8009"
+    },
+    {
+      "usecase": "U004",
+      "title": "Đăng xuất",
+      "figmaNode": "191:7948",
+      "path": "images/prototype/01-tai-khoan/dang-nhap.png",
+      "caption": "Màn hình đăng nhập sau khi kết thúc phiên",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-7948"
+    },
+    {
+      "usecase": "U005",
+      "title": "Cập nhật thông tin tài khoản",
+      "figmaNode": "285:5573",
+      "path": "images/prototype/01-tai-khoan/chinh-sua-ho-so.png",
+      "caption": "Giao diện chỉnh sửa hồ sơ",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5573"
+    },
+    {
+      "usecase": "U005",
+      "title": "Cập nhật thông tin tài khoản",
+      "figmaNode": "285:5688",
+      "path": "images/prototype/01-tai-khoan/doi-anh-dai-dien.png",
+      "caption": "Giao diện chọn ảnh đại diện",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5688"
+    },
+    {
+      "usecase": "U005",
+      "title": "Cập nhật thông tin tài khoản",
+      "figmaNode": "285:5779",
+      "path": "images/prototype/01-tai-khoan/luu-ho-so-thanh-cong.png",
+      "caption": "Thông báo lưu hồ sơ thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5779"
+    },
+    {
+      "usecase": "U005",
+      "title": "Cập nhật thông tin tài khoản",
+      "figmaNode": "285:5869",
+      "path": "images/prototype/01-tai-khoan/doi-mat-khau.png",
+      "caption": "Giao diện đổi mật khẩu",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-5869"
+    },
+    {
+      "usecase": "U005",
+      "title": "Cập nhật thông tin tài khoản",
+      "figmaNode": "285:6088",
+      "path": "images/prototype/01-tai-khoan/xac-nhan-thiet-lap-mat-khau.png",
+      "caption": "Xác nhận thiết lập mật khẩu cho tài khoản Google",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-6088"
+    },
+    {
+      "usecase": "U005",
+      "title": "Cập nhật thông tin tài khoản",
+      "figmaNode": "285:6196",
+      "path": "images/prototype/01-tai-khoan/thiet-lap-mat-khau.png",
+      "caption": "Giao diện thiết lập mật khẩu ứng dụng",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-6196"
+    },
+    {
+      "usecase": "U006",
+      "title": "Tải ảnh lên",
+      "figmaNode": "83:5216",
+      "path": "images/prototype/02-thu-vien/tai-anh-len.png",
+      "caption": "Giao diện chọn ảnh tải lên",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5216"
+    },
+    {
+      "usecase": "U006",
+      "title": "Tải ảnh lên",
+      "figmaNode": "83:5279",
+      "path": "images/prototype/02-thu-vien/ket-qua-tai-anh.png",
+      "caption": "Kết quả tải ảnh lên thư viện",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5279"
+    },
+    {
+      "usecase": "U006",
+      "title": "Tải ảnh lên",
+      "figmaNode": "139:15742",
+      "path": "images/prototype/02-thu-vien/tai-len-mot-phan.png",
+      "caption": "Thông báo tải lên thành công một phần",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=139-15742"
+    },
+    {
+      "usecase": "U006",
+      "title": "Tải ảnh lên",
+      "figmaNode": "83:5502",
+      "path": "images/prototype/02-thu-vien/dung-luong-day.png",
+      "caption": "Thông báo dung lượng lưu trữ đã đầy",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5502"
+    },
+    {
+      "usecase": "U007",
+      "title": "Xem thư viện, ảnh và kỷ niệm",
+      "figmaNode": "83:5112",
+      "path": "images/prototype/02-thu-vien/thu-vien-anh.png",
+      "caption": "Giao diện thư viện ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5112"
+    },
+    {
+      "usecase": "U007",
+      "title": "Xem thư viện, ảnh và kỷ niệm",
+      "figmaNode": "83:5330",
+      "path": "images/prototype/02-thu-vien/thong-tin-anh.png",
+      "caption": "Giao diện xem ảnh và thông tin chi tiết",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5330"
+    },
+    {
+      "usecase": "U007",
+      "title": "Xem thư viện, ảnh và kỷ niệm",
+      "figmaNode": "83:5378",
+      "path": "images/prototype/02-thu-vien/anh-thieu-thong-tin.png",
+      "caption": "Thông tin ảnh khi thiếu siêu dữ liệu",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5378"
+    },
+    {
+      "usecase": "U007",
+      "title": "Xem thư viện, ảnh và kỷ niệm",
+      "figmaNode": "191:11408",
+      "path": "images/prototype/02-thu-vien/ky-niem.png",
+      "caption": "Giao diện xem kỷ niệm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-11408"
+    },
+    {
+      "usecase": "U008",
+      "title": "Đánh dấu hoặc bỏ yêu thích ảnh",
+      "figmaNode": "83:5330",
+      "path": "images/prototype/02-thu-vien/thong-tin-anh.png",
+      "caption": "Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5330"
+    },
+    {
+      "usecase": "U008",
+      "title": "Đánh dấu hoặc bỏ yêu thích ảnh",
+      "figmaNode": "191:11352",
+      "path": "images/prototype/02-thu-vien/anh-yeu-thich.png",
+      "caption": "Danh sách ảnh yêu thích",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-11352"
+    },
+    {
+      "usecase": "U009",
+      "title": "Đổi tên ảnh",
+      "figmaNode": "83:5426",
+      "path": "images/prototype/02-thu-vien/doi-ten-anh.png",
+      "caption": "Giao diện nhập tên mới cho ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5426"
+    },
+    {
+      "usecase": "U009",
+      "title": "Đổi tên ảnh",
+      "figmaNode": "139:18665",
+      "path": "images/prototype/02-thu-vien/anh-sau-doi-ten.png",
+      "caption": "Thông tin ảnh sau khi đổi tên",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=139-18665"
+    },
+    {
+      "usecase": "U010",
+      "title": "Xóa ảnh",
+      "figmaNode": "294:8986",
+      "path": "images/prototype/02-thu-vien/xac-nhan-xoa-anh.png",
+      "caption": "Xác nhận xóa ảnh Rừng thông.jpg",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-8986"
+    },
+    {
+      "usecase": "U010",
+      "title": "Xóa ảnh",
+      "figmaNode": "294:9022",
+      "path": "images/prototype/02-thu-vien/thu-vien-sau-xoa.png",
+      "caption": "Thư viện sau khi xóa ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-9022"
+    },
+    {
+      "usecase": "U011",
+      "title": "Tạo album",
+      "figmaNode": "191:8249",
+      "path": "images/prototype/03-album/tao-album.png",
+      "caption": "Giao diện tạo album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8249"
+    },
+    {
+      "usecase": "U011",
+      "title": "Tạo album",
+      "figmaNode": "191:8457",
+      "path": "images/prototype/03-album/album-vua-tao.png",
+      "caption": "Nội dung album vừa tạo",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8457"
+    },
+    {
+      "usecase": "U011",
+      "title": "Tạo album",
+      "figmaNode": "191:8596",
+      "path": "images/prototype/03-album/ten-album-khong-hop-le.png",
+      "caption": "Thông báo tên album không hợp lệ",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8596"
+    },
+    {
+      "usecase": "U012",
+      "title": "Xem và đổi tên album",
+      "figmaNode": "191:8169",
+      "path": "images/prototype/03-album/danh-sach-album.png",
+      "caption": "Giao diện danh sách album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8169"
+    },
+    {
+      "usecase": "U012",
+      "title": "Xem và đổi tên album",
+      "figmaNode": "191:8204",
+      "path": "images/prototype/03-album/noi-dung-album.png",
+      "caption": "Giao diện xem nội dung album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8204"
+    },
+    {
+      "usecase": "U012",
+      "title": "Xem và đổi tên album",
+      "figmaNode": "294:11670",
+      "path": "images/prototype/03-album/doi-ten-album.png",
+      "caption": "Giao diện đổi tên album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-11670"
+    },
+    {
+      "usecase": "U012",
+      "title": "Xem và đổi tên album",
+      "figmaNode": "191:8412",
+      "path": "images/prototype/03-album/album-sau-doi-ten.png",
+      "caption": "Album sau khi lưu tên mới",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8412"
+    },
+    {
+      "usecase": "U013",
+      "title": "Thêm hoặc gỡ ảnh khỏi album",
+      "figmaNode": "294:11711",
+      "path": "images/prototype/03-album/them-anh-vao-album.png",
+      "caption": "Chọn ảnh để thêm vào album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-11711"
+    },
+    {
+      "usecase": "U013",
+      "title": "Thêm hoặc gỡ ảnh khỏi album",
+      "figmaNode": "294:11765",
+      "path": "images/prototype/03-album/go-anh-khoi-album.png",
+      "caption": "Chọn ảnh để loại khỏi album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-11765"
+    },
+    {
+      "usecase": "U014",
+      "title": "Xóa album",
+      "figmaNode": "294:11824",
+      "path": "images/prototype/03-album/xac-nhan-xoa-album.png",
+      "caption": "Giao diện xác nhận xóa album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-11824"
+    },
+    {
+      "usecase": "U015",
+      "title": "Xem dung lượng lưu trữ",
+      "figmaNode": "191:8009",
+      "path": "images/prototype/01-tai-khoan/tai-khoan.png",
+      "caption": "Thông tin dung lượng lưu trữ của tài khoản",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8009"
+    },
+    {
+      "usecase": "U015",
+      "title": "Xem dung lượng lưu trữ",
+      "figmaNode": "83:5502",
+      "path": "images/prototype/02-thu-vien/dung-luong-day.png",
+      "caption": "Thông báo khi không còn đủ dung lượng",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=83-5502"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "191:8902",
+      "path": "images/prototype/04-tim-kiem/nhap-dieu-kien.png",
+      "caption": "Giao diện nhập điều kiện tìm kiếm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8902"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "277:4285",
+      "path": "images/prototype/04-tim-kiem/dieu-kien-da-chon.png",
+      "caption": "Giao diện sau khi chọn bộ lọc",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=277-4285"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "304:8615",
+      "path": "images/prototype/04-tim-kiem/chon-thoi-gian.png",
+      "caption": "Giao diện chọn điều kiện thời gian",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=304-8615"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "304:8759",
+      "path": "images/prototype/04-tim-kiem/chon-dia-diem.png",
+      "caption": "Giao diện chọn điều kiện địa điểm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=304-8759"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "191:8956",
+      "path": "images/prototype/04-tim-kiem/ket-qua-tim-kiem.png",
+      "caption": "Giao diện kết quả tìm kiếm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-8956"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "285:7643",
+      "path": "images/prototype/04-tim-kiem/ket-qua-chu-trong-anh.png",
+      "caption": "Kết quả tìm theo chữ trong ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-7643"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "191:9008",
+      "path": "images/prototype/04-tim-kiem/khong-co-ket-qua.png",
+      "caption": "Thông báo không có ảnh phù hợp",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9008"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "191:9036",
+      "path": "images/prototype/04-tim-kiem/tim-kiem-loi.png",
+      "caption": "Thông báo tìm kiếm chưa thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9036"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "285:6855",
+      "path": "images/prototype/04-tim-kiem/lich-su-tim-kiem.png",
+      "caption": "Giao diện lịch sử tìm kiếm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-6855"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "285:6975",
+      "path": "images/prototype/04-tim-kiem/ket-qua-da-luu.png",
+      "caption": "Xem lại kết quả của lượt tìm đã lưu",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-6975"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "285:7088",
+      "path": "images/prototype/04-tim-kiem/xoa-luot-tim.png",
+      "caption": "Xác nhận xóa một lượt tìm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-7088"
+    },
+    {
+      "usecase": "U016",
+      "title": "Tìm kiếm hình ảnh trực tiếp",
+      "figmaNode": "285:7270",
+      "path": "images/prototype/04-tim-kiem/lich-su-tim-kiem-trong.png",
+      "caption": "Lịch sử tìm kiếm khi chưa có dữ liệu",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-7270"
+    },
+    {
+      "usecase": "U017",
+      "title": "Tìm kiếm ảnh bằng tác nhân thông minh",
+      "figmaNode": "191:9667",
+      "path": "images/prototype/05-tro-ly/bat-dau-hoi-thoai.png",
+      "caption": "Giao diện bắt đầu trao đổi với trợ lý",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9667"
+    },
+    {
+      "usecase": "U017",
+      "title": "Tìm kiếm ảnh bằng tác nhân thông minh",
+      "figmaNode": "191:9719",
+      "path": "images/prototype/05-tro-ly/ket-qua-hoi-thoai.png",
+      "caption": "Trợ lý trả về các ảnh phù hợp",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9719"
+    },
+    {
+      "usecase": "U017",
+      "title": "Tìm kiếm ảnh bằng tác nhân thông minh",
+      "figmaNode": "191:10858",
+      "path": "images/prototype/05-tro-ly/hoi-bo-sung-dia-diem.png",
+      "caption": "Trợ lý hỏi bổ sung địa điểm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10858"
+    },
+    {
+      "usecase": "U017",
+      "title": "Tìm kiếm ảnh bằng tác nhân thông minh",
+      "figmaNode": "191:9967",
+      "path": "images/prototype/05-tro-ly/hoi-thoai-khong-co-anh.png",
+      "caption": "Thông báo không có ảnh phù hợp trong hội thoại",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9967"
+    },
+    {
+      "usecase": "U018",
+      "title": "Tạo album từ ảnh tìm được bằng tác nhân thông minh",
+      "figmaNode": "191:9775",
+      "path": "images/prototype/05-tro-ly/de-xuat-tao-album.png",
+      "caption": "Trợ lý đề xuất tạo album từ kết quả tìm kiếm",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9775"
+    },
+    {
+      "usecase": "U018",
+      "title": "Tạo album từ ảnh tìm được bằng tác nhân thông minh",
+      "figmaNode": "191:9802",
+      "path": "images/prototype/05-tro-ly/dieu-chinh-de-xuat.png",
+      "caption": "Giao diện điều chỉnh đề xuất tạo album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9802"
+    },
+    {
+      "usecase": "U018",
+      "title": "Tạo album từ ảnh tìm được bằng tác nhân thông minh",
+      "figmaNode": "294:8259",
+      "path": "images/prototype/05-tro-ly/tao-album-thanh-cong.png",
+      "caption": "Album gồm 6 ảnh được tạo từ hội thoại",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=294-8259"
+    },
+    {
+      "usecase": "U018",
+      "title": "Tạo album từ ảnh tìm được bằng tác nhân thông minh",
+      "figmaNode": "299:12628",
+      "path": "images/prototype/05-tro-ly/huy-de-xuat-tao-album.png",
+      "caption": "Hội thoại sau khi người dùng hủy đề xuất",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=299-12628"
+    },
+    {
+      "usecase": "U019",
+      "title": "Quản lý lịch sử hội thoại bằng tác nhân thông minh",
+      "figmaNode": "191:10234",
+      "path": "images/prototype/05-tro-ly/lich-su-hoi-thoai.png",
+      "caption": "Giao diện lịch sử hội thoại",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10234"
+    },
+    {
+      "usecase": "U019",
+      "title": "Quản lý lịch sử hội thoại bằng tác nhân thông minh",
+      "figmaNode": "285:8115",
+      "path": "images/prototype/05-tro-ly/tiep-tuc-hoi-thoai.png",
+      "caption": "Mở lại hội thoại đang chờ người dùng bổ sung",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-8115"
+    },
+    {
+      "usecase": "U019",
+      "title": "Quản lý lịch sử hội thoại bằng tác nhân thông minh",
+      "figmaNode": "285:8649",
+      "path": "images/prototype/05-tro-ly/xoa-hoi-thoai.png",
+      "caption": "Xác nhận xóa một hội thoại",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-8649"
+    },
+    {
+      "usecase": "U019",
+      "title": "Quản lý lịch sử hội thoại bằng tác nhân thông minh",
+      "figmaNode": "285:8547",
+      "path": "images/prototype/05-tro-ly/loi-tai-hoi-thoai.png",
+      "caption": "Thông báo khi chưa tải được trạng thái hội thoại",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-8547"
+    },
+    {
+      "usecase": "U020",
+      "title": "Xem thông tin ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10325",
+      "path": "images/prototype/05-tro-ly/hoi-thong-tin-anh.png",
+      "caption": "Trợ lý trả lời thông tin của ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10325"
+    },
+    {
+      "usecase": "U020",
+      "title": "Xem thông tin ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10368",
+      "path": "images/prototype/05-tro-ly/hoi-thong-tin-album.png",
+      "caption": "Trợ lý trả lời thông tin của album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10368"
+    },
+    {
+      "usecase": "U020",
+      "title": "Xem thông tin ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10410",
+      "path": "images/prototype/05-tro-ly/hoi-anh-thieu-metadata.png",
+      "caption": "Thông báo ảnh chưa có đủ siêu dữ liệu",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10410"
+    },
+    {
+      "usecase": "U021",
+      "title": "Tạo album rỗng bằng tác nhân thông minh",
+      "figmaNode": "191:10494",
+      "path": "images/prototype/05-tro-ly/de-xuat-album-rong.png",
+      "caption": "Đề xuất tạo album rỗng",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10494"
+    },
+    {
+      "usecase": "U021",
+      "title": "Tạo album rỗng bằng tác nhân thông minh",
+      "figmaNode": "191:10452",
+      "path": "images/prototype/05-tro-ly/album-rong-thanh-cong.png",
+      "caption": "Thông báo tạo album rỗng thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10452"
+    },
+    {
+      "usecase": "U022",
+      "title": "Đổi tên ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:9693",
+      "path": "images/prototype/05-tro-ly/hoi-ten-moi.png",
+      "caption": "Trợ lý hỏi tên mới cho album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9693"
+    },
+    {
+      "usecase": "U022",
+      "title": "Đổi tên ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10030",
+      "path": "images/prototype/05-tro-ly/de-xuat-doi-ten.png",
+      "caption": "Đề xuất đổi tên để người dùng xác nhận",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10030"
+    },
+    {
+      "usecase": "U022",
+      "title": "Đổi tên ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "285:8231",
+      "path": "images/prototype/05-tro-ly/doi-ten-album-thanh-cong.png",
+      "caption": "Mở lại hội thoại đã đổi tên album thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=285-8231"
+    },
+    {
+      "usecase": "U022",
+      "title": "Đổi tên ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10574",
+      "path": "images/prototype/05-tro-ly/de-xuat-doi-ten-anh.png",
+      "caption": "Đề xuất đổi tên ảnh",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10574"
+    },
+    {
+      "usecase": "U023",
+      "title": "Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh",
+      "figmaNode": "191:10654",
+      "path": "images/prototype/05-tro-ly/de-xuat-them-anh.png",
+      "caption": "Đề xuất thêm ảnh và bỏ qua ảnh đã có",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10654"
+    },
+    {
+      "usecase": "U023",
+      "title": "Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh",
+      "figmaNode": "191:10612",
+      "path": "images/prototype/05-tro-ly/them-anh-thanh-cong.png",
+      "caption": "Thông báo thêm ảnh vào album thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10612"
+    },
+    {
+      "usecase": "U023",
+      "title": "Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh",
+      "figmaNode": "191:10173",
+      "path": "images/prototype/05-tro-ly/de-xuat-loai-anh.png",
+      "caption": "Đề xuất loại ảnh khỏi album",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10173"
+    },
+    {
+      "usecase": "U024",
+      "title": "Xóa ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:9999",
+      "path": "images/prototype/05-tro-ly/lam-ro-thao-tac-xoa.png",
+      "caption": "Trợ lý làm rõ yêu cầu xóa",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-9999"
+    },
+    {
+      "usecase": "U024",
+      "title": "Xóa ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10733",
+      "path": "images/prototype/05-tro-ly/de-xuat-xoa-album.png",
+      "caption": "Xác nhận xóa album và giữ ảnh gốc",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10733"
+    },
+    {
+      "usecase": "U024",
+      "title": "Xóa ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10205",
+      "path": "images/prototype/05-tro-ly/de-xuat-xoa-anh.png",
+      "caption": "Đề xuất xóa ảnh khỏi thư viện",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10205"
+    },
+    {
+      "usecase": "U024",
+      "title": "Xóa ảnh hoặc album bằng tác nhân thông minh",
+      "figmaNode": "191:10691",
+      "path": "images/prototype/05-tro-ly/xoa-album-thanh-cong.png",
+      "caption": "Thông báo xóa album thành công",
+      "url": "https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht?node-id=191-10691"
+    }
+  ]
+}

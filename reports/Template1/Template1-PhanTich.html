@@ -259,6 +259,29 @@ table td { padding: 0; }
   .usecase thead { display: table-header-group; break-inside: avoid; }
   .usecase tfoot { display: table-footer-group; break-inside: avoid; }
 }
+</style><style id="report-figures">/* Report figures retain their original aspect ratios. */
+.usecase-figure { break-inside: avoid; margin: 14pt auto 20pt; text-align: center; }
+.usecase-figure + .usecase-figure { break-before: page; }
+.usecase-figure img { width: 160mm; height: auto; max-width: 100%; }
+.usecase-figure figcaption { font-size: 10pt; line-height: 1.35; margin-top: 7pt; }
+#bản-mẫu-prototype { break-before: page; }
+#link-figma { color: #0070c0; }
+#link-figma + p { font-size: 12pt; color: #0070c0; }
+.prototype-section > h3 { break-before: page; font-style: italic; }
+.prototype-section.prototype-first > h3 { break-before: auto; }
+.prototype-section > p { font-size: 10.5pt; }
+.prototype-section > p:first-of-type { break-after: avoid; }
+.prototype-row { display: flex; justify-content: center; align-items: flex-start; gap: 8mm; break-inside: avoid; margin: 12pt 0 18pt; }
+.prototype-shot { flex: 0 0 73mm; max-width: 73mm; text-align: center; }
+.prototype-row.cols-1 .prototype-shot { flex-basis: 79mm; max-width: 79mm; }
+.prototype-row.cols-3 { gap: 6mm; }
+.prototype-row.cols-3 .prototype-shot { flex-basis: 51mm; max-width: 51mm; }
+.prototype-shot figure { margin: 0; }
+.prototype-shot img { display: block; width: 100%; height: auto; margin: 0 auto; }
+.prototype-shot figcaption { font: 10pt/1.35 Arial, sans-serif; margin: 8pt 0 0; text-align: center; }
+.prototype-shot a { color: inherit; text-decoration: none; }
+.prototype-note { font-size: 10pt; margin: 7pt 0 12pt; }
+@media screen { .prototype-row { overflow-x: auto; } }
 </style><style id="report-front-matter">
 .report-cover { position:relative; height:257mm; break-after:page; font-family:"Segoe UI",Arial,sans-serif; color:#000; }
 .report-cover .cover-heading { position:absolute; top:4mm; width:100%; text-align:center; font-size:20pt; font-weight:700; }
@@ -287,9 +310,8 @@ table td { padding: 0; }
 <div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
 <div class="cover-institution"><img src="data:image/png;base64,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" alt="Logo Đại học Khoa học tự nhiên"><div>Bộ môn Công nghệ phần mềm<br>Khoa Công nghệ thông tin<br>Đại học Khoa học tự nhiên TP HCM</div></div>
 </section>
-<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#mô-tả-bài-toán"><span>2. Mô tả bài toán</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-sub"><a href="#bối-cảnh-và-vấn-đề-cần-giải-quyết"><span>2.1. Bối cảnh và vấn đề cần giải quyết</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-sub"><a href="#nghiệp-vụ-và-phạm-vi-hệ-thống"><span>2.2. Nghiệp vụ và phạm vi hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#môi-trường-hoạt-động"><span>2.3. Môi trường hoạt động</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#ràng-buộc-thiết-kế-và-triển-khai"><span>2.4. Ràng buộc thiết kế và triển khai</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-main"><a href="#tổng-quan-yêu-cầu"><span>3. Tổng quan yêu cầu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#danh-sách-các-bên-liên-quan"><span>3.1. Danh sách các bên liên quan</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#danh-sách-yêu-cầu"><span>3.2. Danh sách yêu cầu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#đặc-tả-yêu-cầu-chức-năng"><span>3.2.1. Đặc tả yêu cầu chức năng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#đặc-tả-yêu-cầu-phi-chức-năng"><span>3.2.2. Đặc tả yêu cầu phi chức năng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-main"><a href="#đặc-tả-yêu-cầu"><span>4. Đặc tả yêu cầu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-sub"><a href="#sơ-đồ-use-case"><span>4.1. Sơ đồ Use Case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-sub"><a href="#đặc-tả-use-case"><span>4.2. Đặc tả Use Case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li><li class="toc-detail"><a href="#đăng-ký-tài-khoản"><span>4.2.1. Đăng ký tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li><li class="toc-detail"><a href="#đăng-nhập"><span>4.2.2. Đăng nhập</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li><li class="toc-detail"><a href="#khôi-phục-mật-khẩu"><span>4.2.3. Khôi phục mật khẩu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">25</span></a></li><li class="toc-detail"><a href="#đăng-xuất"><span>4.2.4. Đăng xuất</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">26</span></a></li><li class="toc-detail"><a href="#cập-nhật-thông-tin-tài-khoản"><span>4.2.5. Cập nhật thông tin tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">27</span></a></li><li class="toc-detail"><a href="#tải-ảnh-lên"><span>4.2.6. Tải ảnh lên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">29</span></a></li><li class="toc-detail"><a href="#xem-thư-viện-ảnh-và-kỷ-niệm"><span>4.2.7. Xem thư viện, ảnh và kỷ niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">30</span></a></li><li class="toc-detail"><a href="#đánh-dấu-hoặc-bỏ-yêu-thích-ảnh"><span>4.2.8. Đánh dấu hoặc bỏ yêu thích ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">31</span></a></li><li class="toc-detail"><a href="#đổi-tên-ảnh"><span>4.2.9. Đổi tên ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">32</span></a></li><li class="toc-detail"><a href="#xóa-ảnh"><span>4.2.10. Xóa ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">33</span></a></li><li class="toc-detail"><a href="#tạo-album"><span>4.2.11. Tạo album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">34</span></a></li><li class="toc-detail"><a href="#xem-và-đổi-tên-album"><span>4.2.12. Xem và đổi tên album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">35</span></a></li><li class="toc-detail"><a href="#thêm-hoặc-gỡ-ảnh-khỏi-album"><span>4.2.13. Thêm hoặc gỡ ảnh khỏi album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">36</span></a></li><li class="toc-detail"><a href="#xóa-album"><span>4.2.14. Xóa album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">38</span></a></li><li class="toc-detail"><a href="#xem-dung-lượng-lưu-trữ"><span>4.2.15. Xem dung lượng lưu trữ</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-detail"><a href="#tìm-kiếm-hình-ảnh-trực-tiếp"><span>4.2.16. Tìm kiếm hình ảnh trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">40</span></a></li><li class="toc-detail"><a href="#tìm-kiếm-ảnh-bằng-tác-nhân-thông-minh"><span>4.2.17. Tìm kiếm ảnh bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">42</span></a></li><li class="toc-detail"><a href="#tạo-album-từ-ảnh-tìm-được-bằng-tác-nhân-thông-minh"><span>4.2.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">43</span></a></li><li class="toc-detail"><a href="#quản-lý-lịch-sử-hội-thoại-bằng-tác-nhân-thông-minh"><span>4.2.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">44</span></a></li><li class="toc-detail"><a href="#xem-thông-tin-ảnh-hoặc-album-bằng-tác-nhân-thông-minh"><span>4.2.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">46</span></a></li><li class="toc-detail"><a href="#tạo-album-rỗng-bằng-tác-nhân-thông-minh"><span>4.2.21. Tạo album rỗng bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">47</span></a></li><li class="toc-detail"><a href="#đổi-tên-ảnh-hoặc-album-bằng-tác-nhân-thông-minh"><span>4.2.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">48</span></a></li><li class="toc-detail"><a href="#thêm-hoặc-loại-ảnh-khỏi-album-bằng-tác-nhân-thông-minh"><span>4.2.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">49</span></a></li><li class="toc-detail"><a href="#xóa-ảnh-hoặc-album-bằng-tác-nhân-thông-minh"><span>4.2.24. Xóa ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">50</span></a></li><li class="toc-main"><a href="#bản-mẫu-prototype"><span>5. Bản mẫu (Prototype)</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">51</span></a></li></ul></nav>
-<!-- report-content-start -->
-<h1 id="phân-tích-yêu-cầu">PHÂN TÍCH YÊU CẦU</h1>
+<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#mô-tả-bài-toán"><span>2. Mô tả bài toán</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#bối-cảnh-và-vấn-đề-cần-giải-quyết"><span>2.1. Bối cảnh và vấn đề cần giải quyết</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#nghiệp-vụ-và-phạm-vi-hệ-thống"><span>2.2. Nghiệp vụ và phạm vi hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#môi-trường-hoạt-động"><span>2.3. Môi trường hoạt động</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#ràng-buộc-thiết-kế-và-triển-khai"><span>2.4. Ràng buộc thiết kế và triển khai</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-main"><a href="#tổng-quan-yêu-cầu"><span>3. Tổng quan yêu cầu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#danh-sách-các-bên-liên-quan"><span>3.1. Danh sách các bên liên quan</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#danh-sách-yêu-cầu"><span>3.2. Danh sách yêu cầu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">9</span></a></li><li class="toc-detail"><a href="#đặc-tả-yêu-cầu-chức-năng"><span>3.2.1. Đặc tả yêu cầu chức năng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">9</span></a></li><li class="toc-detail"><a href="#đặc-tả-yêu-cầu-phi-chức-năng"><span>3.2.2. Đặc tả yêu cầu phi chức năng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-main"><a href="#đặc-tả-yêu-cầu"><span>4. Đặc tả yêu cầu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li><li class="toc-sub"><a href="#sơ-đồ-use-case"><span>4.1. Sơ đồ Use Case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li><li class="toc-sub"><a href="#đặc-tả-use-case"><span>4.2. Đặc tả Use Case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">28</span></a></li><li class="toc-detail"><a href="#đăng-ký-tài-khoản"><span>4.2.1. Đăng ký tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">28</span></a></li><li class="toc-detail"><a href="#đăng-nhập"><span>4.2.2. Đăng nhập</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">29</span></a></li><li class="toc-detail"><a href="#khôi-phục-mật-khẩu"><span>4.2.3. Khôi phục mật khẩu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">31</span></a></li><li class="toc-detail"><a href="#đăng-xuất"><span>4.2.4. Đăng xuất</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">32</span></a></li><li class="toc-detail"><a href="#cập-nhật-thông-tin-tài-khoản"><span>4.2.5. Cập nhật thông tin tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">33</span></a></li><li class="toc-detail"><a href="#tải-ảnh-lên"><span>4.2.6. Tải ảnh lên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">35</span></a></li><li class="toc-detail"><a href="#xem-thư-viện-ảnh-và-kỷ-niệm"><span>4.2.7. Xem thư viện, ảnh và kỷ niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">36</span></a></li><li class="toc-detail"><a href="#đánh-dấu-hoặc-bỏ-yêu-thích-ảnh"><span>4.2.8. Đánh dấu hoặc bỏ yêu thích ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">37</span></a></li><li class="toc-detail"><a href="#đổi-tên-ảnh"><span>4.2.9. Đổi tên ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">38</span></a></li><li class="toc-detail"><a href="#xóa-ảnh"><span>4.2.10. Xóa ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-detail"><a href="#tạo-album"><span>4.2.11. Tạo album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">40</span></a></li><li class="toc-detail"><a href="#xem-và-đổi-tên-album"><span>4.2.12. Xem và đổi tên album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">41</span></a></li><li class="toc-detail"><a href="#thêm-hoặc-gỡ-ảnh-khỏi-album"><span>4.2.13. Thêm hoặc gỡ ảnh khỏi album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">42</span></a></li><li class="toc-detail"><a href="#xóa-album"><span>4.2.14. Xóa album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">44</span></a></li><li class="toc-detail"><a href="#xem-dung-lượng-lưu-trữ"><span>4.2.15. Xem dung lượng lưu trữ</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">45</span></a></li><li class="toc-detail"><a href="#tìm-kiếm-hình-ảnh-trực-tiếp"><span>4.2.16. Tìm kiếm hình ảnh trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">46</span></a></li><li class="toc-detail"><a href="#tìm-kiếm-ảnh-bằng-tác-nhân-thông-minh"><span>4.2.17. Tìm kiếm ảnh bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">48</span></a></li><li class="toc-detail"><a href="#tạo-album-từ-ảnh-tìm-được-bằng-tác-nhân-thông-minh"><span>4.2.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">49</span></a></li><li class="toc-detail"><a href="#quản-lý-lịch-sử-hội-thoại-bằng-tác-nhân-thông-minh"><span>4.2.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">50</span></a></li><li class="toc-detail"><a href="#xem-thông-tin-ảnh-hoặc-album-bằng-tác-nhân-thông-minh"><span>4.2.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">52</span></a></li><li class="toc-detail"><a href="#tạo-album-rỗng-bằng-tác-nhân-thông-minh"><span>4.2.21. Tạo album rỗng bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">53</span></a></li><li class="toc-detail"><a href="#đổi-tên-ảnh-hoặc-album-bằng-tác-nhân-thông-minh"><span>4.2.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">54</span></a></li><li class="toc-detail"><a href="#thêm-hoặc-loại-ảnh-khỏi-album-bằng-tác-nhân-thông-minh"><span>4.2.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">55</span></a></li><li class="toc-detail"><a href="#xóa-ảnh-hoặc-album-bằng-tác-nhân-thông-minh"><span>4.2.24. Xóa ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">56</span></a></li><li class="toc-main"><a href="#bản-mẫu-prototype"><span>5. Bản mẫu (Prototype)</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">58</span></a></li><li class="toc-sub"><a href="#đăng-ký-tài-khoản-1"><span>5.1. Đăng ký tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">58</span></a></li><li class="toc-sub"><a href="#đăng-nhập-1"><span>5.2. Đăng nhập</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">60</span></a></li><li class="toc-sub"><a href="#khôi-phục-mật-khẩu-1"><span>5.3. Khôi phục mật khẩu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">62</span></a></li><li class="toc-sub"><a href="#đăng-xuất-1"><span>5.4. Đăng xuất</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">64</span></a></li><li class="toc-sub"><a href="#cập-nhật-thông-tin-tài-khoản-1"><span>5.5. Cập nhật thông tin tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">65</span></a></li><li class="toc-sub"><a href="#tải-ảnh-lên-1"><span>5.6. Tải ảnh lên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">68</span></a></li><li class="toc-sub"><a href="#xem-thư-viện-ảnh-và-kỷ-niệm-1"><span>5.7. Xem thư viện, ảnh và kỷ niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">70</span></a></li><li class="toc-sub"><a href="#đánh-dấu-hoặc-bỏ-yêu-thích-ảnh-1"><span>5.8. Đánh dấu hoặc bỏ yêu thích ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">72</span></a></li><li class="toc-sub"><a href="#đổi-tên-ảnh-1"><span>5.9. Đổi tên ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">73</span></a></li><li class="toc-sub"><a href="#xóa-ảnh-1"><span>5.10. Xóa ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">74</span></a></li><li class="toc-sub"><a href="#tạo-album-1"><span>5.11. Tạo album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">75</span></a></li><li class="toc-sub"><a href="#xem-và-đổi-tên-album-1"><span>5.12. Xem và đổi tên album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">76</span></a></li><li class="toc-sub"><a href="#thêm-hoặc-gỡ-ảnh-khỏi-album-1"><span>5.13. Thêm hoặc gỡ ảnh khỏi album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">78</span></a></li><li class="toc-sub"><a href="#xóa-album-1"><span>5.14. Xóa album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">79</span></a></li><li class="toc-sub"><a href="#xem-dung-lượng-lưu-trữ-1"><span>5.15. Xem dung lượng lưu trữ</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">80</span></a></li><li class="toc-sub"><a href="#tìm-kiếm-hình-ảnh-trực-tiếp-1"><span>5.16. Tìm kiếm hình ảnh trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">81</span></a></li><li class="toc-sub"><a href="#tìm-kiếm-ảnh-bằng-tác-nhân-thông-minh-1"><span>5.17. Tìm kiếm ảnh bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">87</span></a></li><li class="toc-sub"><a href="#tạo-album-từ-ảnh-tìm-được-bằng-tác-nhân-thông-minh-1"><span>5.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">89</span></a></li><li class="toc-sub"><a href="#quản-lý-lịch-sử-hội-thoại-bằng-tác-nhân-thông-minh-1"><span>5.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">91</span></a></li><li class="toc-sub"><a href="#xem-thông-tin-ảnh-hoặc-album-bằng-tác-nhân-thông-minh-1"><span>5.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">93</span></a></li><li class="toc-sub"><a href="#tạo-album-rỗng-bằng-tác-nhân-thông-minh-1"><span>5.21. Tạo album rỗng bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">95</span></a></li><li class="toc-sub"><a href="#đổi-tên-ảnh-hoặc-album-bằng-tác-nhân-thông-minh-1"><span>5.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">96</span></a></li><li class="toc-sub"><a href="#thêm-hoặc-loại-ảnh-khỏi-album-bằng-tác-nhân-thông-minh-1"><span>5.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">98</span></a></li><li class="toc-sub"><a href="#xóa-ảnh-hoặc-album-bằng-tác-nhân-thông-minh-1"><span>5.24. Xóa ảnh hoặc album bằng tác nhân thông minh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">100</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">101</span></a></li></ul></nav>
+<!-- report-content-start --><h1 id="phân-tích-yêu-cầu">PHÂN TÍCH YÊU CẦU</h1>
 <p><strong>Tên đề tài:</strong> HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</p>
 <p><strong>Môn học:</strong> Nhập môn Công nghệ phần mềm</p>
 <p><strong>Nhóm:</strong> 10</p>
@@ -297,10 +319,10 @@ table td { padding: 0; }
 <table>
 <thead>
 <tr>
-<th>MSSV</th>
-<th>Họ tên</th>
-<th style="text-align: center;">% đóng góp (tối đa 100%)</th>
-<th>Chữ ký</th>
+<th><div class="table-cell-content">MSSV</div></th>
+<th><div class="table-cell-content">Họ tên</div></th>
+<th style="text-align: center;"><div class="table-cell-content">% đóng góp (tối đa 100%)</div></th>
+<th><div class="table-cell-content">Chữ ký</div></th>
 </tr>
 </thead>
 <tbody>
@@ -329,7 +351,7 @@ table td { padding: 0; }
 <td><div class="table-cell-content">Phuc</div></td>
 </tr>
 </tbody>
-<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</table>
 <h2 id="mô-tả-bài-toán">2. Mô tả bài toán</h2>
 <h3 id="bối-cảnh-và-vấn-đề-cần-giải-quyết">2.1. Bối cảnh và vấn đề cần giải quyết</h3>
 <p>Điện thoại thông minh được sử dụng hằng ngày để chụp và lưu ảnh học tập, công việc, gia đình, du lịch. Theo thời gian, thư viện cá nhân có thể tích lũy hàng nghìn ảnh. Các ứng dụng như Google Photos hỗ trợ lưu trữ, đồng bộ và truy cập ảnh, nhưng việc tìm lại một ảnh cụ thể hoặc tổ chức ảnh theo nhu cầu vẫn có thể cần nhiều thao tác thủ công.</p>
@@ -360,94 +382,92 @@ table td { padding: 0; }
 <h2 id="tổng-quan-yêu-cầu">3. Tổng quan yêu cầu</h2>
 <h3 id="danh-sách-các-bên-liên-quan">3.1. Danh sách các bên liên quan</h3>
 <p>Các bên dưới đây tham gia xác định yêu cầu, phát triển, sử dụng hoặc cung cấp điều kiện vận hành hệ thống. Trong phạm vi đồ án, bốn thành viên nhóm 10 đảm nhiệm cả vai trò đề xuất dự án, phát triển và vận hành; các vai trò quản lý, phân tích, thiết kế, lập trình, kiểm thử được kiêm nhiệm theo phân công.</p>
-<div id="stakeholder-table" class="stakeholders">
-<table style="width:98%;">
+<div class="stakeholders" id="stakeholder-table">
+<table style="width:99%;">
 <colgroup>
-<col style="width: 4%" />
-<col style="width: 15%" />
-<col style="width: 19%" />
-<col style="width: 59%" />
+<col style="width: 4%"/>
+<col style="width: 15%"/>
+<col style="width: 19%"/>
+<col style="width: 59%"/>
 </colgroup>
 <thead>
 <tr>
-<th><p>STT</p></th>
-<th colspan="2"><p>Các bên liên quan</p></th>
-<th><p>Mô tả</p></th>
+<th><div class="table-cell-content">STT</div></th>
+<th colspan="2"><div class="table-cell-content">Các bên liên quan</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><div class="table-cell-content"><p>1</p></div></td>
-<td colspan="2"><div class="table-cell-content"><p>Chủ dự án</p></div></td>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td colspan="2"><div class="table-cell-content">Chủ dự án</div></td>
 <td><div class="table-cell-content"><p>Trong phạm vi đồ án, nhóm sinh viên đề xuất và tổ chức thực hiện đề tài. Vai trò này xác định mục tiêu của sản phẩm: giúp người dùng lưu giữ ảnh cá nhân, tìm ảnh đời thường và ảnh du lịch, đồng thời giảm thao tác quản lý qua tác nhân thông minh.</p>
 <p>Thống nhất phạm vi chức năng, mức sử dụng tài nguyên và chi phí dịch vụ; cân đối các yêu cầu với thời gian học phần. Xem xét kết quả tích hợp, dữ liệu trình diễn và tài liệu bàn giao để quyết định những nội dung cần hoàn thiện trước khi nộp.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>2</p></div></td>
-<td colspan="2"><div class="table-cell-content"><p>Giảng viên hướng dẫn và đánh giá</p></div></td>
+<td><div class="table-cell-content">2</div></td>
+<td colspan="2"><div class="table-cell-content">Giảng viên hướng dẫn và đánh giá</div></td>
 <td><div class="table-cell-content"><p>Góp ý cách phát biểu bài toán, giới hạn truy vấn và mức độ phù hợp của đề tài với học phần. Hướng dẫn phương pháp phân tích, thiết kế và kiểm thử; nhận xét tính nhất quán giữa tài liệu, yêu cầu đã xác định và sản phẩm.</p>
 <p>Đánh giá qua báo cáo, bằng chứng làm việc và trình diễn các luồng chính: tải ảnh, tìm bằng mô tả, yêu cầu tác nhân tổ chức ảnh và xác nhận thay đổi. Quan tâm đến cách nhóm giải thích giới hạn, kiểm chứng kết quả và thể hiện đóng góp thực tế của từng thành viên.</p></div></td>
 </tr>
-</tbody>
-<tbody>
 <tr>
-<td><div class="table-cell-content"><p>3</p></div></td>
-<td rowspan="5"><div class="table-cell-content"><p>Nhóm phát triển phần mềm</p></div></td>
-<td><div class="table-cell-content"><p>Quản lý dự án</p></div></td>
+<td><div class="table-cell-content">3</div></td>
+<td rowspan="5"><div class="table-cell-content">Nhóm phát triển phần mềm</div></td>
+<td><div class="table-cell-content">Quản lý dự án</div></td>
 <td><div class="table-cell-content"><p>Chia công việc và theo dõi tiến độ trên Jira, phối hợp cập nhật tài liệu và tích hợp qua Git. Sắp xếp các phần phụ thuộc nhau: lưu ảnh và ghi nhận thông tin trước, kết nối tìm kiếm và tác nhân sau.</p>
 <p>Theo dõi các điểm bàn giao giữa tài khoản, thư viện ảnh, tìm kiếm và tác nhân; tổ chức xử lý lỗi khi tích hợp, thay đổi phạm vi hoặc thiếu tài nguyên. Bảo đảm các thành viên có dữ liệu thử nghiệm, môi trường dùng chung và thời gian kiểm tra luồng hoàn chỉnh trước khi trình diễn.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>4</p></div></td>
-<td><div class="table-cell-content"><p>Phân tích nghiệp vụ</p></div></td>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">Phân tích nghiệp vụ</div></td>
 <td><div class="table-cell-content"><p>Làm rõ người dùng nhớ những chi tiết nào khi tìm ảnh đời thường, cách họ tìm cảnh vật trong chuyến đi và cách thu hẹp một tập kết quả có nhiều ảnh tương tự. Chuyển các nhu cầu đó thành yêu cầu chức năng, phi chức năng và đặc tả ca sử dụng có thể kiểm tra.</p>
 <p>Xác định các quy tắc dễ gây hiểu khác nhau: thời gian chụp và tải lên, ảnh đã lưu và ảnh sẵn sàng tìm kiếm, ảnh thiếu địa điểm, xóa album và xóa ảnh gốc. Làm rõ khi nào tác nhân phải hỏi lại, nội dung cần trình bày và phạm vi thao tác mà người dùng xác nhận.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>5</p></div></td>
-<td><div class="table-cell-content"><p>Thiết kế</p></div></td>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">Thiết kế</div></td>
 <td><div class="table-cell-content"><p>Thiết kế luồng trên Android từ tải ảnh, duyệt thư viện đến nhập mô tả, xem kết quả và chuyển sang hội thoại. Làm rõ cách hiển thị ảnh đang xử lý, kết quả không phù hợp hoặc thiếu thông tin để lọc, giúp người dùng biết có thể điều chỉnh yêu cầu ra sao.</p>
 <p>Thiết kế bước xem trước ảnh và album dự kiến thay đổi để người dùng kiểm tra trước khi xác nhận. Phối hợp thiết kế các thành phần và dữ liệu trao đổi giữa ứng dụng, máy chủ, kho ảnh và tác nhân, bảo đảm luồng giao diện phù hợp với quy tắc nghiệp vụ.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>6</p></div></td>
-<td><div class="table-cell-content"><p>Lập trình</p></div></td>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">Lập trình</div></td>
 <td><div class="table-cell-content"><p>Xây dựng ứng dụng Android, chức năng máy chủ và tích hợp kho ảnh, cơ sở dữ liệu, xử lý ảnh phục vụ tìm kiếm, hội thoại với tác nhân. Thực hiện đầy đủ luồng lưu ảnh, cập nhật trạng thái, nhận truy vấn và trả kết quả trong thư viện của đúng tài khoản.</p>
 <p>Kiểm tra quyền và dung lượng tại máy chủ; thực thi thao tác do tác nhân đề xuất sau xác nhận hợp lệ. Xử lý lỗi tải ảnh, mất kết nối và lỗi dịch vụ; giữ nhất quán dữ liệu ảnh, album và dung lượng khi thêm, xóa hoặc gửi lại yêu cầu.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>7</p></div></td>
-<td><div class="table-cell-content"><p>Kiểm thử</p></div></td>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">Kiểm thử</div></td>
 <td><div class="table-cell-content"><p>Chuẩn bị bộ ảnh và câu truy vấn có kết quả tham chiếu cho cả ảnh sinh hoạt có bối cảnh lặp lại và ảnh cảnh vật du lịch. Kiểm tra khả năng tìm đúng nội dung, kết hợp bộ lọc và xử lý trường hợp thiếu siêu dữ liệu hoặc không có ảnh phù hợp.</p>
 <p>Kiểm tra tách biệt dữ liệu giữa các tài khoản, hạn mức lưu trữ, ảnh chưa xử lý xong và lỗi kết nối. Với tác nhân, kiểm tra hỏi lại, điều chỉnh đề xuất, xác nhận hoặc hủy thao tác và việc gửi lại yêu cầu. Ghi nhận sai lệch, kiểm tra lại sau sửa và cung cấp bằng chứng cho kết quả đánh giá.</p></div></td>
 </tr>
-</tbody>
-<tbody>
 <tr>
-<td><div class="table-cell-content"><p>8</p></div></td>
-<td colspan="2"><div class="table-cell-content"><p>Nhóm vận hành và bảo trì</p></div></td>
+<td><div class="table-cell-content">8</div></td>
+<td colspan="2"><div class="table-cell-content">Nhóm vận hành và bảo trì</div></td>
 <td><div class="table-cell-content"><p>Do các thành viên trong nhóm đảm nhiệm, phụ trách cấu hình và duy trì máy chủ, cơ sở dữ liệu, kho ảnh, dịch vụ xử lý trên môi trường tích hợp và trình diễn. Quản lý khóa dịch vụ, theo dõi dung lượng, lỗi xử lý ảnh, lỗi truy vấn và tình trạng kết nối đến nhà cung cấp.</p>
 <p>Thực hiện sao lưu, khôi phục và cập nhật khi cần; kiểm tra sự tương ứng giữa tệp ảnh, thông tin trong cơ sở dữ liệu và dữ liệu phục vụ tìm kiếm sau thay đổi. Quan tâm đến khả năng tái lập môi trường, phát hiện sự cố và duy trì chi phí trong giới hạn của nhóm.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>9</p></div></td>
-<td colspan="2"><div class="table-cell-content"><p>Người sử dụng</p></div></td>
+<td><div class="table-cell-content">9</div></td>
+<td colspan="2"><div class="table-cell-content">Người sử dụng</div></td>
 <td><div class="table-cell-content"><p>Là cá nhân sử dụng điện thoại thông minh hằng ngày, sở hữu ảnh và cung cấp yêu cầu tìm kiếm. Cùng một người có thể tìm ảnh sinh hoạt qua chi tiết còn nhớ trong nhiều ảnh có bối cảnh giống nhau, hoặc tìm ảnh cảnh vật trong một chuyến du lịch và kết hợp thời gian, địa điểm, album khi có thông tin.</p>
 <p>Họ tải lên, xem, đổi tên, xóa ảnh và tổ chức album; có thể thao tác trực tiếp hoặc trao đổi với tác nhân. Khi kết quả chưa đúng, họ cần xem ảnh để đối chiếu và bổ sung mô tả. Với thao tác thay đổi dữ liệu qua tác nhân, họ kiểm tra danh sách ảnh, nội dung dự kiến thay đổi rồi xác nhận hoặc hủy.</p>
 <p>Mối quan tâm chính là tìm lại được ảnh mong muốn, hiểu trạng thái xử lý và giới hạn kết quả, thao tác thuận tiện trên điện thoại, quản lý được dung lượng và bảo vệ thư viện riêng. Phản hồi khi dùng thử giúp nhóm điều chỉnh cách diễn đạt yêu cầu, hiển thị kết quả và các bước hội thoại.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>10</p></div></td>
-<td colspan="2"><div class="table-cell-content"><p>Nhà cung cấp hạ tầng và lưu trữ</p></div></td>
+<td><div class="table-cell-content">10</div></td>
+<td colspan="2"><div class="table-cell-content">Nhà cung cấp hạ tầng và lưu trữ</div></td>
 <td><div class="table-cell-content"><p>Cung cấp tài nguyên chạy máy chủ, lưu tệp ảnh và cơ sở dữ liệu theo phương án triển khai của nhóm. Hạn mức lưu trữ, băng thông, khả năng truy cập, sao lưu và chi phí của dịch vụ ảnh hưởng đến quy mô ảnh thử nghiệm, tốc độ tải ảnh và tính liên tục khi trình diễn.</p>
 <p>Điều kiện sử dụng và chính sách dữ liệu là căn cứ để nhóm lựa chọn, cấu hình dịch vụ và lập phương án khôi phục. Việc phân quyền theo tài khoản trong ứng dụng vẫn do nhóm thiết kế và kiểm tra tại máy chủ.</p></div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content"><p>11</p></div></td>
-<td colspan="2"><div class="table-cell-content"><p>Nhà cung cấp dịch vụ trí tuệ nhân tạo (nếu sử dụng)</p></div></td>
+<td><div class="table-cell-content">11</div></td>
+<td colspan="2"><div class="table-cell-content">Nhà cung cấp dịch vụ trí tuệ nhân tạo (nếu sử dụng)</div></td>
 <td><div class="table-cell-content"><p>Tham gia khi nhóm dùng dịch vụ bên ngoài để xử lý nội dung ảnh hoặc diễn giải yêu cầu hội thoại. Chất lượng xử lý, độ trễ, hạn mức yêu cầu và chi phí ảnh hưởng đến việc chuẩn bị dữ liệu tìm kiếm, kết quả truy vấn và phản hồi của tác nhân.</p>
 <p>Chính sách đối với ảnh, mô tả và nội dung hội thoại gửi đi ảnh hưởng đến lựa chọn tích hợp và bảo vệ dữ liệu cá nhân. Nhóm cần xác định dữ liệu thực sự cần cung cấp, kiểm soát đầu ra và xử lý khi dịch vụ lỗi; quyền tìm kiếm và thay đổi thư viện vẫn được kiểm tra bởi máy chủ của hệ thống.</p></div></td>
-</tr></tbody>
-<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="4"></td></tr></tfoot></table>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
 </div>
 <h3 id="danh-sách-yêu-cầu">3.2. Danh sách yêu cầu</h3>
 <h4 id="đặc-tả-yêu-cầu-chức-năng">3.2.1. Đặc tả yêu cầu chức năng</h4>
@@ -782,7 +802,7 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
 </div>
-<section class="nfr-section"><h4 id="đặc-tả-yêu-cầu-phi-chức-năng">3.2.2. Đặc tả yêu cầu phi chức năng</h4>
+<h4 id="đặc-tả-yêu-cầu-phi-chức-năng">3.2.2. Đặc tả yêu cầu phi chức năng</h4>
 <p>Các yêu cầu áp dụng cho cả thao tác trực tiếp và thao tác qua tác nhân.</p>
 <div class="nfr-group">
 <p><strong>Bảo mật và quyền riêng tư</strong></p>
@@ -818,13 +838,13 @@ table td { padding: 0; }
 <p>Các mốc phản hồi giao diện được vận dụng từ <a href="https://www.nngroup.com/articles/response-times-3-important-limits/">hướng dẫn của Nielsen Norman Group</a>. Chúng áp dụng cho phản hồi và thông báo trạng thái, không phải thời gian hoàn tất xử lý mạng hay AI.</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col style="width: 50%"/>
+<col style="width: 50%"/>
 </colgroup>
 <thead>
 <tr>
-<th>Tình huống</th>
-<th>Yêu cầu phản hồi</th>
+<th><div class="table-cell-content">Tình huống</div></th>
+<th><div class="table-cell-content">Yêu cầu phản hồi</div></th>
 </tr>
 </thead>
 <tbody>
@@ -841,7 +861,7 @@ table td { padding: 0; }
 <td><div class="table-cell-content">Tiếp tục báo trạng thái hoặc bước đang thực hiện. Cho phép rời màn hình và xem lại kết quả mà không gửi lặp tác vụ.</div></td>
 </tr>
 </tbody>
-<tfoot class="print-fragment-footer" aria-hidden="true"><tr><td colspan="2"></td></tr></tfoot></table>
+</table>
 <ul>
 <li>Danh sách dùng ảnh thu nhỏ và tải theo từng phần. Tải ảnh và xử lý AI không khóa giao diện. Lời gọi dịch vụ phải có giới hạn chờ theo cấu hình của phương án tích hợp. Khi hết thời gian chờ, ứng dụng phải báo lỗi hoặc trạng thái chưa rõ kết quả. Với thao tác ghi, phải kiểm tra trạng thái trước khi cho thực hiện lại.</li>
 </ul>
@@ -859,11 +879,28 @@ table td { padding: 0; }
 <li>Hạn mức, định dạng và kích thước ảnh, thời gian chờ và thông tin kết nối được quản lý bằng cấu hình. Nhật ký lỗi phải xác định được thời điểm, mã tác vụ và bước thất bại để đối chiếu tệp ảnh, bản ghi và dung lượng. Tuân thủ yêu cầu bảo mật ở trên.</li>
 </ul>
 </div>
-</section>
 <h2 id="đặc-tả-yêu-cầu">4. Đặc tả yêu cầu</h2>
 <h3 id="sơ-đồ-use-case">4.1. Sơ đồ Use Case</h3>
-<p>Sơ đồ Use Case chưa được bổ sung.</p>
-<div class="usecase-section">
+<figure class="usecase-figure">
+<img alt="Hình 4.1. Tài khoản và xác thực" src="images/usecase/01-tai-khoan.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 4.1. Tài khoản và xác thực</figcaption>
+</figure>
+<figure class="usecase-figure">
+<img alt="Hình 4.2. Ảnh và dung lượng" src="images/usecase/02-anh-dung-luong.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 4.2. Ảnh và dung lượng</figcaption>
+</figure>
+<figure class="usecase-figure">
+<img alt="Hình 4.3. Quản lý album" src="images/usecase/03-album.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 4.3. Quản lý album</figcaption>
+</figure>
+<figure class="usecase-figure">
+<img alt="Hình 4.4. Tìm kiếm trực tiếp" src="images/usecase/04-tim-kiem.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 4.4. Tìm kiếm trực tiếp</figcaption>
+</figure>
+<figure class="usecase-figure">
+<img alt="Hình 4.5. Tác nhân thông minh" src="images/usecase/05-tac-nhan.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 4.5. Tác nhân thông minh</figcaption>
+</figure>
 <h3 id="đặc-tả-use-case">4.2. Đặc tả Use Case</h3>
 <h4 id="đăng-ký-tài-khoản">4.2.1. Đăng ký tài khoản</h4>
 <div class="usecase">
@@ -2555,8 +2592,710 @@ table td { padding: 0; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-</div>
 <h2 id="bản-mẫu-prototype">5. Bản mẫu (Prototype)</h2>
-<p>Prototype và wireframe chưa được bổ sung.</p>
+<section class="prototype-section prototype-first">
+<h3 id="đăng-ký-tài-khoản-1">5.1. Đăng ký tài khoản</h3>
+<p>Người dùng nhập thông tin đăng ký và xác nhận email bằng mã được gửi đến địa chỉ đã nhập. Khi mã không hợp lệ, giao diện thông báo để người dùng kiểm tra hoặc yêu cầu gửi lại.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện đăng ký tài khoản" src="images/prototype/01-tai-khoan/dang-ky.png"/>
+<figcaption aria-hidden="true">Giao diện đăng ký tài khoản</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Nhập mã xác nhận email" src="images/prototype/01-tai-khoan/xac-nhan-email.png"/>
+<figcaption aria-hidden="true">Nhập mã xác nhận email</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo mã xác thực không hợp lệ" src="images/prototype/01-tai-khoan/ma-xac-thuc-khong-hop-le.png"/>
+<figcaption aria-hidden="true">Thông báo mã xác thực không hợp lệ</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo đăng ký tài khoản thành công" src="images/prototype/01-tai-khoan/dang-ky-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo đăng ký tài khoản thành công</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="đăng-nhập-1">5.2. Đăng nhập</h3>
+<p>Người dùng đăng nhập bằng email và mật khẩu hoặc tiếp tục với Google. Giao diện phân biệt lỗi đăng nhập và bước liên kết tài khoản khi cần.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện đăng nhập" src="images/prototype/01-tai-khoan/dang-nhap.png"/>
+<figcaption aria-hidden="true">Giao diện đăng nhập</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo đăng nhập chưa thành công" src="images/prototype/01-tai-khoan/dang-nhap-khong-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo đăng nhập chưa thành công</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện tiếp tục với Google" src="images/prototype/01-tai-khoan/dang-nhap-google.png"/>
+<figcaption aria-hidden="true">Giao diện tiếp tục với Google</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Xác nhận liên kết tài khoản" src="images/prototype/01-tai-khoan/lien-ket-tai-khoan.png"/>
+<figcaption aria-hidden="true">Xác nhận liên kết tài khoản</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="khôi-phục-mật-khẩu-1">5.3. Khôi phục mật khẩu</h3>
+<p>Người dùng cung cấp email, xác nhận mã khôi phục và thiết lập mật khẩu mới. Sau khi hoàn tất, người dùng có thể quay lại đăng nhập.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Nhập email để khôi phục mật khẩu" src="images/prototype/01-tai-khoan/quen-mat-khau.png"/>
+<figcaption aria-hidden="true">Nhập email để khôi phục mật khẩu</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Nhập mã xác nhận khôi phục" src="images/prototype/01-tai-khoan/xac-nhan-khoi-phuc.png"/>
+<figcaption aria-hidden="true">Nhập mã xác nhận khôi phục</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện đặt mật khẩu mới" src="images/prototype/01-tai-khoan/dat-mat-khau-moi.png"/>
+<figcaption aria-hidden="true">Giao diện đặt mật khẩu mới</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo đặt lại mật khẩu thành công" src="images/prototype/01-tai-khoan/khoi-phuc-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo đặt lại mật khẩu thành công</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="đăng-xuất-1">5.4. Đăng xuất</h3>
+<p>Người dùng chọn Đăng xuất tại màn hình Tài khoản để kết thúc phiên sử dụng. Sau khi đăng xuất, ứng dụng trở về màn hình đăng nhập.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Chọn Đăng xuất tại màn hình Tài khoản" src="images/prototype/01-tai-khoan/tai-khoan.png"/>
+<figcaption aria-hidden="true">Chọn Đăng xuất tại màn hình Tài khoản</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Màn hình đăng nhập sau khi kết thúc phiên" src="images/prototype/01-tai-khoan/dang-nhap.png"/>
+<figcaption aria-hidden="true">Màn hình đăng nhập sau khi kết thúc phiên</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="cập-nhật-thông-tin-tài-khoản-1">5.5. Cập nhật thông tin tài khoản</h3>
+<p>Người dùng cập nhật hồ sơ, chọn ảnh đại diện và quản lý mật khẩu. Giao diện thông báo kết quả sau khi lưu thay đổi.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện chỉnh sửa hồ sơ" src="images/prototype/01-tai-khoan/chinh-sua-ho-so.png"/>
+<figcaption aria-hidden="true">Giao diện chỉnh sửa hồ sơ</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện chọn ảnh đại diện" src="images/prototype/01-tai-khoan/doi-anh-dai-dien.png"/>
+<figcaption aria-hidden="true">Giao diện chọn ảnh đại diện</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo lưu hồ sơ thành công" src="images/prototype/01-tai-khoan/luu-ho-so-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo lưu hồ sơ thành công</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện đổi mật khẩu" src="images/prototype/01-tai-khoan/doi-mat-khau.png"/>
+<figcaption aria-hidden="true">Giao diện đổi mật khẩu</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Xác nhận thiết lập mật khẩu cho tài khoản Google" src="images/prototype/01-tai-khoan/xac-nhan-thiet-lap-mat-khau.png"/>
+<figcaption aria-hidden="true">Xác nhận thiết lập mật khẩu cho tài khoản Google</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện thiết lập mật khẩu ứng dụng" src="images/prototype/01-tai-khoan/thiet-lap-mat-khau.png"/>
+<figcaption aria-hidden="true">Giao diện thiết lập mật khẩu ứng dụng</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="tải-ảnh-lên-1">5.6. Tải ảnh lên</h3>
+<p>Người dùng chọn ảnh từ thiết bị để tải lên thư viện. Kết quả phân biệt ảnh đã lưu, ảnh chưa tải được và trạng thái xử lý phục vụ tìm kiếm. Ứng dụng thông báo riêng khi hết dung lượng.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện chọn ảnh tải lên" src="images/prototype/02-thu-vien/tai-anh-len.png"/>
+<figcaption aria-hidden="true">Giao diện chọn ảnh tải lên</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Kết quả tải ảnh lên thư viện" src="images/prototype/02-thu-vien/ket-qua-tai-anh.png"/>
+<figcaption aria-hidden="true">Kết quả tải ảnh lên thư viện</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo tải lên thành công một phần" src="images/prototype/02-thu-vien/tai-len-mot-phan.png"/>
+<figcaption aria-hidden="true">Thông báo tải lên thành công một phần</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo dung lượng lưu trữ đã đầy" src="images/prototype/02-thu-vien/dung-luong-day.png"/>
+<figcaption aria-hidden="true">Thông báo dung lượng lưu trữ đã đầy</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="xem-thư-viện-ảnh-và-kỷ-niệm-1">5.7. Xem thư viện, ảnh và kỷ niệm</h3>
+<p>Người dùng duyệt thư viện và mở ảnh để xem thông tin. Giao diện cho biết khi ảnh thiếu siêu dữ liệu. Mục Kỷ niệm giúp người dùng xem lại ảnh theo thời gian.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện thư viện ảnh" src="images/prototype/02-thu-vien/thu-vien-anh.png"/>
+<figcaption aria-hidden="true">Giao diện thư viện ảnh</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện xem ảnh và thông tin chi tiết" src="images/prototype/02-thu-vien/thong-tin-anh.png"/>
+<figcaption aria-hidden="true">Giao diện xem ảnh và thông tin chi tiết</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông tin ảnh khi thiếu siêu dữ liệu" src="images/prototype/02-thu-vien/anh-thieu-thong-tin.png"/>
+<figcaption aria-hidden="true">Thông tin ảnh khi thiếu siêu dữ liệu</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện xem kỷ niệm" src="images/prototype/02-thu-vien/ky-niem.png"/>
+<figcaption aria-hidden="true">Giao diện xem kỷ niệm</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="đánh-dấu-hoặc-bỏ-yêu-thích-ảnh-1">5.8. Đánh dấu hoặc bỏ yêu thích ảnh</h3>
+<p>Người dùng sử dụng biểu tượng trái tim trên màn hình chi tiết để thay đổi trạng thái yêu thích. Các ảnh đã đánh dấu được tập hợp trong mục Yêu thích.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh" src="images/prototype/02-thu-vien/thong-tin-anh.png"/>
+<figcaption aria-hidden="true">Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Danh sách ảnh yêu thích" src="images/prototype/02-thu-vien/anh-yeu-thich.png"/>
+<figcaption aria-hidden="true">Danh sách ảnh yêu thích</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="đổi-tên-ảnh-1">5.9. Đổi tên ảnh</h3>
+<p>Người dùng nhập tên mới rồi lưu hoặc hủy thao tác. Sau khi lưu thành công, màn hình chi tiết hiển thị tên ảnh đã cập nhật.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện nhập tên mới cho ảnh" src="images/prototype/02-thu-vien/doi-ten-anh.png"/>
+<figcaption aria-hidden="true">Giao diện nhập tên mới cho ảnh</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông tin ảnh sau khi đổi tên" src="images/prototype/02-thu-vien/anh-sau-doi-ten.png"/>
+<figcaption aria-hidden="true">Thông tin ảnh sau khi đổi tên</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="xóa-ảnh-1">5.10. Xóa ảnh</h3>
+<p>Trước khi xóa, ứng dụng nêu rõ tác động tới ảnh trong thư viện và các album. Người dùng xác nhận để thực hiện hoặc hủy để giữ nguyên ảnh.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Xác nhận xóa ảnh Rừng thông.jpg" src="images/prototype/02-thu-vien/xac-nhan-xoa-anh.png"/>
+<figcaption aria-hidden="true">Xác nhận xóa ảnh Rừng thông.jpg</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thư viện sau khi xóa ảnh" src="images/prototype/02-thu-vien/thu-vien-sau-xoa.png"/>
+<figcaption aria-hidden="true">Thư viện sau khi xóa ảnh</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="tạo-album-1">5.11. Tạo album</h3>
+<p>Người dùng nhập tên album và chọn ảnh trong thư viện. Album vừa tạo hiển thị tên và các ảnh đã chọn. Nếu tên không hợp lệ, ứng dụng yêu cầu người dùng sửa lại.</p>
+<div class="prototype-row cols-3">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện tạo album" src="images/prototype/03-album/tao-album.png"/>
+<figcaption aria-hidden="true">Giao diện tạo album</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Nội dung album vừa tạo" src="images/prototype/03-album/album-vua-tao.png"/>
+<figcaption aria-hidden="true">Nội dung album vừa tạo</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo tên album không hợp lệ" src="images/prototype/03-album/ten-album-khong-hop-le.png"/>
+<figcaption aria-hidden="true">Thông báo tên album không hợp lệ</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="xem-và-đổi-tên-album-1">5.12. Xem và đổi tên album</h3>
+<p>Người dùng mở album từ danh sách để xem các ảnh bên trong. Chức năng Đổi tên cho phép nhập tên mới và lưu thay đổi.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện danh sách album" src="images/prototype/03-album/danh-sach-album.png"/>
+<figcaption aria-hidden="true">Giao diện danh sách album</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện xem nội dung album" src="images/prototype/03-album/noi-dung-album.png"/>
+<figcaption aria-hidden="true">Giao diện xem nội dung album</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện đổi tên album" src="images/prototype/03-album/doi-ten-album.png"/>
+<figcaption aria-hidden="true">Giao diện đổi tên album</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Album sau khi lưu tên mới" src="images/prototype/03-album/album-sau-doi-ten.png"/>
+<figcaption aria-hidden="true">Album sau khi lưu tên mới</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="thêm-hoặc-gỡ-ảnh-khỏi-album-1">5.13. Thêm hoặc gỡ ảnh khỏi album</h3>
+<p>Người dùng chọn ảnh để thêm vào hoặc loại khỏi album. Thao tác này chỉ thay đổi danh sách ảnh trong album. Ảnh gốc vẫn được giữ trong thư viện.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Chọn ảnh để thêm vào album" src="images/prototype/03-album/them-anh-vao-album.png"/>
+<figcaption aria-hidden="true">Chọn ảnh để thêm vào album</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Chọn ảnh để loại khỏi album" src="images/prototype/03-album/go-anh-khoi-album.png"/>
+<figcaption aria-hidden="true">Chọn ảnh để loại khỏi album</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="xóa-album-1">5.14. Xóa album</h3>
+<p>Ứng dụng yêu cầu xác nhận trước khi xóa album và nêu rõ ảnh gốc vẫn được giữ trong thư viện. Người dùng có thể hủy để giữ lại album.</p>
+<div class="prototype-row cols-1">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện xác nhận xóa album" src="images/prototype/03-album/xac-nhan-xoa-album.png"/>
+<figcaption aria-hidden="true">Giao diện xác nhận xóa album</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="xem-dung-lượng-lưu-trữ-1">5.15. Xem dung lượng lưu trữ</h3>
+<p>Màn hình Tài khoản hiển thị dung lượng đã dùng, dung lượng còn lại và hạn mức hiện tại. Khi hết dung lượng, ứng dụng thông báo để người dùng quản lý lại thư viện.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông tin dung lượng lưu trữ của tài khoản" src="images/prototype/01-tai-khoan/tai-khoan.png"/>
+<figcaption aria-hidden="true">Thông tin dung lượng lưu trữ của tài khoản</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo khi không còn đủ dung lượng" src="images/prototype/02-thu-vien/dung-luong-day.png"/>
+<figcaption aria-hidden="true">Thông báo khi không còn đủ dung lượng</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="tìm-kiếm-hình-ảnh-trực-tiếp-1">5.16. Tìm kiếm hình ảnh trực tiếp</h3>
+<p>Người dùng nhập mô tả hoặc chữ xuất hiện trong ảnh, kết hợp bộ lọc thời gian và địa điểm. Ngày chụp và ngày tải lên là hai điều kiện riêng. Kết quả chỉ gồm ảnh thỏa các bộ lọc đã chọn.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện nhập điều kiện tìm kiếm" src="images/prototype/04-tim-kiem/nhap-dieu-kien.png"/>
+<figcaption aria-hidden="true">Giao diện nhập điều kiện tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện sau khi chọn bộ lọc" src="images/prototype/04-tim-kiem/dieu-kien-da-chon.png"/>
+<figcaption aria-hidden="true">Giao diện sau khi chọn bộ lọc</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện chọn điều kiện thời gian" src="images/prototype/04-tim-kiem/chon-thoi-gian.png"/>
+<figcaption aria-hidden="true">Giao diện chọn điều kiện thời gian</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện chọn điều kiện địa điểm" src="images/prototype/04-tim-kiem/chon-dia-diem.png"/>
+<figcaption aria-hidden="true">Giao diện chọn điều kiện địa điểm</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện kết quả tìm kiếm" src="images/prototype/04-tim-kiem/ket-qua-tim-kiem.png"/>
+<figcaption aria-hidden="true">Giao diện kết quả tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Kết quả tìm theo chữ trong ảnh" src="images/prototype/04-tim-kiem/ket-qua-chu-trong-anh.png"/>
+<figcaption aria-hidden="true">Kết quả tìm theo chữ trong ảnh</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo không có ảnh phù hợp" src="images/prototype/04-tim-kiem/khong-co-ket-qua.png"/>
+<figcaption aria-hidden="true">Thông báo không có ảnh phù hợp</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo tìm kiếm chưa thành công" src="images/prototype/04-tim-kiem/tim-kiem-loi.png"/>
+<figcaption aria-hidden="true">Thông báo tìm kiếm chưa thành công</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện lịch sử tìm kiếm" src="images/prototype/04-tim-kiem/lich-su-tim-kiem.png"/>
+<figcaption aria-hidden="true">Giao diện lịch sử tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Xem lại kết quả của lượt tìm đã lưu" src="images/prototype/04-tim-kiem/ket-qua-da-luu.png"/>
+<figcaption aria-hidden="true">Xem lại kết quả của lượt tìm đã lưu</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Xác nhận xóa một lượt tìm" src="images/prototype/04-tim-kiem/xoa-luot-tim.png"/>
+<figcaption aria-hidden="true">Xác nhận xóa một lượt tìm</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Lịch sử tìm kiếm khi chưa có dữ liệu" src="images/prototype/04-tim-kiem/lich-su-tim-kiem-trong.png"/>
+<figcaption aria-hidden="true">Lịch sử tìm kiếm khi chưa có dữ liệu</figcaption>
+</figure>
+</div>
+</div>
+<p>Lịch sử tìm kiếm lưu điều kiện và kết quả của từng lượt độc lập. Người dùng mở một mục lịch sử để xem lại kết quả đã lưu. Khi chọn “Tìm lại”, các điều kiện được điền vào biểu mẫu để người dùng gửi một truy vấn mới. Truy vấn này độc lập với lượt tìm cũ.</p>
+</section>
+<section class="prototype-section">
+<h3 id="tìm-kiếm-ảnh-bằng-tác-nhân-thông-minh-1">5.17. Tìm kiếm ảnh bằng tác nhân thông minh</h3>
+<p>Người dùng gửi yêu cầu bằng ngôn ngữ tự nhiên và bổ sung điều kiện trong cùng cuộc hội thoại. Nếu thiếu thông tin, trợ lý hỏi lại trước khi tìm. Nếu không có ảnh phù hợp, giao diện thông báo để người dùng điều chỉnh yêu cầu.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện bắt đầu trao đổi với trợ lý" src="images/prototype/05-tro-ly/bat-dau-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Giao diện bắt đầu trao đổi với trợ lý</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý trả về các ảnh phù hợp" src="images/prototype/05-tro-ly/ket-qua-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Trợ lý trả về các ảnh phù hợp</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý hỏi bổ sung địa điểm" src="images/prototype/05-tro-ly/hoi-bo-sung-dia-diem.png"/>
+<figcaption aria-hidden="true">Trợ lý hỏi bổ sung địa điểm</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo không có ảnh phù hợp trong hội thoại" src="images/prototype/05-tro-ly/hoi-thoai-khong-co-anh.png"/>
+<figcaption aria-hidden="true">Thông báo không có ảnh phù hợp trong hội thoại</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="tạo-album-từ-ảnh-tìm-được-bằng-tác-nhân-thông-minh-1">5.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh</h3>
+<p>Từ kết quả tìm kiếm, người dùng yêu cầu tạo album. Trợ lý đề xuất tên album và danh sách ảnh. Người dùng có thể điều chỉnh, xác nhận hoặc hủy trước khi tạo.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý đề xuất tạo album từ kết quả tìm kiếm" src="images/prototype/05-tro-ly/de-xuat-tao-album.png"/>
+<figcaption aria-hidden="true">Trợ lý đề xuất tạo album từ kết quả tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện điều chỉnh đề xuất tạo album" src="images/prototype/05-tro-ly/dieu-chinh-de-xuat.png"/>
+<figcaption aria-hidden="true">Giao diện điều chỉnh đề xuất tạo album</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Album gồm 6 ảnh được tạo từ hội thoại" src="images/prototype/05-tro-ly/tao-album-thanh-cong.png"/>
+<figcaption aria-hidden="true">Album gồm 6 ảnh được tạo từ hội thoại</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Hội thoại sau khi người dùng hủy đề xuất" src="images/prototype/05-tro-ly/huy-de-xuat-tao-album.png"/>
+<figcaption aria-hidden="true">Hội thoại sau khi người dùng hủy đề xuất</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="quản-lý-lịch-sử-hội-thoại-bằng-tác-nhân-thông-minh-1">5.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh</h3>
+<p>Người dùng mở một hội thoại đã lưu để xem lại và tiếp tục tác vụ trong đúng ngữ cảnh. Khác với lịch sử tìm kiếm trực tiếp, hội thoại cho phép gửi tin nhắn bổ sung và tiếp tục công việc còn dang dở.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Giao diện lịch sử hội thoại" src="images/prototype/05-tro-ly/lich-su-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Giao diện lịch sử hội thoại</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Mở lại hội thoại đang chờ người dùng bổ sung" src="images/prototype/05-tro-ly/tiep-tuc-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Mở lại hội thoại đang chờ người dùng bổ sung</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Xác nhận xóa một hội thoại" src="images/prototype/05-tro-ly/xoa-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Xác nhận xóa một hội thoại</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo khi chưa tải được trạng thái hội thoại" src="images/prototype/05-tro-ly/loi-tai-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Thông báo khi chưa tải được trạng thái hội thoại</figcaption>
+</figure>
+</div>
+</div>
+<p>Khi mở lại hội thoại, người dùng tiếp tục trên trạng thái của đúng cuộc hội thoại đó. Các tin nhắn trước được giữ để người dùng theo dõi yêu cầu, phần thông tin đang chờ bổ sung và kết quả đã thực hiện.</p>
+</section>
+<section class="prototype-section">
+<h3 id="xem-thông-tin-ảnh-hoặc-album-bằng-tác-nhân-thông-minh-1">5.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh</h3>
+<p>Người dùng hỏi thông tin về ảnh hoặc album. Trợ lý trả về thông tin hiện có và cho biết khi ảnh thiếu siêu dữ liệu. Người dùng không cần xác nhận vì thao tác này chỉ xem thông tin.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý trả lời thông tin của ảnh" src="images/prototype/05-tro-ly/hoi-thong-tin-anh.png"/>
+<figcaption aria-hidden="true">Trợ lý trả lời thông tin của ảnh</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý trả lời thông tin của album" src="images/prototype/05-tro-ly/hoi-thong-tin-album.png"/>
+<figcaption aria-hidden="true">Trợ lý trả lời thông tin của album</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-1">
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo ảnh chưa có đủ siêu dữ liệu" src="images/prototype/05-tro-ly/hoi-anh-thieu-metadata.png"/>
+<figcaption aria-hidden="true">Thông báo ảnh chưa có đủ siêu dữ liệu</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="tạo-album-rỗng-bằng-tác-nhân-thông-minh-1">5.21. Tạo album rỗng bằng tác nhân thông minh</h3>
+<p>Người dùng yêu cầu tạo album chưa có ảnh. Trợ lý hiển thị tên album để người dùng kiểm tra và chỉ tạo sau khi được xác nhận.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Đề xuất tạo album rỗng" src="images/prototype/05-tro-ly/de-xuat-album-rong.png"/>
+<figcaption aria-hidden="true">Đề xuất tạo album rỗng</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo tạo album rỗng thành công" src="images/prototype/05-tro-ly/album-rong-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo tạo album rỗng thành công</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="đổi-tên-ảnh-hoặc-album-bằng-tác-nhân-thông-minh-1">5.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh</h3>
+<p>Khi yêu cầu chưa có tên mới, trợ lý hỏi bổ sung và giữ đối tượng đang được nhắc đến. Người dùng kiểm tra tên hiện tại và tên mới rồi xác nhận đổi tên. Kết quả được hiển thị trong cùng cuộc hội thoại.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý hỏi tên mới cho album" src="images/prototype/05-tro-ly/hoi-ten-moi.png"/>
+<figcaption aria-hidden="true">Trợ lý hỏi tên mới cho album</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Đề xuất đổi tên để người dùng xác nhận" src="images/prototype/05-tro-ly/de-xuat-doi-ten.png"/>
+<figcaption aria-hidden="true">Đề xuất đổi tên để người dùng xác nhận</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Mở lại hội thoại đã đổi tên album thành công" src="images/prototype/05-tro-ly/doi-ten-album-thanh-cong.png"/>
+<figcaption aria-hidden="true">Mở lại hội thoại đã đổi tên album thành công</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Đề xuất đổi tên ảnh" src="images/prototype/05-tro-ly/de-xuat-doi-ten-anh.png"/>
+<figcaption aria-hidden="true">Đề xuất đổi tên ảnh</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="thêm-hoặc-loại-ảnh-khỏi-album-bằng-tác-nhân-thông-minh-1">5.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh</h3>
+<p>Trợ lý nêu rõ album đích và những ảnh thực sự được thêm hoặc loại. Giao diện phân biệt ảnh đã có trong album với ảnh sẽ thêm. Người dùng xác nhận danh sách ảnh trước khi thực hiện.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Đề xuất thêm ảnh và bỏ qua ảnh đã có" src="images/prototype/05-tro-ly/de-xuat-them-anh.png"/>
+<figcaption aria-hidden="true">Đề xuất thêm ảnh và bỏ qua ảnh đã có</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo thêm ảnh vào album thành công" src="images/prototype/05-tro-ly/them-anh-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo thêm ảnh vào album thành công</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-1">
+<div class="prototype-shot">
+<figure>
+<img alt="Đề xuất loại ảnh khỏi album" src="images/prototype/05-tro-ly/de-xuat-loai-anh.png"/>
+<figcaption aria-hidden="true">Đề xuất loại ảnh khỏi album</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="prototype-section">
+<h3 id="xóa-ảnh-hoặc-album-bằng-tác-nhân-thông-minh-1">5.24. Xóa ảnh hoặc album bằng tác nhân thông minh</h3>
+<p>Nếu yêu cầu xóa chưa rõ, trợ lý hỏi người dùng muốn loại ảnh khỏi album hay xóa khỏi thư viện. Đề xuất xóa nêu rõ đối tượng và hậu quả. Hệ thống chỉ thực hiện sau khi người dùng xác nhận.</p>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Trợ lý làm rõ yêu cầu xóa" src="images/prototype/05-tro-ly/lam-ro-thao-tac-xoa.png"/>
+<figcaption aria-hidden="true">Trợ lý làm rõ yêu cầu xóa</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Xác nhận xóa album và giữ ảnh gốc" src="images/prototype/05-tro-ly/de-xuat-xoa-album.png"/>
+<figcaption aria-hidden="true">Xác nhận xóa album và giữ ảnh gốc</figcaption>
+</figure>
+</div>
+</div>
+<div class="prototype-row cols-2">
+<div class="prototype-shot">
+<figure>
+<img alt="Đề xuất xóa ảnh khỏi thư viện" src="images/prototype/05-tro-ly/de-xuat-xoa-anh.png"/>
+<figcaption aria-hidden="true">Đề xuất xóa ảnh khỏi thư viện</figcaption>
+</figure>
+</div>
+<div class="prototype-shot">
+<figure>
+<img alt="Thông báo xóa album thành công" src="images/prototype/05-tro-ly/xoa-album-thanh-cong.png"/>
+<figcaption aria-hidden="true">Thông báo xóa album thành công</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<h2 id="link-figma">6. Link Figma</h2>
+<p><a href="https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht">https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht</a></p>
 <!-- report-content-end -->
 </body></html>
