@@ -897,7 +897,15 @@ Các mốc phản hồi giao diện được vận dụng từ [hướng dẫn c
 
 ### 4.1. Sơ đồ Use Case
 
-Sơ đồ Use Case chưa được bổ sung.
+![Hình 4.1. Tài khoản và xác thực](images/usecase/01-tai-khoan.png){width=16cm}
+
+![Hình 4.2. Ảnh và dung lượng](images/usecase/02-anh-dung-luong.png){width=16cm}
+
+![Hình 4.3. Quản lý album](images/usecase/03-album.png){width=16cm}
+
+![Hình 4.4. Tìm kiếm trực tiếp](images/usecase/04-tim-kiem.png){width=16cm}
+
+![Hình 4.5. Tác nhân thông minh](images/usecase/05-tac-nhan.png){width=16cm}
 
 ### 4.2. Đặc tả Use Case
 
@@ -2611,4 +2619,894 @@ Sơ đồ Use Case chưa được bổ sung.
 
 ## 5. Bản mẫu (Prototype)
 
-Prototype và wireframe chưa được bổ sung.
+::: {.prototype-section}
+
+### 5.1. Đăng ký tài khoản
+
+Người dùng nhập thông tin đăng ký và xác nhận email bằng mã được gửi đến địa chỉ đã nhập. Khi mã không hợp lệ, giao diện thông báo để người dùng kiểm tra hoặc yêu cầu gửi lại.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện đăng ký tài khoản](images/prototype/01-tai-khoan/dang-ky.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Nhập mã xác nhận email](images/prototype/01-tai-khoan/xac-nhan-email.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Thông báo mã xác thực không hợp lệ](images/prototype/01-tai-khoan/ma-xac-thuc-khong-hop-le.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo đăng ký tài khoản thành công](images/prototype/01-tai-khoan/dang-ky-thanh-cong.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.2. Đăng nhập
+
+Người dùng đăng nhập bằng email và mật khẩu hoặc tiếp tục với Google. Giao diện phân biệt lỗi đăng nhập và bước liên kết tài khoản khi cần.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện đăng nhập](images/prototype/01-tai-khoan/dang-nhap.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo đăng nhập chưa thành công](images/prototype/01-tai-khoan/dang-nhap-khong-thanh-cong.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện tiếp tục với Google](images/prototype/01-tai-khoan/dang-nhap-google.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Xác nhận liên kết tài khoản](images/prototype/01-tai-khoan/lien-ket-tai-khoan.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.3. Khôi phục mật khẩu
+
+Người dùng cung cấp email, xác nhận mã khôi phục và thiết lập mật khẩu mới. Sau khi hoàn tất, người dùng có thể quay lại đăng nhập.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Nhập email để khôi phục mật khẩu](images/prototype/01-tai-khoan/quen-mat-khau.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Nhập mã xác nhận khôi phục](images/prototype/01-tai-khoan/xac-nhan-khoi-phuc.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện đặt mật khẩu mới](images/prototype/01-tai-khoan/dat-mat-khau-moi.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo đặt lại mật khẩu thành công](images/prototype/01-tai-khoan/khoi-phuc-thanh-cong.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.4. Đăng xuất
+
+Người dùng chọn Đăng xuất tại màn hình Tài khoản để kết thúc phiên sử dụng. Sau khi đăng xuất, ứng dụng trở về màn hình đăng nhập.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Chọn Đăng xuất tại màn hình Tài khoản](images/prototype/01-tai-khoan/tai-khoan.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Màn hình đăng nhập sau khi kết thúc phiên](images/prototype/01-tai-khoan/dang-nhap.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.5. Cập nhật thông tin tài khoản
+
+Người dùng cập nhật hồ sơ, chọn ảnh đại diện và quản lý mật khẩu. Giao diện thông báo kết quả sau khi lưu thay đổi.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện chỉnh sửa hồ sơ](images/prototype/01-tai-khoan/chinh-sua-ho-so.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện chọn ảnh đại diện](images/prototype/01-tai-khoan/doi-anh-dai-dien.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Thông báo lưu hồ sơ thành công](images/prototype/01-tai-khoan/luu-ho-so-thanh-cong.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện đổi mật khẩu](images/prototype/01-tai-khoan/doi-mat-khau.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Xác nhận thiết lập mật khẩu cho tài khoản Google](images/prototype/01-tai-khoan/xac-nhan-thiet-lap-mat-khau.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện thiết lập mật khẩu ứng dụng](images/prototype/01-tai-khoan/thiet-lap-mat-khau.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.6. Tải ảnh lên
+
+Người dùng chọn ảnh từ thiết bị để tải lên thư viện. Kết quả phân biệt ảnh đã lưu, ảnh chưa tải được và trạng thái xử lý phục vụ tìm kiếm. Ứng dụng thông báo riêng khi hết dung lượng.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện chọn ảnh tải lên](images/prototype/02-thu-vien/tai-anh-len.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Kết quả tải ảnh lên thư viện](images/prototype/02-thu-vien/ket-qua-tai-anh.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Thông báo tải lên thành công một phần](images/prototype/02-thu-vien/tai-len-mot-phan.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo dung lượng lưu trữ đã đầy](images/prototype/02-thu-vien/dung-luong-day.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.7. Xem thư viện, ảnh và kỷ niệm
+
+Người dùng duyệt thư viện và mở ảnh để xem thông tin. Giao diện cho biết khi ảnh thiếu siêu dữ liệu. Mục Kỷ niệm giúp người dùng xem lại ảnh theo thời gian.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện thư viện ảnh](images/prototype/02-thu-vien/thu-vien-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện xem ảnh và thông tin chi tiết](images/prototype/02-thu-vien/thong-tin-anh.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Thông tin ảnh khi thiếu siêu dữ liệu](images/prototype/02-thu-vien/anh-thieu-thong-tin.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện xem kỷ niệm](images/prototype/02-thu-vien/ky-niem.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.8. Đánh dấu hoặc bỏ yêu thích ảnh
+
+Người dùng sử dụng biểu tượng trái tim trên màn hình chi tiết để thay đổi trạng thái yêu thích. Các ảnh đã đánh dấu được tập hợp trong mục Yêu thích.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh](images/prototype/02-thu-vien/thong-tin-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Danh sách ảnh yêu thích](images/prototype/02-thu-vien/anh-yeu-thich.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.9. Đổi tên ảnh
+
+Người dùng nhập tên mới rồi lưu hoặc hủy thao tác. Sau khi lưu thành công, màn hình chi tiết hiển thị tên ảnh đã cập nhật.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện nhập tên mới cho ảnh](images/prototype/02-thu-vien/doi-ten-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông tin ảnh sau khi đổi tên](images/prototype/02-thu-vien/anh-sau-doi-ten.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.10. Xóa ảnh
+
+Trước khi xóa, ứng dụng nêu rõ tác động tới ảnh trong thư viện và các album. Người dùng xác nhận để thực hiện hoặc hủy để giữ nguyên ảnh.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Xác nhận xóa ảnh Rừng thông.jpg](images/prototype/02-thu-vien/xac-nhan-xoa-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thư viện sau khi xóa ảnh](images/prototype/02-thu-vien/thu-vien-sau-xoa.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.11. Tạo album
+
+Người dùng nhập tên album và chọn ảnh trong thư viện. Album vừa tạo hiển thị tên và các ảnh đã chọn. Nếu tên không hợp lệ, ứng dụng yêu cầu người dùng sửa lại.
+
+::: {.prototype-row .cols-3}
+
+::: {.prototype-shot}
+
+![Giao diện tạo album](images/prototype/03-album/tao-album.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Nội dung album vừa tạo](images/prototype/03-album/album-vua-tao.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo tên album không hợp lệ](images/prototype/03-album/ten-album-khong-hop-le.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.12. Xem và đổi tên album
+
+Người dùng mở album từ danh sách để xem các ảnh bên trong. Chức năng Đổi tên cho phép nhập tên mới và lưu thay đổi.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện danh sách album](images/prototype/03-album/danh-sach-album.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện xem nội dung album](images/prototype/03-album/noi-dung-album.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện đổi tên album](images/prototype/03-album/doi-ten-album.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Album sau khi lưu tên mới](images/prototype/03-album/album-sau-doi-ten.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.13. Thêm hoặc gỡ ảnh khỏi album
+
+Người dùng chọn ảnh để thêm vào hoặc loại khỏi album. Thao tác này chỉ thay đổi danh sách ảnh trong album. Ảnh gốc vẫn được giữ trong thư viện.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Chọn ảnh để thêm vào album](images/prototype/03-album/them-anh-vao-album.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Chọn ảnh để loại khỏi album](images/prototype/03-album/go-anh-khoi-album.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.14. Xóa album
+
+Ứng dụng yêu cầu xác nhận trước khi xóa album và nêu rõ ảnh gốc vẫn được giữ trong thư viện. Người dùng có thể hủy để giữ lại album.
+
+::: {.prototype-row .cols-1}
+
+::: {.prototype-shot}
+
+![Giao diện xác nhận xóa album](images/prototype/03-album/xac-nhan-xoa-album.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.15. Xem dung lượng lưu trữ
+
+Màn hình Tài khoản hiển thị dung lượng đã dùng, dung lượng còn lại và hạn mức hiện tại. Khi hết dung lượng, ứng dụng thông báo để người dùng quản lý lại thư viện.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Thông tin dung lượng lưu trữ của tài khoản](images/prototype/01-tai-khoan/tai-khoan.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo khi không còn đủ dung lượng](images/prototype/02-thu-vien/dung-luong-day.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.16. Tìm kiếm hình ảnh trực tiếp
+
+Người dùng nhập mô tả hoặc chữ xuất hiện trong ảnh, kết hợp bộ lọc thời gian và địa điểm. Ngày chụp và ngày tải lên là hai điều kiện riêng. Kết quả chỉ gồm ảnh thỏa các bộ lọc đã chọn.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện nhập điều kiện tìm kiếm](images/prototype/04-tim-kiem/nhap-dieu-kien.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện sau khi chọn bộ lọc](images/prototype/04-tim-kiem/dieu-kien-da-chon.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện chọn điều kiện thời gian](images/prototype/04-tim-kiem/chon-thoi-gian.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện chọn điều kiện địa điểm](images/prototype/04-tim-kiem/chon-dia-diem.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện kết quả tìm kiếm](images/prototype/04-tim-kiem/ket-qua-tim-kiem.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Kết quả tìm theo chữ trong ảnh](images/prototype/04-tim-kiem/ket-qua-chu-trong-anh.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Thông báo không có ảnh phù hợp](images/prototype/04-tim-kiem/khong-co-ket-qua.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo tìm kiếm chưa thành công](images/prototype/04-tim-kiem/tim-kiem-loi.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện lịch sử tìm kiếm](images/prototype/04-tim-kiem/lich-su-tim-kiem.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Xem lại kết quả của lượt tìm đã lưu](images/prototype/04-tim-kiem/ket-qua-da-luu.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Xác nhận xóa một lượt tìm](images/prototype/04-tim-kiem/xoa-luot-tim.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Lịch sử tìm kiếm khi chưa có dữ liệu](images/prototype/04-tim-kiem/lich-su-tim-kiem-trong.png)
+
+:::
+
+:::
+
+Lịch sử tìm kiếm lưu điều kiện và kết quả của từng lượt độc lập. Người dùng mở một mục lịch sử để xem lại kết quả đã lưu. Khi chọn “Tìm lại”, các điều kiện được điền vào biểu mẫu để người dùng gửi một truy vấn mới. Truy vấn này độc lập với lượt tìm cũ.
+
+:::
+
+::: {.prototype-section}
+
+### 5.17. Tìm kiếm ảnh bằng tác nhân thông minh
+
+Người dùng gửi yêu cầu bằng ngôn ngữ tự nhiên và bổ sung điều kiện trong cùng cuộc hội thoại. Nếu thiếu thông tin, trợ lý hỏi lại trước khi tìm. Nếu không có ảnh phù hợp, giao diện thông báo để người dùng điều chỉnh yêu cầu.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện bắt đầu trao đổi với trợ lý](images/prototype/05-tro-ly/bat-dau-hoi-thoai.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Trợ lý trả về các ảnh phù hợp](images/prototype/05-tro-ly/ket-qua-hoi-thoai.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Trợ lý hỏi bổ sung địa điểm](images/prototype/05-tro-ly/hoi-bo-sung-dia-diem.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo không có ảnh phù hợp trong hội thoại](images/prototype/05-tro-ly/hoi-thoai-khong-co-anh.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.18. Tạo album từ ảnh tìm được bằng tác nhân thông minh
+
+Từ kết quả tìm kiếm, người dùng yêu cầu tạo album. Trợ lý đề xuất tên album và danh sách ảnh. Người dùng có thể điều chỉnh, xác nhận hoặc hủy trước khi tạo.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Trợ lý đề xuất tạo album từ kết quả tìm kiếm](images/prototype/05-tro-ly/de-xuat-tao-album.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Giao diện điều chỉnh đề xuất tạo album](images/prototype/05-tro-ly/dieu-chinh-de-xuat.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Album gồm 6 ảnh được tạo từ hội thoại](images/prototype/05-tro-ly/tao-album-thanh-cong.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Hội thoại sau khi người dùng hủy đề xuất](images/prototype/05-tro-ly/huy-de-xuat-tao-album.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.19. Quản lý lịch sử hội thoại bằng tác nhân thông minh
+
+Người dùng mở một hội thoại đã lưu để xem lại và tiếp tục tác vụ trong đúng ngữ cảnh. Khác với lịch sử tìm kiếm trực tiếp, hội thoại cho phép gửi tin nhắn bổ sung và tiếp tục công việc còn dang dở.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Giao diện lịch sử hội thoại](images/prototype/05-tro-ly/lich-su-hoi-thoai.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Mở lại hội thoại đang chờ người dùng bổ sung](images/prototype/05-tro-ly/tiep-tuc-hoi-thoai.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Xác nhận xóa một hội thoại](images/prototype/05-tro-ly/xoa-hoi-thoai.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo khi chưa tải được trạng thái hội thoại](images/prototype/05-tro-ly/loi-tai-hoi-thoai.png)
+
+:::
+
+:::
+
+Khi mở lại hội thoại, người dùng tiếp tục trên trạng thái của đúng cuộc hội thoại đó. Các tin nhắn trước được giữ để người dùng theo dõi yêu cầu, phần thông tin đang chờ bổ sung và kết quả đã thực hiện.
+
+:::
+
+::: {.prototype-section}
+
+### 5.20. Xem thông tin ảnh hoặc album bằng tác nhân thông minh
+
+Người dùng hỏi thông tin về ảnh hoặc album. Trợ lý trả về thông tin hiện có và cho biết khi ảnh thiếu siêu dữ liệu. Người dùng không cần xác nhận vì thao tác này chỉ xem thông tin.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Trợ lý trả lời thông tin của ảnh](images/prototype/05-tro-ly/hoi-thong-tin-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Trợ lý trả lời thông tin của album](images/prototype/05-tro-ly/hoi-thong-tin-album.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-1}
+
+::: {.prototype-shot}
+
+![Thông báo ảnh chưa có đủ siêu dữ liệu](images/prototype/05-tro-ly/hoi-anh-thieu-metadata.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.21. Tạo album rỗng bằng tác nhân thông minh
+
+Người dùng yêu cầu tạo album chưa có ảnh. Trợ lý hiển thị tên album để người dùng kiểm tra và chỉ tạo sau khi được xác nhận.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Đề xuất tạo album rỗng](images/prototype/05-tro-ly/de-xuat-album-rong.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo tạo album rỗng thành công](images/prototype/05-tro-ly/album-rong-thanh-cong.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.22. Đổi tên ảnh hoặc album bằng tác nhân thông minh
+
+Khi yêu cầu chưa có tên mới, trợ lý hỏi bổ sung và giữ đối tượng đang được nhắc đến. Người dùng kiểm tra tên hiện tại và tên mới rồi xác nhận đổi tên. Kết quả được hiển thị trong cùng cuộc hội thoại.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Trợ lý hỏi tên mới cho album](images/prototype/05-tro-ly/hoi-ten-moi.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Đề xuất đổi tên để người dùng xác nhận](images/prototype/05-tro-ly/de-xuat-doi-ten.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Mở lại hội thoại đã đổi tên album thành công](images/prototype/05-tro-ly/doi-ten-album-thanh-cong.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Đề xuất đổi tên ảnh](images/prototype/05-tro-ly/de-xuat-doi-ten-anh.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.23. Thêm hoặc loại ảnh khỏi album bằng tác nhân thông minh
+
+Trợ lý nêu rõ album đích và những ảnh thực sự được thêm hoặc loại. Giao diện phân biệt ảnh đã có trong album với ảnh sẽ thêm. Người dùng xác nhận danh sách ảnh trước khi thực hiện.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Đề xuất thêm ảnh và bỏ qua ảnh đã có](images/prototype/05-tro-ly/de-xuat-them-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo thêm ảnh vào album thành công](images/prototype/05-tro-ly/them-anh-thanh-cong.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-1}
+
+::: {.prototype-shot}
+
+![Đề xuất loại ảnh khỏi album](images/prototype/05-tro-ly/de-xuat-loai-anh.png)
+
+:::
+
+:::
+
+:::
+
+::: {.prototype-section}
+
+### 5.24. Xóa ảnh hoặc album bằng tác nhân thông minh
+
+Nếu yêu cầu xóa chưa rõ, trợ lý hỏi người dùng muốn loại ảnh khỏi album hay xóa khỏi thư viện. Đề xuất xóa nêu rõ đối tượng và hậu quả. Hệ thống chỉ thực hiện sau khi người dùng xác nhận.
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Trợ lý làm rõ yêu cầu xóa](images/prototype/05-tro-ly/lam-ro-thao-tac-xoa.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Xác nhận xóa album và giữ ảnh gốc](images/prototype/05-tro-ly/de-xuat-xoa-album.png)
+
+:::
+
+:::
+
+::: {.prototype-row .cols-2}
+
+::: {.prototype-shot}
+
+![Đề xuất xóa ảnh khỏi thư viện](images/prototype/05-tro-ly/de-xuat-xoa-anh.png)
+
+:::
+
+::: {.prototype-shot}
+
+![Thông báo xóa album thành công](images/prototype/05-tro-ly/xoa-album-thanh-cong.png)
+
+:::
+
+:::
+
+:::
+
+## 6. Link Figma
+
+[https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht](https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht)

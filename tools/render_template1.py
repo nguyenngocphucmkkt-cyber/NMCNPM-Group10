@@ -68,18 +68,23 @@ def make_html(original, logo=None):
         return head+'<body>\n'+cover+'\n'+toc+'\n<!-- report-content-start -->'+body+'<!-- report-content-end -->\n</body></html>\n'
     return build,headings,body
 
-async def run(logo):
+async def run(logo, browser_channel=None):
     original=REPORT.read_text(encoding='utf-8'); build,headings,body=make_html(original,logo)
     output=ROOT/'tmp/pdfs/template1-cover-toc';output.mkdir(parents=True,exist_ok=True)
     head=re.sub(r'<style id="report-front-matter">.*?</style>\s*','',original.split('<body>',1)[0],flags=re.S)
+    # Temporary rendering files live outside reports/Template1. Resolve images
+    # from the report directory while leaving the delivered HTML portable.
+    head=head.replace('</head>',f'<base href="{REPORT.parent.as_uri()}/"></head>')
     body_path=output/'body.html';body_path.write_text(head+'<body>'+body+'</body></html>',encoding='utf-8')
     numbers={};pdf_path=REPORT.with_suffix('.pdf')
     async with async_playwright() as p:
-        browser=await p.chromium.launch(headless=True)
+        browser=await p.chromium.launch(headless=True, **({'channel':browser_channel} if browser_channel else {}))
         page=await browser.new_page(viewport={'width':794,'height':1123})
         async def print_html(source,target):
             await page.goto(source.as_uri(),wait_until='networkidle')
             await page.emulate_media(media='print');await page.evaluate('document.fonts.ready')
+            missing=await page.evaluate('''() => Array.from(document.images).filter(i => !i.complete || !i.naturalWidth).map(i => i.getAttribute('src'))''')
+            if missing:raise RuntimeError(f'Images failed to load: {missing}')
             await page.pdf(path=str(target),format='A4',print_background=True,prefer_css_page_size=True,tagged=True,outline=True,display_header_footer=False)
         # Isolate front matter so Chromium cannot change the approved table pagination.
         await print_html(body_path,output/'body.pdf')
@@ -109,11 +114,19 @@ async def run(logo):
             found=found or bool(rectangles)
         assert found,('TOC label missing',title)
         link_count+=1
-    doc.save(pdf_path,garbage=4,deflate=True)
     final=REPORT.read_text(encoding='utf-8')
     assert final.split('<!-- report-content-start -->',1)[1].split('<!-- report-content-end -->',1)[0]==body
     assert len(BeautifulSoup(final,'html.parser').select('.report-toc a'))==len(headings)
     for i in range(len(body_pdf)):assert body_pdf[i].get_text()==doc[i+prefix].get_text()
+    # Add unobtrusive page numbers after validating the unchanged body text.
+    for index in range(1,len(doc)):
+        page=doc[index]
+        page.insert_textbox(fitz.Rect(40,page.rect.height-34,page.rect.width-40,page.rect.height-16),str(index+1),fontsize=9,fontname='helv',align=1,color=(.35,.35,.35))
+    # Recompress screenshots without changing pixel dimensions; keep diagrams
+    # and report text as vectors. Original PNG assets remain lossless on disk.
+    if hasattr(doc,'rewrite_images'):
+        doc.rewrite_images(quality=95,bitonal=False)
+    doc.save(pdf_path,garbage=4,deflate=True)
     for i in range(prefix+1):doc[i].get_pixmap(matrix=fitz.Matrix(1.15,1.15),alpha=False).save(output/f'page-{i+1:02}.png')
     for i in [prefix+5,len(doc)-1]:doc[i].get_pixmap(matrix=fitz.Matrix(.85,.85),alpha=False).save(output/f'page-{i+1:02}.png')
     (output/'checks.json').write_text(json.dumps({'pages':len(doc),'front_matter_pages':prefix,'toc_entries':len(headings),'pdf_link_entries':link_count,'toc_pages':numbers,'body_unchanged':True},ensure_ascii=False,indent=2),encoding='utf-8')
@@ -121,4 +134,6 @@ async def run(logo):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--logo',type=Path)
-    asyncio.run(run(parser.parse_args().logo))
+    parser.add_argument('--browser-channel',choices=['chrome','msedge'])
+    args=parser.parse_args()
+    asyncio.run(run(args.logo,browser_channel=args.browser_channel))
