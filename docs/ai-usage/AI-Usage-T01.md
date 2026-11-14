@@ -4,7 +4,7 @@
 
 **Template:** T01 – Phân tích yêu cầu
 
-**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 14/11/2026 14:56:04 (UTC+7)
+**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 14/11/2026 16:00:50 (UTC+7)
 
 ## W03 – 02/11/2026 đến 08/11/2026
 
@@ -49,3 +49,5 @@
 | T01-20261114-003 | 14/11/2026 14:12:51 | Không sửa file báo cáo; tham chiếu PR #14, PR #17 và các bản Markdown, HTML, PDF của Template1<br>Báo cáo local ngoài repository: `../PR14-17-conflict-review/REPORT.md` | Đông Quân | Hỗ trợ phân tích xung đột giữa PR #14 và PR #17, lập phương án hợp nhất và cập nhật HTML để xuất lại PDF; đã hoàn tất bước phân tích, chưa thực hiện hợp nhất. |
 | T01-20261114-004 | 14/11/2026 14:26:51 | `docs/ai-usage/AI-Usage-T01.md`<br>`reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Đông Quân | Hỗ trợ hợp nhất PR #17 vào nhánh PR #14, sắp xếp và đánh lại ID nhật ký theo thời gian, giữ thiết kế HTML và xuất lại PDF; chờ review trước khi merge vào dev. |
 | T01-20261114-005 | 14/11/2026 14:56:04 | Không sửa file báo cáo; tham chiếu PR #14, PR #17 và trạng thái Git | Đông Quân | Hỗ trợ kiểm tra lại bản hợp nhất đã hoàn thiện và merge PR #17, PR #14 vào dev theo xác nhận của người dùng. |
+| T01-20261114-006 | 14/11/2026 15:36:54 | `reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`tools/render_template1.py`<br>`tools/README.md`<br>Nguồn tham khảo local ngoài repository: `../PDF-render-team/` | Đông Quân | Hỗ trợ tham khảo bộ render Template0 để bổ sung trang bìa, mục lục cho Template1 và kiểm tra khả năng render Markdown khác, giữ nguyên thiết kế bảng hiện có. |
+| T01-20261114-007<br>T01-20261114-008 | 14/11/2026 16:00:26<br>14/11/2026 16:00:50 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`tools/render_template1.py`<br>`tools/README.md`<br>`.gitignore`<br>`docs/ai-usage/AI-Usage-T01.md` | Đông Quân | Hỗ trợ kiểm tra và push bản báo cáo cùng công cụ render lên dev theo đính chính của người dùng; yêu cầu ban đầu nhắc main đã được dừng trước khi commit hoặc push. |

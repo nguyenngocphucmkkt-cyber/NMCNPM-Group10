@@ -14,10 +14,10 @@ lang: vi
 
 | MSSV | Họ tên | % đóng góp (tối đa 100%) | Chữ ký |
 |---|---|:---:|---|
-| 24120505 | Ngô Nguyễn Đông Quân |  |  |
-| 24120499 | Nguyễn Phạm Xuân Cương |  |  |
-| 24120501 | Nguyễn Lê Thanh Huy |  |  |
-| 24120214 | Nguyễn Ngọc Phúc |  |  |
+| 24120505 | Ngô Nguyễn Đông Quân | 25% | Quan |
+| 24120499 | Nguyễn Phạm Xuân Cương | 25% | Cuong |
+| 24120501 | Nguyễn Lê Thanh Huy | 25% | Huy |
+| 24120214 | Nguyễn Ngọc Phúc | 25% | Phuc |
 
 ## 2. Mô tả bài toán
 

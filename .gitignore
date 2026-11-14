@@ -20,3 +20,6 @@ desktop.ini
 *.p12
 *.pfx
 secrets/
+
+# Local PDF render previews and intermediate files
+/tmp/pdfs/
