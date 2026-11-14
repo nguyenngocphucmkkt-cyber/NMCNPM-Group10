@@ -4,7 +4,7 @@
 
 **Template:** T01 – Phân tích yêu cầu
 
-**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 14/11/2026 16:00:50 (UTC+7)
+**Thời gian ghi nhận:** 03/11/2026 18:58:22 – 14/11/2026 19:52:44 (UTC+7)
 
 ## W03 – 02/11/2026 đến 08/11/2026
 
@@ -21,6 +21,7 @@
 | T01-20261105-002 | 05/11/2026 19:01:36 | Không sửa file dự án; tham chiếu lịch sử Git và nhật ký AI của hai nhánh | Đông Quân | Hỗ trợ đối chiếu nguồn gốc nhánh và nhật ký AI của phần tìm kiếm, tác nhân và đặc tả tài khoản, thư viện. |
 | T01-20261105-003 | 05/11/2026 19:42:27 | Không sửa file báo cáo; tham chiếu `reports/Template1-PhanTich.md` | Đông Quân | Hỗ trợ rút gọn và phân tách cách diễn đạt một số vị trí của phần 2 trong Template 1. |
 | T01-20261106-002 | 06/11/2026 02:17:37 | `reports/Template1/images/usecase/` | Thanh Huy | Hỗ trợ tham khảo báo cáo mẫu và điều chỉnh cách trình bày sơ đồ Use Case theo phong cách vẽ tay. |
+| T01-20261106-003 | 06/11/2026 23:39:45 | Nguồn lịch sử PR #18: `prototype/README.md`<br>[File Figma](https://www.figma.com/design/4NfGceMUmjIzyos1BPz2nx) | Thanh Huy | Hỗ trợ brainstorm các phong cách giao diện cho ứng dụng thư viện ảnh; khôi phục từ nhật ký PR #18, xem bảng đối chiếu lịch sử bên dưới. |
 | T01-20261106-001 | 06/11/2026 23:47:12 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-Example.md`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich-old.md`<br>`reports/Template0/Template0-ProjectProposal.md`<br>`README.md`<br>`docs/ai-usage/AI-Usage-T01.md` | Đông Quân | Hỗ trợ tạo template phân tích yêu cầu và điều chỉnh sự thẩm mỹ dựa trên yêu cầu người dùng, xuất PDF/HTML và tổ chức lại báo cáo theo thư mục từng template. |
 | T01-20261107-001 | 07/11/2026 22:58:58 | Không sửa file báo cáo; tham chiếu `reports/Template1/Template1-Nhap-TimKiem-TacNhan.md`<br>`reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-Example.md`<br>`reports/Template0/Template0-ProjectProposal.md`<br>`docs/PROJECT_CONTEXT.md`<br>`docs/DECISIONS.md`<br>`docs/course-references/Template1-PhanTich.docx`<br>`docs/meetings/2026-10-28.md`<br>`README.md`<br>`CONTRIBUTING.md` | Ngọc Phúc | Hỗ trợ review tính nhất quán và độ rõ ràng của yêu cầu, Use Case tìm kiếm và tác nhân thông minh trước khi nhóm review. |
 | T01-20261107-002 | 07/11/2026 23:13:43 | `docs/ai-usage/AI-Usage-T01.md` | Ngọc Phúc | Hỗ trợ đính chính thành viên của bản ghi T01-20261107-001 theo xác nhận của người dùng (công việc chung). |
@@ -43,8 +44,10 @@
 | T01-20261111-007 | 11/11/2026 21:28:44 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ sửa cú pháp bảng Markdown và xuất lại HTML, PDF của báo cáo phân tích yêu cầu. |
 | T01-20261112-004 | 12/11/2026 00:44:54 | [https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht](https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht) | Thanh Huy | Hỗ trợ hoàn thiện giao diện mà nhóm đã lựa chọn và phạm vi chức năng đã thống nhất của nhóm. |
 | T01-20261112-001 | 12/11/2026 13:18:50 | `reports/Template1/Template1-PhanTich.md` | Xuân Cương | Hỗ trợ điều chỉnh mô tả các yêu cầu và đề xuất phương án gộp chung hoặc thu gọn các use case. |
+| T01-20261112-005 | 12/11/2026 13:25:00 | Nguồn lịch sử PR #18: [V10 trên Figma](https://www.figma.com/design/4NfGceMUmjIzyos1BPz2nx?node-id=83-5110) | Thanh Huy | Hỗ trợ sửa lỗi điều hướng, thao tác bộ lọc và các chi tiết giao diện khi kiểm tra prototype; khôi phục mốc ngày 12/11 từ bản ghi gộp của PR #18. |
 | T01-20261112-002 | 12/11/2026 13:42:19 | `reports/Template1/Template1-PhanTich.md` | Xuân Cương | Hỗ trợ phân tích yêu cầu của nhóm chức năng Tài khoản và Thư viện ảnh để đề xuất các dịch vụ tích hợp phục vụ xác thực, quản lý tài khoản và lưu trữ ảnh. |
 | T01-20261112-003 | 12/11/2026 20:35:33 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ cập nhật bản HTML và PDF từ nội dung Markdown mới của Template 1. |
+| T01-20261112-006<br>T01-20261112-007 | 12/11/2026 23:08:38<br>12/11/2026 23:52:37 | Nguồn lịch sử PR #19: `usecase/usecase.excalidraw`<br>`usecase/usecase.svg`<br>`usecase/usecase.png`<br>`usecase/groups/` | Thanh Huy | Hỗ trợ chỉnh nét vẽ, hình dạng các ô Use Case và khoảng trống quanh chữ; khôi phục bản ghi gộp từ nhật ký PR #19. |
 | T01-20261113-006 | 13/11/2026 08:46:48 | [https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht](https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht) | Thanh Huy | Hỗ trợ rà soát và sửa các liên kết điều hướng, thao tác quay lại trong prototype. |
 | T01-20261113-001 | 13/11/2026 16:11:12 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ render lại Template 1 từ Markdown sang HTML rồi PDF. |
 | T01-20261113-002 | 13/11/2026 18:18:35 | Không sửa file báo cáo của dự án; tham chiếu PR #17 và lịch sử Git<br>Báo cáo local ngoài repository: `../PR17-conflict-report/REPORT.md` | Đông Quân | Hỗ trợ tải PR #17 và phân tích xung đột với nhánh đích; công việc chung ghi vào T01. |
@@ -61,3 +64,19 @@
 | T01-20261114-006 | 14/11/2026 15:36:54 | `reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`tools/render_template1.py`<br>`tools/README.md`<br>Nguồn tham khảo local ngoài repository: `../PDF-render-team/` | Đông Quân | Hỗ trợ tham khảo bộ render Template0 để bổ sung trang bìa, mục lục cho Template1 và kiểm tra khả năng render Markdown khác, giữ nguyên thiết kế bảng hiện có. |
 | T01-20261114-007<br>T01-20261114-008 | 14/11/2026 16:00:26<br>14/11/2026 16:00:50 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`tools/render_template1.py`<br>`tools/README.md`<br>`.gitignore`<br>`docs/ai-usage/AI-Usage-T01.md` | Đông Quân | Hỗ trợ kiểm tra và push bản báo cáo cùng công cụ render lên dev theo đính chính của người dùng; yêu cầu ban đầu nhắc main đã được dừng trước khi commit hoặc push. |
 | T01-20261114-009 | 14/11/2026 19:52:44 | `reports/Template1/images/usecase/`<br>[https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht](https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht)<br>`reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Thanh Huy | Hỗ trợ tích hợp sơ đồ, ảnh giao diện và liên kết Figma vào Template 1, đồng bộ Markdown, HTML, PDF và kiểm tra bố cục. |
+
+## Đối chiếu lịch sử từ PR #18 và PR #19
+
+Các mốc bổ sung được khôi phục từ nhật ký đã commit trên hai nhánh cũ, chưa đối chiếu lại hội thoại gốc. ID được ánh xạ vào các số còn trống để không trùng bản ghi của thành viên khác; bảng này giữ ID và timestamp tại nguồn. Các đường dẫn `prototype/` và `usecase/` trong bản ghi lịch sử thuộc các nhánh nguồn, không phải cấu trúc báo cáo hiện hành.
+
+Nguồn cố định: [PR #18 tại a067255](https://github.com/nguyenngocphucmkkt-cyber/NMCNPM-Group10/blob/a0672556fcc720f6c84f282c84e413128a5c8bd3/docs/ai-usage/AI-Usage-T01.md) và [PR #19 tại 76eb398](https://github.com/nguyenngocphucmkkt-cyber/NMCNPM-Group10/blob/76eb3985b2b9efe8392a4743073e8e235f846dc6/docs/ai-usage/AI-Usage-T01.md).
+
+| Nguồn | ID tại nguồn | Timestamp tại nguồn (UTC+7) | ID trong nhật ký hiện tại | Đối chiếu |
+|---|---|---|---|---|
+| PR #18 | T01-20261106-002 | 06/11/2026 23:39:45 | T01-20261106-003 | Khôi phục mốc brainstorm phong cách giao diện. |
+| PR #18 | T01-20261110-001 | 10/11/2026 01:09:38 | T01-20261110-002 | Đã có bản ghi xây dựng các phiên bản Figma, không thêm sự kiện trùng. |
+| PR #18 | T01-20261112-001<br>T01-20261113-001 | 12/11/2026 13:25:00<br>13/11/2026 08:46:49 | T01-20261112-005<br>T01-20261113-006 | Khôi phục mốc ngày 12/11; mốc ngày 13/11 đã có nội dung rà soát điều hướng. Timestamp hiện tại là 08:46:48, lệch một giây so với nguồn; giữ nguyên cả hai cách ghi tại đây, chưa xác minh mốc đúng. |
+| PR #19 | T01-20261105-003 | 05/11/2026 15:29:55 | T01-20261105-004 | Đã có bản ghi phác thảo Use Case, không thêm sự kiện trùng. |
+| PR #19 | T01-20261106-003 | 06/11/2026 02:17:38 | T01-20261106-002 | Đã có bản ghi tham khảo mẫu và phong cách vẽ tay. Timestamp hiện tại là 02:17:37, lệch một giây so với nguồn; giữ nguyên cả hai cách ghi tại đây, chưa xác minh mốc đúng. |
+| PR #19 | T01-20261111-001 | 11/11/2026 11:17:29 | T01-20261111-008 | Đã có bản ghi đối chiếu đặc tả, sơ đồ và giao diện, không thêm sự kiện trùng. |
+| PR #19 | T01-20261112-002<br>T01-20261112-003 | 12/11/2026 23:08:38<br>12/11/2026 23:52:37 | T01-20261112-006<br>T01-20261112-007 | Khôi phục đủ hai mốc chỉnh hình thức sơ đồ, giữ cách gộp tại nguồn. |
