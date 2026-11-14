@@ -631,23 +631,85 @@ Các bên dưới đây tham gia xác định yêu cầu, phát triển, sử d�
 |                     |                         |                                                        |
 |                     |                         | - Kết quả đến muộn của lượt trước không được ghi đè    |
 |                     |                         |   kết quả của lượt tìm mới.                            |
+|                     +-------------------------+--------------------------------------------------------+
+|                     | 4\. Quản lý lịch sử tìm | Người dùng xem lại, tìm lại hoặc xóa các lượt tìm trực |
+|                     | kiếm                    | tiếp đã thực hiện.                                     |
+|                     |                         |                                                        |
+|                     |                         | - Mỗi lần tìm trực tiếp tạo search_id riêng. Lưu truy  |
+|                     |                         |   vấn, bộ lọc, thời điểm, trạng thái và danh sách      |
+|                     |                         |   photo_id theo thứ tự kết quả trong PostgreSQL.       |
+|                     |                         |                                                        |
+|                     |                         | - Mỗi tài khoản giữ tối đa 10 lượt gần nhất. Khi lưu   |
+|                     |                         |   lượt mới vượt giới hạn, chỉ xóa mục cũ nhất sau khi  |
+|                     |                         |   lưu mới thành công. Không xóa ảnh gốc.               |
+|                     |                         |                                                        |
+|                     |                         | - Mở lịch sử để xem kết quả đã lưu, không tự tìm lại.  |
+|                     |                         |   Kiểm tra quyền và cấp URL mới. Ảnh không còn khả     |
+|                     |                         |   dụng được đánh dấu rõ.                               |
+|                     |                         |                                                        |
+|                     |                         | - Cho sửa điều kiện rồi tìm lại. Lượt mới dùng thư     |
+|                     |                         |   viện hiện tại và có search_id mới. Không kế thừa ngữ |
+|                     |                         |   cảnh từ các lượt khác hoặc hội thoại.                |
+|                     |                         |                                                        |
+|                     |                         | - Cho xóa một mục hoặc toàn bộ lịch sử sau xác nhận.   |
+|                     |                         |   Chỉ xóa bản ghi lịch sử, giữ nguyên ảnh và album     |
+|                     |                         |   trong thư viện.                                      |
+|                     |                         |                                                        |
+|                     |                         | - Lượt tìm không có ảnh vẫn được lưu. Nếu lưu lịch sử  |
+|                     |                         |   thất bại, giữ kết quả đang xem và cho thử lưu lại.   |
+|                     |                         |   Không chạy lại tìm kiếm hoặc tạo thêm mục lịch sử    |
+|                     |                         |   cho cùng một lượt tìm.                               |
 +---------------------+-------------------------+--------------------------------------------------------+
 | Tương tác với tác   | 1\. Truy vấn thư viện   | Người dùng nhập yêu cầu tìm ảnh hoặc xem thông tin     |
 | nhân thông minh     | bằng ngôn ngữ tự nhiên  | ảnh, album bằng tiếng Việt.                            |
 |                     |                         |                                                        |
-|                     |                         | - Mỗi yêu cầu được xử lý độc lập, không sử dụng ngữ    |
-|                     |                         |   cảnh của các lần tìm trước.                          |
+|                     |                         | - Mỗi cuộc hội thoại có conversation_id riêng. Cho tạo |
+|                     |                         |   cuộc mới hoặc mở lại cuộc đã lưu để tiếp tục.        |
 |                     |                         |                                                        |
-|                     |                         | - Phân tích ý định, đối tượng và điều kiện tìm kiếm.   |
-|                     |                         |   Chuyển thành dữ liệu có cấu trúc để Backend kiểm     |
-|                     |                         |   tra.                                                 |
+|                     |                         | - Yêu cầu nối tiếp dùng trạng thái của cuộc hội thoại  |
+|                     |                         |   hiện tại. Chỉ cập nhật điều kiện được nêu và giữ các |
+|                     |                         |   điều kiện còn lại.                                   |
 |                     |                         |                                                        |
-|                     |                         | - Nếu yêu cầu thiếu thông tin hoặc mơ hồ, thông báo để |
-|                     |                         |   người dùng bổ sung hoặc chọn trên giao diện.         |
+|                     |                         | - Cuộc hội thoại mới bắt đầu với ngữ cảnh rỗng. Không  |
+|                     |                         |   lấy trạng thái từ cuộc hội thoại khác.               |
 |                     |                         |                                                        |
-|                     |                         | - Nếu không nêu loại thời gian, mặc định dùng thời     |
-|                     |                         |   gian tải lên. Mốc thời gian tương đối được tính theo |
-|                     |                         |   thời điểm gửi và múi giờ Việt Nam.                   |
+|                     |                         | - Hệ thống lưu trạng thái của từng hội thoại, gồm tác  |
+|                     |                         |   vụ đang thực hiện, bộ lọc hiện tại, ảnh hoặc album   |
+|                     |                         |   được chọn và thông tin còn thiếu.                    |
+|                     |                         |                                                        |
+|                     |                         | - Khi gọi API, hệ thống gửi trạng thái hiện tại, yêu   |
+|                     |                         |   cầu mới và các lượt trao đổi gần nhất trong giới hạn |
+|                     |                         |   token.                                               |
+|                     |                         |                                                        |
+|                     |                         | - Nếu hội thoại dài, hệ thống ưu tiên giữ trạng thái   |
+|                     |                         |   và yêu cầu mới, sau đó bổ sung các lượt trao đổi gần |
+|                     |                         |   nhất còn vừa giới hạn.                               |
+|                     |                         |                                                        |
+|                     |                         | - Sau mỗi lượt, hệ thống cập nhật những thông tin đã   |
+|                     |                         |   thay đổi và giữ nguyên các thông tin còn lại.        |
+|                     |                         |                                                        |
+|                     |                         | - Nếu yêu cầu chưa đủ thông tin, hệ thống hỏi phần còn |
+|                     |                         |   thiếu và lưu lại những thông tin đã xác định.        |
+|                     |                         |                                                        |
+|                     |                         | - Câu trả lời tiếp theo được dùng để hoàn thiện tác vụ |
+|                     |                         |   đang chờ. Người dùng không phải nhập lại toàn bộ yêu |
+|                     |                         |   cầu.                                                 |
+|                     |                         |                                                        |
+|                     |                         | - Khi đã đủ thông tin để thay đổi ảnh hoặc album, hệ   |
+|                     |                         |   thống hiển thị đề xuất và chờ người dùng xác nhận.   |
+|                     |                         |                                                        |
+|                     |                         | - Nếu người dùng hủy hoặc chuyển sang tác vụ khác, đề  |
+|                     |                         |   xuất cũ không còn hiệu lực.                          |
+|                     |                         |                                                        |
+|                     |                         | - Với yêu cầu nối tiếp, hệ thống giữ loại thời gian đã |
+|                     |                         |   chọn, trừ khi người dùng yêu cầu thay đổi.           |
+|                     |                         |                                                        |
+|                     |                         | - Nếu chưa xác định loại thời gian từ yêu cầu hoặc     |
+|                     |                         |   trạng thái hội thoại, hệ thống mặc định dùng thời    |
+|                     |                         |   gian tải lên.                                        |
+|                     |                         |                                                        |
+|                     |                         | - Các mốc tương đối mới được xác định theo thời điểm   |
+|                     |                         |   gửi yêu cầu và múi giờ Việt Nam.                     |
 |                     |                         |                                                        |
 |                     |                         | - Hiển thị điều kiện đã hiểu. Tìm và tổng hợp ảnh theo |
 |                     |                         |   các chức năng của nhóm Truy vấn hình ảnh.            |
@@ -719,62 +781,40 @@ Các bên dưới đây tham gia xác định yêu cầu, phát triển, sử d�
 |                     |                         | - Kết quả đến muộn của yêu cầu trước không được ghi đè |
 |                     |                         |   kết quả đang hiển thị của yêu cầu mới.               |
 |                     +-------------------------+--------------------------------------------------------+
-|                     | 4\. Quản lý lịch sử tìm | Người dùng xem và sử dụng lại các yêu cầu tìm kiếm đã  |
-|                     | kiếm                    | thực hiện qua tác nhân thông minh.                     |
+|                     | 4\. Quản lý lịch sử hội | Người dùng xem lại, tiếp tục hoặc xóa các cuộc hội     |
+|                     | thoại                   | thoại với tác nhân thông minh.                         |
 |                     |                         |                                                        |
-|                     |                         | - Lưu câu yêu cầu, điều kiện đã hiểu, thời điểm và     |
-|                     |                         |   trạng thái tìm kiếm theo tài khoản. Mỗi lượt có mã   |
-|                     |                         |   truy vấn riêng.                                      |
+|                     |                         | - Lưu toàn bộ tin nhắn, phản hồi và trạng thái hội     |
+|                     |                         |   thoại trong PostgreSQL theo conversation_id và tài   |
+|                     |                         |   khoản, kể cả yêu cầu không tìm ảnh.                  |
 |                     |                         |                                                        |
-|                     |                         | - Lưu danh sách mã ảnh kết quả theo từng truy vấn, giữ |
-|                     |                         |   thứ tự hiển thị và số lượng kết quả đã trả. Không    |
-|                     |                         |   sao chép tệp ảnh hoặc lưu URL có thời hạn.           |
+|                     |                         | - Hiển thị danh sách hội thoại theo lần cập nhật gần   |
+|                     |                         |   nhất. Mở một cuộc để xem các tin nhắn theo thứ tự và |
+|                     |                         |   tiếp tục trao đổi.                                   |
 |                     |                         |                                                        |
-|                     |                         | - Mỗi tài khoản lưu tối đa 10 lượt tìm gần nhất. Giới  |
-|                     |                         |   hạn tính theo lượt tìm, không theo số ảnh trong kết  |
-|                     |                         |   quả.                                                 |
+|                     |                         | - Chỉ lưu và hiển thị danh sách ảnh của phản hồi mới   |
+|                     |                         |   nhất. Lưu photo_id và thứ tự, không sao chép ảnh     |
+|                     |                         |   hoặc lưu URL có thời hạn.                            |
 |                     |                         |                                                        |
-|                     |                         | - Khi lưu lượt mới vượt giới hạn, tự xóa mục cũ nhất   |
-|                     |                         |   cùng danh sách kết quả lịch sử tương ứng. Chỉ loại   |
-|                     |                         |   mục cũ khi lưu lượt mới thành công. Không xóa ảnh    |
-|                     |                         |   hoặc album trong thư viện.                           |
+|                     |                         | - Nếu phản hồi mới nhất không trả ảnh, chỉ hiển thị    |
+|                     |                         |   nội dung và trạng thái của phản hồi đó. Không lấy    |
+|                     |                         |   ảnh từ lượt trước để thay thế.                       |
 |                     |                         |                                                        |
-|                     |                         | - Lượt tìm không có kết quả vẫn được lưu. Xem lại hoặc |
-|                     |                         |   thử lưu lại cùng mã không tạo lượt mới và không thay |
-|                     |                         |   đổi thứ tự lịch sử.                                  |
+|                     |                         | - Khi mở lại, kiểm tra quyền và cấp URL mới cho ảnh    |
+|                     |                         |   còn khả dụng. Việc xem lịch sử không chạy lại tìm    |
+|                     |                         |   kiếm hoặc thao tác quản lý ảnh.                      |
 |                     |                         |                                                        |
-|                     |                         | - Hiển thị lịch sử từ mới đến cũ. Mở một mục để xem    |
-|                     |                         |   câu yêu cầu, điều kiện, thời điểm, trạng thái và     |
-|                     |                         |   danh sách ảnh kết quả theo thứ tự đã lưu.            |
+|                     |                         | - Khi tiếp tục hội thoại, khôi phục đúng trạng thái.   |
+|                     |                         |   Kiểm tra lại quyền và dữ liệu trước khi thao tác,    |
+|                     |                         |   không tự dùng lại xác nhận cũ.                       |
 |                     |                         |                                                        |
-|                     |                         | - Xem lịch sử không tự chạy lại tìm kiếm. Backend kiểm |
-|                     |                         |   tra quyền và cấp URL mới cho ảnh còn được phép xem.  |
-|                     |                         |   Cho mở ảnh để xem chi tiết.                          |
+|                     |                         | - Cho xóa một cuộc hoặc toàn bộ lịch sử sau xác nhận.  |
+|                     |                         |   Xóa tin nhắn, trạng thái và kết quả liên quan, không |
+|                     |                         |   xóa ảnh hoặc album trong thư viện.                   |
 |                     |                         |                                                        |
-|                     |                         | - Ảnh đã xóa hoặc không còn quyền truy cập được đánh   |
-|                     |                         |   dấu “Ảnh không còn khả dụng”. Không thay bằng ảnh    |
-|                     |                         |   khác hoặc tự tìm lại để bù kết quả.                  |
-|                     |                         |                                                        |
-|                     |                         | - Cho sửa điều kiện hoặc tìm lại bằng điều kiện đã     |
-|                     |                         |   lưu. Tìm lại sử dụng dữ liệu thư viện hiện tại, tạo  |
-|                     |                         |   mã truy vấn mới và lưu kết quả riêng. Không ghi đè   |
-|                     |                         |   yêu cầu hoặc kết quả của lượt cũ.                    |
-|                     |                         |                                                        |
-|                     |                         | - Cho xóa từng mục hoặc toàn bộ lịch sử sau khi xác    |
-|                     |                         |   nhận. Xóa câu yêu cầu, điều kiện và danh sách kết    |
-|                     |                         |   quả đã lưu của các lượt tìm được chọn. Không xóa tệp |
-|                     |                         |   ảnh hoặc album trong thư viện.                       |
-|                     |                         |                                                        |
-|                     |                         | - Không tự đưa lịch sử vào ngữ cảnh của yêu cầu mới.   |
-|                     |                         |                                                        |
-|                     |                         | - Nếu lưu lịch sử thất bại, vẫn hiển thị kết quả tìm   |
-|                     |                         |   kiếm và báo “Chưa lưu được lịch sử tìm kiếm”. Cho    |
-|                     |                         |   thử lưu lại bằng cùng mã truy vấn, không chạy lại    |
-|                     |                         |   tìm kiếm hoặc tạo bản ghi trùng.                     |
-|                     |                         |                                                        |
-|                     |                         | - Nếu chưa có lịch sử hoặc không tải được dữ liệu,     |
-|                     |                         |   thông báo trạng thái tương ứng và cho phép thử lại   |
-|                     |                         |   khi lỗi.                                             |
+|                     |                         | - Phân biệt lịch sử trống với lỗi tải. Nếu lỗi lưu,    |
+|                     |                         |   giữ nội dung đang xem và cho lưu lại cùng mã yêu     |
+|                     |                         |   cầu, không thực hiện lại tác vụ.                     |
 +---------------------+-------------------------+--------------------------------------------------------+
 
 :::
@@ -1939,10 +1979,27 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          | hợp điểm để xếp hạng. Ưu tiên ảnh phù hợp nhiều tiêu chí hơn, trong  |
 |                          | phạm vi các bộ lọc đã chọn.                                          |
 |                          |                                                                      |
-|                          | 6. Ứng dụng hiển thị ảnh thu nhỏ, tên và điều kiện đang áp dụng.     |
-|                          | Người dùng mở chi tiết hoặc sửa điều kiện để tìm lại.                |
+|                          | 6. Ứng dụng hiển thị ảnh thu nhỏ, tên và điều kiện đang áp dụng. Với |
+|                          | tìm trực tiếp, hệ thống lưu truy vấn, bộ lọc, thời điểm, trạng thái  |
+|                          | và danh sách photo_id theo thứ tự vào search_id riêng. Người dùng mở |
+|                          | chi tiết hoặc sửa điều kiện để tìm lại. Nếu U017 được gọi từ tác     |
+|                          | nhân thông minh, kết quả được lưu vào hội thoại theo U018, không tạo |
+|                          | thêm lịch sử tìm trực tiếp.                                          |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản phụ             | **3a. Thiếu điều kiện:** báo “Vui lòng nhập nội dung tìm kiếm hoặc   |
+| Kịch bản phụ             | **1a. Xem lịch sử:** hiển thị tối đa 10 lượt tìm trực tiếp gần nhất. |
+|                          | Người dùng chọn một mục để xem truy vấn, bộ lọc, thời điểm, trạng    |
+|                          | thái và kết quả theo search_id, không chạy tìm kiếm. Ảnh không còn   |
+|                          | khả dụng được đánh dấu rõ. Chọn Tìm lại thì nạp điều kiện vào bước   |
+|                          | 2, dùng khoảng ngày đã lưu trừ khi sửa và tạo search_id mới.         |
+|                          |                                                                      |
+|                          | **1b. Xóa lịch sử:** hiển thị các mục sẽ xóa và yêu cầu xác nhận.    |
+|                          | Chỉ xóa các mục đã xác nhận, không xóa ảnh gốc hoặc mục mới phát     |
+|                          | sinh ngoài phạm vi đó.                                               |
+|                          |                                                                      |
+|                          | **1c. Lịch sử trống hoặc lỗi tải:** nếu chưa có lịch sử thì thông    |
+|                          | báo danh sách trống. Nếu tải thất bại thì báo lỗi và cho thử lại.    |
+|                          |                                                                      |
+|                          | **3a. Thiếu điều kiện:** báo “Vui lòng nhập nội dung tìm kiếm hoặc   |
 |                          | chọn bộ lọc”. Quay lại bước 2.                                       |
 |                          |                                                                      |
 |                          | **3b. Khoảng ngày sai:** báo ngày bắt đầu sau ngày kết thúc. Giữ đầu |
@@ -1975,6 +2032,11 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          | danh sách hiện tại.                                                  |
 |                          |                                                                      |
 |                          | **6b. Có lượt tìm mới:** phản hồi cũ không ghi đè kết quả mới.       |
+|                          |                                                                      |
+|                          | **6c. Lưu lịch sử thất bại:** vẫn hiển thị kết quả và báo “Chưa lưu  |
+|                          | được lịch sử tìm kiếm”. Cho phép lưu lại kết quả đã có, không tìm    |
+|                          | kiếm lại hoặc tạo thêm mục lịch sử cho cùng lượt tìm. Chỉ xóa mục cũ |
+|                          | sau khi lưu lượt mới thành công.                                     |
 +--------------------------+----------------------------------------------------------------------+
 | Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ trả ảnh của tài khoản hiện tại.     |
 |                          |   Kiểm tra quyền khi mở chi tiết hoặc cấp lại đường dẫn.             |
@@ -2003,76 +2065,90 @@ Sơ đồ Use Case chưa được bổ sung.
 +==========================+======================================================================+
 | Tên Use Case             | Tìm kiếm ảnh bằng tác nhân thông minh                                |
 +--------------------------+----------------------------------------------------------------------+
-| Tóm tắt                  | Chuyển yêu cầu tiếng Việt thành điều kiện tìm ảnh trong một lượt độc |
-|                          | lập. Lưu yêu cầu và danh sách ảnh kết quả vào lịch sử.               |
+| Tóm tắt                  | Người dùng tìm ảnh bằng ngôn ngữ tự nhiên và có thể tiếp tục điều    |
+|                          | chỉnh yêu cầu trong cùng hội thoại.                                  |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
 | Điều kiện tiên quyết     | Người dùng đã đăng nhập, có kết nối Internet và mở màn hình tác nhân |
 |                          | thông minh.                                                          |
 +--------------------------+----------------------------------------------------------------------+
-| Kết quả                  | Hiển thị điều kiện đã hiểu và kết quả tìm kiếm. Lưu lượt tìm cùng    |
-|                          | danh sách ảnh kết quả nếu ghi lịch sử thành công.                    |
+| Kết quả                  | Ứng dụng hiển thị điều kiện tìm kiếm và danh sách ảnh phù hợp. Hệ    |
+|                          | thống cập nhật trạng thái hội thoại và lưu kết quả mới nhất.         |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản chính           | 1. Người dùng gửi “Tìm ảnh đi biển ở Đà Nẵng năm 2026”. Backend xác  |
-|                          | thực, kiểm tra giới hạn gửi và mã yêu cầu trước khi phân tích.       |
+| Kịch bản chính           | 1. Người dùng tạo hội thoại mới hoặc mở hội thoại đã lưu, rồi gửi    |
+|                          | “Tìm ảnh đi biển ở Đà Nẵng năm 2026”.                                |
 |                          |                                                                      |
-|                          | 2. Hệ thống xác định nội dung, chữ cần tìm, thời gian và địa điểm.   |
-|                          | Nếu nêu thời gian nhưng thiếu loại, mặc định là thời gian tải lên.   |
+|                          | 2. Backend kiểm tra quyền truy cập hội thoại, giới hạn gửi và mã yêu |
+|                          | cầu trước khi phân tích.                                             |
 |                          |                                                                      |
-|                          | 3. Ứng dụng hiển thị điều kiện đã hiểu. Backend kiểm tra tham số và  |
-|                          | quyền truy cập.                                                      |
+|                          | 3. Hệ thống phân tích yêu cầu dựa trên trạng thái hiện tại và các    |
+|                          | lượt trao đổi liên quan. Với yêu cầu nối tiếp, chỉ những điều kiện   |
+|                          | được người dùng đề cập mới được thay đổi.                            |
 |                          |                                                                      |
-|                          | 4. Hệ thống thực hiện phần tìm kiếm và tổng hợp kết quả của U017, sử |
-|                          | dụng cùng mã yêu cầu đã tiếp nhận.                                   |
+|                          | 4. Ứng dụng hiển thị đầy đủ điều kiện đã hiểu. Backend kiểm tra điều |
+|                          | kiện và thực hiện tìm kiếm theo U017.                                |
 |                          |                                                                      |
-|                          | 5. Ứng dụng hiển thị kết quả. Hệ thống lưu mã truy vấn, câu yêu cầu, |
-|                          | điều kiện, thời điểm, trạng thái và danh sách mã ảnh theo thứ tự.    |
-|                          | Nếu vượt 10 lượt lịch sử, chỉ loại mục cũ nhất khi lưu mới thành     |
-|                          | công. Người dùng có thể sửa điều kiện rồi gửi lượt tìm mới.          |
+|                          | 5. Ứng dụng hiển thị kết quả. Hệ thống lưu tin nhắn, phản hồi, trạng |
+|                          | thái và danh sách ảnh mới nhất theo conversation_id.                 |
+|                          |                                                                      |
+|                          | 6. Người dùng có thể tiếp tục điều chỉnh yêu cầu. Ví dụ, “Đổi sang   |
+|                          | năm 2025” chỉ thay đổi năm, giữ nguyên nội dung và địa điểm. Hệ      |
+|                          | thống tiếp tục xử lý từ bước 2.                                      |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản phụ             | **1a. Yêu cầu trống:** báo “Vui lòng nhập yêu cầu” và không gửi. Giữ |
+| Kịch bản phụ             | **1a. Yêu cầu trống:** báo “Vui lòng nhập yêu cầu”, không gửi và giữ |
 |                          | màn hình nhập.                                                       |
 |                          |                                                                      |
-|                          | **1b. Vượt giới hạn, đang xử lý hoặc gửi trùng:** xử lý theo U017.   |
-|                          | Kiểm tra trước bước phân tích. Lượt gọi nội bộ U017 không tính thành |
-|                          | yêu cầu mới hoặc ghi lịch sử hai lần.                                |
+|                          | **2a. Vượt giới hạn hoặc gửi trùng:** xử lý theo U017. Lượt gọi nội  |
+|                          | bộ không được tính thêm hoặc ghi lịch sử hai lần.                    |
 |                          |                                                                      |
-|                          | **2a. Điều kiện chưa rõ:** hiển thị trường bổ sung hoặc lựa chọn.    |
-|                          | Người dùng hoàn thiện rồi tiếp tục từ bước 2.                        |
+|                          | **2b. Hội thoại không còn khả dụng:** thông báo và cho mở hội thoại  |
+|                          | khác hoặc tạo mới. Không truy cập dữ liệu khi không có quyền.        |
 |                          |                                                                      |
-|                          | **2b. Địa danh chưa hỗ trợ hoặc yêu cầu ngoài phạm vi:** báo giới    |
-|                          | hạn. Cho sửa hoặc bỏ điều kiện tại bước 1.                           |
+|                          | **3a. Thiếu thông tin:** hệ thống hỏi phần còn thiếu và giữ những    |
+|                          | điều kiện đã xác định. Sau khi người dùng bổ sung, tiếp tục bước 3.  |
 |                          |                                                                      |
-|                          | **3a. Điều kiện không hợp lệ:** nêu trường cần sửa. Chưa gọi tìm     |
-|                          | kiếm và quay lại bước 2.                                             |
+|                          | **3b. Tham chiếu chưa rõ:** yêu cầu người dùng bổ sung hoặc chọn đối |
+|                          | tượng. Không lấy thông tin từ hội thoại khác để suy đoán.            |
 |                          |                                                                      |
-|                          | **4a. Dịch lỗi, mô tả quá dài hoặc tìm kiếm lỗi:** áp dụng nhánh     |
-|                          | tương ứng của U017. Giữ yêu cầu và cho sửa hoặc thử lại.             |
+|                          | **3c. Không tải được trạng thái:** giữ yêu cầu mới và cho phép thử   |
+|                          | lại. Không tự bỏ ngữ cảnh của hội thoại.                             |
 |                          |                                                                      |
-|                          | **4b. Không có kết quả hoặc kết quả chưa đầy đủ:** thông báo đúng    |
-|                          | trạng thái và lưu lượt tìm tương ứng. Không tự nới điều kiện.        |
+|                          | **3d. Ngữ cảnh vượt giới hạn:** ưu tiên trạng thái và yêu cầu mới.   |
+|                          | Nếu vẫn vượt giới hạn, yêu cầu người dùng rút gọn nội dung.          |
 |                          |                                                                      |
-|                          | **5a. Lưu lịch sử lỗi:** vẫn hiển thị kết quả và báo “Chưa lưu được  |
-|                          | lịch sử tìm kiếm”. Cho thử lưu cùng mã, không chạy lại tìm kiếm hoặc |
-|                          | xóa mục lịch sử cũ khi chưa lưu được lượt mới.                       |
+|                          | **3e. Yêu cầu ngoài phạm vi hỗ trợ:** thông báo giới hạn và cho      |
+|                          | người dùng sửa yêu cầu.                                              |
+|                          |                                                                      |
+|                          | **4a. Điều kiện không hợp lệ:** chỉ rõ thông tin cần sửa và quay lại |
+|                          | bước 3. Chưa thực hiện tìm kiếm.                                     |
+|                          |                                                                      |
+|                          | **4b. Tìm kiếm lỗi, chưa đầy đủ hoặc không có kết quả:** áp dụng     |
+|                          | nhánh tương ứng của U017. Không tự bỏ điều kiện hoặc dùng ảnh cũ     |
+|                          | thay kết quả lượt mới.                                               |
+|                          |                                                                      |
+|                          | **5a. Lưu hội thoại thất bại:** vẫn hiển thị kết quả và báo “Chưa    |
+|                          | lưu được hội thoại”. Cho phép lưu lại bằng cùng mã yêu cầu, không    |
+|                          | thực hiện lại tìm kiếm.                                              |
+|                          |                                                                      |
+|                          | **6a. Tạo hội thoại mới:** bắt đầu với ngữ cảnh rỗng. Nếu yêu cầu có |
+|                          | tham chiếu chưa rõ, yêu cầu bổ sung.                                 |
 +--------------------------+----------------------------------------------------------------------+
-| Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ phân tích dữ liệu cần cho yêu cầu   |
-|                          |   hiện tại và chỉ truy vấn thư viện của tài khoản hiện tại.          |
+| Ràng buộc phi chức năng  | - Bảo mật: chỉ sử dụng hội thoại và dữ liệu của tài khoản hiện tại.  |
+|                          |   Kiểm tra lại quyền khi mở ảnh hoặc cấp đường dẫn.                  |
 |                          |                                                                      |
-|                          | - Tính dễ sử dụng: hiển thị điều kiện đã hiểu. Mỗi yêu cầu xử lý độc |
-|                          |   lập, không lấy lịch sử làm ngữ cảnh. Ngày tương đối tính tại lúc   |
-|                          |   gửi theo múi giờ Việt Nam.                                         |
+|                          | - Toàn vẹn dữ liệu: tin nhắn, trạng thái và kết quả phải thuộc đúng  |
+|                          |   conversation_id. Lưu lại cùng mã yêu cầu không tạo bản ghi trùng.  |
 |                          |                                                                      |
-|                          | - Toàn vẹn dữ liệu: mỗi lượt có mã truy vấn riêng. Lưu mã ảnh và thứ |
-|                          |   tự kết quả, không sao chép tệp hoặc lưu URL có thời hạn. Thử lưu   |
-|                          |   lại cùng lượt không tạo bản ghi trùng.                             |
+|                          | - Quản lý ngữ cảnh: gửi trạng thái, yêu cầu mới và các lượt gần nhất |
+|                          |   trong giới hạn token. Không gửi toàn bộ lịch sử mỗi lần gọi API.   |
 |                          |                                                                      |
-|                          | - Giới hạn lưu: tối đa 10 lượt gần nhất/tài khoản. Lượt không có kết |
-|                          |   quả vẫn được lưu. Loại lịch sử cũ không xóa ảnh hoặc album.        |
+|                          | - Tính dễ sử dụng: hiển thị các điều kiện được giữ lại và thay đổi.  |
+|                          |   Ngày tương đối mới tính tại lúc gửi theo múi giờ Việt Nam. Nếu     |
+|                          |   chưa có loại thời gian, mặc định dùng thời gian tải lên.           |
 |                          |                                                                      |
-|                          | - Hiệu năng: báo đang xử lý trong tối đa 1 giây và giữ yêu cầu khi   |
-|                          |   lỗi.                                                               |
+|                          | - Hiệu năng: hiển thị trạng thái trong tối đa 1 giây. Giới hạn ngữ   |
+|                          |   cảnh hội thoại được kiểm tra riêng với giới hạn 32 token của PE.   |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
@@ -2148,94 +2224,86 @@ Sơ đồ Use Case chưa được bổ sung.
 +--------------------------+----------------------------------------------------------------------+
 :::
 
-#### 4.2.20. Quản lý lịch sử tìm kiếm bằng tác nhân thông minh
+#### 4.2.20. Quản lý lịch sử hội thoại bằng tác nhân thông minh
 
 ::: {.usecase}
 +--------------------------+----------------------------------------------------------------------+
 | Use case ID              | U020                                                                 |
 +==========================+======================================================================+
-| Tên Use Case             | Quản lý lịch sử tìm kiếm bằng tác nhân thông minh                    |
+| Tên Use Case             | Quản lý lịch sử hội thoại bằng tác nhân thông minh                   |
 +--------------------------+----------------------------------------------------------------------+
-| Tóm tắt                  | Xem yêu cầu và ảnh kết quả đã lưu, tìm lại hoặc xóa lịch sử tìm kiếm |
-|                          | thực hiện qua tác nhân thông minh.                                   |
+| Tóm tắt                  | Xem lại, tiếp tục hoặc xóa hội thoại. Hiển thị danh sách ảnh gắn với |
+|                          | phản hồi mới nhất nếu phản hồi đó có trả ảnh.                        |
 +--------------------------+----------------------------------------------------------------------+
 | Tác nhân                 | Người dùng                                                           |
 +--------------------------+----------------------------------------------------------------------+
 | Điều kiện tiên quyết     | Người dùng đã đăng nhập và có kết nối Internet.                      |
 +--------------------------+----------------------------------------------------------------------+
-| Kết quả                  | Hiển thị lịch sử cùng ảnh kết quả, tạo lượt tìm mới hoặc xóa đúng    |
-|                          | lịch sử đã xác nhận. Không thay đổi ảnh và album trong thư viện.     |
+| Kết quả                  | Hiển thị các tin nhắn và kết quả mới nhất, tiếp tục đúng hội thoại   |
+|                          | hoặc xóa lịch sử đã xác nhận. Không tự thực hiện lại tác vụ cũ.      |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản chính           | 1. Người dùng mở Lịch sử tìm kiếm.                                   |
+| Kịch bản chính           | 1. Người dùng mở Lịch sử hội thoại.                                  |
 |                          |                                                                      |
-|                          | 2. Ứng dụng tải tối đa 10 lượt gần nhất của tài khoản hiện tại, xếp  |
-|                          | từ mới đến cũ theo thời điểm tìm.                                    |
+|                          | 2. Ứng dụng tải các cuộc hội thoại của tài khoản, xếp theo lần cập   |
+|                          | nhật gần nhất.                                                       |
 |                          |                                                                      |
-|                          | 3. Người dùng chọn mục “Tìm ảnh đi biển năm 2026”. Ứng dụng hiển thị |
-|                          | câu yêu cầu, điều kiện, thời điểm, trạng thái và danh sách ảnh kết   |
-|                          | quả theo thứ tự đã lưu. Backend kiểm tra quyền và cấp URL mới cho    |
-|                          | ảnh còn khả dụng. Việc xem lịch sử không chạy lại tìm kiếm.          |
+|                          | 3. Người dùng chọn một cuộc. Hệ thống hiển thị toàn bộ tin nhắn theo |
+|                          | thứ tự và danh sách ảnh của phản hồi mới nhất nếu có. Backend kiểm   |
+|                          | tra quyền và cấp URL mới cho ảnh còn khả dụng.                       |
 |                          |                                                                      |
-|                          | 4. Người dùng chọn Tìm lại, kiểm tra và sửa điều kiện nếu cần rồi    |
-|                          | gửi.                                                                 |
+|                          | 4. Người dùng nhập yêu cầu mới trong cuộc đã chọn. Hệ thống khôi     |
+|                          | phục trạng thái theo conversation_id và chỉ lấy ngữ cảnh cần thiết   |
+|                          | trong giới hạn token.                                                |
 |                          |                                                                      |
-|                          | 5. Hệ thống tìm trên thư viện hiện tại theo U018. Tạo mã truy vấn    |
-|                          | mới và lưu kết quả riêng, không ghi đè lượt cũ. Nếu vượt giới hạn,   |
-|                          | chỉ loại mục cũ nhất sau khi lưu lượt mới thành công.                |
+|                          | 5. Hệ thống chuyển yêu cầu đến chức năng tương ứng. Sau khi xử lý,   |
+|                          | lưu tin nhắn, phản hồi, trạng thái và kết quả mới nhất vào đúng hội  |
+|                          | thoại.                                                               |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản phụ             | **2a. Chưa có lịch sử:** báo “Bạn chưa có lịch sử tìm kiếm”. Cho mở  |
-|                          | màn hình tác nhân thông minh.                                        |
+| Kịch bản phụ             | **2a. Chưa có hội thoại:** báo “Bạn chưa có lịch sử hội thoại” và    |
+|                          | cho tạo cuộc mới.                                                    |
 |                          |                                                                      |
-|                          | **2b. Không tải được danh sách:** báo lỗi, không xem là lịch sử      |
-|                          | trống. Cho thử lại bước 2.                                           |
+|                          | **2b. Không tải được dữ liệu:** báo lỗi và cho thử lại. Không hiển   |
+|                          | thị như lịch sử trống.                                               |
 |                          |                                                                      |
-|                          | **3a. Không tải được chi tiết:** báo lỗi và cho thử lại. Không tự    |
-|                          | chạy tìm kiếm để thay kết quả đã lưu.                                |
+|                          | **3a. Hội thoại đã xóa hoặc mất quyền:** báo không còn khả dụng và   |
+|                          | tải lại danh sách. Không dùng dữ liệu cũ để khôi phục.               |
 |                          |                                                                      |
-|                          | **3b. Mục đã xóa hoặc bị loại do giới hạn lưu:** báo “Lượt tìm này   |
-|                          | không còn trong lịch sử” và tải lại danh sách.                       |
+|                          | **3b. Phản hồi mới nhất không có ảnh:** chỉ hiển thị nội dung và     |
+|                          | trạng thái tương ứng. Không dùng danh sách ảnh của lượt trước.       |
 |                          |                                                                      |
-|                          | **3c. Ảnh đã xóa hoặc mất quyền:** đánh dấu “Ảnh không còn khả       |
-|                          | dụng”, không cấp URL hoặc thay bằng ảnh khác. Giữ thông tin lượt tìm |
-|                          | và cho người dùng chủ động chọn Tìm lại.                             |
+|                          | **3c. Ảnh không còn khả dụng:** đánh dấu rõ, không cấp URL hoặc thay |
+|                          | bằng ảnh khác. Không tự tìm lại để bù kết quả.                       |
 |                          |                                                                      |
-|                          | **3d. Lượt tìm không có ảnh hoặc chỉ có kết quả một phần:** hiển thị |
-|                          | đúng trạng thái và phần kết quả đã lưu. Không báo như lỗi tải.       |
+|                          | **3d. Xóa một cuộc hoặc toàn bộ:** hiển thị phạm vi và yêu cầu xác   |
+|                          | nhận. Xác nhận thì xóa tin nhắn, trạng thái và kết quả của các cuộc  |
+|                          | đã chọn. Hủy thì giữ nguyên. Không xóa ảnh, album hoặc mục mới ngoài |
+|                          | phạm vi đã xác nhận.                                                 |
 |                          |                                                                      |
-|                          | **3e. Xóa một mục hoặc toàn bộ:** hiển thị phạm vi và yêu cầu xác    |
-|                          | nhận. Xác nhận thì xóa yêu cầu, điều kiện và danh sách kết quả lịch  |
-|                          | sử tương ứng. Hủy thì giữ nguyên. Mục mới phát sinh ngoài phạm vi đã |
-|                          | xác nhận không bị xóa.                                               |
+|                          | **3e. Xóa gặp gián đoạn:** kiểm tra trạng thái trước khi thử lại.    |
+|                          | Phản hồi đến muộn không khôi phục hội thoại đã xóa.                  |
 |                          |                                                                      |
-|                          | **3f. Xóa gặp gián đoạn:** kiểm tra trạng thái trước khi thử lại.    |
-|                          | Tải lại danh sách khi đã xác định kết quả.                           |
+|                          | **4a. Không tải được trạng thái:** giữ câu mới và cho thử lại. Không |
+|                          | tự xử lý như cuộc hội thoại mới.                                     |
 |                          |                                                                      |
-|                          | **5a. Thư viện đã thay đổi:** trả kết quả hiện tại, có thể khác kết  |
-|                          | quả lịch sử. Không khôi phục ảnh đã xóa hoặc tự thực hiện lại thao   |
-|                          | tác quản lý ảnh từ yêu cầu cũ.                                       |
+|                          | **5a. Đối tượng hoặc quyền đã thay đổi:** xử lý theo dữ liệu hiện    |
+|                          | tại. Nếu cần thay đổi đề xuất, hiển thị lại để xác nhận trước khi    |
+|                          | thao tác.                                                            |
 |                          |                                                                      |
-|                          | **5b. Vượt giới hạn gửi hoặc lỗi lưu:** áp dụng nhánh tương ứng của  |
-|                          | U018. Không tạo lượt trùng khi thử lưu lại cùng mã truy vấn.         |
+|                          | **5b. Lưu hội thoại thất bại:** giữ kết quả đang xem và báo lỗi. Thử |
+|                          | lưu cùng mã yêu cầu, không thực hiện lại tác vụ.                     |
 +--------------------------+----------------------------------------------------------------------+
-| Ràng buộc phi chức năng  | - Bảo mật và quyền riêng tư: chỉ xem, tìm lại và xóa lịch sử của tài |
-|                          |   khoản hiện tại. Không dùng lịch sử làm ngữ cảnh tự động.           |
+| Ràng buộc phi chức năng  | - Bảo mật: chỉ chủ tài khoản được xem, tiếp tục hoặc xóa hội thoại.  |
+|                          |   Kiểm tra quyền khi truy cập ảnh hoặc album được nhắc đến.          |
 |                          |                                                                      |
-|                          | - Giới hạn lưu: tối đa 10 lượt gần nhất/tài khoản. Xem lại hoặc thử  |
-|                          |   lưu lại cùng mã không thay đổi thứ tự lịch sử.                     |
+|                          | - Toàn vẹn: tin nhắn và trạng thái được lưu theo conversation_id.    |
+|                          |   Chỉ giữ danh sách ảnh gắn với phản hồi mới nhất, không sao chép    |
+|                          |   ảnh hoặc lưu URL có thời hạn.                                      |
 |                          |                                                                      |
-|                          | - Toàn vẹn dữ liệu: lưu yêu cầu, điều kiện, trạng thái và danh sách  |
-|                          |   mã ảnh theo thứ tự trong PostgreSQL. Không nhân bản tệp ảnh hoặc   |
-|                          |   lưu URL có thời hạn.                                               |
+|                          | - Tính nhất quán: mở lịch sử không chạy lại tác vụ. Tiếp tục hội     |
+|                          |   thoại không làm xác nhận cũ có hiệu lực trở lại.                   |
 |                          |                                                                      |
-|                          | - Nhất quán kết quả: xem lại dùng danh sách đã lưu. Tìm lại dùng thư |
-|                          |   viện hiện tại và tạo lượt mới. Lọc thời gian dùng khoảng ngày đã   |
-|                          |   lưu, trừ khi người dùng sửa điều kiện.                             |
-|                          |                                                                      |
-|                          | - An toàn dữ liệu: xóa hoặc tự loại lịch sử không xóa ảnh, album     |
-|                          |   hoặc hủy tác vụ đang thực hiện.                                    |
-|                          |                                                                      |
-|                          | - Tính dễ sử dụng: phân biệt lịch sử trống, lỗi tải, kết quả chưa    |
-|                          |   đầy đủ và ảnh không còn khả dụng.                                  |
+|                          | - Hiệu năng: tải tin nhắn theo từng phần. Chỉ đưa trạng thái và các  |
+|                          |   lượt liên quan vào ngữ cảnh API, không gửi toàn bộ lịch sử.        |
 +--------------------------+----------------------------------------------------------------------+
 :::
 
@@ -2372,8 +2440,14 @@ Sơ đồ Use Case chưa được bổ sung.
 |                          |                                                                      |
 |                          | 5. Ứng dụng thông báo kết quả và hiển thị tên sau cập nhật.          |
 +--------------------------+----------------------------------------------------------------------+
-| Kịch bản phụ             | **2a. Thiếu tên hoặc có nhiều đối tượng phù hợp:** cho nhập bổ sung  |
-|                          | hoặc chọn đối tượng. Tiếp tục tại bước 2.                            |
+| Kịch bản phụ             | **2a. Thiếu thông tin:** nếu chưa xác định được ảnh hoặc album, hệ   |
+|                          | thống yêu cầu người dùng chọn đối tượng. Nếu đã biết đối tượng nhưng |
+|                          | chưa có tên mới, hệ thống giữ đối tượng đã chọn và hỏi tên mới.      |
+|                          |                                                                      |
+|                          | Ví dụ, người dùng nói “Đổi tên album này” khi đang chọn album Đà     |
+|                          | Lạt. Hệ thống hỏi “Bạn muốn đổi tên album Đà Lạt thành gì?”. Khi     |
+|                          | người dùng trả lời “Du lịch hè”, hệ thống hiển thị tên cũ và tên     |
+|                          | mới, rồi tiếp tục bước 3 để chờ xác nhận trước khi đổi tên.          |
 |                          |                                                                      |
 |                          | **2b. Tên mới bằng tên hiện tại:** thông báo không có thay đổi và    |
 |                          | kết thúc.                                                            |
