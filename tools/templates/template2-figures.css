@@ -45,3 +45,13 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .screen-elements th:nth-child(4), .screen-elements col:nth-child(4) { width: 51% !important; }
 #link-figma { color: #0070c0; }
 #link-figma + p { font-size: 12pt; color: #0070c0; }
+
+/* Tables supplied with the conceptual model and architecture draft. */
+.draft-summary td:first-child, .draft-relations td:first-child { text-align: left; }
+.draft-summary th, .draft-relations th { white-space: normal; }
+.draft-summary th:first-child, .draft-summary col:first-child { width: 25% !important; }
+.draft-relations th:nth-child(1), .draft-relations col:nth-child(1) { width: 16% !important; }
+.draft-relations th:nth-child(2), .draft-relations col:nth-child(2),
+.draft-relations th:nth-child(3), .draft-relations col:nth-child(3) { width: 20% !important; }
+.draft-relations th:nth-child(4), .draft-relations col:nth-child(4) { width: 44% !important; }
+.draft-summary tr, .draft-relations tr { break-inside: avoid; }
