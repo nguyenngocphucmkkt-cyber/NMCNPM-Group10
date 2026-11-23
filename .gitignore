@@ -23,3 +23,6 @@ secrets/
 
 # Local PDF render previews and intermediate files
 /tmp/pdfs/
+
+# Python bytecode from running tools/
+__pycache__/

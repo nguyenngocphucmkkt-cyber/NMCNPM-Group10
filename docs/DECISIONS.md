@@ -1,25 +1,35 @@
 # Quyết định dự án
 
-Tài liệu này phân biệt thông tin đã được xác nhận với nội dung còn cần nhóm thống nhất. Không xem ý tưởng đề xuất hoặc góp ý của giảng viên là quyết định cuối cùng.
+Ghi nhận những gì nhóm đã chốt và những vấn đề còn mở. Chỉ chuyển một mục sang "Đã chốt" khi cả nhóm đã thống nhất, kèm nguồn (báo cáo, biên bản họp hoặc Pull Request).
 
-## Đã xác nhận
+## Đã chốt
 
-- Nhóm dự án là Group 10 của môn Nhập môn Công nghệ phần mềm.
-- Trạng thái hiện tại là lập kế hoạch/Project Proposal; tên dự án chưa được chốt.
-- Nhóm chọn Jira để lập kế hoạch, phân công và theo dõi tiến độ công việc.
-- Git được dùng để quản lý mã nguồn và các báo cáo Markdown.
-- Báo cáo được soạn bằng Markdown và xuất sang PDF hoặc HTML theo yêu cầu môn học.
+| Chủ đề | Quyết định | Nguồn |
+|---|---|---|
+| Đề tài | Hệ thống lưu trữ hình ảnh tích hợp tác nhân thông minh phục vụ truy vấn dữ liệu | Template0, Template1 |
+| Nền tảng | Ứng dụng Android; chưa làm iOS hoặc web | Template1 mục 2.2 |
+| Mô hình | Client–Server, kiến trúc phân lớp; ảnh lưu trên đám mây | Template0 mục 3.1.2, Template1 mục 2.3 |
+| Phạm vi chức năng | Bốn nhóm: tài khoản; lưu trữ và quản lý thư viện; truy vấn ảnh; tác nhân thông minh | Template1 mục 2.2 |
+| Miền truy vấn | Ảnh đời thường theo sự vật, hoạt động; ảnh du lịch, cảnh vật | Template1 mục 2.2 |
+| Tác nhân | Chỉ gọi chức năng Backend được cấp phép; thao tác thay đổi dữ liệu phải được người dùng xác nhận | Template1 mục 2.2, 2.4 |
+| Gói dung lượng | Chỉ dùng để giới hạn dung lượng, không làm thanh toán | Template1 mục 2.2 |
+| Ngoài phạm vi | Chỉnh sửa nội dung ảnh (cắt, ghép, bộ lọc) | Template1 mục 2.2 |
+| Quản lý công việc | Jira cho công việc; Git cho mã nguồn và báo cáo | Yêu cầu môn học |
+| Báo cáo | Soạn bằng Markdown, dựng HTML/PDF bằng `tools/build_report.py` | `tools/README.md` |
+| Hạn nộp | 00:00 sáng Chủ nhật, 2 tuần một lần (UTC+7) | Xác nhận của nhóm ngày 23/11/2026 |
+| Nhánh Git | Branch công việc tạo từ `dev`, Pull Request vào `dev`; khi xong một Template, merge `dev` vào `main` (ví dụ PR #21) | Lịch sử GitHub, xác nhận của nhóm ngày 23/11/2026 |
+| Đánh giá đóng góp | Đánh giá mức độ đóng góp vào cuối mỗi tuần | Biên bản họp 28/10/2026 |
 
-## Còn chờ nhóm thống nhất
+## Còn mở
 
-- Tên dự án, vấn đề trọng tâm và phạm vi cuối cùng.
-- Nhóm người dùng chính và quyền của từng nhóm.
-- Cách tổ chức sự kiện, album hoặc ảnh.
-- Các phương thức tìm kiếm/truy xuất được hỗ trợ.
-- Phạm vi, quyền hạn và thao tác được phép của agent.
-- Các gói thuê bao, giới hạn sử dụng và việc có xử lý thanh toán hay không.
-- MVP, các chức năng ngoài phạm vi và số nhóm chức năng sẽ triển khai.
-- Kiến trúc hệ thống và technology stack.
-- Nhánh đích, điều kiện review/merge và quy tắc bảo vệ nhánh GitHub.
+Các mục cần chốt trong Template2 – Thiết kế:
 
-Ý tưởng hệ thống quản lý và tìm kiếm ảnh, cũng như định hướng ảnh sự kiện được nêu trong tài liệu bối cảnh, hiện vẫn là đề xuất/gợi ý chứ không phải quyết định đã chốt.
+- Công nghệ cho ứng dụng Android, Backend, cơ sở dữ liệu, kho lưu trữ ảnh.
+- Mô hình xử lý ảnh, tìm kiếm ngữ nghĩa và mô hình ngôn ngữ cho tác nhân (dịch vụ bên ngoài hay tự triển khai).
+- Có dùng chỉ mục vector riêng hay không.
+- Phiên bản Android tối thiểu và cấu hình thiết bị hỗ trợ.
+- Giới hạn dung lượng của từng gói, kích thước ảnh tối đa, các ngưỡng hiệu năng.
+
+Các mục khác:
+
+- Điều kiện review/merge (số người duyệt) và quy tắc bảo vệ nhánh trên GitHub.

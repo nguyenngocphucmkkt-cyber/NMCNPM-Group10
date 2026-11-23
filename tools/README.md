@@ -1,30 +1,17 @@
-# Dựng báo cáo Template1
+# Dựng báo cáo
 
-## Nguồn và cấu trúc
+## Nguyên tắc: Markdown là nguồn, HTML/PDF là bản dựng
 
-Nội dung chính được sửa tại `reports/Template1/Template1-PhanTich.md`.
-HTML và PDF cùng tên được tạo từ Markdown, không sửa nội dung riêng trong HTML.
+Mỗi báo cáo có ba file cùng tên trong `reports/TemplateN/`:
 
-```text
-reports/Template1/
-├── Template1-PhanTich.md
-├── Template1-PhanTich.html
-├── Template1-PhanTich.pdf
-└── images/
-    ├── usecase/                 # 5 sơ đồ PNG, SVG và Excalidraw
-    └── prototype/
-        ├── 01-tai-khoan/
-        ├── 02-thu-vien/
-        ├── 03-album/
-        ├── 04-tim-kiem/
-        ├── 05-tro-ly/
-        └── manifest.json       # Đối chiếu ảnh, use case và node Figma
-```
+| File | Vai trò |
+|---|---|
+| `.md` | Nguồn duy nhất, mọi chỉnh sửa nội dung làm ở đây. |
+| `.html` | Dựng từ Markdown: thân bài do Pandoc tạo, thêm bìa, mục lục có số trang. **Không sửa tay.** |
+| `.pdf` | In từ HTML bằng Chromium headless, thêm số trang và mục lục có liên kết. |
 
-Đường dẫn ảnh trong Markdown/HTML tính từ thư mục báo cáo, ví dụ
-`images/prototype/01-tai-khoan/dang-ky.png`. Khi chuyển HTML sang máy khác,
-giữ nguyên thư mục `images/` đi cùng. PDF đã chứa ảnh, có thể gửi độc lập.
-Giữ nguyên `Template1-Example.md` và `Template1-PhanTich-old.md` làm tài liệu tham chiếu.
+HTML và PDF luôn được tạo lại toàn bộ từ Markdown nên hai bản không bao giờ lệch nhau. Sau khi sửa Markdown,
+dựng lại và commit cả ba file trong cùng một commit.
 
 ## Cài phụ thuộc
 
@@ -35,65 +22,68 @@ python -m playwright install chromium
 
 Nếu Pandoc đã nằm trên PATH, không cần `pypandoc_binary`.
 
-## Dựng cả HTML và PDF
+## Dựng HTML và PDF
 
 Chạy tại gốc repository:
 
 ```powershell
-python tools/build_template1.py
+python tools/build_report.py --template 2                # Markdown -> HTML -> PDF
+python tools/build_report.py --template 2 --html-only    # chỉ HTML, nhanh hơn khi đang soạn
+python tools/build_report.py --template 2 --browser-channel chrome   # dùng Chrome đã cài thay Chromium
 ```
 
-Nếu máy có Google Chrome và muốn dùng bản cài sẵn thay Chromium:
+`python tools/build_template1.py` vẫn dùng được, tương đương `--template 1`.
+Trình duyệt chạy headless, không mở cửa sổ. Ảnh xem trước và kết quả kiểm tra nằm trong `tmp/pdfs/`
+(đã bỏ qua trong Git).
 
-```powershell
-python tools/build_template1.py --browser-channel chrome
-```
+## Bộ dựng hoạt động thế nào
 
-Trình duyệt chạy headless, không mở hoặc điều khiển cửa sổ đang sử dụng.
-Chỉ xuất HTML: `python tools/build_template1.py --html-only`.
+1. `build_report.py` gọi Pandoc chuyển Markdown sang HTML, rồi chỉnh HTML:
+   - bọc nội dung ô bảng để giữ khoảng đệm khi bảng sang trang, thêm viền đóng cho bảng dài;
+   - kiểm tra mọi ảnh tồn tại; với sơ đồ, thay PNG bằng SVG cùng tên để PDF giữ nét vector;
+   - kiểm tra ID tiêu đề không trùng, rồi chèn thân bài vào `tools/templates/templateN.html`
+     cùng CSS `tools/templates/templateN-figures.css`.
+2. `render_report.py` in thân bài ra PDF, đọc số trang của từng tiêu đề, dựng bìa và mục lục (h2–h4),
+   lặp đến khi số trang ổn định, ghép PDF, thêm số trang, liên kết mục lục và kiểm tra thân bài không đổi.
 
-`build_template1.py` chuyển Markdown bằng Pandoc, áp dụng mẫu in và kiểm tra
-đường dẫn ảnh. PNG sơ đồ trong Markdown được thay bằng SVG tương ứng khi
-dựng HTML/PDF để giữ nét vector. Ảnh giao diện giữ đúng tỷ lệ và viền đen.
+Cấu hình từng báo cáo (đường dẫn, tiêu đề bìa, thư mục ảnh vector, các bảng dài) nằm trong
+`REPORTS` ở đầu `render_report.py`. Thêm Template3 bằng cách thêm một mục vào đó cùng hai file template.
 
-`render_template1.py` tiếp tục phụ trách trang bìa, mục lục, số trang và PDF.
-Logo nằm trong `tools/templates/template1.html`; CSS hình minh họa nằm tại
-`tools/templates/template1-figures.css`. Mục lục lấy các heading h2-h4,
-có số trang và liên kết tới các mục trong HTML/PDF. Có thể chạy lại riêng
-bước in: `python tools/render_template1.py --browser-channel chrome`.
+## Quy ước soạn Markdown
 
-## Thêm hoặc cập nhật ảnh
-
-1. Xuất màn hình từ file Figma V10 bản nộp; dùng tên không dấu, có ý nghĩa.
-2. Đặt PNG vào nhóm chức năng phù hợp và giữ tỷ lệ 390 × 844.
-3. Chèn hình và chú thích trong Markdown. Không ghép nhiều màn hình thành một PNG.
-4. Cập nhật mục liên kết Figma và `images/prototype/manifest.json` khi thay màn hình.
-5. Dựng lại HTML/PDF và xem trang vừa thay đổi để kiểm tra độ rõ chữ, chú thích,
-   ngắt trang và liên kết. Các ảnh đối chiếu cùng luồng được đặt từ trái sang phải.
-
-Ví dụ một hàng hai ảnh:
+- Tiêu đề h2–h4 (`##` đến `####`) không được trùng chữ nhau, vì mục lục tìm số trang theo tiêu đề.
+  Phần lặp lại trong từng mục (ví dụ "Danh sách thuộc tính") dùng chữ đậm thay cho tiêu đề.
+- Bảng dùng cú pháp Pandoc. Đặt bảng trong khối có lớp để áp dụng độ rộng cột:
 
 ```markdown
-::: {.prototype-row .cols-2}
+::: {.spec-table .data-table}
 
-::: {.prototype-shot}
-
-![Giao diện đăng ký tài khoản](images/prototype/01-tai-khoan/dang-ky.png)
-
-:::
-
-::: {.prototype-shot}
-
-![Nhập mã xác nhận email](images/prototype/01-tai-khoan/xac-nhan-email.png)
-
-:::
+| Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
+|---|---|---|---|---|
+| PK | image_id | uuid | Not Null | Định danh ảnh |
 
 :::
 ```
 
-Đổi `.cols-2` thành `.cols-1` hoặc `.cols-3` theo số ảnh trong hàng.
-Đây là cú pháp Pandoc giống các khối bảng đã có trong báo cáo. GitHub có thể
-hiển thị các dấu `:::` và xếp ảnh theo chiều dọc; bản HTML/PDF là bố cục nộp bài.
+GitHub hiển thị các dấu `:::` như chữ thường; bố cục để nộp là bản HTML/PDF.
 
-Ảnh xem trước và kết quả kiểm tra tự động nằm trong
-`tmp/pdfs/template1-cover-toc/`, không cần đưa vào commit hoặc bài nộp.
+### Template1
+
+Ảnh prototype nằm trong `reports/Template1/images/prototype/<nhóm>/`, tỷ lệ 390 × 844, đối chiếu với Figma qua
+`manifest.json`. Một hàng nhiều ảnh dùng khối `::: {.prototype-row .cols-2}` chứa các `::: {.prototype-shot}`;
+đổi `.cols-2` thành `.cols-1` hoặc `.cols-3` theo số ảnh. Sơ đồ Use Case nằm trong `images/usecase/`.
+
+### Template2
+
+| Lớp khối | Dùng cho |
+|---|---|
+| `.spec-table .component-table` | Thành phần kiến trúc và trách nhiệm |
+| `.spec-table .class-attributes`, `.class-methods` | Đặc tả lớp |
+| `.spec-table .data-table` | Đặc tả bảng dữ liệu |
+| `.spec-table .screen-list`, `.screen-info`, `.screen-elements` | Danh sách và đặc tả màn hình |
+| `.figure-placeholder` | Khung giữ chỗ cho hình chưa có; xóa khi chèn hình thật |
+
+- Sơ đồ lưu trong `reports/Template2/images/diagrams/` dạng PNG và SVG cùng tên, ví dụ `03-so-do-lop.png`
+  và `03-so-do-lop.svg`. Markdown trỏ tới PNG; HTML/PDF tự dùng SVG.
+- Ảnh màn hình lưu trong `reports/Template2/images/screens/<nhóm>/`, chèn trong khối `::: {.screen-shot}`.
+- Mỗi mục h2 bắt đầu ở trang mới.

@@ -1,68 +1,60 @@
-# Project Context
+# Bối cảnh dự án
 
-## 1. Course Information
-- Course: Nhập môn Công nghệ phần mềm (Introduction to Software Engineering)
-- Group: 10
-- Project status: Planning / Proposal
-- Project name: Not finalized
+Tài liệu tóm tắt bối cảnh để thành viên và AI Agent nắm nhanh dự án. Nội dung chi tiết nằm trong các báo cáo; khi có khác biệt, báo cáo mới nhất đã được nhóm review là căn cứ.
 
-## 2. Project Idea
-The team proposes a photo management and retrieval system inspired by Google Photos.
+## 1. Thông tin môn học
 
-The initial idea includes:
-1. Authentication: registration, login, logout, account management.
-2. Storage: upload, download, folders/albums, photo management.
-3. Natural Language Retrieval: searching images using natural-language descriptions.
-4. Agent: allowing users to request operations through natural language.
-5. Subscription Plans: Free / Plus / Pro, suggested by the instructor.
+- Môn học: Nhập môn Công nghệ phần mềm – Nhóm 10.
+- Giai đoạn hiện tại: **Template2 – Thiết kế**.
+- Tên đề tài: **Hệ thống lưu trữ hình ảnh tích hợp tác nhân thông minh phục vụ truy vấn dữ liệu**.
 
-These are proposed feature groups, NOT finalized requirements.
+## 2. Bài toán và phạm vi
 
-## 3. Instructor Feedback
-The instructor considered the idea promising and suggested reframing the problem around large collections of event photos.
+Ứng dụng Android cho cá nhân lưu trữ ảnh trên đám mây và tìm lại ảnh bằng mô tả ngôn ngữ tự nhiên. Mỗi tài khoản có thư viện, album và hạn mức dung lượng riêng; chỉ được truy cập dữ liệu của chính mình.
 
-Example scenarios:
-- Sports competitions
-- Cycling races
-- Gameshows
+Bốn nhóm chức năng (đặc tả đầy đủ trong [Template1](../reports/Template1/Template1-PhanTich.md)):
 
-Photos may come from multiple photographers or devices. Participants should be able to find relevant photos without manually browsing a large collection.
+1. **Tài khoản và quyền truy cập:** đăng ký, đăng nhập, khôi phục mật khẩu, đăng xuất, quản lý hồ sơ.
+2. **Lưu trữ và quản lý thư viện:** tải ảnh lên, xem ảnh và thông tin, đổi tên, xóa ảnh, quản lý album, xem dung lượng.
+3. **Truy vấn hình ảnh:** tìm ảnh theo nội dung mô tả, kết hợp điều kiện thời gian, địa điểm; quản lý lịch sử tìm kiếm.
+4. **Tác nhân thông minh:** hội thoại nhiều lượt để tìm ảnh và quản lý ảnh, album. Mọi thao tác làm thay đổi dữ liệu phải được người dùng xác nhận trước khi thực hiện.
 
-This is a suggested problem framing, not yet the team's finalized scope.
+Miền truy vấn được giới hạn ở hai nhu cầu: tìm ảnh đời thường theo sự vật, hoạt động trong ảnh và tìm ảnh du lịch, cảnh vật.
 
-## 4. Open Decisions
-- Primary user groups and their permissions
-- Event/album organization model
-- Supported retrieval methods
-- Exact agent capabilities and permitted actions
-- Subscription limits and whether payment is included
-- MVP scope and out-of-scope features
-- Technology stack and system architecture
+Ngoài phạm vi: chỉnh sửa nội dung ảnh (cắt, ghép, bộ lọc), thanh toán trực tuyến cho gói dung lượng, ứng dụng iOS hoặc web.
 
-Do not assume these decisions have been made.
+## 3. Kiến trúc định hướng
 
-## 5. Course Requirements
-- Use Jira or Trello for task planning, assignment, and progress tracking. The team chose Jira.
-- Use Git to manage source code and Markdown reports.
-- Every member must participate in requirements analysis, design, implementation, testing, and documentation.
-- Preserve evidence of contributions through Git history, Jira, and deliverables.
-- Author reports in Markdown (.md) and render them to PDF or HTML.
-- Prepare AI usage documentation and Git commit history reports in both Markdown and PDF/HTML.
-- Follow the course AI Usage Guideline; do not invent its detailed rules.
-- Submit the required files as GroupID.zip, not as Drive links.
-- Keep the scope focused on meaningful core functionality; the instructor states that fewer than five major feature groups is typically suitable.
+Theo [Template0](../reports/Template0/Template0-ProjectProposal.md) và Template1: kiến trúc phân lớp kết hợp Client–Server.
 
-## 6. Submission Milestones
-- Template0 - Project Proposal: 2026-10-31
-- Template1 - Requirements Analysis: 2026-11-14
-- Template2 - Design: 2026-11-2
-- Template3 - Testing + App Demo: Presentation Day (exact date not provided)
+- **Ứng dụng Android:** giao diện, kiểm tra dữ liệu đầu vào cơ bản; không giữ khóa bí mật.
+- **Backend:** API theo nhóm chức năng, xác thực, phân quyền và quy tắc nghiệp vụ.
+- **Tác nhân thông minh:** diễn giải yêu cầu và chỉ gọi các chức năng Backend được cấp phép, không truy cập trực tiếp cơ sở dữ liệu hay kho ảnh.
+- **Lưu trữ:** kho lưu trữ đối tượng cho tệp ảnh và cơ sở dữ liệu cho tài khoản, siêu dữ liệu, album; có thể thêm chỉ mục vector cho tìm kiếm ngữ nghĩa.
 
-## 7. Repository Design Principles
-- Keep a simple and maintainable directory structure.
-- Organize the four report templates clearly.
-- Keep report sources in Markdown and track changes with Git.
-- Support collaborative development and review.
-- Do not choose a technology stack before the team agrees.
-- Do not generate application code yet.
-- Do not invent requirements or technical decisions.
+Công nghệ cụ thể của từng thành phần chưa được chốt (xem [DECISIONS.md](DECISIONS.md)).
+
+## 4. Yêu cầu môn học
+
+- Dùng Jira để lập kế hoạch, phân công, theo dõi tiến độ; dùng Git cho mã nguồn và báo cáo.
+- Mọi thành viên tham gia phân tích, thiết kế, cài đặt, kiểm thử và viết tài liệu; giữ bằng chứng đóng góp qua Git, Jira và sản phẩm bàn giao.
+- Báo cáo soạn bằng Markdown và xuất sang PDF hoặc HTML.
+- Chuẩn bị tài liệu sử dụng AI và báo cáo lịch sử commit ở cả Markdown và PDF/HTML; tuân theo AI Usage Guideline của môn học.
+- Nộp file `GroupID.zip`, không nộp link Drive.
+- Giảng viên khuyến nghị tập trung vào dưới năm nhóm chức năng chính.
+
+## 5. Mốc nộp bài
+
+Hạn nộp là **00:00 sáng Chủ nhật, 2 tuần một lần (UTC+7)**.
+
+| Template | Nội dung | Hạn nộp |
+|---|---|---|
+| 0 | Project Proposal | 00:00 01/11/2026 |
+| 1 | Phân tích yêu cầu | 00:00 15/11/2026 |
+| 2 | Thiết kế | 00:00 29/11/2026 |
+| 3 | Kiểm thử và demo | 00:00 13/12/2026 |
+
+## 6. Ghi chú lịch sử
+
+- Ý tưởng ban đầu lấy cảm hứng từ Google Photos, gồm cả gói thuê bao Free/Plus/Pro do giảng viên gợi ý.
+- Giảng viên từng gợi ý hướng bài toán sang bộ sưu tập ảnh sự kiện lớn (thi đấu thể thao, đua xe đạp, gameshow). Nhóm đã chọn phạm vi thư viện ảnh cá nhân như mục 2.

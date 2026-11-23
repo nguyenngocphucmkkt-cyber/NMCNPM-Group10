@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi" xml:lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Template 2 - Tai lieu thiet ke</title>
+  <style>
+
+html {
+color: #1a1a1a;
+color: light-dark(#1a1a1a, #fdfdfd);
+background-color: #fdfdfd;
+background-color: light-dark(#fdfdfd, #1a1a1a);
+color-scheme: light dark;
+}
+body {
+margin: 0 auto;
+max-width: 36em;
+padding-left: 50px;
+padding-right: 50px;
+padding-top: 50px;
+padding-bottom: 50px;
+hyphens: auto;
+overflow-wrap: break-word;
+text-rendering: optimizeLegibility;
+font-kerning: normal;
+}
+@media (max-width: 600px) {
+body {
+font-size: 0.9em;
+padding: 12px;
+}
+h1 {
+font-size: 1.8em;
+}
+}
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+}
+p {
+margin: 1em 0;
+}
+a, a:visited {
+color: inherit;
+}
+img {
+max-width: 100%;
+}
+svg {
+height: auto;
+max-width: 100%;
+}
+h1, h2, h3, h4, h5, h6 {
+margin-top: 1.4em;
+}
+h5, h6 {
+font-size: 1em;
+font-style: italic;
+}
+h6 {
+font-weight: normal;
+}
+ol, ul {
+padding-left: 1.7em;
+margin-top: 1em;
+}
+li > ol, li > ul {
+margin-top: 0;
+}
+blockquote {
+margin: 1em 0 1em 1.7em;
+padding-left: 1em;
+border-left: 2px solid;
+border-color: #e6e6e6;
+border-color: light-dark(#e6e6e6, #4c4c4c);
+color: #606060;
+color: light-dark(#606060, #b6b6b6);
+}
+code {
+white-space: pre-wrap;
+font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+font-size: 85%;
+margin: 0;
+hyphens: manual;
+}
+pre {
+margin: 1em 0;
+overflow: auto;
+}
+pre code {
+padding: 0;
+overflow: visible;
+overflow-wrap: normal;
+}
+.sourceCode {
+background-color: transparent;
+overflow: visible;
+}
+hr {
+border: none;
+border-top: 1px solid currentColor;
+height: 1px;
+margin: 1em 0;
+}
+table {
+margin: 1em 0;
+border-collapse: collapse;
+width: 100%;
+overflow-x: auto;
+display: block;
+font-variant-numeric: lining-nums tabular-nums;
+}
+table caption {
+margin-bottom: 0.75em;
+}
+tbody {
+margin-top: 0.5em;
+border-top: 1px solid currentColor;
+border-bottom: 1px solid currentColor;
+}
+th {
+border-top: 1px solid currentColor;
+padding: 0.25em 0.5em 0.25em 0.5em;
+}
+td {
+padding: 0.125em 0.5em 0.25em 0.5em;
+}
+header {
+margin-bottom: 4em;
+text-align: center;
+}
+#TOC li {
+list-style: none;
+}
+#TOC ul {
+padding-left: 1.3em;
+}
+#TOC > ul {
+padding-left: 0;
+}
+#TOC a:not(:hover) {
+text-decoration: none;
+}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+<style>
+@page { size: A4; margin: 19mm 18mm 20mm; }
+* { box-sizing: border-box; }
+html { background: #fff; color: #111; }
+body { margin: 0; padding: 0; max-width: none; font: 11pt/1.4 Arial, sans-serif; }
+h1, h2, h3, h4 { color: #111; line-height: 1.25; break-after: avoid; }
+h1 { font-size: 20pt; text-align: center; margin: 15pt 0 18pt; }
+h2 { font-size: 16pt; margin: 18pt 0 10pt; }
+h3 { font-size: 12pt; margin: 17pt 0 7pt; }
+h4 { font-size: 11pt; margin: 13pt 0 7pt; }
+p { margin: 0 0 9pt; }
+table { display: table; width: 100% !important; border-collapse: collapse; margin: 9pt 0 12pt; table-layout: fixed; font-size: 10pt; line-height: 1.35; }
+th, td { border: 0.7pt solid #151515; padding: 5pt 6pt; vertical-align: middle; overflow-wrap: break-word; }
+th { background: #548dd0; color: #fff; font-weight: bold; text-align: center; }
+td p { margin: 0; }
+td p + p { margin-top: 5pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+code { font-size: 9pt; }
+ol, ul { padding-left: 1.6em; }
+li { margin-bottom: 4pt; }
+img { max-width: 100%; }
+@media screen { body { max-width: 174mm; margin: 30px auto; } }
+@media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+</style>
+<style id="report-table-layout">
+html { color-scheme: light; background: #fff; }
+body { font-family: Arial, sans-serif; }
+table td { padding: 0; }
+.table-cell-content { padding: 7pt 6pt; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.print-fragment-footer { display: none; }
+@media print {
+  thead { display: table-header-group; }
+  .spec-table tr { break-inside: auto; page-break-inside: auto; }
+  .spec-table p, .spec-table li { break-inside: avoid; }
+  .print-fragment-footer { display: table-footer-group; }
+  .print-fragment-footer td { height: 2pt; padding: 0; border: 0; border-top: 0.8pt solid #151515; background: #fff; font-size: 0; line-height: 0; }
+}
+</style><style id="report-figures">/* Template2 layout. Wrap a table in ::: {.spec-table .<kind>} in Markdown to apply these widths. */
+h2 ~ h2 { break-before: page; }
+.diagram-figure, .figure-placeholder { break-inside: avoid; margin: 14pt auto 20pt; text-align: center; }
+.diagram-figure img { width: 160mm; height: auto; max-width: 100%; }
+.diagram-figure figcaption, .screen-shot figcaption { font-size: 10pt; line-height: 1.35; margin-top: 7pt; }
+.figure-placeholder { border: 1pt dashed #8a96a3; padding: 18pt 12pt; color: #5c6b78; font-size: 10pt; }
+.figure-placeholder p { margin: 0; }
+.screen-shot { break-inside: avoid; margin: 12pt auto 14pt; text-align: center; }
+.screen-shot figure { margin: 0; }
+.screen-shot img { width: 73mm; height: auto; max-width: 100%; border: 0.7pt solid #151515; }
+.spec-table td:first-child { text-align: center; }
+.spec-table th { white-space: nowrap; }
+.spec-table th:last-child, .spec-table th:nth-child(2) { white-space: normal; }
+/* Keep a bold label (e.g. "Danh sách thuộc tính") and a placeholder figure with what follows. */
+p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
+.component-table th:nth-child(1), .component-table col:nth-child(1) { width: 22% !important; }
+.component-table th:nth-child(2), .component-table col:nth-child(2) { width: 50% !important; }
+.component-table th:nth-child(3), .component-table col:nth-child(3) { width: 28% !important; }
+.component-table td:first-child { text-align: left; font-weight: bold; }
+.class-attributes th:nth-child(1), .class-attributes col:nth-child(1),
+.class-methods th:nth-child(1), .class-methods col:nth-child(1) { width: 9% !important; }
+.class-attributes th:nth-child(2), .class-attributes col:nth-child(2),
+.class-methods th:nth-child(2), .class-methods col:nth-child(2) { width: 23% !important; }
+.class-attributes th:nth-child(3), .class-attributes col:nth-child(3),
+.class-methods th:nth-child(3), .class-methods col:nth-child(3) { width: 13% !important; }
+.class-attributes th:nth-child(4), .class-attributes col:nth-child(4),
+.class-methods th:nth-child(4), .class-methods col:nth-child(4) { width: 20% !important; }
+.class-attributes th:nth-child(5), .class-attributes col:nth-child(5),
+.class-methods th:nth-child(5), .class-methods col:nth-child(5) { width: 35% !important; }
+.data-table th:nth-child(1), .data-table col:nth-child(1) { width: 11% !important; }
+.data-table th:nth-child(2), .data-table col:nth-child(2) { width: 22% !important; }
+.data-table th:nth-child(3), .data-table col:nth-child(3) { width: 16% !important; }
+.data-table th:nth-child(4), .data-table col:nth-child(4) { width: 22% !important; }
+.data-table th:nth-child(5), .data-table col:nth-child(5) { width: 29% !important; }
+.screen-list th:nth-child(1), .screen-list col:nth-child(1) { width: 9% !important; }
+.screen-list th:nth-child(2), .screen-list col:nth-child(2) { width: 28% !important; }
+.screen-list th:nth-child(3), .screen-list col:nth-child(3) { width: 43% !important; }
+.screen-list th:nth-child(4), .screen-list col:nth-child(4) { width: 20% !important; }
+.screen-info th:nth-child(1), .screen-info col:nth-child(1) { width: 26% !important; }
+.screen-info th:nth-child(2), .screen-info col:nth-child(2) { width: 74% !important; }
+.screen-info td:first-child { text-align: left; font-weight: bold; }
+.screen-elements th:nth-child(1), .screen-elements col:nth-child(1) { width: 9% !important; }
+.screen-elements th:nth-child(2), .screen-elements col:nth-child(2) { width: 24% !important; }
+.screen-elements th:nth-child(3), .screen-elements col:nth-child(3) { width: 16% !important; }
+.screen-elements th:nth-child(4), .screen-elements col:nth-child(4) { width: 51% !important; }
+#link-figma { color: #0070c0; }
+#link-figma + p { font-size: 12pt; color: #0070c0; }
+</style><style id="report-front-matter">
+.report-cover { position:relative; height:257mm; break-after:page; font-family:"Segoe UI",Arial,sans-serif; color:#000; }
+.report-cover .cover-heading { position:absolute; top:4mm; width:100%; text-align:center; font-size:20pt; font-weight:700; }
+.report-cover .cover-banner { position:absolute; top:31mm; left:-7mm; width:188mm; height:46mm; display:flex; align-items:center; justify-content:center; background:#327eb5; }
+.report-cover .cover-banner h1 { margin:0; color:white; font:700 36pt/1.2 "Segoe UI",Arial,sans-serif; white-space:nowrap; }
+.report-cover .cover-project { position:absolute; top:91mm; right:0; width:89mm; font:12pt/1.5 "Segoe UI",Arial,sans-serif; }
+.report-cover .cover-institution { position:absolute; bottom:8mm; left:-3mm; width:137mm; display:flex; align-items:center; gap:5mm; font:10pt/1.8 "Segoe UI",Arial,sans-serif; }
+.report-cover .cover-institution img { width:24mm; height:auto; }
+.report-cover .cover-institution div { text-align:right; }
+.report-toc { break-after:page; font-family:"Segoe UI",Arial,sans-serif; }
+.report-toc h1 { margin:0 0 15pt; font:700 28pt/1.2 "Segoe UI",Arial,sans-serif; color:#0070c0; }
+.report-toc ul { list-style:none; margin:0; padding:0; }
+.report-toc li { break-inside:avoid; padding:0; }
+.report-toc li.toc-main { margin:7pt 0 5pt; padding:5pt 8pt; border-left:3pt solid #0070c0; background:#f2f7fb; color:#005c9e; font-size:11pt; font-weight:700; }
+.report-toc li.toc-sub { margin:5pt 0 5pt 14pt; color:#5c6b78; font-size:10pt; }
+.report-toc li.toc-detail { margin:3pt 0 3pt 27pt; color:#5c6b78; font-size:9pt; }
+.report-toc a { display:flex; align-items:baseline; gap:4pt; color:inherit; text-decoration:none; line-height:1.3; }
+.report-toc .toc-leader { flex:1; border-bottom:1px dotted #93a3b1; min-width:10pt; }
+.report-toc .toc-page { min-width:16pt; text-align:right; font-weight:400; font-variant-numeric:tabular-nums; }
+@media screen { .report-cover,.report-toc { border-bottom:1px solid #cbd9e4; margin-bottom:24pt; } }
+</style></head>
+<body>
+<section class="report-cover" aria-label="Trang bìa">
+<div class="cover-heading">NMCNPM - Group 10</div>
+<div class="cover-banner"><h1>Tài liệu thiết kế</h1></div>
+<div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
+<div class="cover-institution"><img src="data:image/png;base64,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" alt="Logo Đại học Khoa học tự nhiên"><div>Bộ môn Công nghệ phần mềm<br>Khoa Công nghệ thông tin<br>Đại học Khoa học tự nhiên TP HCM</div></div>
+</section>
+<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp1"><span>3.3.1. Lớp [TênLớp1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp2"><span>3.3.2. Lớp [TênLớp2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-1"><span>5.2.1. Màn hình [Tên màn hình 1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-2"><span>5.2.2. Màn hình [Tên màn hình 2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">11</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">12</span></a></li></ul></nav>
+<!-- report-content-start --><!--
+HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
+
+- Cấu trúc bám theo Template2-ThietKe.docx của giảng viên (mục 1-4) và thêm mục 5 Thiết kế giao diện
+  theo phần "Tài liệu tập trung vào" của template.
+- Nội dung trong [ngoặc vuông] và đoạn in nghiêng là gợi ý: thay bằng nội dung thật, rồi xóa gợi ý.
+- Thiết kế phải bám Template1 (reports/Template1/Template1-PhanTich.md): mỗi lớp, bảng dữ liệu và màn hình
+  nên truy được về chức năng hoặc Use Case tương ứng.
+- Tiêu đề mục (##, ###, ####) không được trùng chữ nhau vì mục lục PDF tìm trang theo tiêu đề.
+  Phần lặp lại trong từng lớp/màn hình dùng chữ đậm thay cho tiêu đề.
+- Bảng dài đặt trong khối ::: {.spec-table .<loại>} để giữ độ rộng cột và viền khi bảng sang trang.
+- Hình sơ đồ: lưu PNG trong images/diagrams/ (GitHub xem được) và SVG cùng tên (HTML/PDF dùng bản vector).
+  Ảnh màn hình: lưu trong images/screens/<nhóm>/.
+- Khi có hình thật, thay khối ::: {.figure-placeholder} bằng dòng ![Hình x.y. Tên hình](images/...).
+- Dựng HTML/PDF: python tools/build_report.py --template 2   (xem tools/README.md).
+-->
+<h1 id="tài-liệu-thiết-kế">TÀI LIỆU THIẾT KẾ</h1>
+<p><strong>Tên đề tài:</strong> HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</p>
+<p><strong>Môn học:</strong> Nhập môn Công nghệ phần mềm</p>
+<p><strong>Nhóm:</strong> 10</p>
+<h2 id="bảng-đánh-giá-thành-viên">1. Bảng đánh giá thành viên</h2>
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">MSSV</div></th>
+<th><div class="table-cell-content">Họ tên</div></th>
+<th style="text-align: center;"><div class="table-cell-content">% đóng góp (tối đa 100%)</div></th>
+<th><div class="table-cell-content">Chữ ký</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">24120505</div></td>
+<td><div class="table-cell-content">Ngô Nguyễn Đông Quân</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">24120499</div></td>
+<td><div class="table-cell-content">Nguyễn Phạm Xuân Cương</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">24120501</div></td>
+<td><div class="table-cell-content">Nguyễn Lê Thanh Huy</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">24120214</div></td>
+<td><div class="table-cell-content">Nguyễn Ngọc Phúc</div></td>
+<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
+<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+</tr>
+</tbody>
+</table>
+<h2 id="mô-hình-quan-niệm">2. Mô hình quan niệm</h2>
+<p><em>Trình bày sơ đồ thể hiện các thực thể ngữ nghĩa trong phần mềm, có thể dùng mô hình EER (MySQL Workbench, Power Designer hoặc công cụ tương đương). Nêu ngắn gọn các thực thể chính và mối quan hệ giữa chúng.</em></p>
+<div class="figure-placeholder">
+<p>[Hình 2.1. Mô hình quan niệm — <code>images/diagrams/02-mo-hinh-quan-niem.png</code>]</p>
+</div>
+<p>[Mô tả ngắn các thực thể chính và mối quan hệ giữa chúng.]</p>
+<h2 id="thiết-kế-kiến-trúc">3. Thiết kế kiến trúc</h2>
+<h3 id="sơ-đồ-kiến-trúc">3.1. Sơ đồ kiến trúc</h3>
+<h4 id="cây-phân-rã-hệ-thống">3.1.1. Cây phân rã hệ thống</h4>
+<p><em>Trình bày hình vẽ cây phân rã hệ thống, cho biết hệ thống gồm những thành phần nào (phân rã theo chiều dọc).</em></p>
+<div class="figure-placeholder">
+<p>[Hình 3.1. Cây phân rã hệ thống — <code>images/diagrams/03-cay-phan-ra.png</code>]</p>
+</div>
+<h4 id="sơ-đồ-kiến-trúc-tổng-thể">3.1.2. Sơ đồ kiến trúc tổng thể</h4>
+<p><em>Trình bày sơ đồ kiến trúc tổng thể, tham khảo C4 Model (mức Context và Container): các thành phần triển khai, công nghệ của từng thành phần và cách chúng giao tiếp với nhau.</em></p>
+<div class="figure-placeholder">
+<p>[Hình 3.2. Sơ đồ kiến trúc tổng thể — <code>images/diagrams/03-kien-truc-tong-the.png</code>]</p>
+</div>
+<h4 id="thành-phần-và-trách-nhiệm">3.1.3. Thành phần và trách nhiệm</h4>
+<div class="spec-table component-table">
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Thành phần</div></th>
+<th><div class="table-cell-content">Trách nhiệm</div></th>
+<th><div class="table-cell-content">Giao tiếp với</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">[Tên thành phần]</div></td>
+<td><div class="table-cell-content">[Trách nhiệm chính]</div></td>
+<td><div class="table-cell-content">[Thành phần liên quan, giao thức]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">[Tên thành phần]</div></td>
+<td><div class="table-cell-content">[Trách nhiệm chính]</div></td>
+<td><div class="table-cell-content">[Thành phần liên quan, giao thức]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
+</div>
+<h4 id="các-điểm-đặc-biệt-trong-kiến-trúc">3.1.4. Các điểm đặc biệt trong kiến trúc</h4>
+<p><em>Trình bày các điểm đặc biệt trong kiến trúc, ví dụ mẫu thiết kế (Design Pattern) được áp dụng, kiến trúc Client–Server/Tier/MVC, cơ chế plug-in… Với mỗi điểm, nêu lý do lựa chọn.</em></p>
+<ul>
+<li><strong>[Điểm đặc biệt]:</strong> [Mô tả và lý do lựa chọn.]</li>
+<li><strong>[Điểm đặc biệt]:</strong> [Mô tả và lý do lựa chọn.]</li>
+</ul>
+<h3 id="sơ-đồ-lớp">3.2. Sơ đồ lớp</h3>
+<p><em>Trình bày sơ đồ lớp của hệ thống, thể hiện thuộc tính, phương thức chính và quan hệ giữa các lớp (kế thừa, kết hợp, phụ thuộc).</em></p>
+<div class="figure-placeholder">
+<p>[Hình 3.3. Sơ đồ lớp — <code>images/diagrams/03-so-do-lop.png</code>]</p>
+</div>
+<h3 id="đặc-tả-lớp">3.3. Đặc tả lớp</h3>
+<p><em>Mỗi lớp trong sơ đồ lớp có một mục đặc tả. Sao chép khung bên dưới cho từng lớp.</em></p>
+<h4 id="lớp-tênlớp1">3.3.1. Lớp [TênLớp1]</h4>
+<p>[Mô tả vai trò của lớp trong hệ thống.]</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> [Tên lớp cha hoặc Không].</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[tenThuocTinh]</div></td>
+<td><div class="table-cell-content">[private]</div></td>
+<td><div class="table-cell-content">[Not Null, Unique…]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa của thuộc tính]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">[tenThuocTinh]</div></td>
+<td><div class="table-cell-content">[private]</div></td>
+<td><div class="table-cell-content">[Ràng buộc]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa của thuộc tính]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[tenPhuongThuc(thamSo)]</div></td>
+<td><div class="table-cell-content">[public]</div></td>
+<td><div class="table-cell-content">[Điều kiện gọi hoặc -]</div></td>
+<td><div class="table-cell-content">[Chức năng, đầu vào, đầu ra]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">[tenPhuongThuc(thamSo)]</div></td>
+<td><div class="table-cell-content">[public]</div></td>
+<td><div class="table-cell-content">[Điều kiện gọi hoặc -]</div></td>
+<td><div class="table-cell-content">[Chức năng, đầu vào, đầu ra]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-tênlớp2">3.3.2. Lớp [TênLớp2]</h4>
+<p>[Mô tả vai trò của lớp trong hệ thống.]</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> [Tên lớp cha hoặc Không].</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[tenThuocTinh]</div></td>
+<td><div class="table-cell-content">[private]</div></td>
+<td><div class="table-cell-content">[Ràng buộc]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa của thuộc tính]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[tenPhuongThuc(thamSo)]</div></td>
+<td><div class="table-cell-content">[public]</div></td>
+<td><div class="table-cell-content">[Điều kiện gọi hoặc -]</div></td>
+<td><div class="table-cell-content">[Chức năng, đầu vào, đầu ra]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h2 id="thiết-kế-dữ-liệu">4. Thiết kế dữ liệu</h2>
+<h3 id="sơ-đồ-dữ-liệu">4.1. Sơ đồ dữ liệu</h3>
+<p><em>Vẽ sơ đồ dữ liệu của hệ thống, xác định các thành phần dữ liệu cần lưu trữ và mối quan hệ giữa chúng (khóa chính, khóa ngoại, bản số).</em></p>
+<div class="figure-placeholder">
+<p>[Hình 4.1. Sơ đồ dữ liệu — <code>images/diagrams/04-so-do-du-lieu.png</code>]</p>
+</div>
+<h3 id="đặc-tả-dữ-liệu">4.2. Đặc tả dữ liệu</h3>
+<p><em>Nếu dùng cơ sở dữ liệu, mô tả từng bảng: tên thuộc tính, kiểu dữ liệu, ràng buộc giá trị, ràng buộc khóa và diễn giải. Sao chép khung bên dưới cho từng bảng.</em></p>
+<h4 id="bảng-ten_bang_1">4.2.1. Bảng [ten_bang_1]</h4>
+<p>[Mô tả dữ liệu mà bảng lưu trữ.]</p>
+<div class="spec-table data-table">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Khóa</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Kiểu dữ liệu</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Diễn giải</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">PK</div></td>
+<td><div class="table-cell-content">[ten_thuoc_tinh]</div></td>
+<td><div class="table-cell-content">[kiểu]</div></td>
+<td><div class="table-cell-content">[Not Null, Auto Increment…]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">FK</div></td>
+<td><div class="table-cell-content">[ten_thuoc_tinh]</div></td>
+<td><div class="table-cell-content">[kiểu]</div></td>
+<td><div class="table-cell-content">[Tham chiếu ten_bang.ten_cot]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"></div></td>
+<td><div class="table-cell-content">[ten_thuoc_tinh]</div></td>
+<td><div class="table-cell-content">[kiểu]</div></td>
+<td><div class="table-cell-content">[Ràng buộc]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="bảng-ten_bang_2">4.2.2. Bảng [ten_bang_2]</h4>
+<p>[Mô tả dữ liệu mà bảng lưu trữ.]</p>
+<div class="spec-table data-table">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Khóa</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Kiểu dữ liệu</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Diễn giải</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">PK</div></td>
+<td><div class="table-cell-content">[ten_thuoc_tinh]</div></td>
+<td><div class="table-cell-content">[kiểu]</div></td>
+<td><div class="table-cell-content">[Ràng buộc]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu">4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</h4>
+<p><em>Nếu lưu dữ liệu bằng tệp, kho lưu trữ đối tượng, chỉ mục tìm kiếm hoặc định dạng tự định nghĩa (JSON, XML…), mô tả cấu trúc, thuộc tính, ràng buộc kiểu dữ liệu và giá trị, kèm ví dụ nội dung. Xóa mục này nếu không áp dụng.</em></p>
+<p><strong>[Tên kho dữ liệu]</strong></p>
+<div class="spec-table data-table">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Khóa</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Kiểu dữ liệu</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Diễn giải</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content"></div></td>
+<td><div class="table-cell-content">[ten_truong]</div></td>
+<td><div class="table-cell-content">[kiểu]</div></td>
+<td><div class="table-cell-content">[Ràng buộc]</div></td>
+<td><div class="table-cell-content">[Ý nghĩa]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p>Ví dụ nội dung:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a>  <span class="dt">"[ten_truong]"</span><span class="fu">:</span> <span class="st">"[giá trị ví dụ]"</span></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h2 id="thiết-kế-giao-diện-người-dùng">5. Thiết kế giao diện người dùng</h2>
+<h3 id="sơ-đồ-màn-hình">5.1. Sơ đồ màn hình</h3>
+<p><em>Vẽ sơ đồ chuyển đổi giữa các màn hình và hộp thoại; ghi thao tác gây chuyển màn hình trên mũi tên. Danh sách màn hình lấy từ bản Figma của Template1.</em></p>
+<div class="figure-placeholder">
+<p>[Hình 5.1. Sơ đồ màn hình — <code>images/diagrams/05-so-do-man-hinh.png</code>]</p>
+</div>
+<div class="spec-table screen-list">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Màn hình</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+<th><div class="table-cell-content">Use Case liên quan</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[Tên màn hình]</div></td>
+<td><div class="table-cell-content">[Mục đích của màn hình]</div></td>
+<td><div class="table-cell-content">[U00x]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">[Tên màn hình]</div></td>
+<td><div class="table-cell-content">[Mục đích của màn hình]</div></td>
+<td><div class="table-cell-content">[U00x]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h3 id="đặc-tả-màn-hình">5.2. Đặc tả màn hình</h3>
+<p><em>Mỗi màn hình trong danh sách ở mục 5.1 có một mục đặc tả, đánh số theo cùng thứ tự. Sao chép khung bên dưới cho từng màn hình. Màn hình nhiều phần tử có thể chia bảng theo vùng (ví dụ: A. Thanh tiêu đề, B. Danh sách ảnh).</em></p>
+<h4 id="màn-hình-tên-màn-hình-1">5.2.1. Màn hình [Tên màn hình 1]</h4>
+<div class="figure-placeholder">
+<p>[Hình 5.2. Màn hình [Tên màn hình 1] — <code>images/screens/[nhom]/[ten-man-hinh].png</code>]</p>
+</div>
+<p><strong>Thông tin chung</strong></p>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">[Tên màn hình]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">[Mục đích và nội dung chính của màn hình]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">[Màn hình hoặc thao tác dẫn tới màn hình này]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">[U00x]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phần tử</strong></p>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[Tên phần tử]</div></td>
+<td><div class="table-cell-content">[Button, Text Field, Image…]</div></td>
+<td><div class="table-cell-content">[Dữ liệu hiển thị, kiểm tra hợp lệ, hành động khi chạm]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">[Tên phần tử]</div></td>
+<td><div class="table-cell-content">[Loại]</div></td>
+<td><div class="table-cell-content">[Quy tắc]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="màn-hình-tên-màn-hình-2">5.2.2. Màn hình [Tên màn hình 2]</h4>
+<div class="figure-placeholder">
+<p>[Hình 5.3. Màn hình [Tên màn hình 2] — <code>images/screens/[nhom]/[ten-man-hinh].png</code>]</p>
+</div>
+<p><strong>Thông tin chung</strong></p>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">[Tên màn hình]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">[Mục đích và nội dung chính của màn hình]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">[Màn hình hoặc thao tác dẫn tới màn hình này]</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">[U00x]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phần tử</strong></p>
+<div class="spec-table screen-elements">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">[Tên phần tử]</div></td>
+<td><div class="table-cell-content">[Loại]</div></td>
+<td><div class="table-cell-content">[Quy tắc]</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h2 id="link-figma">6. Link Figma</h2>
+<p><a href="https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht">https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht</a></p>
+<!-- report-content-end -->
+</body></html>
