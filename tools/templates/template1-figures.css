@@ -1,0 +1,23 @@
+/* Report figures retain their original aspect ratios. */
+.usecase-figure { break-inside: avoid; margin: 14pt auto 20pt; text-align: center; }
+.usecase-figure + .usecase-figure { break-before: page; }
+.usecase-figure img { width: 160mm; height: auto; max-width: 100%; }
+.usecase-figure figcaption { font-size: 10pt; line-height: 1.35; margin-top: 7pt; }
+#bản-mẫu-prototype { break-before: page; }
+#link-figma { color: #0070c0; }
+#link-figma + p { font-size: 12pt; color: #0070c0; }
+.prototype-section > h3 { break-before: page; font-style: italic; }
+.prototype-section.prototype-first > h3 { break-before: auto; }
+.prototype-section > p { font-size: 10.5pt; }
+.prototype-section > p:first-of-type { break-after: avoid; }
+.prototype-row { display: flex; justify-content: center; align-items: flex-start; gap: 8mm; break-inside: avoid; margin: 12pt 0 18pt; }
+.prototype-shot { flex: 0 0 73mm; max-width: 73mm; text-align: center; }
+.prototype-row.cols-1 .prototype-shot { flex-basis: 79mm; max-width: 79mm; }
+.prototype-row.cols-3 { gap: 6mm; }
+.prototype-row.cols-3 .prototype-shot { flex-basis: 51mm; max-width: 51mm; }
+.prototype-shot figure { margin: 0; }
+.prototype-shot img { display: block; width: 100%; height: auto; margin: 0 auto; }
+.prototype-shot figcaption { font: 10pt/1.35 Arial, sans-serif; margin: 8pt 0 0; text-align: center; }
+.prototype-shot a { color: inherit; text-decoration: none; }
+.prototype-note { font-size: 10pt; margin: 7pt 0 12pt; }
+@media screen { .prototype-row { overflow-x: auto; } }
