@@ -36,6 +36,15 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .screen-list th:nth-child(2), .screen-list col:nth-child(2) { width: 28% !important; }
 .screen-list th:nth-child(3), .screen-list col:nth-child(3) { width: 43% !important; }
 .screen-list th:nth-child(4), .screen-list col:nth-child(4) { width: 20% !important; }
+.class-list th:nth-child(1), .class-list col:nth-child(1) { width: 22% !important; }
+.class-list th:nth-child(2), .class-list col:nth-child(2) { width: 13% !important; }
+.class-list th:nth-child(3), .class-list col:nth-child(3) { width: 47% !important; }
+.class-list th:nth-child(4), .class-list col:nth-child(4) { width: 18% !important; }
+.class-list td:first-child, .trace-table td:nth-child(2), .trace-table td:nth-child(3) { text-align: left; }
+.class-list td:first-child { font-weight: bold; }
+.trace-table th:nth-child(1), .trace-table col:nth-child(1) { width: 14% !important; }
+.trace-table th:nth-child(2), .trace-table col:nth-child(2) { width: 40% !important; }
+.trace-table th:nth-child(3), .trace-table col:nth-child(3) { width: 46% !important; }
 .screen-info th:nth-child(1), .screen-info col:nth-child(1) { width: 26% !important; }
 .screen-info th:nth-child(2), .screen-info col:nth-child(2) { width: 74% !important; }
 .screen-info td:first-child { text-align: left; font-weight: bold; }
