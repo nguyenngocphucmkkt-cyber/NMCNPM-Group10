@@ -30,9 +30,9 @@ Theo [Template0](../reports/Template0/Template0-ProjectProposal.md) và Template
 - **Ứng dụng Android:** giao diện, kiểm tra dữ liệu đầu vào cơ bản; không giữ khóa bí mật.
 - **Backend:** API theo nhóm chức năng, xác thực, phân quyền và quy tắc nghiệp vụ.
 - **Tác nhân thông minh:** diễn giải yêu cầu và chỉ gọi các chức năng Backend được cấp phép, không truy cập trực tiếp cơ sở dữ liệu hay kho ảnh.
-- **Lưu trữ:** kho lưu trữ đối tượng cho tệp ảnh và cơ sở dữ liệu cho tài khoản, siêu dữ liệu, album; có thể thêm chỉ mục vector cho tìm kiếm ngữ nghĩa.
+- **Lưu trữ:** kho lưu trữ đối tượng cho tệp ảnh và cơ sở dữ liệu cho tài khoản, siêu dữ liệu, album; vector tìm kiếm ngữ nghĩa lưu ngay trong cơ sở dữ liệu (pgvector).
 
-Công nghệ cụ thể của từng thành phần chưa được chốt (xem [DECISIONS.md](DECISIONS.md)).
+Template1 đã chốt công nghệ cho lưu trữ, cơ sở dữ liệu, xử lý ảnh và tìm kiếm (Supabase, PostgreSQL với pgvector và PostGIS, PE-Core-L14-336, PaddleOCR, opus-mt-vi-en). Framework Android, Backend và mô hình ngôn ngữ cho tác nhân còn mở; chi tiết xem [DECISIONS.md](DECISIONS.md).
 
 ## 4. Yêu cầu môn học
 
