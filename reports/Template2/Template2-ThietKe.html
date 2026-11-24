@@ -254,6 +254,15 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .screen-list th:nth-child(2), .screen-list col:nth-child(2) { width: 28% !important; }
 .screen-list th:nth-child(3), .screen-list col:nth-child(3) { width: 43% !important; }
 .screen-list th:nth-child(4), .screen-list col:nth-child(4) { width: 20% !important; }
+.class-list th:nth-child(1), .class-list col:nth-child(1) { width: 22% !important; }
+.class-list th:nth-child(2), .class-list col:nth-child(2) { width: 13% !important; }
+.class-list th:nth-child(3), .class-list col:nth-child(3) { width: 47% !important; }
+.class-list th:nth-child(4), .class-list col:nth-child(4) { width: 18% !important; }
+.class-list td:first-child, .trace-table td:nth-child(2), .trace-table td:nth-child(3) { text-align: left; }
+.class-list td:first-child { font-weight: bold; }
+.trace-table th:nth-child(1), .trace-table col:nth-child(1) { width: 14% !important; }
+.trace-table th:nth-child(2), .trace-table col:nth-child(2) { width: 40% !important; }
+.trace-table th:nth-child(3), .trace-table col:nth-child(3) { width: 46% !important; }
 .screen-info th:nth-child(1), .screen-info col:nth-child(1) { width: 26% !important; }
 .screen-info th:nth-child(2), .screen-info col:nth-child(2) { width: 74% !important; }
 .screen-info td:first-child { text-align: left; font-weight: bold; }
@@ -291,7 +300,7 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 <div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
 <div class="cover-institution"><img src="data:image/png;base64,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" alt="Logo Đại học Khoa học tự nhiên"><div>Bộ môn Công nghệ phần mềm<br>Khoa Công nghệ thông tin<br>Đại học Khoa học tự nhiên TP HCM</div></div>
 </section>
-<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp1"><span>3.3.1. Lớp [TênLớp1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp2"><span>3.3.2. Lớp [TênLớp2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-1"><span>5.2.1. Màn hình [Tên màn hình 1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-2"><span>5.2.2. Màn hình [Tên màn hình 2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">11</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">12</span></a></li></ul></nav>
+<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#tổng-quan-các-nhóm-lớp"><span>3.2.1. Tổng quan các nhóm lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#sơ-đồ-lớp-nhóm-tìm-kiếm-ảnh"><span>3.2.2. Sơ đồ lớp nhóm tìm kiếm ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">11</span></a></li><li class="toc-detail"><a href="#sơ-đồ-lớp-nhóm-tác-nhân-và-hội-thoại"><span>3.2.3. Sơ đồ lớp nhóm tác nhân và hội thoại</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">12</span></a></li><li class="toc-detail"><a href="#sơ-đồ-lớp-nhóm-album-và-xác-nhận-thao-tác"><span>3.2.4. Sơ đồ lớp nhóm album và xác nhận thao tác</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">13</span></a></li><li class="toc-detail"><a href="#phối-hợp-khi-tìm-ảnh"><span>3.2.5. Phối hợp khi tìm ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">14</span></a></li><li class="toc-detail"><a href="#phối-hợp-khi-xử-lý-hội-thoại-và-hỏi-lại"><span>3.2.6. Phối hợp khi xử lý hội thoại và hỏi lại</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">17</span></a></li><li class="toc-detail"><a href="#phối-hợp-khi-tạo-album-sau-xác-nhận"><span>3.2.7. Phối hợp khi tạo album sau xác nhận</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-detail"><a href="#đối-chiếu-sơ-đồ-lớp-với-use-case"><span>3.2.8. Đối chiếu sơ đồ lớp với Use Case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li><li class="toc-detail"><a href="#lớp-photo"><span>3.3.1. Lớp Photo</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li><li class="toc-detail"><a href="#lớp-album"><span>3.3.2. Lớp Album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li><li class="toc-detail"><a href="#lớp-albumservice"><span>3.3.3. Lớp AlbumService</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">24</span></a></li><li class="toc-detail"><a href="#lớp-searchcriteria"><span>3.3.4. Lớp SearchCriteria</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">25</span></a></li><li class="toc-detail"><a href="#lớp-searchservice"><span>3.3.5. Lớp SearchService</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">26</span></a></li><li class="toc-detail"><a href="#lớp-searchrecord"><span>3.3.6. Lớp SearchRecord</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">27</span></a></li><li class="toc-detail"><a href="#lớp-conversation"><span>3.3.7. Lớp Conversation</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">28</span></a></li><li class="toc-detail"><a href="#lớp-message"><span>3.3.8. Lớp Message</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">29</span></a></li><li class="toc-detail"><a href="#lớp-conversationstate"><span>3.3.9. Lớp ConversationState</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">30</span></a></li><li class="toc-detail"><a href="#lớp-agentservice"><span>3.3.10. Lớp AgentService</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">31</span></a></li><li class="toc-detail"><a href="#lớp-intentparser"><span>3.3.11. Lớp IntentParser</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">32</span></a></li><li class="toc-detail"><a href="#lớp-actionproposal"><span>3.3.12. Lớp ActionProposal</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">32</span></a></li><li class="toc-detail"><a href="#lớp-createalbumproposal"><span>3.3.13. Lớp CreateAlbumProposal</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">33</span></a></li><li class="toc-detail"><a href="#lớp-proposalservice"><span>3.3.14. Lớp ProposalService</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">34</span></a></li><li class="toc-detail"><a href="#lớp-requestrecord"><span>3.3.15. Lớp RequestRecord</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">35</span></a></li><li class="toc-detail"><a href="#các-lớp-hỗ-trợ"><span>3.3.16. Các lớp hỗ trợ</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">36</span></a></li><li class="toc-detail"><a href="#lớp-các-lớp-tài-khoản-tải-ảnh-và-dung-lượng"><span>3.3.17. Lớp [các lớp tài khoản, tải ảnh và dung lượng]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">38</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">39</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">41</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">41</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">41</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-1"><span>5.2.1. Màn hình [Tên màn hình 1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">41</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-2"><span>5.2.2. Màn hình [Tên màn hình 2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">42</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">43</span></a></li></ul></nav>
 <!-- report-content-start --><!--
 HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 
@@ -403,16 +412,424 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <li><strong>[Điểm đặc biệt]:</strong> [Mô tả và lý do lựa chọn.]</li>
 </ul>
 <h3 id="sơ-đồ-lớp">3.2. Sơ đồ lớp</h3>
-<p><em>Trình bày sơ đồ lớp của hệ thống, thể hiện thuộc tính, phương thức chính và quan hệ giữa các lớp (kế thừa, kết hợp, phụ thuộc).</em></p>
-<div class="figure-placeholder">
-<p>[Hình 3.3. Sơ đồ lớp — <code>images/diagrams/03-so-do-lop.png</code>]</p>
+<!--
+CHIẾN LƯỢC MỤC 3.2–3.3 (không hiển thị trong HTML/PDF)
+
+- Sơ đồ lớp chia 4 hình: Hình 3.3 tổng quan (chỉ tên lớp và quan hệ) và 3 hình chi tiết theo nhóm.
+  Một hình chứa đủ thuộc tính, phương thức của mọi lớp sẽ không đọc được trên khổ A4.
+- Trọng tâm là 3 luồng: tìm ảnh (U016), hội thoại và hỏi lại (U017, U019), tạo album sau xác nhận
+  (U018, dùng chung U011, U013, U021). Lớp tài khoản, tải ảnh, dung lượng hiện chỉ có ở hình tổng quan
+  và mục 3.3.17; bổ sung đặc tả sau.
+- Lớp thực thể dùng cùng tên khái niệm với bảng dữ liệu mục 4 (photo_id, search_id, conversation_id...).
+  Đổi tên một bên thì đổi cả bên kia.
+- Hình 3.3–3.9 được sinh bằng mã: nội dung ở tools/diagrams_template2.py, dựng lại bằng
+  python tools/build_diagrams.py (xem tools/README.md). Không sửa tay file SVG/PNG.
+  Đổi tên lớp, thuộc tính hoặc phương thức ở mục 3.3 thì sửa cả file sơ đồ rồi dựng lại.
+- Nội dung là BẢN NHÁP do AI soạn từ Template1, chờ nhóm review.
+
+ĐIỂM CẦN LÀM RÕ VÀ PHƯƠNG ÁN ĐÃ ÁP DỤNG
+Định dạng: Vấn đề → Use Case → Phương án → Lớp/mục bị ảnh hưởng → Trạng thái.
+Mọi phương án do AI đề xuất và đã viết vào bài; trạng thái chung là "Chờ nhóm review".
+Nếu nhóm đổi phương án nào thì sửa các mục được nêu ở cột thứ tư.
+
+ 1. Tách mô tả nội dung với từ khóa chữ trong ảnh → U016, U017
+    → Hai trường riêng contentText, ocrKeyword; từ khóa không dịch
+    → SearchCriteria, IntentParser (3.3.4, 3.3.11) → Chờ review
+ 2. Cách tổng hợp điểm, ngưỡng, số ảnh mỗi lượt → U016
+    → Reciprocal Rank Fusion (k = 60); ngưỡng vector khởi đầu 0,20; tối đa 100 ảnh, trang 30 ảnh
+    → ResultRanker, VectorMatcher, SearchService (3.2.5, 3.3.5, 3.3.16) → Chờ review; ngưỡng hiệu chỉnh ở Template3
+ 3. Nơi lưu kết quả tìm qua tác nhân → U016 bước 6, U017
+    → Chỉ lưu trong Conversation, không tạo SearchRecord
+    → Conversation, SearchService (3.2.5) → Chờ review
+ 4. Ai cập nhật trạng thái hội thoại → U017 bước 3, 6
+    → IntentParser chỉ trả phần thay đổi; AgentService kiểm tra rồi gọi ConversationState.applyIntent()
+    → AgentService, ConversationState (3.2, 3.2.6) → Chờ review
+ 5. Hiểu tham chiếu "ảnh thứ n", kể cả sau câu hỏi lại → U017 kịch bản 3b, U019 kịch bản 3b
+    → Ưu tiên đối tượng chọn trên giao diện, rồi focusPhotoIds (ảnh của đề xuất nếu có, không thì kết quả tìm gần nhất);
+      focusPhotoIds giữ qua các lượt hỏi lại, tách khỏi latestPhotoIds dùng để hiển thị
+    → ConversationState, AgentService (3.2.6, 3.3.9, 3.3.10) → Chờ review
+ 6. Giới hạn hỏi lại, đổi chủ đề khi đang hỏi lại → U017 kịch bản 3a
+    → Tối đa 2 lần rồi chuyển sang bổ sung trên giao diện; đổi tác vụ thì hủy tác vụ đang chờ
+    → ConversationState (3.2.6, 3.3.9) → Chờ review
+ 7. Giới hạn ngữ cảnh → U017 kịch bản 3d
+    → Tối đa 4.000 token, trạng thái + câu mới + tối đa 10 tin nhắn; mô hình chọn ở mục 3.1
+    → ContextBuilder, LlmIntentParser (3.2.6, 3.3.16) → Chờ review; phụ thuộc mục 3.1
+ 8. Khi nào đề xuất hết hiệu lực → U018, U019 (xác nhận cũ không có hiệu lực)
+    → Khi hủy, đổi tác vụ, có đề xuất mới, hoặc sau 30 phút không sửa; sửa đề xuất chỉ tăng phiên bản
+    → ActionProposal, ProposalService (3.2.7, 3.3.12) → Chờ review
+ 9. Nguồn ảnh khi thêm vào đề xuất → U018 bước 4
+    → Bộ chọn thư viện của U013 hoặc tin nhắn tìm thêm
+    → CreateAlbumProposal (3.2.7, 3.3.13) → Chờ review
+10. Giao dịch hay theo lô khi tạo album → U018 kịch bản 6a, 6b
+    → Một giao dịch; "một phần" chỉ còn là ảnh bị xóa sau bước kiểm tra lại, được báo lại thay vì thử lại
+    → AlbumService, ProposalService, RequestRecord (3.2.7, 3.3.3, 3.3.14, 3.3.15)
+    → Chờ review; cần người làm mục 4 xác nhận và cả nhóm đồng ý cách hiểu U018-6a
+11. Quy tắc tên album trùng; ảnh chưa xử lý xong → U011, U018 kịch bản 5a
+    → Không phân biệt hoa thường, bỏ khoảng trắng thừa, giữ dấu, 1–100 ký tự; ảnh chưa xử lý vẫn thêm được
+    → Album, AlbumService (3.3.2, 3.3.3) → Chờ review
+12. Kết quả tìm chưa đầy đủ khi tạo album → U018 kịch bản 2b, 2c
+    → Báo phạm vi, chỉ lập đề xuất khi người dùng chọn tiếp tục
+    → AgentService, CreateAlbumProposal (3.2.7) → Chờ review
+13. Lớp quản lý lịch sử hội thoại → U019
+    → ConversationService (list, open, delete); AgentService chỉ xử lý từng lượt
+    → ConversationService (3.2.8, 3.3.16) → Chờ review
+14. Công nghệ làm căn cứ → Template1 mục 3.2.1
+    → Theo Template1; tên lớp nghiệp vụ không gắn tên công nghệ
+    → Toàn mục → Cần cập nhật mục "Còn mở" trong docs/DECISIONS.md
+-->
+<p>Các lớp được chia theo nhóm chức năng của Template1. Hình 3.3 trình bày toàn bộ lớp theo nhóm và phụ thuộc giữa các nhóm. Các hình 3.4 đến 3.6 trình bày chi tiết thuộc tính, phương thức của ba nhóm lớp trọng tâm: tìm kiếm ảnh, tác nhân và hội thoại, album và xác nhận thao tác.</p>
+<p>Thiết kế dựa trên ba nguyên tắc:</p>
+<ul>
+<li><strong>Lớp dịch vụ dùng chung.</strong> Thao tác trực tiếp trên giao diện và thao tác qua tác nhân cùng gọi SearchService, AlbumService. Quy tắc về quyền truy cập, tên album và tình trạng ảnh vì vậy chỉ cài đặt ở một nơi, và tác nhân không thể làm điều mà người dùng không làm được trên giao diện.</li>
+<li><strong>Mô hình ngôn ngữ chỉ hiểu yêu cầu, không quyết định dữ liệu.</strong> IntentParser chỉ trả về phần người dùng vừa nêu. Việc gộp vào trạng thái hội thoại, kiểm tra điều kiện và gọi chức năng do mã nguồn thực hiện. Nhờ vậy, yêu cầu nối tiếp chỉ thay đổi đúng điều kiện được nêu, hành vi này kiểm thử được bằng các ca cố định và không phụ thuộc vào việc mô hình có nhắc lại đủ điều kiện cũ hay không.</li>
+<li><strong>Mỗi yêu cầu có mã yêu cầu, mỗi thay đổi qua tác nhân đi qua một đề xuất có phiên bản.</strong> Mã yêu cầu do ứng dụng tạo và giữ nguyên khi gửi lại, nên mất kết nối rồi gửi lại không làm tìm kiếm chạy hai lần hay tạo album thứ hai. Phiên bản đề xuất bảo đảm người dùng chỉ xác nhận đúng nội dung đang nhìn thấy.</li>
+</ul>
+<h4 id="tổng-quan-các-nhóm-lớp">3.2.1. Tổng quan các nhóm lớp</h4>
+<figure class="diagram-figure">
+<img alt="Hình 3.3. Tổng quan sơ đồ lớp" src="images/diagrams/03-so-do-lop-tong-quan.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.3. Tổng quan sơ đồ lớp</figcaption>
+</figure>
+<p>Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu cầu (SearchController, AgentController) nằm ngay trong nhóm chức năng của nó. Nhóm Tác nhân phụ thuộc nhóm Tìm kiếm và Thư viện vì tác nhân chỉ gọi lớp dịch vụ của hai nhóm này, không truy cập dữ liệu trực tiếp. Nhóm Dùng chung được mọi nhóm sử dụng để giới hạn gửi, chống thực hiện lặp và cấp URL ảnh.</p>
+<div class="spec-table class-list">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Lớp</div></th>
+<th><div class="table-cell-content">Nhóm</div></th>
+<th><div class="table-cell-content">Trách nhiệm</div></th>
+<th><div class="table-cell-content">Use Case liên quan</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">User</div></td>
+<td><div class="table-cell-content">Tài khoản</div></td>
+<td><div class="table-cell-content">Chủ sở hữu ảnh, album, lịch sử tìm kiếm và hội thoại. Là căn cứ giới hạn mọi truy cập dữ liệu.</div></td>
+<td><div class="table-cell-content">U001–U005</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">[Các lớp tài khoản, phiên đăng nhập]</div></td>
+<td><div class="table-cell-content">Tài khoản</div></td>
+<td><div class="table-cell-content">[Bổ sung]</div></td>
+<td><div class="table-cell-content">U001–U005</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Photo</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td><div class="table-cell-content">Ảnh, metadata và trạng thái xử lý riêng cho metadata, embedding, OCR.</div></td>
+<td><div class="table-cell-content">U006–U010, U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">[Các lớp tải ảnh, hàng đợi xử lý, dung lượng]</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td><div class="table-cell-content">[Bổ sung]</div></td>
+<td><div class="table-cell-content">U006, U015</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Album, AlbumPhoto</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td><div class="table-cell-content">Album và quan hệ ảnh–album không lặp. Xóa album hoặc gỡ ảnh không xóa ảnh gốc.</div></td>
+<td><div class="table-cell-content">U011–U014</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">AlbumService</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td><div class="table-cell-content">Tạo, đổi tên album, thêm hoặc gỡ ảnh. Dùng chung cho thao tác trực tiếp và tác nhân.</div></td>
+<td><div class="table-cell-content">U011–U014, U018, U021–U023</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchController</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Nhận yêu cầu tìm trực tiếp, xác thực, kiểm tra giới hạn gửi và mã yêu cầu.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchCriteria</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Điều kiện tìm: mô tả, từ khóa chữ, loại thời gian, khoảng ngày, tỉnh/thành.</div></td>
+<td><div class="table-cell-content">U016–U018</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchService</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Điều phối các luồng tìm, tổng hợp kết quả trong thư viện của tài khoản.</div></td>
+<td><div class="table-cell-content">U016–U018</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchMatcher và các lớp con</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Chấm điểm ảnh theo nội dung (VectorMatcher), chữ (OcrMatcher) và lọc metadata (MetadataFilter).</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchRecord, SearchHistoryService</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Lưu và quản lý tối đa 10 lượt tìm trực tiếp gần nhất.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Conversation, Message, ConversationService</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Hội thoại theo conversation_id, tin nhắn và danh sách ảnh của phản hồi mới nhất; xem, tiếp tục và xóa lịch sử hội thoại.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">AgentController</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Nhận tin nhắn và yêu cầu quản lý hội thoại, xác thực, kiểm tra giới hạn gửi và mã yêu cầu.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ConversationState</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Tác vụ đang làm, điều kiện hiện tại, đối tượng đang chọn, thông tin còn thiếu.</div></td>
+<td><div class="table-cell-content">U017–U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">AgentService</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Điều phối một lượt hội thoại: hiểu yêu cầu, hỏi lại, gọi chức năng, lưu kết quả.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">IntentParser</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Chuyển câu tiếng Việt thành ý định có cấu trúc; không truy cập dữ liệu.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ToolGateway</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Danh sách chức năng tác nhân được phép gọi, luôn kèm tài khoản hiện tại.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ActionProposal và các lớp con</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Đề xuất thay đổi dữ liệu đang chờ xác nhận, có phiên bản.</div></td>
+<td><div class="table-cell-content">U018, U021–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ProposalService</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Tạo, sửa, hủy, xác nhận và thực thi đề xuất.</div></td>
+<td><div class="table-cell-content">U018, U021–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">RequestRecord</div></td>
+<td><div class="table-cell-content">Dùng chung</div></td>
+<td><div class="table-cell-content">Trạng thái của từng mã yêu cầu; chống thực hiện lặp và ghi lại phần không thực hiện được.</div></td>
+<td><div class="table-cell-content">U016–U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">RateLimiter, IdempotencyGuard, PhotoUrlSigner</div></td>
+<td><div class="table-cell-content">Dùng chung</div></td>
+<td><div class="table-cell-content">Giới hạn gửi, xử lý gửi trùng, cấp URL ảnh có thời hạn sau khi kiểm tra quyền.</div></td>
+<td><div class="table-cell-content">U016–U019</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="sơ-đồ-lớp-nhóm-tìm-kiếm-ảnh">3.2.2. Sơ đồ lớp nhóm tìm kiếm ảnh</h4>
+<figure class="diagram-figure">
+<img alt="Hình 3.4. Sơ đồ lớp nhóm tìm kiếm ảnh" src="images/diagrams/03-so-do-lop-tim-kiem.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.4. Sơ đồ lớp nhóm tìm kiếm ảnh</figcaption>
+</figure>
+<p>SearchService giữ các lớp hỗ trợ dưới dạng thuộc tính và điều phối chúng theo thứ tự ở mục 3.2.5. Mỗi luồng tìm là một lớp con của SearchMatcher, nên có thể thêm hoặc tắt một luồng mà không sửa SearchService. SearchRecord chứa riêng một bản SearchCriteria (quan hệ hợp thành) để lịch sử vẫn đúng khi điều kiện hiện tại thay đổi, và chỉ được tạo cho lượt tìm trực tiếp.</p>
+<h4 id="sơ-đồ-lớp-nhóm-tác-nhân-và-hội-thoại">3.2.3. Sơ đồ lớp nhóm tác nhân và hội thoại</h4>
+<figure class="diagram-figure">
+<img alt="Hình 3.5. Sơ đồ lớp nhóm tác nhân và hội thoại" src="images/diagrams/03-so-do-lop-hoi-thoai.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.5. Sơ đồ lớp nhóm tác nhân và hội thoại</figcaption>
+</figure>
+<p>AgentService không truy cập cơ sở dữ liệu hay kho ảnh: việc đọc thông tin đi qua ToolGateway, việc thay đổi dữ liệu đi qua ProposalService. IntentParser là giao diện và LlmIntentParser là phần hiện thực bằng mô hình ngôn ngữ, nên có thể thay mô hình mà không đổi các lớp khác. Conversation hợp thành các Message và đúng một ConversationState; khi xóa hội thoại, tin nhắn và trạng thái bị xóa theo, còn ảnh và album không bị ảnh hưởng.</p>
+<h4 id="sơ-đồ-lớp-nhóm-album-và-xác-nhận-thao-tác">3.2.4. Sơ đồ lớp nhóm album và xác nhận thao tác</h4>
+<figure class="diagram-figure">
+<img alt="Hình 3.6. Sơ đồ lớp nhóm album và xác nhận thao tác" src="images/diagrams/03-so-do-lop-album-xac-nhan.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.6. Sơ đồ lớp nhóm album và xác nhận thao tác</figcaption>
+</figure>
+<p>Mỗi loại thao tác thay đổi dữ liệu qua tác nhân là một lớp con của ActionProposal; hình này chỉ vẽ chi tiết CreateAlbumProposal cho U018. Album và Photo có quan hệ nhiều–nhiều được lưu qua lớp kết hợp AlbumPhoto, nên một ảnh thuộc nhiều album mà không nhân bản tệp. ProposalService và AlbumService cùng dùng IdempotencyGuard để đọc, ghi RequestRecord theo mã yêu cầu, nhờ đó một xác nhận gửi lại không tạo album thứ hai.</p>
+<h4 id="phối-hợp-khi-tìm-ảnh">3.2.5. Phối hợp khi tìm ảnh</h4>
+<p>Các hình 3.7 đến 3.9 dùng đúng tên lớp và phương thức của sơ đồ lớp. Số trong vòng tròn trên mỗi hình ứng với số bước trong danh sách đi kèm; khung break chỉ trường hợp dừng sớm, khung opt, alt, loop chỉ phần chạy có điều kiện, rẽ nhánh hoặc lặp.</p>
+<figure class="diagram-figure">
+<img alt="Hình 3.7. Sơ đồ tuần tự tìm ảnh" src="images/diagrams/03-tuan-tu-tim-anh.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.7. Sơ đồ tuần tự tìm ảnh</figcaption>
+</figure>
+<ol type="1">
+<li>SearchController xác thực tài khoản, gọi RateLimiter và IdempotencyGuard với mã yêu cầu. Nếu gửi trùng mã, trả trạng thái hoặc kết quả đã có.</li>
+<li>SearchCriteria kiểm tra có ít nhất một điều kiện và khoảng ngày hợp lệ.</li>
+<li>SearchService chọn các luồng cần chạy. Chỉ khi có mô tả nội dung mới dịch (QueryTranslator), kiểm tra 32 token và tạo vector (TextEncoder). Từ khóa chữ trong ảnh được giữ nguyên.</li>
+<li>MetadataFilter giới hạn tập ảnh theo thời gian và địa điểm. VectorMatcher và OcrMatcher chấm điểm trong tập đó, chỉ trên ảnh đã xử lý thành công của tài khoản.</li>
+<li>ResultRanker gộp các danh sách, giữ tối đa 100 ảnh và tạo SearchResult với trạng thái hoàn tất, chưa đầy đủ, không có ảnh hoặc lỗi.</li>
+<li>Với tìm trực tiếp, SearchHistoryService lưu SearchRecord. Với tìm qua tác nhân, danh sách ảnh chỉ được lưu vào hội thoại (mục 3.2.6) và không tạo thêm lịch sử tìm trực tiếp, đúng bước 6 của U016.</li>
+<li>PhotoUrlSigner cấp URL có thời hạn cho ảnh thu nhỏ theo từng trang 30 ảnh. IdempotencyGuard ghi kết quả vào RequestRecord.</li>
+</ol>
+<p>Điểm của luồng nội dung (độ tương đồng cosine) và luồng chữ (độ khớp văn bản) có thang đo khác nhau, nên cộng trực tiếp sẽ làm một luồng lấn át luồng kia. Vì vậy ResultRanker gộp theo thứ hạng bằng phương pháp Reciprocal Rank Fusion: trong mỗi danh sách, ảnh nhận điểm 1/(60 + thứ hạng), sau đó cộng điểm từ các danh sách. Ảnh xuất hiện ở cả hai danh sách tự nhiên có điểm cao hơn, đáp ứng yêu cầu ưu tiên ảnh khớp nhiều tiêu chí của Template1 mà không cần chuẩn hóa điểm. Bộ lọc thời gian, địa điểm là điều kiện bắt buộc nên không tham gia chấm điểm. Khi chỉ dùng bộ lọc, ảnh được xếp từ mới đến cũ theo loại thời gian đã chọn.</p>
+<p>Luồng nội dung chỉ giữ ảnh có độ tương đồng từ 0,20 trở lên. Đây là giá trị khởi đầu, sẽ được hiệu chỉnh bằng bộ ảnh và câu truy vấn kiểm thử, nên được lưu dưới dạng cấu hình. Mỗi lượt trả tối đa 100 ảnh vì với thư viện cá nhân, người dùng hiếm khi cần xem nhiều hơn trong một lần tìm. Giới hạn này giữ thời gian xếp hạng và kích thước lịch sử nhỏ, đồng thời là số ảnh tối đa của một đề xuất album (mục 3.2.7).</p>
+<h4 id="phối-hợp-khi-xử-lý-hội-thoại-và-hỏi-lại">3.2.6. Phối hợp khi xử lý hội thoại và hỏi lại</h4>
+<figure class="diagram-figure">
+<img alt="Hình 3.8. Sơ đồ tuần tự xử lý hội thoại và hỏi lại" src="images/diagrams/03-tuan-tu-hoi-thoai.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.8. Sơ đồ tuần tự xử lý hội thoại và hỏi lại</figcaption>
+</figure>
+<ol type="1">
+<li>AgentController kiểm tra giới hạn gửi và mã yêu cầu, rồi gọi AgentService.</li>
+<li>AgentService nạp Conversation và kiểm tra quyền sở hữu. Không tải được trạng thái thì báo lỗi và giữ câu mới, không xử lý như hội thoại mới.</li>
+<li>ContextBuilder ghép trạng thái, câu mới và các lượt gần nhất trong giới hạn token.</li>
+<li>IntentParser trả ParsedIntent gồm loại tác vụ và phần điều kiện người dùng vừa nêu. AgentService ánh xạ tham chiếu vào đối tượng trong cùng hội thoại theo quy tắc bên dưới.</li>
+<li>ConversationState gộp phần thay đổi vào trạng thái, giữ nguyên các điều kiện còn lại. Nếu loại tác vụ thay đổi, tác vụ đang chờ và đề xuất đang chờ bị hủy.</li>
+<li>Nếu còn thiếu thông tin hoặc tham chiếu chưa rõ, tác nhân trả câu hỏi lại và lưu các điều kiện đã xác định. Câu trả lời ở lượt sau quay lại bước 3 và chỉ bổ sung phần thiếu. Sau hai lần hỏi lại mà vẫn thiếu, ứng dụng hiển thị các điều kiện đã hiểu để người dùng bổ sung trực tiếp trên giao diện.</li>
+<li>Nếu yêu cầu ngoài phạm vi, thông báo giới hạn. Nếu đủ thông tin cho tác vụ chỉ đọc, gọi chức năng qua ToolGateway, ví dụ tìm ảnh theo mục 3.2.5. Tác vụ thay đổi dữ liệu được xử lý theo mục 3.2.7.</li>
+<li>Conversation lưu tin nhắn, phản hồi, trạng thái và danh sách ảnh mới nhất theo mã yêu cầu, không tạo bản ghi trùng.</li>
+</ol>
+<p>Tham chiếu được hiểu theo thứ tự ưu tiên: trước hết là ảnh hoặc album người dùng đang chọn trên giao diện, sau đó đến danh sách ảnh đang được bàn tới. Khi có đề xuất đang chờ, danh sách này là danh sách ảnh của đề xuất. Nếu không có đề xuất, đó là kết quả tìm gần nhất trong hội thoại. Ví dụ, “bỏ ảnh thứ 3” là bỏ phần tử thứ ba của danh sách đó, còn “album đó” là album đang được nhắc tới trong trạng thái.</p>
+<p>Danh sách ảnh đang được bàn tới được lưu riêng trong ConversationState (focusPhotoIds), không dùng chung với danh sách ảnh hiển thị của phản hồi mới nhất. Lý do: một câu hỏi lại hay một câu trả lời không kèm ảnh làm danh sách hiển thị trở thành rỗng (đúng U019 kịch bản 3b), nhưng người dùng vẫn đang nói về các ảnh vừa xem. Danh sách này chỉ thay đổi khi có kết quả tìm mới, khi đề xuất thay đổi, hoặc khi người dùng chuyển sang tác vụ khác. Tác nhân không lấy đối tượng từ hội thoại khác. Nếu không xác định được đối tượng, tác nhân hỏi lại kèm các lựa chọn.</p>
+<p>Giới hạn hai lần hỏi lại tránh vòng hỏi đáp kéo dài khi mô hình không hiểu cách diễn đạt của người dùng; lúc đó chọn điều kiện trên giao diện nhanh và chắc chắn hơn. Khi người dùng chuyển sang yêu cầu khác trong lúc đang được hỏi lại, tác vụ cũ bị hủy thay vì giữ lại. Nhờ vậy trạng thái hội thoại chỉ phản ánh một việc đang làm, và đề xuất cũ không bị xác nhận nhầm.</p>
+<p>ContextBuilder giới hạn ngữ cảnh ở 4.000 token, gồm trạng thái, câu mới và tối đa 10 tin nhắn gần nhất. Trạng thái đã chứa đủ điều kiện và đối tượng đang chọn, nên các lượt trước chỉ cần để hiểu cách diễn đạt gần đây. Giới hạn này giảm chi phí và độ trễ của mỗi lần gọi mô hình. Mô hình cụ thể được chọn ở mục 3.1; các lớp khác chỉ phụ thuộc giao diện IntentParser, nên có thể thay mô hình mà không đổi thiết kế.</p>
+<h4 id="phối-hợp-khi-tạo-album-sau-xác-nhận">3.2.7. Phối hợp khi tạo album sau xác nhận</h4>
+<figure class="diagram-figure">
+<img alt="Hình 3.9. Sơ đồ tuần tự tạo album sau xác nhận" src="images/diagrams/03-tuan-tu-tao-album.svg" style="width:16cm"/>
+<figcaption aria-hidden="true">Hình 3.9. Sơ đồ tuần tự tạo album sau xác nhận</figcaption>
+</figure>
+<ol type="1">
+<li>Hội thoại được xử lý như mục 3.2.6 và tìm ảnh theo mục 3.2.5. Nếu không có ảnh phù hợp, tác nhân chưa lập đề xuất và cho người dùng sửa điều kiện. Nếu kết quả chưa đầy đủ vì còn ảnh chưa xử lý hoặc một luồng tìm bị lỗi, tác nhân nêu rõ phạm vi đã tìm và hỏi người dùng có tiếp tục với phần ảnh này không. Chỉ khi người dùng đồng ý, đề xuất mới được lập và được đánh dấu là lập từ kết quả chưa đầy đủ.</li>
+<li>ProposalService tạo CreateAlbumProposal với tên album dự kiến và tối đa 100 ảnh từ kết quả tìm, phiên bản 1. Đề xuất đang chờ trước đó của hội thoại hết hiệu lực.</li>
+<li>Người dùng có thể sửa tên, bỏ ảnh, hoặc thêm ảnh bằng bộ chọn thư viện hay bằng tin nhắn như “thêm cả ảnh hoàng hôn”. Mỗi lần sửa, đề xuất tăng phiên bản. Nếu người dùng hủy, đề xuất bị hủy và không tạo album.</li>
+<li>Khi xác nhận, ứng dụng gửi mã đề xuất, phiên bản đang xem và mã yêu cầu. ProposalService chỉ chấp nhận đề xuất đang chờ, đúng phiên bản và chưa hết hạn.</li>
+<li>AlbumService kiểm tra lại quyền, tên album và tình trạng ảnh. Nếu tên đã được dùng hoặc có ảnh không còn khả dụng, đề xuất được cập nhật và người dùng xác nhận lại.</li>
+<li>AlbumService tạo album và thêm ảnh trong một giao dịch, rồi ghi RequestRecord. Ảnh bị xóa ngay sau bước 5 được bỏ qua và báo lại.</li>
+<li>Gửi lại cùng mã yêu cầu thì trả kết quả đã có, không tạo album thứ hai. Nếu giao dịch thất bại, không có dữ liệu nào được ghi và người dùng có thể thử lại với cùng mã yêu cầu.</li>
+<li>Conversation lưu kết quả thực hiện. Ứng dụng báo số ảnh đã thêm và cho mở album.</li>
+</ol>
+<p>Đề xuất hết hiệu lực khi người dùng hủy, khi người dùng chuyển sang tác vụ khác hoặc tác nhân lập đề xuất mới trong cùng hội thoại, hoặc sau 30 phút kể từ lần tạo hay sửa gần nhất. Tin nhắn sửa chính đề xuất không làm đề xuất hết hiệu lực mà chỉ tăng phiên bản. Thời hạn 30 phút đủ để người dùng xem và chỉnh danh sách ảnh, nhưng ngăn việc mở lại một hội thoại cũ rồi xác nhận một đề xuất được lập từ dữ liệu đã thay đổi. Khi đề xuất hết hạn, người dùng chỉ cần yêu cầu lại để tác nhân lập đề xuất mới từ thư viện hiện tại.</p>
+<p>Ảnh thêm vào đề xuất được chọn qua bộ chọn thư viện của chức năng thêm ảnh vào album (U013), nên không cần thiết kế màn hình mới. Với yêu cầu thêm ảnh bằng tin nhắn, hệ thống tìm theo mục 3.2.5 rồi gộp kết quả vào đề xuất hiện tại, bỏ ảnh trùng.</p>
+<p>Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ sở dữ liệu. Vì đề xuất có tối đa 100 ảnh, một giao dịch đủ nhanh, và lỗi giữa chừng không để lại album thiếu ảnh. Do đó trường hợp hoàn thành một phần của U018 (kịch bản 6a) chỉ còn xảy ra khi có ảnh bị xóa trong khoảng giữa bước kiểm tra lại và bước ghi. Những ảnh này không còn trong thư viện, nên hệ thống báo lại cho người dùng thay vì thử lại.</p>
+<h4 id="đối-chiếu-sơ-đồ-lớp-với-use-case">3.2.8. Đối chiếu sơ đồ lớp với Use Case</h4>
+<p><em>Bảng dùng để rà soát: mỗi bước chính và kịch bản phụ của Use Case phải có lớp, phương thức xử lý. Bước nào chưa có thì bổ sung thiết kế hoặc ghi vào danh sách cần làm rõ.</em></p>
+<div class="spec-table trace-table">
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Use Case</div></th>
+<th><div class="table-cell-content">Bước hoặc kịch bản</div></th>
+<th><div class="table-cell-content">Lớp và phương thức xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">U016</div></td>
+<td><div class="table-cell-content">3, 3c, 3d: xác thực, giới hạn gửi, gửi trùng</div></td>
+<td><div class="table-cell-content">RateLimiter.check(), IdempotencyGuard.begin()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U016</div></td>
+<td><div class="table-cell-content">3a, 3b: thiếu điều kiện, khoảng ngày sai</div></td>
+<td><div class="table-cell-content">SearchCriteria.validate()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U016</div></td>
+<td><div class="table-cell-content">4, 4c, 4d: dịch, tạo embedding, quá 32 token</div></td>
+<td><div class="table-cell-content">SearchService.prepareQueryVector()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U016</div></td>
+<td><div class="table-cell-content">4a, 4b: còn ảnh chưa xử lý, một nguồn lỗi</div></td>
+<td><div class="table-cell-content">SearchResult.status = PARTIAL</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U016</div></td>
+<td><div class="table-cell-content">5, 5a: xếp hạng, không có ảnh phù hợp</div></td>
+<td><div class="table-cell-content">ResultRanker.rank(), SearchResult.status = EMPTY</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U016</div></td>
+<td><div class="table-cell-content">6, 6c, 1a, 1b: lưu, xem, xóa lịch sử</div></td>
+<td><div class="table-cell-content">SearchHistoryService.save(), list(), delete(); SearchRecord.toRetryCriteria()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U017</div></td>
+<td><div class="table-cell-content">2, 2b: quyền truy cập hội thoại</div></td>
+<td><div class="table-cell-content">AgentService.handleMessage(), Conversation.belongsTo()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U017</div></td>
+<td><div class="table-cell-content">3, 3d, 6: phân tích, ngữ cảnh dài, yêu cầu nối tiếp</div></td>
+<td><div class="table-cell-content">ContextBuilder.build(), IntentParser.parse(), ConversationState.applyIntent()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U017</div></td>
+<td><div class="table-cell-content">3a, 3b: thiếu thông tin, tham chiếu chưa rõ</div></td>
+<td><div class="table-cell-content">AgentService.resolveReferences(), ConversationState.needsClarification()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U017</div></td>
+<td><div class="table-cell-content">3e: ngoài phạm vi hỗ trợ</div></td>
+<td><div class="table-cell-content">ParsedIntent.outOfScope</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U017</div></td>
+<td><div class="table-cell-content">4, 4a, 4b: tìm kiếm qua tác nhân</div></td>
+<td><div class="table-cell-content">ToolGateway.invoke(), SearchService.search(origin = AGENT)</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U017</div></td>
+<td><div class="table-cell-content">5, 5a: lưu hội thoại</div></td>
+<td><div class="table-cell-content">Conversation.appendTurn() theo mã yêu cầu</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U018</div></td>
+<td><div class="table-cell-content">2, 3, 2b, 2c: tìm ảnh và lập đề xuất</div></td>
+<td><div class="table-cell-content">ProposalService.createAlbumProposal()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U018</div></td>
+<td><div class="table-cell-content">4, 4a, 4b: sửa, hủy, bỏ hết ảnh</div></td>
+<td><div class="table-cell-content">CreateAlbumProposal.rename(), addPhotos(), removePhotos(), isEmpty(); ProposalService.cancel()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U018</div></td>
+<td><div class="table-cell-content">5, 5a: kiểm tra lại trước khi thực hiện</div></td>
+<td><div class="table-cell-content">ProposalService.confirm(), AlbumService.validateName(), filterAvailablePhotos()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U018</div></td>
+<td><div class="table-cell-content">6, 6a, 6b: tạo album, thêm một phần, mất mạng</div></td>
+<td><div class="table-cell-content">AlbumService.createAlbumWithPhotos() trong một giao dịch, RequestRecord.markPartial(), ProposalService.getResult()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U019</div></td>
+<td><div class="table-cell-content">2, 3, 3c: danh sách, mở hội thoại, ảnh không còn</div></td>
+<td><div class="table-cell-content">ConversationService.list(), open(); Conversation.loadMessages(); PhotoUrlSigner.sign()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U019</div></td>
+<td><div class="table-cell-content">4, 5a: tiếp tục hội thoại, xác nhận cũ</div></td>
+<td><div class="table-cell-content">ConversationState, ActionProposal.isConfirmable()</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U019</div></td>
+<td><div class="table-cell-content">3d, 3e: xóa hội thoại</div></td>
+<td><div class="table-cell-content">ConversationService.delete()</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
 </div>
 <h3 id="đặc-tả-lớp">3.3. Đặc tả lớp</h3>
-<p><em>Mỗi lớp trong sơ đồ lớp có một mục đặc tả. Sao chép khung bên dưới cho từng lớp.</em></p>
-<h4 id="lớp-tênlớp1">3.3.1. Lớp [TênLớp1]</h4>
-<p>[Mô tả vai trò của lớp trong hệ thống.]</p>
+<p>Mục này đặc tả các lớp thuộc nhóm tìm kiếm, tác nhân và album. Các lớp hỗ trợ có trách nhiệm hẹp được mô tả gộp ở mục 3.3.16.</p>
+<!-- Thứ tự: lớp thực thể trước, lớp dịch vụ sau, theo từng nhóm. Kiểu dữ liệu ghi sau dấu hai chấm. -->
+<h4 id="lớp-photo">3.3.1. Lớp Photo</h4>
+<p>Lớp thực thể đại diện cho một ảnh trong thư viện. Lưu metadata và trạng thái xử lý riêng cho từng hình thức tìm kiếm, để chỉ những ảnh đã xử lý thành công mới được đưa vào luồng tìm tương ứng.</p>
 <ul>
-<li><strong>Kế thừa từ:</strong> [Tên lớp cha hoặc Không].</li>
+<li><strong>Kế thừa từ:</strong> Không.</li>
 </ul>
 <p><strong>Danh sách thuộc tính</strong></p>
 <div class="spec-table class-attributes">
@@ -436,17 +853,73 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[tenThuocTinh]</div></td>
-<td><div class="table-cell-content">[private]</div></td>
-<td><div class="table-cell-content">[Not Null, Unique…]</div></td>
-<td><div class="table-cell-content">[Ý nghĩa của thuộc tính]</div></td>
+<td><div class="table-cell-content">photoId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã ảnh.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">2</div></td>
-<td><div class="table-cell-content">[tenThuocTinh]</div></td>
-<td><div class="table-cell-content">[private]</div></td>
-<td><div class="table-cell-content">[Ràng buộc]</div></td>
-<td><div class="table-cell-content">[Ý nghĩa của thuộc tính]</div></td>
+<td><div class="table-cell-content">ownerId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, tham chiếu User</div></td>
+<td><div class="table-cell-content">Tài khoản sở hữu ảnh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">name: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, không rỗng</div></td>
+<td><div class="table-cell-content">Tên ảnh hiển thị.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">fileSize: long</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">&gt; 0</div></td>
+<td><div class="table-cell-content">Kích thước tệp (byte), dùng tính dung lượng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">storageKey: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, Unique</div></td>
+<td><div class="table-cell-content">Vị trí tệp trong kho ảnh. Không lưu URL có thời hạn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">uploadedAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Thời điểm tải lên.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">takenAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Thời gian chụp từ metadata. Không thay bằng thời điểm tải lên.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">8</div></td>
+<td><div class="table-cell-content">location: GeoPoint</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Tọa độ GPS. Không suy ra từ cảnh vật.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">9</div></td>
+<td><div class="table-cell-content">metadataStatus, embeddingStatus, ocrStatus: ProcessingStatus</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Chờ, đang xử lý, thành công, thất bại</div></td>
+<td><div class="table-cell-content">Trạng thái xử lý của từng phần.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">10</div></td>
+<td><div class="table-cell-content">isFavorite: boolean</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Mặc định false</div></td>
+<td><div class="table-cell-content">Ảnh được đánh dấu yêu thích.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
@@ -473,25 +946,33 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[tenPhuongThuc(thamSo)]</div></td>
-<td><div class="table-cell-content">[public]</div></td>
-<td><div class="table-cell-content">[Điều kiện gọi hoặc -]</div></td>
-<td><div class="table-cell-content">[Chức năng, đầu vào, đầu ra]</div></td>
+<td><div class="table-cell-content">belongsTo(userId): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Kiểm tra ảnh thuộc tài khoản.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">2</div></td>
-<td><div class="table-cell-content">[tenPhuongThuc(thamSo)]</div></td>
-<td><div class="table-cell-content">[public]</div></td>
-<td><div class="table-cell-content">[Điều kiện gọi hoặc -]</div></td>
-<td><div class="table-cell-content">[Chức năng, đầu vào, đầu ra]</div></td>
+<td><div class="table-cell-content">isSearchableBy(mode): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Trả true khi phần dữ liệu cho hình thức tìm (nội dung, chữ, metadata) đã xử lý thành công.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">rename(newName): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Tên không rỗng, không trùng</div></td>
+<td><div class="table-cell-content">Đổi tên ảnh. Không chạy lại OCR, embedding.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
 </div>
-<h4 id="lớp-tênlớp2">3.3.2. Lớp [TênLớp2]</h4>
-<p>[Mô tả vai trò của lớp trong hệ thống.]</p>
+<h4 id="lớp-album">3.3.2. Lớp Album</h4>
+<p>Lớp thực thể đại diện cho một album của tài khoản. Quan hệ với ảnh đi qua AlbumPhoto, nên một ảnh có thể thuộc nhiều album mà không nhân bản tệp.</p>
+<p>Tên album được so khớp không phân biệt chữ hoa, chữ thường, sau khi bỏ khoảng trắng ở đầu, cuối và gộp các khoảng trắng liên tiếp; dấu tiếng Việt được giữ nguyên. Ví dụ, “Biển 2026” trùng với “biển 2026” nhưng không trùng với “Bien 2026”. Người dùng thường coi hai cách viết hoa khác nhau là cùng một album, và cũng hay gọi tên album bằng chữ thường khi trò chuyện với tác nhân. Dấu được giữ vì nếu bỏ dấu, nhiều tên khác nghĩa sẽ bị coi là trùng.</p>
 <ul>
-<li><strong>Kế thừa từ:</strong> [Tên lớp cha hoặc Không].</li>
+<li><strong>Kế thừa từ:</strong> Không.</li>
 </ul>
 <p><strong>Danh sách thuộc tính</strong></p>
 <div class="spec-table class-attributes">
@@ -515,10 +996,45 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[tenThuocTinh]</div></td>
-<td><div class="table-cell-content">[private]</div></td>
-<td><div class="table-cell-content">[Ràng buộc]</div></td>
-<td><div class="table-cell-content">[Ý nghĩa của thuộc tính]</div></td>
+<td><div class="table-cell-content">albumId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">ownerId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, tham chiếu User</div></td>
+<td><div class="table-cell-content">Tài khoản sở hữu album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">name: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, 1–100 ký tự sau khi bỏ khoảng trắng đầu cuối</div></td>
+<td><div class="table-cell-content">Tên album hiển thị.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">normalizedName: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Unique trong tài khoản</div></td>
+<td><div class="table-cell-content">Tên đã chuẩn hóa, dùng để kiểm tra trùng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">createdAt, updatedAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Thời điểm tạo và cập nhật.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">photos: List&lt;AlbumPhoto&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Không lặp ảnh</div></td>
+<td><div class="table-cell-content">Các ảnh trong album.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
@@ -545,14 +1061,1592 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[tenPhuongThuc(thamSo)]</div></td>
-<td><div class="table-cell-content">[public]</div></td>
-<td><div class="table-cell-content">[Điều kiện gọi hoặc -]</div></td>
-<td><div class="table-cell-content">[Chức năng, đầu vào, đầu ra]</div></td>
+<td><div class="table-cell-content">belongsTo(userId): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Kiểm tra album thuộc tài khoản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">addPhotos(photoIds): AddResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Ảnh thuộc cùng tài khoản</div></td>
+<td><div class="table-cell-content">Thêm ảnh, bỏ qua ảnh đã có. Trả danh sách đã thêm và đã bỏ qua.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">removePhotos(photoIds): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Gỡ ảnh khỏi album, giữ nguyên ảnh gốc.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">rename(newName): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Tên hợp lệ</div></td>
+<td><div class="table-cell-content">Đổi tên album.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
 </div>
+<h4 id="lớp-albumservice">3.3.3. Lớp AlbumService</h4>
+<p>Lớp dịch vụ xử lý nghiệp vụ album. Thao tác trực tiếp trên giao diện và thao tác qua tác nhân (sau xác nhận) đều gọi lớp này, nên kiểm tra quyền, tên và ảnh chỉ cài đặt một lần.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">albumRepository</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Truy cập dữ liệu album, AlbumPhoto.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">photoRepository</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Kiểm tra ảnh còn tồn tại và thuộc tài khoản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">idempotencyGuard: IdempotencyGuard</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Đọc, ghi RequestRecord theo mã yêu cầu; gửi lại cùng mã không thực hiện lại thao tác.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">validateName(ownerId, name): NameCheck</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Chuẩn hóa tên theo quy tắc ở mục 3.3.2, kiểm tra độ dài và không trùng album khác của tài khoản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">filterAvailablePhotos(ownerId, photoIds): PhotoCheck</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Tách ảnh còn khả dụng và ảnh đã xóa hoặc không thuộc tài khoản. Ảnh chưa xử lý xong vẫn khả dụng, vì album không phụ thuộc việc ảnh đã sẵn sàng cho tìm kiếm hay chưa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">createAlbum(ownerId, name, requestId): Album</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Tên hợp lệ</div></td>
+<td><div class="table-cell-content">Tạo album rỗng (U011, U021). Gửi lại cùng mã không tạo album thứ hai.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">createAlbumWithPhotos(ownerId, name, photoIds, requestId): ExecutionResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Gọi sau khi đề xuất được xác nhận; tối đa 100 ảnh</div></td>
+<td><div class="table-cell-content">Tạo album và thêm ảnh trong một giao dịch, ghi RequestRecord. Ảnh không còn khả dụng lúc ghi được bỏ qua và trả về trong kết quả.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">addPhotos(ownerId, albumId, photoIds, requestId): ExecutionResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Album, ảnh thuộc tài khoản</div></td>
+<td><div class="table-cell-content">Thêm ảnh vào album có sẵn trong một giao dịch, bỏ qua ảnh đã có. Dùng cho U013, U023.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-searchcriteria">3.3.4. Lớp SearchCriteria</h4>
+<p>Lớp giá trị chứa điều kiện của một lượt tìm. Dùng chung cho tìm trực tiếp, lịch sử tìm kiếm và trạng thái hội thoại, nhờ đó yêu cầu nối tiếp chỉ thay đúng điều kiện được nêu.</p>
+<p>Mô tả nội dung và từ khóa chữ trong ảnh được tách thành hai thuộc tính vì cách xử lý khác nhau: mô tả được dịch sang tiếng Anh để tạo vector, còn từ khóa phải giữ nguyên để đối chiếu với văn bản OCR. Nếu dịch cả từ khóa, các tên quán hay chữ trên biển hiệu sẽ bị biến đổi và không còn khớp.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">contentText: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng; tối đa 32 token sau dịch</div></td>
+<td><div class="table-cell-content">Mô tả nội dung ảnh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">ocrKeyword: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Chữ cần tìm trong ảnh. Giữ nguyên, không dịch.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">timeType: TimeType</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">CAPTURED hoặc UPLOADED; mặc định UPLOADED</div></td>
+<td><div class="table-cell-content">Loại thời gian áp dụng cho bộ lọc ngày.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">dateFrom, dateTo: Date</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng; dateFrom ≤ dateTo</div></td>
+<td><div class="table-cell-content">Từ đầu ngày bắt đầu đến hết ngày kết thúc, múi giờ Việt Nam.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">provinceCode: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng; thuộc danh mục hỗ trợ</div></td>
+<td><div class="table-cell-content">Tỉnh/thành cần lọc.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">validate(): ValidationResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Có ít nhất một điều kiện; khoảng ngày hợp lệ. Trả trường cần sửa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">isFilterOnly(): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Không có mô tả và từ khóa: bỏ qua dịch, embedding; xếp ảnh mới đến cũ.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">mergeWith(changes): SearchCriteria</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Tạo điều kiện mới chỉ thay các trường được nêu, giữ timeType trừ khi được yêu cầu đổi.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">describe(): String</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Mô tả điều kiện đang áp dụng để hiển thị cho người dùng.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-searchservice">3.3.5. Lớp SearchService</h4>
+<p>Lớp dịch vụ điều phối một lượt tìm. Chọn các luồng cần chạy, chuẩn bị vector truy vấn khi có mô tả nội dung và tổng hợp kết quả. Không kiểm tra giới hạn gửi; việc này thực hiện ở lớp API trước khi gọi.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">matchers: List&lt;SearchMatcher&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Ít nhất một phần tử</div></td>
+<td><div class="table-cell-content">Các luồng chấm điểm: nội dung, chữ, metadata.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">translator: QueryTranslator</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Dịch mô tả tiếng Việt sang tiếng Anh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">textEncoder: TextEncoder</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Đếm token, tạo vector truy vấn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">ranker: ResultRanker</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Tổng hợp và xếp hạng kết quả.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">historyService: SearchHistoryService</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Lưu lịch sử tìm trực tiếp.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">maxQueryTokens: int</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Mặc định 32</div></td>
+<td><div class="table-cell-content">Giới hạn token của mô tả sau dịch.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">maxResults: int</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Mặc định 100</div></td>
+<td><div class="table-cell-content">Số ảnh tối đa trả về trong một lượt tìm.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">search(ownerId, criteria, origin): SearchResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">criteria hợp lệ; đã qua giới hạn gửi và kiểm tra mã yêu cầu</div></td>
+<td><div class="table-cell-content">Chạy các luồng trong phạm vi bộ lọc, tổng hợp kết quả. origin là DIRECT thì lưu SearchRecord; AGENT thì không.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">prepareQueryVector(contentText): Vector</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Chỉ gọi khi có mô tả nội dung</div></td>
+<td><div class="table-cell-content">Dịch nếu cần, kiểm tra token, tạo vector 1.024 chiều. Báo lỗi riêng khi quá dài hoặc tạo vector lỗi, không trả kết quả rỗng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">selectMatchers(criteria): List&lt;SearchMatcher&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Chỉ chọn luồng cần thiết theo điều kiện có trong criteria.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-searchrecord">3.3.6. Lớp SearchRecord</h4>
+<p>Lớp thực thể lưu một lượt tìm trực tiếp theo search_id để người dùng xem lại mà không chạy lại tìm kiếm.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">searchId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã lượt tìm.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">ownerId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, tham chiếu User</div></td>
+<td><div class="table-cell-content">Tài khoản thực hiện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">criteria: SearchCriteria</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Truy vấn và bộ lọc đã dùng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">status: SearchStatus</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Hoàn tất, chưa đầy đủ, không có ảnh hoặc lỗi.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">photoIds: List&lt;UUID&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thứ tự, có thể rỗng</div></td>
+<td><div class="table-cell-content">Kết quả theo thứ tự xếp hạng. Không lưu URL.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">createdAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Thời điểm tìm.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">toRetryCriteria(): SearchCriteria</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Nạp lại điều kiện để tìm lại, giữ khoảng ngày đã lưu. Lượt tìm lại có search_id mới.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-conversation">3.3.7. Lớp Conversation</h4>
+<p>Lớp thực thể đại diện cho một cuộc hội thoại với tác nhân. Gom tin nhắn, trạng thái và danh sách ảnh của phản hồi mới nhất theo conversation_id.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">conversationId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã hội thoại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">ownerId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, tham chiếu User</div></td>
+<td><div class="table-cell-content">Tài khoản sở hữu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">title: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Tiêu đề hiển thị trong danh sách.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">state: ConversationState</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null; rỗng khi tạo mới</div></td>
+<td><div class="table-cell-content">Trạng thái hiện tại của hội thoại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">latestPhotoIds: List&lt;UUID&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thứ tự, có thể rỗng</div></td>
+<td><div class="table-cell-content">Ảnh của phản hồi mới nhất. Rỗng nếu phản hồi đó không trả ảnh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">createdAt, updatedAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Dùng để sắp xếp lịch sử hội thoại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">belongsTo(userId): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Kiểm tra hội thoại thuộc tài khoản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">appendTurn(userMessage, reply, newState, photoIds, requestId): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Mã yêu cầu chưa được ghi; nếu đã ghi thì không ghi lại</div></td>
+<td><div class="table-cell-content">Lưu tin nhắn, phản hồi, trạng thái mới và thay danh sách ảnh mới nhất.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">loadMessages(page): List&lt;Message&gt;</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Tải tin nhắn theo từng phần, theo thứ tự thời gian.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-message">3.3.8. Lớp Message</h4>
+<p>Lớp thực thể lưu một tin nhắn của người dùng hoặc phản hồi của tác nhân. Loại tin nhắn giúp ứng dụng hiển thị đúng câu hỏi lại, kết quả tìm hoặc đề xuất.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">messageId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã tin nhắn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">conversationId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, tham chiếu Conversation</div></td>
+<td><div class="table-cell-content">Hội thoại chứa tin nhắn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">role: MessageRole</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">USER hoặc AGENT</div></td>
+<td><div class="table-cell-content">Người gửi.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">kind: MessageKind</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Văn bản, câu hỏi lại, kết quả tìm, đề xuất, kết quả thực hiện hoặc lỗi.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">content: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Nội dung tin nhắn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">requestId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Mã yêu cầu của lượt; chống lưu trùng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">proposalId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Đề xuất gắn với tin nhắn, nếu có.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">8</div></td>
+<td><div class="table-cell-content">createdAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Thời điểm tạo.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">toContextLine(): String</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Rút gọn nội dung khi đưa vào ngữ cảnh gửi mô hình ngôn ngữ.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-conversationstate">3.3.9. Lớp ConversationState</h4>
+<p>Lớp giá trị lưu những gì tác nhân đã hiểu trong hội thoại. Nhờ lớp này, yêu cầu nối tiếp chỉ thay đổi điều kiện được nêu, câu trả lời cho câu hỏi lại được dùng để hoàn thiện tác vụ đang chờ, và không cần gửi toàn bộ lịch sử cho mô hình ngôn ngữ.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">currentTask: TaskType</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Mặc định NONE</div></td>
+<td><div class="table-cell-content">Tác vụ đang thực hiện: tìm ảnh, tạo album từ kết quả, xem thông tin…</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">criteria: SearchCriteria</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Điều kiện tìm hiện tại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">selectedPhotoIds: List&lt;UUID&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Ảnh người dùng đang chọn trên giao diện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">selectedAlbumId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Album đang được nhắc tới.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">missingInfo: List&lt;MissingField&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Thông tin còn thiếu, cần hỏi lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">pendingProposalId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng; tối đa một</div></td>
+<td><div class="table-cell-content">Đề xuất đang chờ xác nhận.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">clarificationCount: int</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Từ 0 đến 2</div></td>
+<td><div class="table-cell-content">Số lần đã hỏi lại cho tác vụ hiện tại. Khi đạt 2, chuyển sang bổ sung trên giao diện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">8</div></td>
+<td><div class="table-cell-content">focusPhotoIds: List&lt;UUID&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thứ tự, có thể rỗng</div></td>
+<td><div class="table-cell-content">Danh sách ảnh đang được bàn tới, dùng để hiểu tham chiếu như “ảnh thứ 3”. Giữ nguyên qua các lượt hỏi lại (mục 3.2.6).</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">empty(): ConversationState</div></td>
+<td><div class="table-cell-content">public static</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Trạng thái rỗng cho hội thoại mới; không lấy từ hội thoại khác.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">applyIntent(intent): ConversationState</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Tham chiếu trong intent đã được ánh xạ</div></td>
+<td><div class="table-cell-content">Tạo trạng thái mới, chỉ thay trường được nêu. Đổi tác vụ thì đề xuất đang chờ hết hiệu lực.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">needsClarification(): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Trả true khi còn thông tin thiếu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">clarificationQuestion(): String</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">needsClarification() là true</div></td>
+<td><div class="table-cell-content">Câu hỏi cho phần còn thiếu, nêu rõ các điều kiện đã giữ lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">toContext(): String</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Dạng rút gọn của trạng thái để đưa vào ngữ cảnh.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-agentservice">3.3.10. Lớp AgentService</h4>
+<p>Lớp dịch vụ điều phối một lượt hội thoại. Tác vụ chỉ đọc được thực hiện và trả kết quả ngay; tác vụ thay đổi dữ liệu chỉ tạo đề xuất, không thực thi.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">intentParser: IntentParser</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Hiểu yêu cầu tiếng Việt.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">contextBuilder: ContextBuilder</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Tạo ngữ cảnh trong giới hạn token.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">toolGateway: ToolGateway</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Gọi các chức năng được cấp phép.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">proposalService: ProposalService</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Tạo đề xuất thay đổi dữ liệu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">conversationRepository</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Đọc, lưu hội thoại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">handleMessage(ownerId, conversationId, text, requestId): AgentReply</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đã qua giới hạn gửi và kiểm tra mã yêu cầu; hội thoại thuộc tài khoản</div></td>
+<td><div class="table-cell-content">Xử lý một lượt theo mục 3.2.6, trả câu hỏi lại, kết quả, đề xuất hoặc thông báo giới hạn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">resolveReferences(intent, conversation): ParsedIntent</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Ánh xạ tham chiếu vào ảnh, album trong cùng hội thoại: ưu tiên đối tượng đang chọn trên giao diện, sau đó đến focusPhotoIds của trạng thái (mục 3.2.6). Chưa rõ thì thêm vào thông tin còn thiếu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">dispatch(state, ownerId, requestId): AgentReply</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Đủ thông tin</div></td>
+<td><div class="table-cell-content">Tác vụ chỉ đọc thì gọi ToolGateway; tác vụ thay đổi dữ liệu thì gọi ProposalService.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-intentparser">3.3.11. Lớp IntentParser</h4>
+<p>Giao diện (interface) chuyển câu tiếng Việt và ngữ cảnh thành ý định có cấu trúc. Tách thành giao diện để thay mô hình ngôn ngữ mà không đổi AgentService, vì mô hình chưa được chốt. Lớp này không truy cập cơ sở dữ liệu hay kho ảnh.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không. Được hiện thực bởi LlmIntentParser.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<p>Không có (giao diện).</p>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">parse(context): ParsedIntent</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Ngữ cảnh trong giới hạn token</div></td>
+<td><div class="table-cell-content">Trả loại tác vụ, phần điều kiện thay đổi, tham chiếu, thông tin còn thiếu và cờ ngoài phạm vi. Chữ người dùng muốn tìm trong ảnh, thường đặt trong ngoặc kép hoặc đứng sau cụm “có chữ”, được đưa vào từ khóa chữ thay vì mô tả nội dung.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-actionproposal">3.3.12. Lớp ActionProposal</h4>
+<p>Lớp trừu tượng cho mọi đề xuất thay đổi dữ liệu qua tác nhân. Xác nhận gắn với đúng mã và phiên bản đề xuất, nên sửa đề xuất hoặc mở lại hội thoại cũ không làm xác nhận cũ có hiệu lực.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không. Lớp con: CreateAlbumProposal và các đề xuất cho U022–U024.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">proposalId: UUID</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã đề xuất.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">conversationId: UUID</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Hội thoại tạo ra đề xuất.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">ownerId: UUID</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Tài khoản sở hữu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">version: int</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">≥ 1, tăng sau mỗi lần sửa</div></td>
+<td><div class="table-cell-content">Phiên bản người dùng đang xem. Mỗi lần sửa cũng đặt lại thời hạn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">status: ProposalStatus</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Đang chờ, đã hủy, hết hiệu lực, đang thực hiện, đã thực hiện, một phần, thất bại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">createdAt: DateTime</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Thời điểm tạo.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">expiresAt: DateTime</div></td>
+<td><div class="table-cell-content">protected</div></td>
+<td><div class="table-cell-content">30 phút sau lần tạo hoặc sửa gần nhất</div></td>
+<td><div class="table-cell-content">Sau thời điểm này không xác nhận được (mục 3.2.7).</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">describeChanges(): String</div></td>
+<td><div class="table-cell-content">public abstract</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Nội dung hiển thị trước khi xác nhận: thao tác, đối tượng, thay đổi.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">isConfirmable(version, now): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Trả true khi đang chờ, đúng phiên bản và chưa hết hạn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">cancel(): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang chờ</div></td>
+<td><div class="table-cell-content">Hủy đề xuất, không thay đổi dữ liệu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">supersede(): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang chờ</div></td>
+<td><div class="table-cell-content">Đánh dấu hết hiệu lực khi người dùng chuyển tác vụ hoặc có đề xuất mới.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-createalbumproposal">3.3.13. Lớp CreateAlbumProposal</h4>
+<p>Đề xuất tạo album từ ảnh tìm được (U018). Người dùng sửa tên, thêm hoặc bỏ ảnh trước khi xác nhận.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> ActionProposal.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">albumName: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null, đã bỏ khoảng trắng đầu cuối</div></td>
+<td><div class="table-cell-content">Tên album dự kiến.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">photoIds: List&lt;UUID&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thứ tự, không lặp, tối đa 100</div></td>
+<td><div class="table-cell-content">Ảnh dự kiến thêm vào album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">basedOnPartialSearch: boolean</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Mặc định false</div></td>
+<td><div class="table-cell-content">Đề xuất được lập từ kết quả tìm chưa đầy đủ (U018 kịch bản 2b).</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">rename(newName): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang chờ</div></td>
+<td><div class="table-cell-content">Đổi tên dự kiến, tăng phiên bản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">addPhotos(photoIds), removePhotos(photoIds): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang chờ; tổng số ảnh không quá 100</div></td>
+<td><div class="table-cell-content">Thêm ảnh từ bộ chọn thư viện hoặc từ kết quả tìm thêm, hoặc bỏ ảnh; loại ảnh trùng và tăng phiên bản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">isEmpty(): boolean</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Danh sách ảnh rỗng thì cho chọn thêm ảnh hoặc chuyển U021.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">describeChanges(): String</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Tên album, số ảnh và danh sách ảnh sẽ thêm.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-proposalservice">3.3.14. Lớp ProposalService</h4>
+<p>Lớp dịch vụ quản lý vòng đời đề xuất: tạo, sửa, hủy, xác nhận, thực thi và tra cứu kết quả. Là nơi duy nhất chuyển đề xuất đã xác nhận thành thao tác thay đổi dữ liệu.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">proposalRepository</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Đọc, lưu đề xuất.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">albumService: AlbumService</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Kiểm tra lại và thực thi thao tác album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">idempotencyGuard: IdempotencyGuard</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Trả kết quả cũ khi xác nhận được gửi lại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">createAlbumProposal(conversation, name, photoIds): CreateAlbumProposal</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Hội thoại thuộc tài khoản</div></td>
+<td><div class="table-cell-content">Tạo đề xuất phiên bản 1; đề xuất đang chờ trước đó hết hiệu lực.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">editProposal(proposalId, changes): ActionProposal</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đề xuất đang chờ</div></td>
+<td><div class="table-cell-content">Áp dụng thay đổi của người dùng, trả phiên bản mới.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">confirm(ownerId, proposalId, version, requestId): ExecutionResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">isConfirmable() là true</div></td>
+<td><div class="table-cell-content">Kiểm tra lại quyền, tên, ảnh. Nếu nội dung phải đổi thì cập nhật đề xuất và yêu cầu xác nhận lại; ngược lại thực thi qua AlbumService. Gửi lại cùng mã trả kết quả cũ.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">cancel(proposalId): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đề xuất đang chờ</div></td>
+<td><div class="table-cell-content">Hủy đề xuất.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">getResult(requestId): ExecutionResult</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">-</div></td>
+<td><div class="table-cell-content">Tra kết quả của một lần xác nhận sau khi mất kết nối, để ứng dụng biết album đã được tạo hay chưa trước khi cho thử lại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-requestrecord">3.3.15. Lớp RequestRecord</h4>
+<p>Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụng tạo. Dùng để trả kết quả cũ khi gửi trùng, kiểm tra kết quả sau mất kết nối và báo lại phần không thực hiện được.</p>
+<ul>
+<li><strong>Kế thừa từ:</strong> Không.</li>
+</ul>
+<p><strong>Danh sách thuộc tính</strong></p>
+<div class="spec-table class-attributes">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Thuộc tính</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">requestId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Khóa, Not Null</div></td>
+<td><div class="table-cell-content">Mã yêu cầu, giữ nguyên khi ứng dụng gửi lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">ownerId: UUID</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Tài khoản gửi yêu cầu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">operation: OperationType</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Tìm ảnh, gửi tin nhắn, tạo album, thêm ảnh…</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">status: RequestStatus</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Đang xử lý, thành công, thất bại hoặc một phần.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">resultRef: String</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Mã kết quả: search_id, album_id hoặc message_id.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">completedItems, skippedItems: List&lt;UUID&gt;</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Có thể rỗng</div></td>
+<td><div class="table-cell-content">Đối tượng đã xử lý và đối tượng bị bỏ qua vì không còn khả dụng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">createdAt, updatedAt: DateTime</div></td>
+<td><div class="table-cell-content">private</div></td>
+<td><div class="table-cell-content">Not Null</div></td>
+<td><div class="table-cell-content">Thời điểm tạo và cập nhật.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<p><strong>Danh sách phương thức chính</strong></p>
+<div class="spec-table class-methods">
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phương thức</div></th>
+<th><div class="table-cell-content">Phạm vi</div></th>
+<th><div class="table-cell-content">Ràng buộc</div></th>
+<th><div class="table-cell-content">Mô tả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">markSucceeded(resultRef): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang xử lý</div></td>
+<td><div class="table-cell-content">Ghi thành công và mã kết quả.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">markPartial(done, skipped): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang xử lý</div></td>
+<td><div class="table-cell-content">Ghi phần đã xong và phần bị bỏ qua.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">markFailed(reason): void</div></td>
+<td><div class="table-cell-content">public</div></td>
+<td><div class="table-cell-content">Đang xử lý</div></td>
+<td><div class="table-cell-content">Ghi thất bại. Không có dữ liệu nào bị thay đổi nên có thể gửi lại cùng mã yêu cầu.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="5"></td></tr></tfoot></table>
+</div>
+<h4 id="các-lớp-hỗ-trợ">3.3.16. Các lớp hỗ trợ</h4>
+<!-- Nếu giảng viên yêu cầu mỗi lớp một bảng đặc tả đầy đủ, tách từng dòng dưới đây thành một mục theo khung 3.3.1. -->
+<div class="spec-table class-list">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Lớp</div></th>
+<th><div class="table-cell-content">Nhóm</div></th>
+<th><div class="table-cell-content">Trách nhiệm và phương thức chính</div></th>
+<th><div class="table-cell-content">Use Case liên quan</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">SearchController, AgentController</div></td>
+<td><div class="table-cell-content">Tìm kiếm, Tác nhân</div></td>
+<td><div class="table-cell-content">Nhận yêu cầu, xác thực, gọi RateLimiter và IdempotencyGuard trước khi chuyển cho lớp dịch vụ.</div></td>
+<td><div class="table-cell-content">U016–U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">RateLimiter</div></td>
+<td><div class="table-cell-content">Dùng chung</div></td>
+<td><div class="table-cell-content">check(ownerId, kind): giới hạn ban đầu 10 yêu cầu mới/phút/tài khoản, một lượt tìm đang chạy; vượt thì trả HTTP 429 kèm thời gian chờ. Lượt gọi nội bộ từ tác nhân không tính thêm.</div></td>
+<td><div class="table-cell-content">U016, U017</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">IdempotencyGuard</div></td>
+<td><div class="table-cell-content">Dùng chung</div></td>
+<td><div class="table-cell-content">begin(requestId), lookup(requestId), complete(requestId, result): đọc, ghi RequestRecord; gửi trùng thì trả trạng thái hoặc kết quả đã có. Yêu cầu đã thất bại thì cho thực hiện lại với cùng mã.</div></td>
+<td><div class="table-cell-content">U016–U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">PhotoUrlSigner</div></td>
+<td><div class="table-cell-content">Dùng chung</div></td>
+<td><div class="table-cell-content">sign(ownerId, photoId): kiểm tra quyền rồi cấp URL có thời hạn; không lưu URL.</div></td>
+<td><div class="table-cell-content">U016, U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchMatcher</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Lớp trừu tượng. match(ownerId, criteria, queryVector): chấm điểm theo mã ảnh, chỉ trên ảnh đã xử lý thành công cho luồng đó.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">VectorMatcher</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Kế thừa SearchMatcher. So sánh cosine giữa vector truy vấn và vector ảnh cùng checkpoint; giữ ảnh có độ tương đồng từ minVectorScore (mặc định 0,20) trở lên.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">OcrMatcher</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Kế thừa SearchMatcher. Đối chiếu văn bản OCR đã chuẩn hóa, hỗ trợ gõ không dấu.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">MetadataFilter</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Kế thừa SearchMatcher. Lọc thời gian, tỉnh/thành; ảnh thiếu dữ liệu không đạt bộ lọc. Là điều kiện bắt buộc, không tham gia chấm điểm.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">QueryTranslator</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">translate(text): dịch mô tả tiếng Việt sang tiếng Anh; bỏ qua nếu đã là tiếng Anh.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">TextEncoder</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">countTokens(text), encode(text): đếm token và tạo vector truy vấn 1.024 chiều.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ResultRanker</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">rank(lists, criteria): gộp các danh sách bằng Reciprocal Rank Fusion (k = 60) và giữ tối đa 100 ảnh; chỉ lọc thì xếp mới đến cũ (mục 3.2.5).</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchResult</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">Kết quả một lượt: trạng thái, danh sách ảnh và điểm, số ảnh chưa xử lý, nguồn bị lỗi. Phân biệt không có ảnh với lỗi.</div></td>
+<td><div class="table-cell-content">U016–U018</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">SearchHistoryService</div></td>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td><div class="table-cell-content">save(), list(), delete(): giữ tối đa 10 lượt; chỉ xóa mục cũ nhất sau khi lưu lượt mới thành công.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ContextBuilder</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">build(state, text, recentMessages): ưu tiên trạng thái và câu mới, rồi thêm các tin nhắn gần nhất; tối đa 4.000 token và 10 tin nhắn.</div></td>
+<td><div class="table-cell-content">U017, U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ConversationService</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">list(ownerId), open(ownerId, conversationId), delete(ownerId, conversationIds): xem, mở và xóa hội thoại sau xác nhận. Xóa tin nhắn, trạng thái và đề xuất của hội thoại, không xóa ảnh hoặc album.</div></td>
+<td><div class="table-cell-content">U019</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ParsedIntent</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Kết quả của IntentParser: loại tác vụ, điều kiện thay đổi, tham chiếu, thông tin thiếu, cờ ngoài phạm vi.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">LlmIntentParser</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Hiện thực IntentParser bằng mô hình ngôn ngữ được chọn ở mục 3.1.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">ToolGateway</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">invoke(tool, ownerId, args): chỉ gọi chức năng trong danh sách cấp phép (allowedTools), luôn dùng tài khoản hiện tại, không truy cập trực tiếp cơ sở dữ liệu.</div></td>
+<td><div class="table-cell-content">U017–U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">AlbumPhoto</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td><div class="table-cell-content">Quan hệ ảnh–album: albumId, photoId, addedAt; cặp (albumId, photoId) không lặp.</div></td>
+<td><div class="table-cell-content">U013, U018, U023</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">RenameProposal, AlbumPhotosProposal, DeleteProposal</div></td>
+<td><div class="table-cell-content">Tác nhân</div></td>
+<td><div class="table-cell-content">Kế thừa ActionProposal cho đổi tên ảnh hoặc album, thêm hoặc loại ảnh khỏi album, xóa ảnh hoặc album. [Bổ sung thuộc tính khi đặc tả chi tiết U022–U024]</div></td>
+<td><div class="table-cell-content">U022–U024</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="lớp-các-lớp-tài-khoản-tải-ảnh-và-dung-lượng">3.3.17. Lớp [các lớp tài khoản, tải ảnh và dung lượng]</h4>
+<p>[Bổ sung đặc tả User và các lớp của nhóm tài khoản, tải ảnh, dung lượng theo khung của mục 3.3.1.]</p>
 <h2 id="thiết-kế-dữ-liệu">4. Thiết kế dữ liệu</h2>
 <h3 id="sơ-đồ-dữ-liệu">4.1. Sơ đồ dữ liệu</h3>
 <p><em>Vẽ sơ đồ dữ liệu của hệ thống, xác định các thành phần dữ liệu cần lưu trữ và mối quan hệ giữa chúng (khóa chính, khóa ngoại, bản số).</em></p>
