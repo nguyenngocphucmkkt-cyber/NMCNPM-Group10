@@ -1,0 +1,330 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3201 2744" width="3201" height="2744">
+<!-- Sinh tự động bởi tools/build_diagrams.py; sửa nội dung trong tools/diagrams_template2.py -->
+<style>@font-face{font-family:'InterDiagram';font-weight:400;font-style:normal;src:url(data:font/woff;base64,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) format('woff');}@font-face{font-family:'InterDiagram';font-weight:600;font-style:normal;src:url(data:font/woff;base64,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) format('woff');} text{font-family:'InterDiagram',Inter,Arial,sans-serif;}</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60.0" y="96.0" font-size="38"><tspan fill="#8c959f">2.1</tspan></text>
+<text x="136.0" y="96.0" font-size="38"><tspan fill="#1f2328" font-weight="600">Mô hình quan niệm</tspan></text>
+<line x1="136" y1="116" x2="232" y2="116" stroke="#548dd0" stroke-width="3" stroke-linecap="round"/>
+<text x="136.0" y="152.0" font-size="22"><tspan fill="#5b636e">Một mô hình tổng thể theo Chen với các thuộc tính chính</tspan></text>
+<path d="M1421.8,1782.1 L1384.0,1811.4 Q1374.5,1818.7 1365.0,1826.0 L1299.1,1877.0 Q1289.6,1884.4 1280.1,1891.7 L1240.9,1922.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1450.3,1782.2 L1443.6,1813.2 Q1441.0,1824.9 1438.5,1836.6 L1425.4,1896.7 Q1422.8,1908.4 1420.3,1920.1 L1413.0,1953.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1377.0,1768.4 L1365.5,1770.3 Q1353.9,1772.1 1342.4,1774.0 L1340.0,1774.4 Q1328.1,1776.3 1316.3,1778.3 L1302.9,1780.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1425.3,1729.0 L1416.6,1721.6 Q1408.0,1714.1 1399.4,1706.7 L1395.4,1703.3 Q1386.5,1695.6 1377.5,1687.9 L1368.6,1680.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1437.3,1782.3 L1393.9,1844.0 Q1387.0,1853.8 1380.1,1863.6 L1256.2,2039.6 Q1249.3,2049.4 1242.4,2059.2 L1193.4,2128.7" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1434.8" y="1824.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M1463.8,1729.0 L1469.5,1709.3 Q1472.8,1697.8 1476.1,1686.2 L1483.2,1661.7 Q1486.5,1650.2 1482.3,1639.0 L1396.1,1411.2 Q1391.9,1400.0 1380.9,1395.1 L1335.2,1374.6 Q1324.3,1369.7 1313.3,1364.8 L1273.0,1346.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1459.6" y="1715.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1468.7,1729.1 L1489.8,1684.9 Q1495.0,1674.0 1500.2,1663.2 L1550.4,1557.9 Q1555.6,1547.1 1560.7,1536.2 L1586.1,1483.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1515.9" y="1715.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1396.0,1782.3 L1336.4,1850.7 Q1328.5,1859.7 1316.5,1859.7 L982.0,1860.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1383.6" y="1820.0" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,10)</tspan></text>
+<path d="M1531.1,1782.2 L1557.0,1791.3 Q1568.3,1795.3 1579.6,1799.3 L1601.5,1807.1 Q1612.8,1811.1 1624.2,1815.1 L1648.7,1823.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1566.9" y="1785.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1471.1,1782.3 L1498.4,1831.1 Q1504.3,1841.6 1510.2,1852.1 L1578.3,1973.7 Q1584.2,1984.2 1590.1,1994.7 L1622.2,2052.0" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1487.9" y="1815.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1089.0,2315.1 L1091.4,2330.4 Q1093.2,2342.2 1095.0,2354.1 L1097.7,2372.4 Q1099.5,2384.2 1101.4,2396.1 L1103.9,2412.7" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1022.3,2315.3 L1014.0,2318.8 Q1005.6,2322.4 997.2,2326.0 L995.9,2326.5 Q987.5,2330.1 979.2,2333.7 L970.8,2337.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1325.4,907.1 L1339.3,920.4 Q1348.0,928.7 1356.7,937.0 L1371.1,950.7 Q1379.8,959.0 1388.5,967.3 L1402.8,980.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1334.6,854.0 L1360.4,835.4 Q1370.1,828.4 1379.9,821.5 L1413.7,797.1 Q1423.5,790.1 1433.2,783.1 L1459.3,764.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1284.1,853.8 L1266.1,817.7 Q1260.7,807.0 1255.3,796.2 L1217.8,721.0 Q1212.4,710.3 1207.0,699.6 L1187.7,660.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1262.0,907.1 L1233.6,928.3 Q1224.0,935.5 1214.3,942.7 L1173.5,973.2 Q1163.8,980.4 1154.2,987.6 L1124.5,1009.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1309.9,853.9 L1331.1,808.1 Q1336.2,797.2 1341.2,786.3 L1392.7,675.3 Q1397.8,664.4 1402.8,653.5 L1430.6,593.5" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1252.8,881.9 L1238.5,882.3 Q1226.5,882.6 1214.5,883.0 L1203.7,883.3 Q1191.7,883.6 1179.7,883.9 L1157.4,884.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1253.0,856.7 L1221.5,839.8 Q1210.9,834.2 1200.3,828.5 L1158.4,806.0 Q1147.8,800.4 1137.2,794.7 L1103.5,776.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1272.6,853.9 L1244.7,824.0 Q1236.5,815.3 1228.4,806.5 L1182.4,757.3 Q1174.2,748.5 1166.0,739.8 L1071.1,639.4 Q1062.9,630.7 1054.9,621.7 L1014.4,576.7 Q1006.4,567.8 998.3,558.9 L969.7,527.0" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1253.6" y="837.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1670.5,1133.4 L1674.3,1112.5 Q1676.4,1100.7 1678.5,1088.9 L1684.2,1057.0 Q1686.3,1045.2 1688.4,1033.4 L1692.5,1010.7" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1691.9,1133.3 L1732.2,1092.4 Q1740.6,1083.9 1749.0,1075.3 L1836.2,986.6 Q1844.6,978.1 1853.0,969.5 L1895.0,926.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1657.5,1133.0 L1645.6,1094.4 Q1642.0,1082.9 1638.5,1071.5 L1613.8,991.8 Q1610.3,980.4 1615.5,969.6 L1661.3,875.1 Q1666.5,864.3 1671.8,853.5 L1695.5,804.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1643.3" y="1124.9" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M575.8,378.4 L580.4,362.9 Q583.8,351.3 587.2,339.8 L592.8,320.9 Q596.2,309.4 599.6,297.9 L604.5,280.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M498.1,378.4 L488.1,374.6 Q478.2,370.9 468.3,367.1 L466.5,366.4 Q456.6,362.7 446.8,358.9 L436.9,355.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M585.4,1848.9 L574.4,1892.4 Q571.5,1904.1 568.5,1915.7 L542.4,2018.9 Q539.5,2030.5 536.5,2042.2 L524.7,2089.0" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M509.7,1795.7 L484.1,1787.4 Q472.7,1783.8 461.2,1780.1 L440.9,1773.5 Q429.4,1769.8 418.0,1766.1 L393.9,1758.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M559.8,1848.8 L530.6,1872.9 Q521.3,1880.6 512.1,1888.2 L466.5,1925.8 Q457.2,1933.4 448.0,1941.0 L417.5,1966.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M578.3,1795.7 L544.7,1731.2 Q539.1,1720.6 533.5,1709.9 L432.8,1516.8 Q427.2,1506.2 421.7,1495.6 L382.0,1419.5" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="561.8" y="1774.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M378.5,991.0 L362.3,986.6 Q350.8,983.4 339.2,980.2 L332.0,978.2 Q320.4,975.0 308.8,971.8 L292.3,967.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M460.6,991.0 L434.1,941.4 Q428.5,930.8 422.8,920.3 L355.8,794.8 Q350.1,784.2 344.5,773.6 L316.0,720.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M530.7,991.1 L561.9,976.2 Q572.8,971.1 583.6,965.9 L619.3,949.0 Q630.1,943.8 640.9,938.7 L671.6,924.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="542.6" y="981.0" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M2020.2,1784.4 L2045.7,1802.6 Q2055.4,1809.6 2065.2,1816.6 L2098.4,1840.3 Q2108.2,1847.2 2117.9,1854.2 L2144.1,1872.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1977.3,1784.7 L1971.2,1813.6 Q1968.7,1825.3 1966.3,1837.1 L1954.8,1891.3 Q1952.4,1903.0 1949.9,1914.8 L1941.8,1953.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2056.4,1783.4 L2142.0,1813.3 Q2153.3,1817.2 2164.6,1821.2 L2309.6,1871.7 Q2320.9,1875.6 2332.3,1879.6 L2402.6,1904.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2092.2" y="1786.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M2001.1,1784.5 L2065.8,1932.6 Q2070.6,1943.6 2081.3,1949.1 L2374.4,2098.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2018.8" y="1815.8" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1953.4,1731.3 L1926.5,1707.2 Q1917.6,1699.2 1908.7,1691.1 L1866.1,1652.8 Q1857.1,1644.8 1848.2,1636.8 L1817.9,1609.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1934.0" y="1716.5" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1999.0,1731.2 L2027.7,1683.7 Q2033.9,1673.4 2040.1,1663.1 L2110.4,1546.7 Q2116.6,1536.5 2122.8,1526.2 L2155.9,1471.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2000.1" y="1717.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M2733.2,1871.2 L2742.3,1926.0 Q2744.3,1937.8 2746.3,1949.6 L2771.4,2099.9 Q2773.4,2111.7 2775.4,2123.6 L2787.5,2196.0" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2754.6,1870.9 L2782.0,1899.0 Q2790.3,1907.6 2798.7,1916.2 L2846.0,1964.7 Q2854.4,1973.3 2862.8,1981.9 L2890.8,2010.5" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2801.3,1821.2 L2811.0,1818.1 Q2820.7,1815.0 2830.4,1811.9 L2832.1,1811.4 Q2841.5,1808.4 2850.9,1805.4 L2860.3,1802.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2728.3,1817.7 L2727.0,1739.3 Q2726.8,1727.3 2726.6,1715.3 L2722.1,1443.5 Q2721.9,1431.5 2721.8,1419.5 L2720.1,1319.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2718.6" y="1806.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1156.6,1439.8 L1131.1,1438.8 Q1119.1,1438.3 1107.1,1437.8 L1089.2,1437.2 Q1077.2,1436.7 1065.2,1436.2 L1038.4,1435.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1186.5,1485.3 L1162.8,1496.6 Q1152.0,1501.7 1141.2,1506.9 L1124.0,1515.1 Q1113.2,1520.2 1102.3,1525.4 L1082.4,1534.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1210.0,1403.1 L1163.9,1373.0 Q1153.9,1366.4 1143.8,1359.8 L1090.4,1324.9 Q1080.4,1318.3 1082.8,1306.5 L1088.7,1278.3 Q1091.1,1266.5 1093.5,1254.8 L1099.0,1228.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1126.1" y="1407.3" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M2349.2,1162.8 L2398.1,1113.4 Q2406.6,1104.9 2415.0,1096.4 L2534.0,976.2 Q2542.4,967.6 2550.9,959.1 L2602.1,907.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2356.5,1215.9 L2372.3,1228.5 Q2381.7,1235.9 2391.1,1243.4 L2406.9,1255.9 Q2416.3,1263.4 2425.7,1270.8 L2442.0,1283.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2323.6,1162.6 L2324.3,1127.2 Q2324.6,1115.2 2324.9,1103.2 L2326.5,1028.4 Q2326.8,1016.4 2327.0,1004.4 L2327.8,966.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2391.5,1162.8 L2417.4,1152.7 Q2428.6,1148.4 2439.8,1144.1 L2463.5,1134.9 Q2474.7,1130.5 2485.9,1126.2 L2513.8,1115.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2339.8,1162.6 L2374.4,1107.6 Q2380.8,1097.5 2387.1,1087.3 L2476.2,945.7 Q2482.6,935.6 2488.7,925.3 L2562.1,802.1 Q2568.2,791.8 2574.4,781.4 L2613.6,715.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2307.4,1162.6 L2269.2,1097.5 L2180.5,946.0 Q2174.4,935.6 2179.7,924.9 L2239.5,803.5 Q2244.8,792.7 2250.1,781.9 L2278.6,724.0" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2290.4" y="1142.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M2240.2,1162.7 L2190.5,1146.7 Q2179.1,1143.0 2167.7,1139.3 L2107.9,1120.1 Q2096.4,1116.4 2085.0,1112.7 L2036.8,1097.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2220.6" y="1140.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M2204.4,1200.2 L2160.5,1204.2 Q2148.6,1205.3 2136.6,1206.4 L2094.2,1210.3 Q2082.3,1211.4 2070.4,1212.5 L2027.2,1216.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2171.6" y="1217.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M2089.1,529.2 L2101.9,505.4 Q2107.7,494.8 2113.4,484.3 L2131.9,450.0 Q2137.6,439.5 2146.4,431.3 L2167.9,411.3 Q2176.6,403.2 2185.4,395.0 L2210.0,372.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2115.8,529.2 L2134.0,517.4 Q2144.1,510.8 2154.1,504.3 L2171.5,493.1 Q2181.6,486.5 2191.6,480.0 L2210.4,467.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2060.3,529.3 L2044.6,500.1 Q2038.9,489.5 2033.2,479.0 L2004.4,425.3 Q1998.7,414.8 1993.0,404.2 L1976.1,372.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1979.7,571.3 L1947.1,576.6 Q1935.2,578.6 1923.4,580.5 L1894.5,585.2 Q1882.6,587.1 1870.8,589.0 L1839.2,594.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1947.7" y="589.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1936.5,2169.8 L1886.9,2192.3 Q1876.0,2197.3 1865.1,2202.2 L1793.2,2234.9 Q1782.2,2239.9 1771.3,2244.8 L1722.9,2266.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2038.2,2169.9 L2059.1,2182.9 Q2069.3,2189.2 2079.5,2195.6 L2101.0,2208.9 Q2111.2,2215.2 2121.4,2221.5 L2142.6,2234.7" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M1973.4,2169.8 L1945.7,2203.9 Q1938.1,2213.2 1930.5,2222.5 L1875.8,2289.8 Q1868.2,2299.1 1860.6,2308.4 L1831.0,2344.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2011.1,2170.1 L2026.2,2195.4 Q2032.3,2205.7 2038.4,2216.0 L2063.9,2259.0 Q2070.1,2269.3 2076.2,2279.6 L2095.9,2312.7" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2004.6,2116.4 L2023.0,2064.7 Q2027.0,2053.4 2031.0,2042.1 L2077.0,1912.7 Q2081.0,1901.4 2087.5,1891.4 L2202.9,1714.1 Q2209.4,1704.1 2216.0,1694.0 L2264.6,1619.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2001.7" y="2102.6" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1146.3,2197.2 L1139.4,2207.6 Q1132.7,2217.5 1126.0,2227.5 L1121.9,2233.5 Q1115.6,2243.0 1109.3,2252.4 L1103.0,2261.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1105.0" y="2247.9" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1224.1,1280.4 L1238.3,1203.0 Q1240.5,1191.2 1242.7,1179.4 L1276.8,993.4 Q1279.0,981.6 1281.1,969.8 L1292.6,907.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1298.6" y="948.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M1613.3,1403.6 L1623.5,1356.0 Q1626.0,1344.3 1628.6,1332.6 L1646.8,1248.1 Q1649.3,1236.4 1651.8,1224.6 L1660.1,1186.5" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1665.5" y="1227.7" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M1658.2,784.1 L1586.9,803.2 Q1575.3,806.3 1563.8,809.4 L1430.5,845.0 Q1419.0,848.1 1407.4,851.2 L1342.2,868.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1356.9" y="845.0" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1693.6,735.9 L1672.6,698.3 Q1666.8,687.8 1660.9,677.3 L1626.5,615.6 Q1620.7,605.1 1628.0,595.5 L1679.0,528.3 Q1686.3,518.7 1693.5,509.2 L1722.1,471.5" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M859.9,474.2 L810.6,462.5 Q799.0,459.8 787.3,457.0 L726.5,442.6 Q714.8,439.8 703.1,437.0 L652.5,425.0" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="687.9" y="426.0" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M791.8,1853.2 L779.6,1851.3 Q767.8,1849.5 755.9,1847.7 L753.0,1847.2 Q741.2,1845.4 729.3,1843.5 L715.4,1841.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="766.3" y="1808.8" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M374.9,1342.7 L394.4,1279.3 Q397.9,1267.9 401.4,1256.4 L443.5,1119.5 Q447.0,1108.0 450.6,1096.5 L466.6,1044.5" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="470.4" y="1086.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M831.4,906.3 L1158.2,929.9 Q1170.1,930.8 1180.8,925.3 L1252.6,888.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1220.8" y="906.5" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1782.0,1824.5 L1809.3,1815.4 Q1820.7,1811.6 1832.1,1807.9 L1857.9,1799.3 Q1869.3,1795.5 1880.7,1791.8 L1909.0,1782.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1895.2" y="1818.8" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M2501.5,1906.5 L2533.3,1897.8 Q2544.9,1894.7 2556.5,1891.5 L2596.0,1880.7 Q2607.5,1877.5 2619.1,1874.4 L2656.1,1864.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2641.5" y="1900.0" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M2460.9,2095.6 L2513.9,2045.9 Q2522.7,2037.7 2531.4,2029.5 L2635.9,1931.5 Q2644.6,1923.3 2653.4,1915.1 L2700.1,1871.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2693.6" y="1912.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1695.5,1553.7 L1623.2,1535.0 Q1611.6,1531.9 1600.0,1528.9 L1494.1,1501.5 Q1482.4,1498.5 1470.8,1495.5 L1389.0,1474.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1424.4" y="1475.6" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M1135.1,1153.0 L1170.4,1109.1 L1219.3,1048.3 Q1226.8,1038.9 1231.7,1028.0 L1260.6,963.1 Q1265.5,952.2 1270.4,941.2 L1285.7,907.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1255.0" y="965.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M2198.4,1400.2 L2221.8,1360.7 Q2227.9,1350.4 2234.0,1340.0 L2274.7,1271.1 Q2280.8,1260.8 2286.9,1250.5 L2307.2,1216.1" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2306.2" y="1258.1" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M2652.2,1261.1 L2606.3,1251.1 Q2594.6,1248.6 2582.9,1246.0 L2522.1,1232.8 Q2510.4,1230.2 2498.7,1227.6 L2441.6,1215.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2476.8" y="1215.8" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M2742.7,1242.2 L2781.9,1185.8 Q2788.8,1175.9 2795.6,1166.1 L2883.9,1039.0 Q2890.7,1029.2 2897.6,1019.3 L2934.9,965.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2783.2,1259.7 L2811.6,1252.5 Q2823.2,1249.6 2834.9,1246.7 L2863.7,1239.4 Q2875.4,1236.4 2887.0,1233.5 L2919.4,1225.3" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M2253.6,662.5 L2225.2,645.7 Q2214.9,639.5 2204.6,633.4 L2168.6,611.9 Q2158.3,605.8 2148.0,599.6 L2119.1,582.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2139.1" y="621.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M1712.9,639.0 L1665.4,675.9 Q1655.9,683.2 1646.4,690.6 L1566.8,752.4 Q1557.3,759.8 1546.4,764.8 L1427.3,820.2 Q1416.5,825.3 1405.6,830.3 L1342.2,859.8" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1354.2" y="817.9" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1880.2,1096.3 L1842.7,1107.5 Q1831.2,1110.9 1819.7,1114.3 L1781.0,1125.8 Q1769.5,1129.2 1757.9,1132.6 L1724.8,1142.4" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1739.1" y="1118.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M1836.3,1205.9 L1812.0,1199.3 Q1800.4,1196.2 1788.8,1193.1 L1769.9,1188.0 Q1758.3,1184.9 1746.7,1181.7 L1725.0,1175.9" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1760.5" y="1161.4" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,1)</tspan></text>
+<path d="M1736.4,2103.4 L1773.0,2109.1 Q1784.8,2110.9 1796.7,2112.7 L1832.1,2118.1 Q1844.0,2120.0 1855.8,2121.8 L1893.5,2127.6" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1858.6" y="2140.2" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(1,1)</tspan></text>
+<path d="M2293.0,1538.6 L2298.9,1469.4 Q2299.9,1457.4 2301.0,1445.5 L2313.9,1295.0 Q2314.9,1283.0 2316.0,1271.1 L2320.7,1216.2" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="2360.5" y="1272.6" font-size="18" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e">(0,N)</tspan></text>
+<path d="M2331.1,1615.4 L2352.7,1633.0 Q2362.0,1640.6 2371.3,1648.2 L2394.3,1667.0 Q2403.6,1674.6 2412.9,1682.2 L2433.1,1698.7" fill="none" stroke="#1f2328" stroke-width="1.6" stroke-linejoin="round"/>
+<rect x="1377.1" y="1729.11" width="158" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1456.1" y="1764.1" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Tài khoản</tspan></text>
+<ellipse cx="1203.8" cy="1950.7399999999998" rx="104.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1203.8" y="1957.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã tài khoản</tspan></text>
+<ellipse cx="1406.4" cy="1983.8" rx="58.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1406.4" y="1990.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Email</tspan></text>
+<ellipse cx="1177.5" cy="1800.7199999999998" rx="139.0" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<ellipse cx="1177.5" cy="1800.7199999999998" rx="134.0" ry="42.0" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1177.5" y="1793.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Phương thức đăng</tspan></text>
+<text x="1177.5" y="1821.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">nhập</tspan></text>
+<ellipse cx="1333.9" cy="1650.25" rx="151.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1333.9" y="1657.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Dung lượng đã dùng</tspan></text>
+<rect x="973.0" y="2262.08" width="224" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1085.0" y="2297.1" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Gói dung lượng</tspan></text>
+<ellipse cx="1108.5" cy="2443.1" rx="67.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1108.5" y="2450.2" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã gói</tspan></text>
+<ellipse cx="908.68" cy="2363.7" rx="124.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="908.7" y="2370.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Hạn mức lưu trữ</tspan></text>
+<rect x="1253.0" y="854.0999999999999" width="89" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1297.5" y="889.1" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Ảnh</tspan></text>
+<ellipse cx="1432.0" cy="1008.6999999999998" rx="71.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1432.0" y="1015.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã ảnh</tspan></text>
+<ellipse cx="1497.2" cy="737.1999999999998" rx="83.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1497.2" y="744.3" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Metadata</tspan></text>
+<ellipse cx="1172.5" cy="630.5" rx="108.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1172.5" y="637.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Văn bản OCR</tspan></text>
+<ellipse cx="1085.2" cy="1039.1" rx="140.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1085.2" y="1046.2" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Vector embedding</tspan></text>
+<ellipse cx="1452.2" cy="547.0" rx="131.5" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1452.2" y="540.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Mô hình và phiên</tspan></text>
+<text x="1452.2" y="568.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">bản</tspan></text>
+<ellipse cx="1026.62" cy="888.3" rx="131.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1026.6" y="895.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trạng thái lưu trữ</tspan></text>
+<ellipse cx="1051.6399999999999" cy="748.8" rx="121.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1051.6" y="755.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trạng thái xử lý</tspan></text>
+<rect x="1606.8" y="1133.3999999999999" width="118" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1665.8" y="1168.4" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Album</tspan></text>
+<ellipse cx="1697.9" cy="980.1999999999998" rx="86.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1697.9" y="987.3" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã album</tspan></text>
+<ellipse cx="1923.6" cy="897.8" rx="90.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1923.6" y="904.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Tên album</tspan></text>
+<rect x="483.5" y="378.5" width="169" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="568.0" y="413.5" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Tỉnh thành</tspan></text>
+<ellipse cx="613.5" cy="250.5" rx="109.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="613.5" y="257.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã tỉnh thành</tspan></text>
+<ellipse cx="369.62" cy="329.5999999999999" rx="122.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="369.6" y="336.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Tên địa phương</tspan></text>
+<rect x="469.14" y="1795.7199999999998" width="246" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="592.1" y="1830.7" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Lượt tìm trực tiếp</tspan></text>
+<ellipse cx="516.9300000000001" cy="2119.67" rx="94.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="516.9" y="2126.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã lượt tìm</tspan></text>
+<ellipse cx="323.44" cy="1735.69" rx="105.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="323.4" y="1742.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Điều kiện tìm</tspan></text>
+<ellipse cx="382.37" cy="1995.09" rx="109.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="382.4" y="2002.2" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thời điểm tìm</tspan></text>
+<rect x="358.34" y="991.0999999999999" width="233" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="363.34" y="996.0999999999999" width="223" height="43" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="474.8" y="1026.1" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Mục kết quả tìm</tspan></text>
+<ellipse cx="189.0" cy="938.8" rx="129.0" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="189.0" y="931.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thứ tự trong lượt</tspan></text>
+<line x1="105.630615234375" y1="935.9399999999999" x2="272.369384765625" y2="935.9399999999999" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="189.0" y="959.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">tìm</tspan></text>
+<line x1="173.82421875" y1="963.9399999999999" x2="204.17578125" y2="963.9399999999999" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<ellipse cx="299.63" cy="689.8" rx="115.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="299.6" y="696.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Mã ảnh lịch sử</tspan></text>
+<rect x="1909.4" y="1731.34" width="147" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1982.9" y="1766.3" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Hội thoại</tspan></text>
+<ellipse cx="2183.6" cy="1901.11" rx="101.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2183.6" y="1908.2" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã hội thoại</tspan></text>
+<ellipse cx="1932.0" cy="1999.9899999999998" rx="110.5" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1932.0" y="1993.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trạng thái hội</tspan></text>
+<text x="1932.0" y="2021.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">thoại</tspan></text>
+<rect x="2656.2" y="1817.8799999999999" width="145" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="2661.2" y="1822.8799999999999" width="135" height="43" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="2728.7" y="1852.9" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Tin nhắn</tspan></text>
+<ellipse cx="2795.4" cy="2243.25" rx="140.5" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2795.4" y="2236.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Số thứ tự trong hội</tspan></text>
+<line x1="2703.089208984375" y1="2240.39" x2="2887.710791015625" y2="2240.39" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="2795.4" y="2264.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328">thoại</tspan></text>
+<line x1="2771.021337890625" y1="2268.39" x2="2819.778662109375" y2="2268.39" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<ellipse cx="2917.9" cy="2038.36" rx="65.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2917.9" y="2045.5" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Vai trò</tspan></text>
+<ellipse cx="2922.2" cy="1782.59" rx="81.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2922.2" y="1789.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Nội dung</tspan></text>
+<rect x="1156.7" y="1403.1999999999998" width="232" height="82" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="1161.7" y="1408.1999999999998" width="222" height="72" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1272.7" y="1438.7" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Mục kết quả hội</tspan></text>
+<text x="1272.7" y="1466.7" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">thoại</tspan></text>
+<ellipse cx="902.63" cy="1430.0" rx="136.5" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="902.6" y="1423.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thứ tự trong danh</tspan></text>
+<line x1="813.272333984375" y1="1427.14" x2="991.987666015625" y2="1427.14" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="902.6" y="1451.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">sách</tspan></text>
+<line x1="878.9844921875" y1="1455.14" x2="926.2755078125" y2="1455.14" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<ellipse cx="1026.3600000000001" cy="1561.59" rx="115.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1026.4" y="1568.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Mã ảnh lịch sử</tspan></text>
+<rect x="2204.5" y="1162.8" width="237" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2323.0" y="1197.8" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Đề xuất thao tác</tspan></text>
+<ellipse cx="2630.9" cy="878.3" rx="94.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2630.9" y="885.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã đề xuất</tspan></text>
+<ellipse cx="2477.3" cy="1311.8" rx="86.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2477.3" y="1318.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Phiên bản</tspan></text>
+<ellipse cx="2328.5" cy="935.5999999999999" rx="152.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2328.5" y="942.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Nội dung và phạm vi</tspan></text>
+<ellipse cx="2597.4" cy="1083.0" rx="115.0" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2597.4" y="1076.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trạng thái phê</tspan></text>
+<text x="2597.4" y="1104.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">duyệt</tspan></text>
+<ellipse cx="2641.0" cy="669.5999999999999" rx="119.5" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2641.0" y="662.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trạng thái thực</tspan></text>
+<text x="2641.0" y="690.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">hiện</tspan></text>
+<rect x="1980.1" y="529.3999999999999" width="189" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<rect x="1985.1" y="534.3999999999999" width="179" height="43" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="2074.6" y="564.4" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Mục đề xuất</tspan></text>
+<ellipse cx="2256.8" cy="328.5999999999999" rx="121.5" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2256.8" y="321.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thứ tự trong đề</tspan></text>
+<line x1="2179.6291015625" y1="325.7399999999999" x2="2333.9708984375" y2="325.7399999999999" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="2256.8" y="349.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">xuất</tspan></text>
+<line x1="2235.528271484375" y1="353.7399999999999" x2="2278.071728515625" y2="353.7399999999999" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<ellipse cx="2254.2" cy="439.39999999999986" rx="115.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2254.2" y="446.5" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Mã ảnh lịch sử</tspan></text>
+<ellipse cx="1959.8" cy="342.5" rx="135.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1959.8" y="349.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Kết quả từng mục</tspan></text>
+<rect x="1893.6" y="2116.6899999999996" width="203" height="53" fill="#e4edf8" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1995.1" y="2151.7" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Yêu cầu xử lý</tspan></text>
+<ellipse cx="1667.6" cy="2291.91" rx="97.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1667.6" y="2299.0" font-size="21" text-anchor="middle"><tspan fill="#1f2328" text-decoration="underline">Mã yêu cầu</tspan></text>
+<ellipse cx="2187.3" cy="2262.3999999999996" rx="104.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2187.3" y="2269.5" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Loại thao tác</tspan></text>
+<ellipse cx="1806.3" cy="2375.12" rx="137.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1806.3" y="2382.3" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thông tin đầu vào</tspan></text>
+<ellipse cx="2123.3" cy="2358.7999999999997" rx="129.0" ry="47.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2123.3" y="2351.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trạng thái và kết</tspan></text>
+<text x="2123.3" y="2379.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">quả</tspan></text>
+<polygon points="1169.4,2119.3 1277.9,2162.8 1169.4,2206.3 1060.9,2162.8" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1169.4" y="2169.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Áp dụng</tspan></text>
+<polygon points="1216.6,1278.0 1349.6,1321.5 1216.6,1365.0 1083.6,1321.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1216.6" y="1328.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Sở hữu ảnh</tspan></text>
+<polygon points="1604.4,1401.1999999999998 1758.4,1444.6999999999998 1604.4,1488.1999999999998 1450.4,1444.6999999999998" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1604.4" y="1451.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Sở hữu album</tspan></text>
+<polygon points="1712.4,726.0999999999999 1793.4,769.5999999999999 1712.4,813.0999999999999 1631.4,769.5999999999999" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1712.4" y="776.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Chứa</tspan></text>
+<ellipse cx="1744.9" cy="441.5" rx="121.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1744.9" y="448.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thời điểm thêm</tspan></text>
+<polygon points="939.1,449.5 1077.6,493.0 939.1,536.5 800.6,493.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="939.1" y="500.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thuộc vùng</tspan></text>
+<polygon points="876.79,1822.94 998.29,1866.44 876.79,1909.94 755.29,1866.44" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="876.8" y="1873.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thực hiện</tspan></text>
+<polygon points="362.66,1338.8999999999999 491.66,1382.3999999999999 362.66,1425.8999999999999 233.66000000000003,1382.3999999999999" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<polygon points="362.66,1344.8999999999999 483.66,1382.3999999999999 362.66,1419.8999999999999 241.66000000000003,1382.3999999999999" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="362.7" y="1389.5" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Có kết quả</tspan></text>
+<polygon points="725.13,855.1999999999998 853.63,898.6999999999998 725.13,942.1999999999998 596.63,898.6999999999998" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="725.1" y="905.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trỏ tới ảnh</tspan></text>
+<polygon points="1714.2,1803.48 1853.2,1846.98 1714.2,1890.48 1575.2,1846.98" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1714.2" y="1854.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Có hội thoại</tspan></text>
+<polygon points="2450.1,1877.12 2526.1,1920.62 2450.1,1964.12 2374.1,1920.62" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<polygon points="2450.1,1883.12 2518.1,1920.62 2450.1,1958.12 2382.1,1920.62" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="2450.1" y="1927.8" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Gồm</tspan></text>
+<polygon points="2423.5,2087.23 2613.5,2130.73 2423.5,2174.23 2233.5,2130.73" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2423.5" y="2137.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Phản hồi mới nhất</tspan></text>
+<polygon points="1780.1,1532.09 1949.6,1575.59 1780.1,1619.09 1610.6,1575.59" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<polygon points="1780.1,1538.09 1941.6,1575.59 1780.1,1613.09 1618.6,1575.59" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="1780.1" y="1582.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Kết quả hiện tại</tspan></text>
+<polygon points="1107.4,1143.8999999999999 1235.9,1187.3999999999999 1107.4,1230.8999999999999 978.9000000000001,1187.3999999999999" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1107.4" y="1194.5" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trỏ tới ảnh</tspan></text>
+<polygon points="2177.4,1392.3 2292.4,1435.8 2177.4,1479.3 2062.4,1435.8" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2177.4" y="1442.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Phát sinh</tspan></text>
+<polygon points="2719.4,1232.3 2820.4,1275.8 2719.4,1319.3 2618.4,1275.8" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2719.4" y="1282.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Hiển thị</tspan></text>
+<ellipse cx="2956.0" cy="935.1999999999998" rx="137.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2956.0" y="942.3" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Phiên bản đã trình</tspan></text>
+<ellipse cx="3008.6" cy="1202.8" rx="132.0" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="3008.6" y="1209.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Nội dung đã trình</tspan></text>
+<polygon points="2296.3,644.5 2398.3,688.0 2296.3,731.5 2194.3,688.0" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<polygon points="2296.3,650.5 2390.3,688.0 2296.3,725.5 2202.3,688.0" fill="none" stroke="#1f2328" stroke-width="1.2"/>
+<text x="2296.3" y="695.1" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Có mục</tspan></text>
+<polygon points="1752.4,564.8 1880.9,608.3 1752.4,651.8 1623.9,608.3" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1752.4" y="615.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Trỏ tới ảnh</tspan></text>
+<polygon points="1960.3,1029.1 2135.8,1072.6 1960.3,1116.1 1784.8,1072.6" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1960.3" y="1079.7" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Tác động album</tspan></text>
+<polygon points="1913.8,1183.3 2062.3,1226.8 1913.8,1270.3 1765.3,1226.8" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1913.8" y="1233.9" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Tạo ra album</tspan></text>
+<polygon points="1643.0,2045.6 1781.5,2089.1 1643.0,2132.6 1504.5,2089.1" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="1643.0" y="2096.2" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Gửi yêu cầu</tspan></text>
+<polygon points="2289.3,1537.79 2480.3,1581.29 2289.3,1624.79 2098.3,1581.29" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2289.3" y="1588.4" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Thực hiện đề xuất</tspan></text>
+<ellipse cx="2469.5" cy="1728.4299999999998" rx="146.5" ry="30.5" fill="white" stroke="#1f2328" stroke-width="1.6"/>
+<text x="2469.5" y="1735.6" font-size="21" text-anchor="middle"><tspan fill="#1f2328">Phiên bản xác nhận</tspan></text>
+<line x1="60" y1="2539" x2="60" y2="2685" stroke="#548dd0" stroke-width="3" stroke-linecap="round"/>
+<text x="76.0" y="2560.0" font-size="20"><tspan fill="#5b636e">Chữ nhật: thực thể. Hình thoi: quan hệ. Elip: thuộc tính. Elip kép: đa trị. Gạch chân: khóa. Gạch chân đứt: khóa bộ phận.</tspan></text>
+<text x="76.0" y="2590.0" font-size="20"><tspan fill="#5b636e">Khung kép: thực thể yếu và quan hệ định danh. Bản số cạnh thực thể đếm số đối tượng phía kia có thể liên kết với nó.</tspan></text>
+<text x="76.0" y="2620.0" font-size="20"><tspan fill="#5b636e">Ảnh lưu OCR gốc và chuẩn hóa, vector 1.024 chiều, tên và phiên bản mô hình. Metadata, OCR và embedding có trạng thái xử lý riêng.</tspan></text>
+<text x="76.0" y="2650.0" font-size="20"><tspan fill="#5b636e">Metadata gồm thông tin tệp, thời gian chụp và GPS nếu có. Mô hình chỉ trình bày thuộc tính chính, không thay thế đặc tả dữ liệu.</tspan></text>
+<text x="76.0" y="2680.0" font-size="20"><tspan fill="#5b636e">Mã yêu cầu được phân biệt trong phạm vi tài khoản. Gói dung lượng và Tỉnh thành là danh mục dùng chung.</tspan></text>
+</svg>
