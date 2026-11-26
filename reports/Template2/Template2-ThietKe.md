@@ -216,81 +216,664 @@ Ví dụ nội dung:
 
 ### 5.1. Sơ đồ màn hình
 
-*Vẽ sơ đồ chuyển đổi giữa các màn hình và hộp thoại; ghi thao tác gây chuyển màn hình trên mũi tên. Danh sách màn hình lấy từ bản Figma của Template1.*
-
-::: {.figure-placeholder}
-[Hình 5.1. Sơ đồ màn hình — `images/diagrams/05-so-do-man-hinh.png`]
-:::
+![Hình 5.1. Sơ đồ điều hướng màn hình](images/diagrams/05-so-do-man-hinh.png)
 
 ::: {.spec-table .screen-list}
 
 | STT | Màn hình | Mô tả | Use Case liên quan |
 |---|---|---|---|
-| 1 | [Tên màn hình] | [Mục đích của màn hình] | [U00x] |
-| 2 | [Tên màn hình] | [Mục đích của màn hình] | [U00x] |
+| 1 | Đăng nhập | Truy cập thư viện cá nhân. | U002, U004 |
+| 2 | Đăng ký | Tạo tài khoản bằng email. | U001 |
+| 3 | Xác minh email | Kiểm tra mã của đúng yêu cầu. | U001, U003, U005 |
+| 4 | Khôi phục mật khẩu | Yêu cầu cấp lại quyền truy cập. | U003 |
+| 5 | Mật khẩu | Đặt, thiết lập hoặc đổi mật khẩu. | U003, U005 |
+| 6 | Tài khoản | Xem hồ sơ và mức sử dụng dung lượng. | U004, U005, U015 |
+| 7 | Chỉnh sửa hồ sơ | Cập nhật tên hiển thị và ảnh đại diện. | U005 |
+| 8 | Thư viện | Duyệt ảnh, ảnh yêu thích và kỷ niệm. | U006, U007, U008 |
+| 9 | Tải ảnh | Chọn tệp và theo dõi kết quả từng ảnh. | U006, U015 |
+| 10 | Chi tiết ảnh | Xem ảnh và thao tác trên ảnh gốc. | U007, U008, U009, U010 |
+| 11 | Xác nhận xóa ảnh | Kiểm tra ảnh gốc trước khi xóa. | U010 |
+| 12 | Danh sách album | Duyệt các album của tài khoản. | U011, U012 |
+| 13 | Tạo album | Đặt tên và chọn ảnh ban đầu. | U011 |
+| 14 | Chi tiết album | Xem và quản lý các ảnh thuộc album. | U011, U012, U013, U014, U018 |
+| 15 | Chọn ảnh cho album | Điều chỉnh danh sách ảnh thuộc album. | U013 |
+| 16 | Xác nhận xóa album | Xác nhận đúng album trước khi xóa. | U014 |
+| 17 | Điều kiện tìm kiếm | Kết hợp mô tả, chữ trong ảnh và bộ lọc. | U016 |
+| 18 | Kết quả tìm kiếm | Xem ảnh phù hợp với điều kiện của lượt tìm. | U016 |
+| 19 | Lịch sử tìm kiếm | Xem lại các lượt tìm trực tiếp đã lưu. | U016 |
+| 20 | Hội thoại Trợ lý ảnh | Tìm ảnh, hỏi thông tin và yêu cầu thao tác bằng hội thoại. | U017, U018, U019, U020, U021, U022, U023, U024 |
+| 21 | Duyệt đề xuất | Kiểm tra và điều chỉnh nội dung trước khi thực hiện. | U018, U021, U022, U023, U024 |
+| 22 | Lịch sử hội thoại | Tiếp tục hoặc xóa một cuộc trò chuyện. | U019 |
 
 :::
 
 ### 5.2. Đặc tả màn hình
 
-*Mỗi màn hình trong danh sách ở mục 5.1 có một mục đặc tả, đánh số theo cùng thứ tự. Sao chép khung bên dưới cho từng màn hình. Màn hình nhiều phần tử có thể chia bảng theo vùng (ví dụ: A. Thanh tiêu đề, B. Danh sách ảnh).*
+#### 5.2.1. Đăng nhập
 
-#### 5.2.1. Màn hình [Tên màn hình 1]
+::: {.screen-shot}
 
-::: {.figure-placeholder}
-[Hình 5.2. Màn hình [Tên màn hình 1] — `images/screens/[nhom]/[ten-man-hinh].png`]
+![Hình 5.2. Màn hình đăng nhập sau khi kết thúc phiên](../Template1/images/prototype/01-tai-khoan/dang-nhap.png)
+
 :::
-
-**Thông tin chung**
 
 ::: {.spec-table .screen-info}
 
 | Mục | Nội dung |
 |---|---|
-| Màn hình | [Tên màn hình] |
-| Mô tả | [Mục đích và nội dung chính của màn hình] |
-| Truy cập từ | [Màn hình hoặc thao tác dẫn tới màn hình này] |
-| Use Case liên quan | [U00x] |
+| Màn hình | Đăng nhập |
+| Mô tả | Truy cập thư viện cá nhân. |
+| Truy cập từ | Khi mở ứng dụng chưa có phiên hoặc sau đăng xuất |
+| Use Case liên quan | U002, U004 |
 
 :::
-
-**Danh sách phần tử**
 
 ::: {.spec-table .screen-elements}
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | [Tên phần tử] | [Button, Text Field, Image…] | [Dữ liệu hiển thị, kiểm tra hợp lệ, hành động khi chạm] |
-| 2 | [Tên phần tử] | [Loại] | [Quy tắc] |
+| 1 | Email và mật khẩu | Trường nhập | Cho nhập thông tin tài khoản. Nếu xác thực thất bại, hiện lỗi và cho nhập lại. |
+| 2 | Đăng nhập | Nút | Mở Thư viện khi phiên hợp lệ. Với Google, chọn tài khoản và xác nhận liên kết khi được yêu cầu. |
+| 3 | Tạo tài khoản / Quên mật khẩu | Liên kết | Mở biểu mẫu đăng ký hoặc khôi phục tương ứng. |
 
 :::
 
-#### 5.2.2. Màn hình [Tên màn hình 2]
+#### 5.2.2. Đăng ký
 
-::: {.figure-placeholder}
-[Hình 5.3. Màn hình [Tên màn hình 2] — `images/screens/[nhom]/[ten-man-hinh].png`]
+::: {.screen-shot}
+
+![Hình 5.3. Giao diện đăng ký tài khoản](../Template1/images/prototype/01-tai-khoan/dang-ky.png)
+
 :::
-
-**Thông tin chung**
 
 ::: {.spec-table .screen-info}
 
 | Mục | Nội dung |
 |---|---|
-| Màn hình | [Tên màn hình] |
-| Mô tả | [Mục đích và nội dung chính của màn hình] |
-| Truy cập từ | [Màn hình hoặc thao tác dẫn tới màn hình này] |
-| Use Case liên quan | [U00x] |
+| Màn hình | Đăng ký |
+| Mô tả | Tạo tài khoản bằng email. |
+| Truy cập từ | Đăng nhập → Tạo tài khoản |
+| Use Case liên quan | U001 |
 
 :::
-
-**Danh sách phần tử**
 
 ::: {.spec-table .screen-elements}
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | [Tên phần tử] | [Loại] | [Quy tắc] |
+| 1 | Thông tin đăng ký | Biểu mẫu | Nhập tên, email, mật khẩu và xác nhận mật khẩu. Báo lỗi tại trường chưa hợp lệ. |
+| 2 | Tạo tài khoản | Nút | Gửi mã đến email. Sang bước xác minh rồi trở về đăng nhập sau khi kích hoạt thành công. |
+
+:::
+
+#### 5.2.3. Xác minh email
+
+::: {.screen-shot}
+
+![Hình 5.4. Nhập mã xác nhận email](../Template1/images/prototype/01-tai-khoan/xac-nhan-email.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Xác minh email |
+| Mô tả | Kiểm tra mã của đúng yêu cầu. |
+| Truy cập từ | Sau đăng ký, yêu cầu khôi phục hoặc thiết lập mật khẩu |
+| Use Case liên quan | U001, U003, U005 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Mã xác thực | Trường nhập | Hiển thị email nhận mã. Khi mã sai hoặc hết hạn, cho nhập lại hoặc yêu cầu mã mới. |
+| 2 | Xác nhận | Nút | Đăng ký thành công thì về Đăng nhập. Với yêu cầu mật khẩu, mở bước nhập mật khẩu mới. |
+
+:::
+
+#### 5.2.4. Khôi phục mật khẩu
+
+::: {.screen-shot}
+
+![Hình 5.5. Nhập email để khôi phục mật khẩu](../Template1/images/prototype/01-tai-khoan/quen-mat-khau.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Khôi phục mật khẩu |
+| Mô tả | Yêu cầu cấp lại quyền truy cập. |
+| Truy cập từ | Đăng nhập → Quên mật khẩu |
+| Use Case liên quan | U003 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Email | Trường nhập | Nhập địa chỉ dùng để đăng nhập. |
+| 2 | Gửi mã xác thực | Nút | Chuyển sang xác minh. Sau khi nhập mật khẩu mới thành công, cho đăng nhập lại. |
+
+:::
+
+#### 5.2.5. Mật khẩu
+
+::: {.screen-shot}
+
+![Hình 5.6. Giao diện đặt mật khẩu mới](../Template1/images/prototype/01-tai-khoan/dat-mat-khau-moi.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Mật khẩu |
+| Mô tả | Đặt, thiết lập hoặc đổi mật khẩu. |
+| Truy cập từ | Sau xác minh hoặc từ Tài khoản |
+| Use Case liên quan | U003, U005 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Mật khẩu mới và xác nhận | Trường bảo mật | Yêu cầu hai giá trị khớp nhau. Khi đổi mật khẩu đang dùng, nhập thêm mật khẩu hiện tại. |
+| 2 | Lưu | Nút | Hiển thị lỗi để sửa hoặc xác nhận đã lưu. Khôi phục thành công dẫn về đăng nhập. |
+
+:::
+
+#### 5.2.6. Tài khoản
+
+::: {.screen-shot}
+
+![Hình 5.7. Thông tin dung lượng lưu trữ của tài khoản](../Template1/images/prototype/01-tai-khoan/tai-khoan.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Tài khoản |
+| Mô tả | Xem hồ sơ và mức sử dụng dung lượng. |
+| Truy cập từ | Thư viện → biểu tượng tài khoản |
+| Use Case liên quan | U004, U005, U015 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Dung lượng | Thanh tiến độ | Hiển thị số đã dùng và hạn mức. Tải nhiều ảnh dùng kết quả lưu thực tế để cập nhật. |
+| 2 | Hồ sơ / mật khẩu | Tác vụ | Mở màn hình chỉnh sửa tương ứng. |
+| 3 | Đăng xuất | Nút | Kết thúc phiên và quay về Đăng nhập. |
+
+:::
+
+#### 5.2.7. Chỉnh sửa hồ sơ
+
+::: {.screen-shot}
+
+![Hình 5.8. Giao diện chỉnh sửa hồ sơ](../Template1/images/prototype/01-tai-khoan/chinh-sua-ho-so.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Chỉnh sửa hồ sơ |
+| Mô tả | Cập nhật tên hiển thị và ảnh đại diện. |
+| Truy cập từ | Tài khoản → Sửa hồ sơ |
+| Use Case liên quan | U005 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Tên hiển thị | Trường nhập | Cho sửa giá trị hiện tại và báo lỗi nếu dữ liệu chưa hợp lệ. |
+| 2 | Ảnh đại diện | Bộ chọn ảnh | Xem trước ảnh đã chọn. Khi hủy, giữ ảnh cũ. |
+| 3 | Lưu hồ sơ | Nút | Hiện thông tin đã cập nhật khi lưu thành công. Nếu lỗi, giữ phần đang sửa. |
+
+:::
+
+#### 5.2.8. Thư viện
+
+::: {.screen-shot}
+
+![Hình 5.9. Giao diện thư viện ảnh](../Template1/images/prototype/02-thu-vien/thu-vien-anh.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Thư viện |
+| Mô tả | Duyệt ảnh, ảnh yêu thích và kỷ niệm. |
+| Truy cập từ | Sau đăng nhập hoặc từ thanh điều hướng |
+| Use Case liên quan | U006, U007, U008 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Lưới ảnh | Danh sách | Chạm ảnh để xem chi tiết. Chọn Yêu thích để lọc ảnh đã đánh dấu, mở Kỷ niệm để xem ảnh theo ngày chụp. |
+| 2 | Tải ảnh | Nút | Mở bộ chọn ảnh để tải lên. |
+| 3 | Thanh điều hướng | Thanh tab | Chuyển giữa Thư viện, Album, Tìm kiếm và Trợ lý. |
+
+:::
+
+#### 5.2.9. Tải ảnh
+
+::: {.screen-shot}
+
+![Hình 5.10. Giao diện chọn ảnh tải lên](../Template1/images/prototype/02-thu-vien/tai-anh-len.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Tải ảnh |
+| Mô tả | Chọn tệp và theo dõi kết quả từng ảnh. |
+| Truy cập từ | Thư viện → Tải ảnh |
+| Use Case liên quan | U006, U015 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Ảnh đã chọn | Lưới chọn | Đánh dấu từng ảnh và kiểm tra dung lượng trước khi gửi. |
+| 2 | Tải lên | Nút | Báo đang tải, sau đó tách ảnh thành công và ảnh lỗi. Khi đầy dung lượng, cho quản lý ảnh hoặc quay lại. |
+| 3 | Kết quả | Danh sách | Cho mở thư viện sau khi lưu. Ảnh đang phân tích vẫn xem được, chỉ tham gia tìm kiếm khi xử lý xong. |
+
+:::
+
+#### 5.2.10. Chi tiết ảnh
+
+::: {.screen-shot}
+
+![Hình 5.11. Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh](../Template1/images/prototype/02-thu-vien/thong-tin-anh.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Chi tiết ảnh |
+| Mô tả | Xem ảnh và thao tác trên ảnh gốc. |
+| Truy cập từ | Chạm ảnh trong thư viện, album hoặc kết quả tìm |
+| Use Case liên quan | U007, U008, U009, U010 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Ảnh và thông tin | Vùng hiển thị | Phân biệt ngày chụp với ngày tải lên. Nếu thiếu metadata, ghi rõ trường còn thiếu. |
+| 2 | Yêu thích | Nút bật/tắt | Đổi trạng thái đánh dấu của ảnh và cập nhật danh sách Yêu thích. |
+| 3 | Đổi tên / Xóa khỏi thư viện | Tác vụ | Đổi tên yêu cầu tên hợp lệ và duy nhất. Xóa mở bước xác nhận với ảnh đang chọn. |
+
+:::
+
+#### 5.2.11. Xác nhận xóa ảnh
+
+::: {.screen-shot}
+
+![Hình 5.12. Xác nhận xóa ảnh Rừng thông.jpg](../Template1/images/prototype/02-thu-vien/xac-nhan-xoa-anh.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Xác nhận xóa ảnh |
+| Mô tả | Kiểm tra ảnh gốc trước khi xóa. |
+| Truy cập từ | Chi tiết ảnh → Xóa khỏi thư viện |
+| Use Case liên quan | U010 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Ảnh và tên | Vùng xem trước | Nêu rõ ảnh sẽ bị xóa khỏi thư viện và các album chứa ảnh. |
+| 2 | Xóa ảnh / Giữ lại | Nút | Xác nhận thành công thì về thư viện và cập nhật dung lượng một lần. Hủy thì trở lại ảnh. |
+
+:::
+
+#### 5.2.12. Danh sách album
+
+::: {.screen-shot}
+
+![Hình 5.13. Giao diện danh sách album](../Template1/images/prototype/03-album/danh-sach-album.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Danh sách album |
+| Mô tả | Duyệt các album của tài khoản. |
+| Truy cập từ | Thanh điều hướng → Album |
+| Use Case liên quan | U011, U012 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Thẻ album | Danh sách | Hiện tên, ảnh bìa và số ảnh. Chạm để mở nội dung. |
+| 2 | Tạo album | Nút | Mở biểu mẫu đặt tên và chọn ảnh ban đầu. |
+
+:::
+
+#### 5.2.13. Tạo album
+
+::: {.screen-shot}
+
+![Hình 5.14. Giao diện tạo album](../Template1/images/prototype/03-album/tao-album.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Tạo album |
+| Mô tả | Đặt tên và chọn ảnh ban đầu. |
+| Truy cập từ | Danh sách album → Tạo album |
+| Use Case liên quan | U011 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Tên album | Trường nhập | Yêu cầu tên có nội dung và chưa được dùng trong tài khoản. |
+| 2 | Chọn ảnh | Bộ chọn | Cho phép tạo album rỗng hoặc chọn ảnh có sẵn. |
+| 3 | Tạo / Hủy | Nút | Tạo thành công mở album vừa tạo. Khi tên trùng, giữ lựa chọn để sửa. |
+
+:::
+
+#### 5.2.14. Chi tiết album
+
+::: {.screen-shot}
+
+![Hình 5.15. Giao diện xem nội dung album](../Template1/images/prototype/03-album/noi-dung-album.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Chi tiết album |
+| Mô tả | Xem và quản lý các ảnh thuộc album. |
+| Truy cập từ | Danh sách album hoặc kết quả tạo album |
+| Use Case liên quan | U011, U012, U013, U014, U018 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Lưới ảnh | Danh sách | Mở ảnh đã chọn. Album rỗng cho phép thêm ảnh. |
+| 2 | Thêm / Loại ảnh | Tác vụ | Mở danh sách chọn ảnh. Gỡ ảnh chỉ thay đổi thành phần của album. |
+| 3 | Đổi tên / Xóa album | Menu | Kiểm tra tên trống hoặc trùng khi lưu. Xóa yêu cầu xác nhận và giữ ảnh gốc. |
+
+:::
+
+#### 5.2.15. Chọn ảnh cho album
+
+::: {.screen-shot}
+
+![Hình 5.16. Chọn ảnh để thêm vào album](../Template1/images/prototype/03-album/them-anh-vao-album.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Chọn ảnh cho album |
+| Mô tả | Điều chỉnh danh sách ảnh thuộc album. |
+| Truy cập từ | Chi tiết album → Thêm hoặc loại ảnh |
+| Use Case liên quan | U013 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Lưới chọn | Bộ chọn nhiều | Khi thêm, chọn ảnh từ thư viện. Khi gỡ, chỉ chọn trong album đang mở. |
+| 2 | Áp dụng / Hủy | Nút | Quay về album với số lượng mới sau khi lưu. Hủy giữ danh sách trước đó. |
+
+:::
+
+#### 5.2.16. Xác nhận xóa album
+
+::: {.screen-shot}
+
+![Hình 5.17. Giao diện xác nhận xóa album](../Template1/images/prototype/03-album/xac-nhan-xoa-album.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Xác nhận xóa album |
+| Mô tả | Xác nhận đúng album trước khi xóa. |
+| Truy cập từ | Chi tiết album → Xóa album |
+| Use Case liên quan | U014 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Tên và ảnh bìa | Vùng xem trước | Hiện album sắp xóa và giải thích ảnh gốc vẫn nằm trong thư viện. |
+| 2 | Xóa / Giữ lại | Nút | Nếu xóa thành công, về danh sách album. Nếu hủy, trở lại album. |
+
+:::
+
+#### 5.2.17. Điều kiện tìm kiếm
+
+::: {.screen-shot}
+
+![Hình 5.18. Giao diện nhập điều kiện tìm kiếm](../Template1/images/prototype/04-tim-kiem/nhap-dieu-kien.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Điều kiện tìm kiếm |
+| Mô tả | Kết hợp mô tả, chữ trong ảnh và bộ lọc. |
+| Truy cập từ | Thanh điều hướng → Tìm kiếm |
+| Use Case liên quan | U016 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Mô tả / chữ trong ảnh | Trường nhập | Nhập mô tả nội dung hoặc từ khóa OCR theo mục đích tìm. |
+| 2 | Thời gian / địa điểm | Bộ lọc | Mở bộ chọn tương ứng. Áp dụng để hiện điều kiện đã chọn, hủy để giữ giá trị trước. |
+| 3 | Tìm kiếm / Lịch sử | Nút | Gửi điều kiện để xem kết quả hoặc mở các lượt tìm đã lưu. |
+
+:::
+
+#### 5.2.18. Kết quả tìm kiếm
+
+::: {.screen-shot}
+
+![Hình 5.19. Giao diện kết quả tìm kiếm](../Template1/images/prototype/04-tim-kiem/ket-qua-tim-kiem.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Kết quả tìm kiếm |
+| Mô tả | Xem ảnh phù hợp với điều kiện của lượt tìm. |
+| Truy cập từ | Gửi điều kiện tìm hoặc mở một lượt đã lưu |
+| Use Case liên quan | U016 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Danh sách ảnh | Lưới | Chạm để mở chi tiết. Nếu kết quả chưa đầy đủ, hiển thị phạm vi đã tìm. |
+| 2 | Trạng thái tìm | Thông báo | Phân biệt đang tìm, không có ảnh và lỗi. Cho sửa điều kiện hoặc thử lại khi phù hợp. |
+| 3 | Lịch sử | Trạng thái lưu | Lỗi lưu lịch sử vẫn giữ kết quả. Cho thử lưu lại cùng lượt. |
+
+:::
+
+#### 5.2.19. Lịch sử tìm kiếm
+
+::: {.screen-shot}
+
+![Hình 5.20. Giao diện lịch sử tìm kiếm](../Template1/images/prototype/04-tim-kiem/lich-su-tim-kiem.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Lịch sử tìm kiếm |
+| Mô tả | Xem lại các lượt tìm trực tiếp đã lưu. |
+| Truy cập từ | Tìm kiếm → Lịch sử |
+| Use Case liên quan | U016 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Lượt tìm | Danh sách | Hiện tối đa 10 lượt. Mở lượt để xem kết quả cũ. Chọn Tìm lại mới chạy truy vấn mới. |
+| 2 | Xóa lượt | Tác vụ | Xác nhận trước khi xóa. Hiện trạng thái trống khi đã xóa hết. |
+
+:::
+
+#### 5.2.20. Hội thoại Trợ lý ảnh
+
+::: {.screen-shot}
+
+![Hình 5.21. Giao diện bắt đầu trao đổi với trợ lý](../Template1/images/prototype/05-tro-ly/bat-dau-hoi-thoai.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Hội thoại Trợ lý ảnh |
+| Mô tả | Tìm ảnh, hỏi thông tin và yêu cầu thao tác bằng hội thoại. |
+| Truy cập từ | Thanh điều hướng → Trợ lý hoặc mở hội thoại cũ |
+| Use Case liên quan | U017, U018, U019, U020, U021, U022, U023, U024 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Tin nhắn và ảnh | Danh sách | Kết quả gắn với đúng cuộc trò chuyện. Khi hỏi thông tin ảnh hoặc album, nêu rõ dữ liệu thiếu. |
+| 2 | Ô nhập và gửi | Trường nhập và nút | Khi yêu cầu mơ hồ, hỏi lại để bổ sung đối tượng hoặc điều kiện. Nếu tìm chưa đủ, cho người dùng chọn tiếp tục với phần đã có. |
+| 3 | Yêu cầu thay đổi | Thẻ đề xuất | Trình tên, đối tượng và phạm vi để người dùng duyệt. Có thể mở lịch sử để tiếp tục cuộc khác. |
+
+:::
+
+#### 5.2.21. Duyệt đề xuất
+
+::: {.screen-shot}
+
+![Hình 5.22. Giao diện điều chỉnh đề xuất tạo album](../Template1/images/prototype/05-tro-ly/dieu-chinh-de-xuat.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Duyệt đề xuất |
+| Mô tả | Kiểm tra và điều chỉnh nội dung trước khi thực hiện. |
+| Truy cập từ | Hội thoại → đề xuất thao tác |
+| Use Case liên quan | U018, U021, U022, U023, U024 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Nội dung và đối tượng | Thẻ và bộ chọn | Tạo album cho sửa tên và danh sách ảnh. Tạo rỗng, đổi tên, thêm, gỡ hoặc xóa phải thể hiện đúng đối tượng và tác động. |
+| 2 | Xác nhận / Hủy | Nút | Chỉ thực hiện nội dung vừa duyệt. Chỉnh sửa phải xác nhận lại. Hủy đóng đề xuất và giữ nguyên dữ liệu. |
+| 3 | Kết quả | Thông báo | Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album đó và chỉ thử lại ảnh còn thiếu. Mất kết nối thì tra trạng thái trước khi gửi lại. |
+
+:::
+
+#### 5.2.22. Lịch sử hội thoại
+
+::: {.screen-shot}
+
+![Hình 5.23. Giao diện lịch sử hội thoại](../Template1/images/prototype/05-tro-ly/lich-su-hoi-thoai.png)
+
+:::
+
+::: {.spec-table .screen-info}
+
+| Mục | Nội dung |
+|---|---|
+| Màn hình | Lịch sử hội thoại |
+| Mô tả | Tiếp tục hoặc xóa một cuộc trò chuyện. |
+| Truy cập từ | Hội thoại → Lịch sử |
+| Use Case liên quan | U019 |
+
+:::
+
+::: {.spec-table .screen-elements}
+
+| STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
+|---|---|---|---|
+| 1 | Danh sách hội thoại | Danh sách | Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Khi tải lỗi, cho thử lại. |
+| 2 | Xóa cuộc trò chuyện | Tác vụ | Yêu cầu xác nhận. Hủy giữ cuộc trò chuyện. Mở lại lịch sử chỉ hiển thị kết quả đã ghi. |
 
 :::
 
