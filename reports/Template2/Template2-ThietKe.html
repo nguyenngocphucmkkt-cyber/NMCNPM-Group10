@@ -832,6 +832,10 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 </div>
 <div class="spec-table screen-info">
 <table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">Mục</div></th>
@@ -849,7 +853,7 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 </tr>
 <tr>
 <td><div class="table-cell-content">Truy cập từ</div></td>
-<td><div class="table-cell-content">Khi mở ứng dụng chưa có phiên hoặc sau đăng xuất</div></td>
+<td><div class="table-cell-content">Khi mở ứng dụng chưa có phiên, sau đăng xuất hoặc khi phiên bị thu hồi. Khi phát hiện phiên bị thu hồi ở lần truy cập tiếp theo, ứng dụng thông báo phiên đã kết thúc và mở màn hình Đăng nhập.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Use Case liên quan</div></td>
@@ -1871,7 +1875,7 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <td><div class="table-cell-content">2</div></td>
 <td><div class="table-cell-content">Áp dụng / Hủy</div></td>
 <td><div class="table-cell-content">Nút</div></td>
-<td><div class="table-cell-content">Hiển thị ảnh đã thêm/gỡ và ảnh lỗi riêng khi chỉ thành công một phần; chỉ thử lại mục chưa xong, giữ kết quả đã lưu. Khi hoàn tất cập nhật số lượng và về album. Hủy trước khi gửi giữ danh sách cũ.</div></td>
+<td><div class="table-cell-content">Nếu chỉ thành công một phần, hiển thị riêng ảnh đã thêm/gỡ, ảnh lỗi có thể thử lại và ảnh không còn khả dụng do đã xóa hoặc mất quyền. Nút Thử lại chỉ áp dụng cho ảnh có thể thử lại. Khi hoàn tất cập nhật số lượng và về album. Hủy trước khi gửi giữ danh sách cũ.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
@@ -2145,7 +2149,7 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <td><div class="table-cell-content">1</div></td>
 <td><div class="table-cell-content">Lượt tìm</div></td>
 <td><div class="table-cell-content">Danh sách</div></td>
-<td><div class="table-cell-content">Hiện tối đa 10 lượt. Mở lượt để xem kết quả cũ. Chọn Tìm lại mới chạy truy vấn mới.</div></td>
+<td><div class="table-cell-content">Hiện tối đa 10 lượt. Mở lượt để xem kết quả theo thứ tự đã lưu. Ảnh đã xóa hoặc mất quyền giữ vị trí trong danh sách, hiển thị “Ảnh không còn khả dụng” và không cho mở chi tiết. Các ảnh còn khả dụng vẫn mở được. Chọn Tìm lại mới chạy truy vấn mới.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">2</div></td>
@@ -2297,7 +2301,7 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <td><div class="table-cell-content">3</div></td>
 <td><div class="table-cell-content">Kết quả</div></td>
 <td><div class="table-cell-content">Thông báo</div></td>
-<td><div class="table-cell-content">Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album đó và chỉ thử lại ảnh còn thiếu. Mất kết nối thì tra trạng thái trước khi gửi lại.</div></td>
+<td><div class="table-cell-content">Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album vừa tạo và hiển thị riêng ảnh đã thêm, ảnh lỗi có thể thử lại và ảnh không còn khả dụng. Nút Thử lại chỉ thêm tiếp các ảnh có thể thử lại vào album đó. Mất kết nối thì tra trạng thái trước khi gửi lại.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
@@ -2358,7 +2362,7 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <td><div class="table-cell-content">1</div></td>
 <td><div class="table-cell-content">Danh sách hội thoại</div></td>
 <td><div class="table-cell-content">Danh sách</div></td>
-<td><div class="table-cell-content">Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Khi tải lỗi, cho thử lại.</div></td>
+<td><div class="table-cell-content">Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Nếu ảnh đã xóa hoặc mất quyền, hiển thị “Ảnh không còn khả dụng” và không cho mở chi tiết; các ảnh còn khả dụng vẫn mở được. Khi tải lỗi, cho thử lại.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">2</div></td>

@@ -263,7 +263,7 @@ Ví dụ nội dung:
 |---|---|
 | Màn hình | Đăng nhập |
 | Mô tả | Truy cập thư viện cá nhân. |
-| Truy cập từ | Khi mở ứng dụng chưa có phiên hoặc sau đăng xuất |
+| Truy cập từ | Khi mở ứng dụng chưa có phiên, sau đăng xuất hoặc khi phiên bị thu hồi. Khi phát hiện phiên bị thu hồi ở lần truy cập tiếp theo, ứng dụng thông báo phiên đã kết thúc và mở màn hình Đăng nhập. |
 | Use Case liên quan | U002, U004 |
 
 :::
@@ -673,7 +673,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Lưới chọn | Bộ chọn nhiều | Khi thêm, chọn ảnh từ thư viện. Khi gỡ, chỉ chọn trong album đang mở. |
-| 2 | Áp dụng / Hủy | Nút | Hiển thị ảnh đã thêm/gỡ và ảnh lỗi riêng khi chỉ thành công một phần; chỉ thử lại mục chưa xong, giữ kết quả đã lưu. Khi hoàn tất cập nhật số lượng và về album. Hủy trước khi gửi giữ danh sách cũ. |
+| 2 | Áp dụng / Hủy | Nút | Nếu chỉ thành công một phần, hiển thị riêng ảnh đã thêm/gỡ, ảnh lỗi có thể thử lại và ảnh không còn khả dụng do đã xóa hoặc mất quyền. Nút Thử lại chỉ áp dụng cho ảnh có thể thử lại. Khi hoàn tất cập nhật số lượng và về album. Hủy trước khi gửi giữ danh sách cũ. |
 
 :::
 
@@ -786,7 +786,7 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Lượt tìm | Danh sách | Hiện tối đa 10 lượt. Mở lượt để xem kết quả cũ. Chọn Tìm lại mới chạy truy vấn mới. |
+| 1 | Lượt tìm | Danh sách | Hiện tối đa 10 lượt. Mở lượt để xem kết quả theo thứ tự đã lưu. Ảnh đã xóa hoặc mất quyền giữ vị trí trong danh sách, hiển thị “Ảnh không còn khả dụng” và không cho mở chi tiết. Các ảnh còn khả dụng vẫn mở được. Chọn Tìm lại mới chạy truy vấn mới. |
 | 2 | Xóa lượt | Tác vụ | Xác nhận trước khi xóa. Hiện trạng thái trống khi đã xóa hết. |
 
 :::
@@ -845,7 +845,7 @@ Ví dụ nội dung:
 |---|---|---|---|
 | 1 | Nội dung và đối tượng | Thẻ và bộ chọn | Tạo album cho sửa tên và danh sách ảnh; quy tắc tên như Tạo album trực tiếp. Tạo rỗng, đổi tên, thêm, gỡ hoặc xóa phải nêu đúng đối tượng và tác động. Nếu bỏ hết ảnh của U018, chỉ chuyển sang đề xuất tạo rỗng U021 khi người dùng chọn rõ và xác nhận nội dung mới. |
 | 2 | Xác nhận / Hủy | Nút | Chỉ thực hiện đúng phiên bản vừa duyệt. Chỉnh sửa phải trình lại và xác nhận lại; đề xuất chờ quá 30 phút hoặc phiên bản cũ phải được làm mới trước khi xác nhận. Không cho sửa/hủy khi thao tác đã chạy. Hủy đề xuất còn chờ giữ nguyên dữ liệu. |
-| 3 | Kết quả | Thông báo | Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album đó và chỉ thử lại ảnh còn thiếu. Mất kết nối thì tra trạng thái trước khi gửi lại. |
+| 3 | Kết quả | Thông báo | Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album vừa tạo và hiển thị riêng ảnh đã thêm, ảnh lỗi có thể thử lại và ảnh không còn khả dụng. Nút Thử lại chỉ thêm tiếp các ảnh có thể thử lại vào album đó. Mất kết nối thì tra trạng thái trước khi gửi lại. |
 
 :::
 
@@ -872,7 +872,7 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Danh sách hội thoại | Danh sách | Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Khi tải lỗi, cho thử lại. |
+| 1 | Danh sách hội thoại | Danh sách | Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Nếu ảnh đã xóa hoặc mất quyền, hiển thị “Ảnh không còn khả dụng” và không cho mở chi tiết; các ảnh còn khả dụng vẫn mở được. Khi tải lỗi, cho thử lại. |
 | 2 | Xóa cuộc trò chuyện | Tác vụ | Yêu cầu xác nhận và nêu rõ xóa một cuộc hay toàn bộ các cuộc đang có lúc xác nhận; Hủy giữ nguyên. Khi xóa thành công, phản hồi đến muộn không được làm cuộc cũ xuất hiện lại. Thao tác album đã xác nhận vẫn có thể hoàn tất, cho tra trạng thái bằng mã yêu cầu độc lập với cuộc đã xóa. |
 
 :::
