@@ -206,7 +206,7 @@ Lưu hồ sơ và quyền sở hữu dữ liệu.
 |  | display_name | VARCHAR | NOT NULL, không toàn khoảng trắng, tối đa 100 ký tự | Tên hiển thị của người dùng. |
 |  | avatar_key | VARCHAR | Tối đa 1024 ký tự | Đường dẫn lưu ảnh đại diện. |
 | FK | plan_id | UUID | NOT NULL tham chiếu storage_plans.plan_id | Định danh của gói dung lượng. |
-|  | used_bytes | BIGINT | NOT NULL, mặc định 0, ≥ 0 | Tổng dung lượng ảnh đã lưu, tính bằng byte. |
+|  | used_bytes | BIGINT | NOT NULL, mặc định 0, ≥ 0 | Tổng số byte ảnh gốc đã lưu, không tính thumbnail/avatar. Chỉ trừ khi xóa ảnh hoàn tất. |
 
 :::
 
@@ -342,6 +342,9 @@ Lưu thông tin ảnh và dữ liệu phục vụ tìm kiếm. Ảnh đã lưu �
 |---|---|---|---|---|
 | PK | photo_id | UUID | NOT NULL | Định danh duy nhất của ảnh. |
 | FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
+|  | lifecycle | VARCHAR | NOT NULL, mặc định đang hoạt động<br>Giá trị: đang hoạt động, đang xóa | Trạng thái lưu trữ, độc lập với metadata/OCR/embedding. |
+| FK | deletion_request_id | UUID | Tham chiếu ghép cùng owner_id tới processing_requests(owner_id, request_id), ON DELETE RESTRICT; bắt buộc khi đang xóa, còn lại NULL | Yêu cầu xóa ảnh có mã ảnh này trong input.targets. |
+|  | delete_progress | JSONB | Object khi đang xóa, còn lại NULL | Gồm original_deleted: boolean, thumbnail_deleted: boolean và error_code: string hoặc null. Ban đầu hai cờ false. |
 |  | name | VARCHAR | NOT NULL, duy nhất theo owner_id, phân biệt chữ hoa và chữ thường, tối đa 255 ký tự | Tên hiển thị của ảnh. Ảnh tải lên trùng tên được thêm (1), (2)… trước phần mở rộng. |
 |  | storage_key | VARCHAR | NOT NULL, UNIQUE, tối đa 1024 ký tự | Đường dẫn lưu tệp ảnh gốc. |
 |  | thumbnail_key | VARCHAR | Tối đa 1024 ký tự | Đường dẫn lưu ảnh thu nhỏ. |
@@ -365,6 +368,13 @@ Lưu thông tin ảnh và dữ liệu phục vụ tìm kiếm. Ảnh đã lưu �
 |  | embedding_status | VARCHAR | NOT NULL, mặc định chờ xử lý<br>Giá trị: chờ xử lý, đang xử lý, thành công, thất bại | Trạng thái tạo vector ảnh. |
 
 :::
+
+Ràng buộc chung:
+
+- Ảnh đang xóa không xuất hiện trong thư viện, album, tìm kiếm hoặc được cấp URL mới. Lấy khóa tài khoản và yêu cầu xử lý, rồi khóa photos để ghi lifecycle = đang xóa, deletion_request_id và delete_progress cùng nhau. Giữ nguyên yêu cầu đã nhận xóa nếu nhận yêu cầu khác cho cùng ảnh.
+- Khi đánh dấu xóa, đặt lease_token và lease_until về NULL, chuyển job đang hoạt động sang thất bại với error_code = PHOTO_DELETING, retryable = false và next_attempt_at = NULL. Kết quả Worker đến muộn không được ghi lại ảnh. Các giao dịch này khóa photos trước image_jobs.
+- Sau mỗi lần xóa tệp thành công hoặc xác nhận tệp không tồn tại, cập nhật cờ tương ứng trong delete_progress. Không có thumbnail_key thì thumbnail_deleted = true. Lỗi giữ nguyên trạng thái đang xóa, khóa tệp, size_bytes và tiến độ để tiếp tục bước còn thiếu.
+- Khi cả hai tệp đã được dọn, xóa các liên kết/dữ liệu ảnh và trừ users.used_bytes theo size_bytes trong cùng giao dịch với kết quả mục thành công của yêu cầu. Chỉ trừ khi còn bản ghi photos đang xóa thuộc yêu cầu này, rồi xóa bản ghi đó; giao dịch lỗi giữ nguyên ảnh và dung lượng để thử lại. Ảnh không còn thì không trừ lại. Các FK ảnh trong kết quả và upload_items chuyển NULL, mã lịch sử vẫn giữ nguyên.
 
 #### 4.2.9. Bảng albums
 
@@ -593,7 +603,7 @@ Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và ti
 |  | input_hash | VARCHAR | NOT NULL, 64 ký tự | SHA-256 do Backend tính từ đầu vào đã chuẩn hóa, dùng phát hiện cùng mã nhưng khác nội dung. |
 |  | result_type | VARCHAR | Có cùng result_ref hoặc cùng NULL<br>Giá trị: search, album, message | Loại kết quả tham chiếu. |
 |  | result_ref | UUID | Để NULL khi chưa có kết quả, không đặt FK và không được xóa/đặt NULL sau khi đã ghi | Mã search_id, album_id hoặc message_id đã tạo; giữ lại dù đối tượng bị xóa. |
-|  | result | JSONB | NOT NULL, mặc định object có items = [] và error_code = null | Kết quả và tiến độ theo cấu trúc bên dưới. |
+|  | result | JSONB | NOT NULL, mặc định object có items = [] và error_code = null | Kết quả và tiến độ theo cấu trúc bên dưới; mục tải ảnh đối chiếu upload_items bằng owner_id và item_id. |
 |  | status | VARCHAR | NOT NULL<br>Giá trị: đang xử lý, thành công, thất bại, một phần | Trạng thái của lần thực hiện. |
 |  | created_at | TIMESTAMP | NOT NULL | Thời điểm nhận yêu cầu. |
 |  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần cập nhật tiến độ gần nhất. |
@@ -607,10 +617,10 @@ Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và ti
 | Trường | Kiểu dữ liệu | Ràng buộc dữ liệu |
 |---|---|---|
 | input.action_type | string | Khớp request_type. |
-| input.targets | array các object có target_type: photo hoặc album, target_id_history: UUID | Có thứ tự, không lặp. Qua đề xuất thì khớp các mục của phiên bản đã xác nhận; thao tác trực tiếp giữ đúng danh sách đã gửi. Yêu cầu không có đối tượng dùng []. |
-| input.parameters | object | Các tham số của thao tác; với đề xuất, khớp payload ở đúng phiên bản đã xác nhận. Tạo album phải có album_name. |
+| input.targets | array các object có target_type: photo, album hoặc upload, target_id_history: UUID | Có thứ tự, không lặp. Qua đề xuất thì khớp các mục của phiên bản đã xác nhận; thao tác trực tiếp giữ đúng danh sách đã gửi. Với tải ảnh, target_type = upload và mã là item_id. Yêu cầu không có đối tượng dùng []. |
+| input.parameters | object | Các tham số của thao tác; với đề xuất, khớp payload ở đúng phiên bản đã xác nhận. Tạo album phải có album_name. Tải ảnh có files: array các object gồm item_id: UUID, name: string tối đa 255 ký tự và size_bytes: integer > 0, khớp input.targets và upload_items.expected_bytes. |
 | input.proposal | object gồm id: UUID, version: integer > 0 hoặc null | Khớp proposal_id/proposal_version. NULL khi không có đề xuất. |
-| result.items | array các object gồm position: integer > 0, target_type: string, target_id_history: UUID, status: string, error_code: string hoặc null, can_retry: boolean | Có đúng một mục cho mỗi input.targets, giữ nguyên mã và thứ tự. status nhận: chờ xử lý, thành công, lỗi, không khả dụng. Mục thành công/không khả dụng có can_retry = false; chờ xử lý/lỗi được đánh dấu khả năng thử lại theo dữ liệu hiện tại. |
+| result.items | array các object gồm position: integer > 0, target_type: string, target_id_history: UUID, status: string, error_code: string hoặc null, can_retry: boolean | Có đúng một mục cho mỗi input.targets, giữ nguyên mã và thứ tự. status nhận: chờ xử lý, thành công, lỗi, không khả dụng. target_type khớp input.targets, gồm upload khi tải ảnh. Mục thành công/không khả dụng có can_retry = false; chờ xử lý/lỗi được đánh dấu khả năng thử lại theo dữ liệu hiện tại. |
 | result.error_code | string hoặc null | Lỗi ở bước chung, như tạo album chưa thành công. Không chứa token, mật khẩu hoặc nội dung ngoài phạm vi đã duyệt. |
 
 :::
@@ -624,24 +634,74 @@ Ràng buộc chung:
 - Tiếp tục phần lỗi chỉ trên yêu cầu gốc có trạng thái một phần/thất bại, dưới khóa yêu cầu. Giữ result_ref và input, chỉ làm mục chưa thành công có can_retry = true; chuyển sang đang xử lý cùng thao tác nhận quyền tiếp tục. Gửi lại để xem trạng thái không tự chạy lại nghiệp vụ. Nếu album ở result_ref đã bị xóa hoặc phạm vi/quyền đã đổi, không tạo album thay thế; việc đổi nội dung phải được xác nhận lại.
 - Kết quả nghiệp vụ và trạng thái action_proposals được cập nhật cùng giao dịch với tiến độ. Lỗi lưu tin nhắn không làm mất yêu cầu đã thực hiện. Xóa hội thoại không xóa bản ghi này; tra cứu vẫn kiểm tra owner_id. Khi lưu phản hồi, chỉ cập nhật hội thoại còn tồn tại, chưa xóa và đúng state_version, không đưa dữ liệu đã dọn trở lại.
 
-#### 4.2.19. Bảng image_jobs
+#### 4.2.19. Bảng upload_items
 
-Hàng đợi cho Worker xử lý metadata, OCR và embedding. (Tạm tách khỏi yêu cầu người dùng.)
+Lưu từng tệp trong yêu cầu tải lên, số byte đang giữ chỗ và tiến độ dọn tệp khi lỗi. Tổng dung lượng giữ chỗ của tài khoản được tính từ `reserved_bytes` trong bảng này, không lưu thêm một bộ đếm tại users.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | job_id | UUID | NOT NULL | Định danh duy nhất của công việc xử lý ảnh. |
-| FK | photo_id | UUID | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Định danh của ảnh. |
-|  | job_type | VARCHAR | NOT NULL<br>Giá trị: metadata, ocr, embedding | Bước xử lý ảnh cần thực hiện. |
-|  | status | VARCHAR | NOT NULL, mặc định chờ xử lý<br>Giá trị: chờ xử lý, đang xử lý, thành công, thất bại | Trạng thái của công việc xử lý ảnh. |
-|  | attempt_count | INTEGER | NOT NULL, mặc định 0, ≥ 0 | Số lần thực hiện công việc. |
-|  | last_error | TEXT |  | Nội dung lỗi ở lần xử lý gần nhất. |
+| PK, FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản tải ảnh. |
+| PK | item_id | UUID | NOT NULL | Mã mục tải ổn định, không đổi khi gửi lại. |
+| FK | request_id | UUID | NOT NULL; tham chiếu ghép cùng owner_id tới processing_requests(owner_id, request_id), ON DELETE RESTRICT | Yêu cầu loại tải ảnh chứa mục, với item_id nằm trong input.targets. |
+|  | expected_bytes | BIGINT | NOT NULL, > 0 | Số byte ảnh gốc cần giữ chỗ, khớp đầu vào của mục tải. |
+|  | stored_bytes | BIGINT | Để NULL khi chưa lưu tệp, khi có phải > 0 | Kích thước tệp gốc thực tế do Backend kiểm tra. |
+|  | reserved_bytes | BIGINT | NOT NULL, mặc định 0, ≥ 0 | Byte đang giữ cho mục; bằng 0 khi đã chuyển sang dung lượng dùng hoặc đã hoàn trả. |
+|  | photo_id_history | UUID | NOT NULL, UNIQUE, không thay đổi | Mã ảnh được cấp trước khi tải, chưa đặt FK vì bản ghi photos có thể chưa được tạo. |
+| FK | photo_id | UUID | UNIQUE, tham chiếu photos.photo_id, ON DELETE SET NULL; nếu có phải bằng photo_id_history và cùng owner_id | Ảnh đã được lưu thành công, để NULL trước khi lưu hoặc sau khi ảnh bị xóa. |
+|  | stored_name | VARCHAR | NOT NULL, tối đa 255 ký tự | Tên sau xử lý trùng tên, khớp photos.name khi ghi ảnh. |
+|  | storage_key | VARCHAR | NOT NULL, UNIQUE, tối đa 1024 ký tự | Khóa tệp gốc được cấp trước khi ghi Storage, giữ nguyên khi thử lại. |
+|  | thumbnail_key | VARCHAR | UNIQUE, tối đa 1024 ký tự | Khóa ảnh thu nhỏ nếu có, dùng để dọn đúng tệp khi lỗi. |
+|  | status | VARCHAR | NOT NULL<br>Giá trị: giữ chỗ, đang tải, đã lưu, chờ dọn, thất bại | Trạng thái lưu tệp, độc lập với các bước phân tích ảnh. |
+|  | cleanup | JSONB | NOT NULL, mặc định object có original_deleted = false, thumbnail_deleted = false | Hai boolean cho biết các tệp cần dọn đã được xóa hoặc xác nhận không tồn tại. |
+|  | last_error | TEXT |  | Lỗi lưu/dọn tệp gần nhất, không chứa thông tin xác thực. |
+|  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo mục tải. |
+|  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần cập nhật trạng thái gần nhất. |
 
 :::
 
-#### 4.2.20. Dữ liệu lưu ngoài cơ sở dữ liệu
+Ràng buộc chung:
+
+- Cấp giữ chỗ dưới khóa bản ghi users. Khi giữ chỗ/đang tải, reserved_bytes bằng expected_bytes; đã lưu/thất bại thì bằng 0. Mục chờ dọn tiếp tục giữ số byte chưa hoàn trả. Chỉ nhận khi `used_bytes + SUM(reserved_bytes) + expected_bytes` không vượt storage_plans.limit_bytes; cập nhật reserved_bytes và trạng thái trong cùng giao dịch. Các thao tác cấp, chuyển và hoàn trả giữ chỗ của cùng tài khoản đều dùng khóa này. Không tính thumbnail hoặc avatar vào quota.
+- Gửi lại cùng `(owner_id, item_id)` phải khớp request_id và thông tin tệp đã lưu. Mục đã lưu trả lại photo_id_history và kết quả cũ, không tải lại hoặc cộng used_bytes lần nữa. Lỗi phân tích ở Worker không đổi mục đã lưu thành tải thất bại. Dung lượng giữ chỗ không được hiển thị như ảnh đã lưu.
+- Trước khi ghi Photo, kiểm tra stored_bytes khớp expected_bytes và không vượt reserved_bytes. Nếu tệp vượt số byte đã giữ, dừng tải và chuyển sang xử lý lỗi, không ghi ảnh thành công. Ghi photos với mã đã cấp, tăng users.used_bytes theo stored_bytes, đưa reserved_bytes về 0, chuyển status sang đã lưu, ghi kết quả mục và tạo các image_jobs trong cùng giao dịch. Cặp (album_id, photo_id) không ảnh hưởng phép tính quota.
+- Lỗi trước khi giao dịch lưu ảnh thành công đưa mục sang chờ dọn, giữ khóa tệp và reserved_bytes cho đến khi luồng tải đã dừng và dọn xong. Xóa tệp không còn tồn tại được coi là hoàn tất; thumbnail_key trống thì thumbnail_deleted = true. Khi hai cờ cleanup đã true, hoàn trả giữ chỗ đúng một lần bằng cách đặt reserved_bytes = 0 và status = thất bại trong cùng giao dịch. Thử lại rõ ràng phải giữ chỗ lại trước khi tải, không xóa mục chờ dọn để bỏ qua quota.
+
+#### 4.2.20. Bảng image_jobs
+
+Lưu một công việc phân tích metadata, OCR hoặc embedding. Lease là thời hạn Worker được quyền xử lý; lease_token xác định lần nhận việc để từ chối kết quả từ lần nhận cũ.
+
+::: {.spec-table .data-table}
+
+| Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
+|---|---|---|---|---|
+| PK | job_id | UUID | NOT NULL | Định danh công việc xử lý ảnh. |
+| FK | photo_id | UUID | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Ảnh được phân tích. |
+|  | job_type | VARCHAR | NOT NULL<br>Giá trị: metadata, ocr, embedding | Bước xử lý. |
+|  | status | VARCHAR | NOT NULL, mặc định chờ xử lý<br>Giá trị: chờ xử lý, đang xử lý, thành công, thất bại | Trạng thái của công việc. |
+|  | attempt_count | INTEGER | NOT NULL, mặc định 0, từ 0 đến 3 | Số lần nhận việc của job này, gồm lần đầu và các lần thử lại tự động. |
+|  | lease_token | UUID | Bắt buộc khi đang xử lý, các trạng thái còn lại để NULL | Mã mới được cấp mỗi lần nhận việc. |
+|  | lease_until | TIMESTAMP | Bắt buộc khi đang xử lý, bằng heartbeat_at cộng 120 giây; các trạng thái còn lại để NULL | Thời điểm hết quyền giữ việc. |
+|  | heartbeat_at | TIMESTAMP | Bắt buộc khi đang xử lý | Lần Worker xác nhận còn hoạt động gần nhất, cập nhật mỗi 30 giây. |
+|  | next_attempt_at | TIMESTAMP | Bắt buộc khi chờ xử lý, các trạng thái còn lại để NULL | Thời điểm sớm nhất được nhận việc, gồm cả thời gian chờ thử lại. |
+|  | retryable | BOOLEAN | NOT NULL, mặc định false | Lỗi gần nhất có thể được thử lại sau khi kiểm tra điều kiện. |
+|  | error_code | VARCHAR | Tối đa 64 ký tự | Mã lỗi dùng để xác định có thử lại tự động hay không. |
+|  | last_error | TEXT |  | Mô tả lỗi gần nhất. |
+|  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo job. |
+|  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần thay đổi trạng thái gần nhất. |
+
+:::
+
+Ràng buộc chung:
+
+- Chỉ mục duy nhất `(photo_id, job_type) WHERE status IN ('chờ xử lý', 'đang xử lý')` ngăn tạo hai job còn hoạt động cho cùng bước. Mọi thao tác nhận việc, ghi kết quả và xóa ảnh khóa theo thứ tự photos rồi image_jobs.
+- Nhận việc nguyên tử khi ảnh còn hoạt động, status = chờ xử lý, đã tới next_attempt_at và attempt_count < 3. Tăng attempt_count, cấp lease_token mới, ghi heartbeat_at và lease_until, đặt next_attempt_at = NULL trong cùng giao dịch. Heartbeat, ghi kết quả và ghi lỗi chỉ được chấp nhận khi status vẫn đang xử lý, token khớp, lease chưa hết hạn và ảnh chưa bị đánh dấu xóa. Lease cũ hết hạn không được gia hạn hoặc ghi kết quả sau khi job đã được nhận lại.
+- Job mới có next_attempt_at = created_at. Với lỗi tạm thời và attempt_count < 3, đặt retryable = true, status = chờ xử lý, next_attempt_at sau lần lỗi 5 giây nếu vừa thử lần 1, hoặc 15 giây nếu vừa thử lần 2. Xóa lease_token và lease_until khi kết thúc lần nhận. Lease hết hạn được ghi là lỗi tạm thời: xóa token/quyền giữ cũ, đưa về chờ xử lý theo lịch thử lại hoặc chuyển thất bại nếu đã đủ 3 lần. Không đặt lại attempt_count; lần nhận mới vẫn phải tới next_attempt_at.
+- Lỗi tệp hỏng, thiếu quyền hoặc MODEL_OUT_OF_MEMORY có retryable = false, status = thất bại và next_attempt_at = NULL. Đủ 3 lần mà chưa xong cũng chuyển thất bại, không nhận lại tự động. Người dùng yêu cầu thử lại sau khi kiểm tra nguyên nhân thì tạo job mới cho bước thất bại với attempt_count = 0 và cập nhật trạng thái bước đó ở photos về chờ xử lý trong cùng giao dịch; không chạy lại bước đã thành công.
+- Kết quả phân tích, trạng thái job và trường metadata_status/ocr_status/embedding_status tương ứng của photos được ghi trong cùng giao dịch. Kết quả embedding đi kèm model_name/model_version. Metadata trống hoặc OCR không có chữ vẫn có thể là thành công. Worker không tạo lại photos đã xóa, không sửa used_bytes và không thay đổi giữ chỗ quota.
+
+#### 4.2.21. Dữ liệu lưu ngoài cơ sở dữ liệu
 
 Tệp ảnh gốc, ảnh thu nhỏ và ảnh đại diện được lưu trong Storage riêng tư. Các cột `photos.storage_key`, `photos.thumbnail_key` và `users.avatar_key` lưu vị trí tệp. URL truy cập có thời hạn không được lưu cố định.
 
