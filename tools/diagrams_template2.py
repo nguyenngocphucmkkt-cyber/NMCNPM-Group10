@@ -496,3 +496,7 @@ DIAGRAMS = {
     '03-tuan-tu-hoi-thoai': tuan_tu_hoi_thoai,
     '03-tuan-tu-tao-album': tuan_tu_tao_album,
 }
+
+
+from diagrams_template2_completion import tai_khoan
+DIAGRAMS["03-so-do-lop-tai-khoan"] = tai_khoan

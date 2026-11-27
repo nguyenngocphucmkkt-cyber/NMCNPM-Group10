@@ -4,7 +4,7 @@
 
 **Template:** T02 – Thiết kế
 
-**Thời gian ghi nhận:** 23/11/2026 19:01:26 – 24/11/2026 00:07:05 (UTC+7)
+**Thời gian ghi nhận:** 23/11/2026 19:01:26 – 27/11/2026 15:23:03 (UTC+7)
 
 ## W06 – 23/11/2026 đến 29/11/2026
 
@@ -17,3 +17,5 @@
 | T02-20261123-005 | 23/11/2026 20:12:53 | `docs/DECISIONS.md`<br>`docs/PROJECT_CONTEXT.md` | Đông Quân | Hỗ trợ đồng bộ quyết định công nghệ và bối cảnh dự án theo Template1, lập kế hoạch bước tiếp theo cho mục 3.2, 3.3. |
 | T02-20261123-006 | 23/11/2026 20:15:26 | `reports/Template2/Template2-ThietKe.md`<br>`reports/Template2/Template2-ThietKe.html`<br>`reports/Template2/Template2-ThietKe.pdf`<br>`reports/Template2/images/diagrams/`<br>`tools/diagram_kit.py`<br>`tools/diagrams_template2.py`<br>`tools/build_diagrams.py`<br>`tools/fonts/inter/`<br>`tools/render_report.py`<br>`tools/README.md` | Đông Quân | Cải thiện bốn sơ đồ lớp có sẵn của mục 3.2, đồng bộ đặc tả lớp. |
 | T02-20261123-007 | 23/11/2026 21:52:07 | `reports/Template2/Template2-ThietKe.md`<br>`reports/Template2/Template2-ThietKe.html`<br>`reports/Template2/Template2-ThietKe.pdf`<br>`reports/Template2/images/diagrams/`<br>`tools/diagram_kit.py`<br>`tools/diagrams_template2.py`<br>`tools/README.md` | Đông Quân | Hỗ trợ đồng bộ ba sơ đồ tuần tự của mục 3.2.5–3.2.7 cùng phong cách với sơ đồ lớp trước. |
+| T02-20261127-001 | 27/11/2026 13:41:24 | Công việc chung; không sửa nội dung dự án; tham chiếu `reports/Template2/`, `CONTRIBUTING.md` | Đông Quân | Hỗ trợ lấy các nhánh Template2 vào worktree riêng bên ngoài repository chính để chuẩn bị review. |
+| T02-20261127-005 | 27/11/2026 15:23:03 | `reports/Template2/`; `tools/diagrams_template2.py`; `tools/diagrams_template2_completion.py`; `docs/DECISIONS.md`; `docs/PROJECT_CONTEXT.md`; `docs/ai-usage/` | Đông Quân | Đang xử lý: Hỗ trợ hoàn thiện thiết kế lớp theo quyền quyết định của leader, đề xuất phương án cụ thể và chia commit theo nội dung cùng các bước kiểm tra thực tế. |

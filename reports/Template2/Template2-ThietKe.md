@@ -171,7 +171,7 @@ Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu c�
 | Lớp | Nhóm | Trách nhiệm | Use Case liên quan |
 |---|---|---|---|
 | User | Tài khoản | Chủ sở hữu ảnh, album, lịch sử tìm kiếm và hội thoại. Là căn cứ giới hạn mọi truy cập dữ liệu. | U001–U005 |
-| [Các lớp tài khoản, phiên đăng nhập] | Tài khoản | [Bổ sung] | U001–U005 |
+| AuthService, AuthGateway, UserService | Tài khoản | Đăng ký, xác thực, liên kết danh tính, quản lý phiên và cập nhật hồ sơ qua giao diện dịch vụ xác thực. | U001–U005 |
 | Photo | Thư viện | Ảnh, metadata và trạng thái xử lý riêng cho metadata, embedding, OCR. | U006–U010, U016 |
 | [Các lớp tải ảnh, hàng đợi xử lý, dung lượng] | Thư viện | [Bổ sung] | U006, U015 |
 | Album, AlbumPhoto | Thư viện | Album và quan hệ ảnh–album không lặp. Xóa album hoặc gỡ ảnh không xóa ảnh gốc. | U011–U014 |
@@ -278,6 +278,11 @@ Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ
 
 | Use Case | Bước hoặc kịch bản | Lớp và phương thức xử lý |
 |---|---|---|
+| U001 | Đăng ký, gửi lại mã, xác minh, khởi tạo thư viện | AuthService.register(), verifyRegistration(); AuthGateway.beginChallenge(), verifyChallenge() |
+| U002 | Đăng nhập email/Google, liên kết tài khoản | AuthService.loginEmail(), loginGoogle(), linkIdentity(); AuthGateway.verifySession() |
+| U003 | Quên mật khẩu, mã sai/hết hạn, đặt lại | AuthService.requestPasswordReset(), resetPassword(); AuthGateway.verifyChallenge() |
+| U004 | Đăng xuất kể cả mất mạng, xóa cache cá nhân | AndroidSessionManager.logoutLocal(); AuthService.logout() |
+| U005 | Đổi hồ sơ, ảnh đại diện, thiết lập/đổi mật khẩu | UserService.updateDisplayName(), updateAvatar(); AuthService.changePassword(); AuthGateway.setPassword() |
 | U016 | 3, 3c, 3d: xác thực, giới hạn gửi, gửi trùng | RateLimiter.check(), IdempotencyGuard.begin() |
 | U016 | 3a, 3b: thiếu điều kiện, khoảng ngày sai | SearchCriteria.validate() |
 | U016 | 4, 4c, 4d: dịch, tạo embedding, quá 32 token | SearchService.prepareQueryVector() |
@@ -299,6 +304,28 @@ Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ
 | U019 | 3d, 3e: xóa hội thoại | ConversationService.delete() |
 
 :::
+
+#### 3.2.9. Sơ đồ lớp tài khoản và hồ sơ
+
+![Hình 3.10. Sơ đồ lớp tài khoản và hồ sơ](images/diagrams/03-so-do-lop-tai-khoan.png){width=16cm}
+
+AuthService điều phối các luồng U001–U005 qua AuthGateway. BackendAuthAdapter quản lý thông tin xác thực, mã xác minh và phiên trong PostgreSQL; User chỉ giữ hồ sơ nghiệp vụ. GoogleIdTokenVerifier xác minh bằng chứng Google bằng thư viện tin cậy. AndroidSessionManager xóa token, cache theo tài khoản và ngắt SSE khi đăng xuất, kể cả lúc mất mạng.
+
+#### 3.2.12. Hợp đồng xác thực và cấu hình triển khai ban đầu
+
+**Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions của mục 4. Đề xuất kiến trúc ở §3.1 cần đổi phần Supabase Auth/Auth SDK thành BackendAuthAdapter và Google Identity trên Android khi leader duyệt phương án này; đây là thay đổi liên phần cụ thể, không phải một bước chờ nhóm thống nhất.
+
+GoogleIdTokenVerifier dùng thư viện Google để kiểm tra chữ ký, issuer, audience đã cấu hình và expiry. Tra tài khoản bằng google_sub: đã liên kết thì dùng đúng userId; chưa liên kết và email đã có thì trả LINK_REQUIRED cùng challenge ngắn hạn, chưa cấp phiên mới. Chỉ linkIdentity() có bằng chứng tài khoản hiện có mới ghi google_sub duy nhất trong một giao dịch. Hủy hoặc chứng minh thất bại giữ nguyên tài khoản và thư viện. Email chưa có chỉ tạo hồ sơ sau khi bằng chứng Google hợp lệ; không dùng email do Android tự khai.
+
+Mật khẩu được băm bằng thư viện Argon2id với salt do thư viện tạo; cấu hình khởi đầu m = 19.456 KiB, t = 2, p = 1 và đo lại trên máy demo. Mã email gồm sáu chữ số sinh ngẫu nhiên an toàn, lưu HMAC/hash kèm bí mật máy chủ, hết hạn sau năm phút, tối đa năm lần nhập sai/challenge; gửi lại cách ít nhất 60 giây và vô hiệu mã trước. Challenge gắn email, mục đích và yêu cầu; dùng mã và đổi mật khẩu phải được ghi nguyên tử. Các con số này là cấu hình thiết kế ban đầu, không phải kết quả kiểm thử.
+
+Backend cấp access token dạng opaque ngẫu nhiên tối thiểu 256 bit, hạn 15 phút, và refresh token hạn bảy ngày được xoay khi dùng; chỉ hash token được lưu trong Session. Kiểm tra mỗi API theo phiên còn hạn/chưa thu hồi và userId, không tự tin trường ownerId trong payload. Đăng xuất online thu hồi phiên; offline xóa token/cache và ngắt SSE ngay trên Android. Đổi/khôi phục mật khẩu thu hồi các phiên còn lại; phiên cũ không truy cập được bằng token đã thu hồi.
+
+**Các lựa chọn đã đề xuất để triển khai.** Tên album trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự; quota tính ảnh gốc, không tính thumbnail/avatar. Backend tạo thumbnail và giữ chỗ quota, Worker chỉ phân tích tệp. Worker giữ lease 120 giây, heartbeat mỗi 30 giây; hết lease mới cho nhận lại, kết quả từ lease cũ bị từ chối. Thử tự động tối đa ba lần cho lỗi tạm thời; sau đó lưu FAILED và cho người dùng yêu cầu thử lại, không chạy lại phần đã thành công.
+
+Giới hạn tìm kiếm, hỏi lại, ngữ cảnh và thời hạn đề xuất được nêu đủ ở §3.2.11. ContextBuilder lấy tối đa 4.000 token nhưng luôn chừa ít nhất 512 token cho phản hồi và không vượt cửa sổ mô hình; ưu tiên trạng thái và câu mới, không cắt mất điều kiện nghiệp vụ. Giới hạn gói và kích thước tệp được đọc từ StoragePlan/cấu hình, không viết cứng vào các lớp.
+
+**Căn cứ kỹ thuật:** [Supabase Identity Linking](https://supabase.com/docs/guides/auth/auth-identity-linking), [Google ID token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Các quy tắc và con số riêng của đồ án ở trên là đề xuất thiết kế cho leader duyệt.
 
 ### 3.3. Đặc tả lớp
 
@@ -809,6 +836,10 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | SearchController, AgentController | Tìm kiếm, Tác nhân | Nhận yêu cầu, xác thực, gọi RateLimiter và IdempotencyGuard trước khi chuyển cho lớp dịch vụ. | U016–U019 |
 | RateLimiter | Dùng chung | check(ownerId, kind): giới hạn ban đầu 10 yêu cầu mới/phút/tài khoản, một lượt tìm đang chạy; vượt thì trả HTTP 429 kèm thời gian chờ. Lượt gọi nội bộ từ tác nhân không tính thêm. | U016, U017 |
 | IdempotencyGuard | Dùng chung | begin(requestId), lookup(requestId), complete(requestId, result): đọc, ghi RequestRecord; gửi trùng thì trả trạng thái hoặc kết quả đã có. Yêu cầu đã thất bại thì cho thực hiện lại với cùng mã. | U016–U019 |
+| AndroidSessionManager | Android | logoutLocal(): xóa token và cache theo tài khoản, dừng SSE, hủy yêu cầu hiển thị; hoạt động khi mất mạng. Đổi tài khoản không dùng cache của tài khoản cũ. | U002, U004 |
+| BackendAuthAdapter | Tài khoản | Hiện thực AuthGateway bằng login_credentials, email_verifications, sessions; dùng thư viện Argon2id và xác minh Google, không tự viết thuật toán mật mã. | U001–U005 |
+| GoogleIdTokenVerifier | Tài khoản | verify(idToken): xác minh chữ ký/issuer/audience/expiry theo thư viện Google, trả googleSub và email để đối chiếu; email không thay thế định danh sub. | U002, U005 |
+| LoginCredential, VerificationChallenge, Session | Tài khoản | Credential giữ userId, passwordHash tùy chọn và googleSub duy nhất; challenge giữ email/purpose, hash mã, hạn dùng, số lần thử, dữ liệu đăng ký chờ đã băm và trạng thái; session giữ userId, hash access/refresh token, hạn dùng và trạng thái thu hồi. | U001–U005 |
 | PhotoUrlSigner | Dùng chung | sign(ownerId, photoId): kiểm tra quyền rồi cấp URL có thời hạn; không lưu URL. | U016, U019 |
 | SearchMatcher | Tìm kiếm | Lớp trừu tượng. match(ownerId, criteria, queryVector): chấm điểm theo mã ảnh, chỉ trên ảnh đã xử lý thành công cho luồng đó. | U016 |
 | VectorMatcher | Tìm kiếm | Kế thừa SearchMatcher. So sánh cosine giữa vector truy vấn và vector ảnh cùng checkpoint; giữ ảnh có độ tương đồng từ minVectorScore (mặc định 0,20) trở lên. | U016 |
@@ -829,9 +860,126 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 
 :::
 
-#### 3.3.17. Lớp [các lớp tài khoản, tải ảnh và dung lượng]
+#### 3.3.17. Lớp User
 
-[Bổ sung đặc tả User và các lớp của nhóm tài khoản, tải ảnh, dung lượng theo khung của mục 3.3.1.]
+Thực thể hồ sơ ứng dụng và chủ sở hữu dữ liệu (U001–U005). Danh tính được xác thực bởi AuthGateway và ánh xạ trực tiếp tới userId; User không lưu mật khẩu, mã xác minh hay token.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | userId: UUID | private | Khóa, Not Null | Mã chủ sở hữu thống nhất cho mọi cách đăng nhập đã liên kết; AuthPrincipal.userId ánh xạ trực tiếp vào mã này, không có authSubject riêng. |
+| 2 | email, displayName: String | private | Not Null | Email duy nhất; tên bỏ khoảng trắng đầu cuối, không rỗng. Email không được đổi qua cập nhật hồ sơ. |
+| 3 | avatarKey: String | private | Có thể rỗng | Khóa tệp ảnh đại diện riêng tư; không lưu URL có thời hạn. |
+| 4 | planId: UUID; usedBytes: long | private | Not Null; usedBytes ≥ 0 | Gói dung lượng và số byte của ảnh đã lưu hoàn tất. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | updateProfile(displayName, avatarKey): void | public | Tên hợp lệ | Chỉ thay tên và ảnh đại diện; không sửa hồ sơ Google hay email đăng nhập. |
+| 2 | belongsTo(principalUserId): boolean | public | Danh tính đã xác minh | Đối chiếu userId của hồ sơ với mã chủ thể do Backend xác thực, không tin userId do ứng dụng tự khai. |
+
+:::
+
+
+
+#### 3.3.18. Lớp AuthService
+
+Điều phối đăng ký, đăng nhập, khôi phục, liên kết danh tính và mật khẩu (U001–U005). AuthGateway tách nghiệp vụ khỏi cơ chế xác thực; BackendAuthAdapter quản lý xác thực ứng dụng và dùng GoogleIdTokenVerifier cho Google. Supabase phục vụ PostgreSQL/Storage; không dùng Supabase Auth trong phương án này. Backend kiểm tra phiên và quyền cho mọi API nghiệp vụ.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | authGateway: AuthGateway | private | Not Null | Đi qua BackendAuthAdapter: băm mật khẩu, xác minh Google, quản lý challenge và phiên của ứng dụng; chỉ có một nguồn dữ liệu xác thực. |
+| 2 | userRepository, quotaService | private | Not Null | Khởi tạo hoặc lấy lại đúng hồ sơ và hạn mức; thao tác khởi tạo có thể gửi lại an toàn. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | register(input): VerificationChallenge | public | Tên hợp lệ; email đúng dạng; mật khẩu ≥ 8 ký tự, có hoa, thường, số và xác nhận khớp | Băm mật khẩu trước và giữ pendingRegistration gồm tên, email và passwordHash trong challenge ngắn hạn; không giữ mật khẩu thô. Chỉ tạo tài khoản sau xác minh; gửi lại mã vô hiệu mã trước, hủy/hết hạn dọn dữ liệu chờ. |
+| 2 | verifyRegistration(challengeId, code): AuthResult | public | Mã đúng email/mục đích, còn hạn, chưa dùng | Hoàn tất xác minh rồi bảo đảm đúng một hồ sơ và thư viện; lỗi khởi tạo được báo và có thể tiếp tục an toàn. |
+| 3 | loginEmail(email, password): AuthResult | public | Dữ liệu hợp lệ | Lỗi chung Email hoặc mật khẩu không đúng; không ghi bí mật vào log. |
+| 4 | loginGoogle(identityProof): AuthResult | public | Bằng chứng Google được xác minh qua AuthGateway | Danh tính đã liên kết dùng cùng userId. Email trùng chưa liên kết phải chứng minh quyền tài khoản hiện có, không tự gộp chỉ theo email. |
+| 5 | linkIdentity(ownerId, identityProof, reauthProof): AuthResult | public | Xác thực lại cả tài khoản hiện tại và danh tính cần liên kết | Hủy liên kết không tạo hồ sơ, thư viện hoặc phiên mới. |
+| 6 | requestPasswordReset(email), resetPassword(challengeId, code, newPassword): AuthResult | public | Tài khoản có mật khẩu; mã đúng mục đích, một lần | Chỉ thay mật khẩu sau xác minh và kiểm tra hợp lệ; lỗi giữ mật khẩu cũ. Thiết lập mật khẩu cho tài khoản Google dùng challenge riêng của U005. |
+| 7 | changePassword(ownerId, currentProof, newPassword): AuthResult | public | Xác thực lại; mật khẩu mới hợp lệ | Cập nhật password_hash trong login_credentials; không thay mật khẩu Google. |
+| 8 | logout(session): void | public | Phiên hiện tại | Thu hồi phiên ứng dụng trong sessions; AndroidSessionManager luôn xóa phiên và dữ liệu cá nhân trên thiết bị kể cả khi mất mạng. |
+| 9 | setInitialPassword(ownerId, challengeId, code, newPassword): AuthResult | public | Chủ tài khoản Google đã đăng nhập; mã thiết lập gửi đúng email của tài khoản | Xác minh mã và mật khẩu mới trước khi gọi AuthGateway.setPassword(); chỉ thêm phương thức mật khẩu vào cùng tài khoản. |
+
+:::
+
+
+#### 3.3.19. Lớp AuthGateway
+
+Giao diện xác thực ứng dụng, hiện thực bởi BackendAuthAdapter. Adapter dùng các repository của login_credentials, email_verifications và sessions; mật khẩu được băm bằng thư viện Argon2id. GoogleIdTokenVerifier kiểm tra chữ ký, issuer, audience và hạn dùng, dùng sub làm định danh Google. Trùng email chỉ tạo trạng thái cần liên kết, chưa cấp phiên hoặc gắn google_sub cho đến khi người dùng chứng minh quyền tài khoản hiện có.
+
+- **Kế thừa từ:** Giao diện (interface).
+
+Giao diện không giữ trạng thái. Adapter và thư viện xác minh chạy trên máy chủ; bí mật băm/mã xác minh, khóa gửi email và token không được đưa vào LLM hoặc nhật ký.
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | verifySession(bearerToken): AuthPrincipal | public | Token phiên còn hiệu lực, chưa thu hồi | Băm bearer token, tìm phiên hợp lệ và trả AuthPrincipal gồm userId/sessionId; kiểm tra quyền bằng userId. |
+| 2 | beginChallenge(email, purpose), verifyChallenge(id, code): VerifiedChallenge | public | Mã gắn email, mục đích và yêu cầu | Phân biệt đăng ký, khôi phục và thiết lập mật khẩu; mã cũ vô hiệu khi gửi mã mới. |
+| 3 | signInEmail(), verifyGoogle(), linkIdentity(): AuthResult | public | Theo hợp đồng AuthService | Backend đối chiếu password_hash; Google được xác minh bằng thư viện, tra google_sub trước rồi mới xét email và bước liên kết có xác thực lại. |
+| 4 | setPassword(), revokeSession(): AuthResult | public | Bằng chứng phù hợp thao tác | Cập nhật hash mật khẩu hoặc thu hồi phiên nguyên tử; token phiên chỉ lưu dạng hash. Không lưu raw token vào RequestRecord. |
+
+:::
+
+
+#### 3.3.20. Lớp UserService
+
+Đọc và cập nhật hồ sơ ứng dụng theo U005. Không đổi email đăng nhập hoặc hồ sơ Google.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | userRepository, storageGateway | private | Not Null | Lưu hồ sơ và ảnh đại diện. |
+| 2 | authService: AuthService | private | Not Null | Chuyển các yêu cầu thiết lập/đổi mật khẩu sang luồng xác thực lại. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | getProfile(ownerId): UserProfile | public | Phiên hợp lệ | Chỉ trả hồ sơ của tài khoản hiện tại. |
+| 2 | updateDisplayName(ownerId, name): UserProfile | public | Tên sau trim không rỗng | Chỉ trả tên mới khi đã lưu; hủy hoặc lỗi giữ tên cũ. |
+| 3 | updateAvatar(ownerId, file, requestId): UserProfile | public | Tệp PNG/JPG/JPEG mở được | Lưu tệp mới trước, cập nhật khóa hồ sơ rồi thu hồi tệp cũ; lỗi ghi hồ sơ dọn tệp mới và giữ khóa cũ. |
+
+:::
+
+
 
 ## 4. Thiết kế dữ liệu
 
