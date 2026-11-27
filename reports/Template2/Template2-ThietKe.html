@@ -235,6 +235,8 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .component-table th:nth-child(2), .component-table col:nth-child(2) { width: 50% !important; }
 .component-table th:nth-child(3), .component-table col:nth-child(3) { width: 28% !important; }
 .component-table td:first-child { text-align: left; font-weight: bold; }
+/* Keep each process and its resource budget together when printing. */
+.spec-table.process-resources tbody tr { break-inside: avoid; page-break-inside: avoid; }
 .class-attributes th:nth-child(1), .class-attributes col:nth-child(1),
 .class-methods th:nth-child(1), .class-methods col:nth-child(1) { width: 9% !important; }
 .class-attributes th:nth-child(2), .class-attributes col:nth-child(2),
