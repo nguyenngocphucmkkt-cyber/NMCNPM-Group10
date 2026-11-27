@@ -161,7 +161,15 @@ async def run(config, logo=None, browser_channel=None):
     # and report text as vectors. Original PNG assets remain lossless on disk.
     if hasattr(doc,'rewrite_images'):
         doc.rewrite_images(quality=95,bitonal=False)
-    doc.save(pdf_path,garbage=4,deflate=True)
+    # PyMuPDF 1.27: rewrite_images() kết hợp garbage>=2 thay ExtGState/font của trang có hình SVG bằng null
+    # (chữ trong sơ đồ có thể mất). garbage=1 vẫn dọn đối tượng thừa nhưng không gộp, sắp lại xref.
+    doc.save(pdf_path,garbage=1,deflate=True)
+    saved=fitz.open(pdf_path)
+    def resources(p):
+        kind,value=saved.xref_get_key(p.xref,'Resources')
+        return saved.xref_object(int(value.split()[0])) if kind=='xref' else value
+    broken=[i+1 for i,p in enumerate(saved) if re.search(r'/\w+ null',resources(p))]
+    if broken:raise RuntimeError(f'PDF lost page resources on pages {broken}')
     for i in range(prefix+1):doc[i].get_pixmap(matrix=fitz.Matrix(1.15,1.15),alpha=False).save(output/f'page-{i+1:02}.png')
     for i in sorted({prefix+5,len(doc)-1}):
         if prefix<i<len(doc):doc[i].get_pixmap(matrix=fitz.Matrix(.85,.85),alpha=False).save(output/f'page-{i+1:02}.png')
