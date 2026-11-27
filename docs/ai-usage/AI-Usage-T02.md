@@ -4,7 +4,7 @@
 
 **Template:** T02 – Thiết kế
 
-**Thời gian ghi nhận:** 23/11/2026 19:01:26 – 27/11/2026 21:05:04 (UTC+7)
+**Thời gian ghi nhận:** 23/11/2026 19:01:26 – 28/11/2026 00:29:51 (UTC+7)
 
 ## W06 – 23/11/2026 đến 29/11/2026
 
@@ -20,3 +20,4 @@
 | T02-20261126-002 | 26/11/2026 21:21:48 | `reports/Template2/Template2-ThietKe.md` | Xuân Cương | Hỗ trợ làm rõ quy tắc tìm kiếm theo dữ liệu đã sẵn sàng của từng phần metadata, OCR và embedding. |
 | T02-20261127-001 | 27/11/2026 19:40:54 | `reports/Template2/Template2-ThietKe.md` | Xuân Cương | Hỗ trợ commit phần khôi phục yêu cầu và trạng thái hội thoại, tiếp tục hoàn thiện dữ liệu tải ảnh và xử lý nền theo review. Phần tiếp theo đang chờ review. |
 | T02-20261127-002 | 27/11/2026 21:05:04 | `reports/Template2/Template2-ThietKe.md` | Xuân Cương | Hỗ trợ commit thiết kế giữ chỗ dung lượng, tiến độ xóa ảnh và khôi phục tác vụ xử lý ảnh. |
+| T02-20261128-001 | 28/11/2026 00:09:51 | `reports/Template2/Template2-ThietKe.md`<br>`reports/Template2/images/diagrams/` | Xuân Cương | Hỗ trợ đồng bộ dữ liệu vào ERD. |

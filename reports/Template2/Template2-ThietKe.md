@@ -154,26 +154,30 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 
 ### 4.1. Sơ đồ dữ liệu
 
-Các hình 4.1a1–4.1d là các phần của cùng sơ đồ dữ liệu, thể hiện đầy đủ bảng, cột, kiểu dữ liệu, khóa chính và khóa ngoại theo mục 4.2.
+Các hình dưới đây thể hiện đủ 20 bảng cùng tên cột, khóa chính và khóa ngoại. Kiểu dữ liệu và ràng buộc chi tiết nằm ở mục 4.2.
 
-![Hình 4.1a1. Hồ sơ và thông tin đăng nhập](images/diagrams/04-erd-tai-khoan.png)
+![Hình 4.1a1. Quản lý tài khoản và xác minh email](images/diagrams/04-erd-tai-khoan.png)
 
-![Hình 4.1a2. Challenge xác thực](images/diagrams/04-erd-xac-minh.png)
+![Hình 4.1a2. Phiên và xoay refresh token](images/diagrams/04-erd-phien.png)
 
-![Hình 4.1a3. Phiên và xoay refresh token](images/diagrams/04-erd-phien.png)
+![Hình 4.1b1. Ảnh, album và địa điểm](images/diagrams/04-erd-thu-vien.png)
 
-![Hình 4.1b. Dữ liệu thư viện ảnh](images/diagrams/04-erd-thu-vien.png)
+![Hình 4.1b2. Tải ảnh và công việc xử lý nền](images/diagrams/04-erd-tai-anh.png)
 
-![Hình 4.1c. Dữ liệu lịch sử tìm kiếm](images/diagrams/04-erd-tim-kiem.png)
+![Hình 4.1c. Lịch sử tìm kiếm](images/diagrams/04-erd-tim-kiem.png)
 
-![Hình 4.1d. Dữ liệu hội thoại và thao tác đề xuất](images/diagrams/04-erd-hoi-thoai.png)
+![Hình 4.1d1. Hội thoại, tin nhắn và kết quả ảnh](images/diagrams/04-erd-hoi-thoai.png)
+
+![Hình 4.1d2. Đề xuất và yêu cầu thực hiện](images/diagrams/04-erd-de-xuat.png)
 
 **Chú giải chung**
 
 - `PK` là khóa chính. `FK` là khóa ngoại. Chân quạ biểu thị nhiều, vòng tròn biểu thị tùy chọn, vạch đứng biểu thị một.
-- Ký hiệu cạnh cột là tham chiếu dùng chung: `U` tới `users.user_id` (0..1 ở email_verifications, 1 ở các bảng khác), `M` tới `messages.message_id` (0..1), `P` tới `photos.photo_id` (0..1).
-- Ở hai bảng kết quả, `photo_id` dùng `ON DELETE SET NULL`: xóa ảnh vẫn giữ mục kết quả và thứ tự.
-- `email_verifications` dùng chung cho các mục đích xác minh, đăng ký chưa tạo tài khoản nên user_id có thể trống. Thời gian dùng UTC+7.
+- Ký hiệu cạnh cột thay cho các đường nối lặp hoặc nối sang hình khác: `U` tới `users.user_id`, `P` tới `photos.photo_id`, `G` tới `provinces.province_code`.
+- Các tham chiếu còn lại: `C` tới `conversations.conversation_id`, `M` tới `messages.message_id`, `A` tới `action_proposals.proposal_id`, `R` tới `processing_requests(owner_id, request_id)`. Dấu `?` cho biết FK có thể NULL.
+- FK từ processing_requests tới action_proposals gồm `(owner_id, proposal_id)`. Đường nối đặt tại cột proposal_id, không nối proposal_version tới version hiện tại của đề xuất.
+- Tham chiếu `R` tại upload_items gồm `(owner_id, request_id)`. Tham chiếu `R?` tại photos gồm `(owner_id, deletion_request_id)`. Cả hai cùng tới khóa `(owner_id, request_id)` của processing_requests ở hình 4.1d2.
+- `photo_id` trong search_results, conversation_results và upload_items dùng `ON DELETE SET NULL`. Các cột `photo_id_history` và `target_id_history` giữ mã lịch sử, không phải FK.
 
 ### 4.2. Đặc tả dữ liệu
 
@@ -709,7 +713,7 @@ Lưu một công việc phân tích metadata, OCR hoặc embedding. Lease là th
 
 Tệp ảnh gốc, ảnh thu nhỏ và ảnh đại diện được lưu trong Storage riêng tư. Các cột `photos.storage_key`, `photos.thumbnail_key` và `users.avatar_key` lưu vị trí tệp. URL truy cập có thời hạn không được lưu cố định.
 
-PostgreSQL dùng extension PostGIS cho geometry(MultiPolygon, 4326) và pgvector cho vector(1024); không lưu hai trường này dưới dạng TEXT/JSON. Trên ERD, nhãn geometry được viết gọn; kiểu và SRID đầy đủ được đặc tả ở bảng provinces. Định danh dùng UUID thống nhất giữa khóa chính và khóa ngoại. Tham chiếu: [pgvector](https://github.com/pgvector/pgvector) và [PostGIS](https://postgis.net/docs/using_postgis_dbmanagement.html).
+PostgreSQL dùng extension PostGIS cho geometry(MultiPolygon, 4326) và pgvector cho vector(1024); không lưu hai trường này dưới dạng TEXT/JSON. Định danh dùng UUID thống nhất giữa khóa chính và khóa ngoại. Tham chiếu: [pgvector](https://github.com/pgvector/pgvector) và [PostGIS](https://postgis.net/docs/using_postgis_dbmanagement.html).
 
 ## 5. Thiết kế giao diện người dùng
 
