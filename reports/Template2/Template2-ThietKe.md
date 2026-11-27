@@ -67,50 +67,181 @@ Các ràng buộc chính của mô hình:
 
 ![Hình 3.1. Cây phân rã hệ thống](images/diagrams/03-cay-phan-ra.png)
 
-Hệ thống gồm ứng dụng Android, Backend, Worker xử lý ảnh, mô hình truy vấn và các dịch vụ ngoài. Mỗi thành phần được phân rã thành các nhóm chức năng tương ứng trong sơ đồ.
+Hệ thống gồm ứng dụng Android, Backend, Worker xử lý ảnh, dịch vụ mô hình và các dịch vụ ngoài. Phần truy vấn và dịch mô tả là module trong Backend. Dịch vụ mô hình chạy riêng và được dùng chung cho mã hóa ảnh và văn bản.
 
 #### 3.1.2. Sơ đồ kiến trúc tổng thể
 
-![Hình 3.2. Sơ đồ kiến trúc tổng thể](images/diagrams/03-kien-truc-tong-the.png)
+![Hình 3.2. Kiến trúc tổng thể và triển khai demo](images/diagrams/03-kien-truc-tong-the.png)
 
-Hệ thống sử dụng kiến trúc Client–Server. Android tiếp nhận thao tác và hiển thị kết quả. Backend kiểm tra phiên, quyền truy cập và xử lý nghiệp vụ. Worker thực hiện các công việc xử lý ảnh ở nền.
+Hệ thống sử dụng kiến trúc Client–Server. Android gửi yêu cầu và hiển thị kết quả. Backend xác thực, kiểm tra quyền và xử lý nghiệp vụ. Worker xử lý ảnh ở nền. Dịch vụ mô hình giữ một bộ mã hóa ảnh và văn bản để API và Worker cùng sử dụng.
 
-Android gửi yêu cầu đến Backend qua HTTPS. REST được dùng để gửi thao tác và tra cứu trạng thái. SSE truyền cập nhật từ Backend về ứng dụng. Dữ liệu nghiệp vụ được lưu trong PostgreSQL, còn tệp ảnh nằm trong Storage riêng tư.
+Trong phương án demo, Android truy cập địa chỉ HTTPS của ngrok. Ngrok chuyển tiếp REST và SSE đến API trên laptop. Android tải ảnh trực tiếp từ Storage bằng URL có thời hạn do Backend cấp. PostgreSQL lưu dữ liệu nghiệp vụ, hàng đợi và trạng thái xử lý. Storage riêng tư lưu tệp ảnh. Supabase Auth quản lý danh tính đăng nhập. OpenAI API được dự kiến dùng cho hội thoại và dịch mô tả.
 
 #### 3.1.3. Thành phần và trách nhiệm
 
-::: {.spec-table .draft-summary}
+::: {.spec-table .component-table}
 
 | Thành phần | Trách nhiệm | Giao tiếp với |
 |---|---|---|
-| Android | Hiển thị giao diện, giữ trạng thái màn hình và gửi yêu cầu. Theo dõi tiến độ và tra cứu kết quả khi kết nối lại. | Backend qua REST và SSE. Supabase Auth qua Auth SDK. |
-| API và xác thực | Tiếp nhận yêu cầu, kiểm tra phiên, đầu vào và giới hạn gửi. Cung cấp chức năng tra cứu trạng thái. | Android, dịch vụ xác thực và các service trong Backend. |
-| Service nghiệp vụ | Xử lý ảnh, album, dung lượng, tìm kiếm, lịch sử, hội thoại và đề xuất. Kiểm tra quyền sở hữu và quản lý trạng thái yêu cầu. | API, Agent, PostgreSQL và adapter Storage. |
-| Agent và LLM Gateway | Diễn giải yêu cầu, hỏi lại khi thiếu thông tin và lập đề xuất cho thao tác thay đổi dữ liệu. Chỉ gọi các công cụ được phép. | Service nghiệp vụ và nhà cung cấp LLM. |
-| Worker xử lý ảnh | Nhận việc từ hàng đợi PostgreSQL. Dùng Pillow đọc metadata, PaddleOCR nhận dạng chữ và PE-Core-L14-336 tạo embedding ảnh. | PostgreSQL và Storage. |
-| Mô hình truy vấn | Dịch riêng mô tả nội dung sang tiếng Anh và kiểm tra giới hạn 32 token sau dịch. Tạo vector văn bản tương thích với vector ảnh. | Service tìm kiếm trong Backend. |
-| Adapter Storage và lớp truy cập dữ liệu | Đọc, ghi dữ liệu trong phạm vi quyền được cấp. Quản lý tệp và cấp URL có thời hạn sau khi kiểm tra quyền. | PostgreSQL và Storage riêng tư. |
+| Android | Hiển thị giao diện, gửi yêu cầu và theo dõi tiến độ. Khi kết nối lại, tra cứu kết quả bằng mã yêu cầu. Xin URL có thời hạn từ Backend để tải ảnh trực tiếp từ Storage. | Backend qua HTTPS và SSE. Supabase Auth qua Auth SDK. Storage qua HTTPS bằng URL có thời hạn. |
+| API và service nghiệp vụ | Kiểm tra phiên, quyền sở hữu và đầu vào. Xử lý ảnh, album, dung lượng, tìm kiếm, hội thoại và đề xuất. Lưu mã yêu cầu, trạng thái và kết quả. | Android, Supabase Auth, PostgreSQL, Storage, LLM Gateway và dịch vụ mô hình. |
+| Agent và LLM Gateway | Diễn giải yêu cầu, hỏi lại khi thiếu và lập đề xuất thay đổi dữ liệu. Kiểm tra kết quả từ LLM trước khi gọi công cụ được phép. | Service nghiệp vụ và OpenAI API qua HTTPS. |
+| Module truy vấn | Dịch riêng mô tả qua LLM Gateway, kiểm tra giới hạn token và gọi dịch vụ mô hình để mã hóa văn bản. Kết hợp tìm theo nội dung, OCR và bộ lọc. | Service tìm kiếm, LLM Gateway, PostgreSQL và dịch vụ mô hình. |
+| Worker xử lý ảnh | Nhận việc từ PostgreSQL. Đọc metadata bằng Pillow và nhận dạng chữ bằng PaddleOCR trên CPU. Gọi dịch vụ mô hình để mã hóa ảnh rồi lưu kết quả. | PostgreSQL qua TLS, Storage qua HTTPS và dịch vụ mô hình qua HTTP nội bộ. |
+| Dịch vụ mô hình | Nạp PE-Core-L14-336 khi khởi động và dùng lại cho các yêu cầu mã hóa ảnh, văn bản. Thực hiện lần lượt các yêu cầu suy luận. | API và Worker qua HTTP tại địa chỉ loopback. |
+| Adapter Storage và lớp truy cập dữ liệu | Đọc, ghi dữ liệu theo quyền được cấp. Quản lý tệp và cấp URL có thời hạn sau khi kiểm tra quyền. | PostgreSQL và Storage riêng tư. |
+| Ngrok | Cung cấp điểm vào HTTPS và chuyển tiếp REST, SSE đến API trên laptop. | Android và API FastAPI. |
 
 :::
 
 #### 3.1.4. Các điểm đặc biệt trong kiến trúc
 
-**Tổ chức Android theo MVVM và Repository.** Giao diện được tách khỏi phần quản lý trạng thái và truy cập dữ liệu để dễ bảo trì. Lớp Use Case phối hợp các luồng nhiều bước như gửi xác nhận rồi theo dõi kết quả.
+**MVVM và Repository trên Android.** Giao diện được tách khỏi trạng thái màn hình và phần truy cập dữ liệu. Lớp Use Case phối hợp các luồng nhiều bước như gửi xác nhận rồi theo dõi kết quả.
 
-**Dùng chung service nghiệp vụ.** Thao tác trực tiếp và thao tác qua tác nhân sử dụng cùng các service. Các quy tắc về quyền sở hữu, tên đối tượng và dung lượng được kiểm tra thống nhất. Agent không truy cập trực tiếp cơ sở dữ liệu.
+**Service nghiệp vụ dùng chung.** Thao tác trực tiếp và thao tác qua tác nhân sử dụng cùng service. Quyền sở hữu, tên đối tượng và dung lượng được kiểm tra tại đây. Agent không truy cập trực tiếp cơ sở dữ liệu.
 
-**Xử lý ảnh ở nền.** Worker chạy riêng để việc phân tích ảnh không giữ luồng tiếp nhận yêu cầu. Metadata, OCR và embedding có trạng thái riêng. Khi một phần thất bại, hệ thống chỉ xử lý lại phần đó. Ảnh đã lưu vẫn xem được trong thư viện nhưng chỉ được tìm kiếm khi cả ba phần xử lý thành công.
+**Xử lý nền và mô hình dùng chung.** API ghi việc cần xử lý vào hàng đợi PostgreSQL. Worker đọc metadata và OCR trên CPU rồi gọi dịch vụ mô hình. Chỉ dịch vụ này nạp trọng số PE-Core-L14-336, tránh việc mỗi API worker hoặc Worker giữ một bản riêng.
 
-**Kiểm soát thay đổi qua đề xuất.** Các thao tác ghi do tác nhân đề xuất phải được người dùng xác nhận trước khi thực hiện. Backend kiểm tra mã đề xuất và phiên bản đã xác nhận. Nếu nội dung cần thay đổi, hệ thống tăng phiên bản và yêu cầu xác nhận lại.
+**Thử lại công việc nền.** Mỗi tác vụ lưu số lần thử, thời điểm được chạy lại và thời hạn giữ việc. Worker nhận việc bằng cơ chế khóa hoặc giữ việc trong PostgreSQL để không có hai Worker cùng nhận một tác vụ. Với lỗi tạm thời như mất kết nối, thử tối đa 3 lần tính cả lần đầu. Hai lần thử lại cách lần thất bại trước lần lượt 5 giây và 15 giây. Lỗi tệp hỏng, thiếu quyền hoặc thiếu VRAM không được thử lại tự động khi chưa xử lý nguyên nhân. Khi thiếu VRAM, dịch vụ mô hình trả mã lỗi `MODEL_OUT_OF_MEMORY` kèm `retryable=false`. Worker dựa vào mã lỗi và thông tin này để ghi nhận bước thất bại, không tự đưa tác vụ vào vòng thử lại. Mỗi lần chỉ chạy lại bước thất bại, giữ kết quả đã thành công. Nếu Worker dừng giữa chừng, tác vụ chỉ được nhận lại sau khi hết thời hạn giữ việc. Kết quả đến muộn không được ghi vào ảnh đã bị xóa. Cấu trúc tác vụ cần được đối chiếu với phần thiết kế dữ liệu.
 
-**Theo dõi bằng mã yêu cầu.** Trạng thái và kết quả được lưu trong PostgreSQL, độc lập với kết nối SSE. Khi mất mạng, Android tra cứu bằng mã yêu cầu. Gửi lại cùng yêu cầu không tạo thêm album hoặc thực hiện lại phần đã thành công. Backend cũng kiểm soát việc thực hiện trùng theo mã đề xuất và phiên bản.
+**Xác nhận đúng phiên bản.** Thao tác ghi qua tác nhân phải có đề xuất được người dùng xác nhận. Backend kiểm tra mã và phiên bản trước khi thực hiện. Nếu nội dung thay đổi, hệ thống tăng phiên bản và yêu cầu xác nhận lại.
 
-**Tách dữ liệu nghiệp vụ và tệp ảnh.** PostgreSQL lưu thông tin ảnh, album, hội thoại, đề xuất và yêu cầu xử lý. Storage riêng tư lưu tệp ảnh gốc và ảnh đại diện. Worker chỉ đọc tệp. Backend chịu trách nhiệm ghi, xóa và cấp đường dẫn truy cập sau khi kiểm tra quyền.
+**Theo dõi bằng mã yêu cầu.** Trạng thái và kết quả được lưu trong PostgreSQL, độc lập với SSE. Gửi lại cùng yêu cầu không tạo album thứ hai hoặc thực hiện lại phần đã thành công. Backend cũng kiểm soát việc thực hiện trùng theo mã đề xuất và phiên bản.
 
-**Sử dụng mô hình mã hóa tương thích.** Bộ mã hóa ảnh và văn bản dùng PE-Core-L14-336 với cùng checkpoint. Vector ảnh có 1.024 chiều và được lưu kèm tên, phiên bản mô hình. Từ khóa OCR và bộ lọc không qua bước dịch.
+**Dữ liệu tìm kiếm.** Metadata, OCR và embedding có trạng thái riêng với trạng thái lưu trữ. Lỗi phân tích không làm mất ảnh gốc. Ảnh chỉ được đưa vào tìm kiếm khi các phần xử lý đều thành công. Bộ mã hóa ảnh và văn bản dùng cùng checkpoint. Vector ảnh có 1.024 chiều và được lưu kèm tên, phiên bản mô hình.
 
-**Triển khai demo.** Backend và Worker chạy trên máy của một thành viên. Supabase Auth, PostgreSQL và Storage nằm trên cloud. Các kết nối được mã hóa. Cần kiểm chứng các luồng xác thực và đo tài nguyên khi tải ảnh, tìm kiếm và xử lý nền chạy đồng thời. Nhà cung cấp LLM, điểm vào HTTPS và vị trí chạy mô hình truy vấn chưa được chốt.
+#### 3.1.5. Phương án triển khai demo
 
+Phương án hiện tại chọn laptop của Ngọc Phúc làm máy demo. Các lựa chọn dưới đây là cấu hình dự kiến để nhóm rà soát. Cấu hình phần cứng đã được kiểm tra bằng lệnh hệ thống, còn khả năng chạy phần mềm và tải đồng thời chưa được kiểm chứng.
+
+::: {.spec-table .draft-summary}
+
+| Thành phần | Cấu hình đã ghi nhận |
+|---|---|
+| Máy demo | Laptop của Ngọc Phúc, chạy Windows |
+| CPU | Intel Core i5-12450HX, 8 nhân và 12 luồng |
+| RAM | Khoảng 16 GB, Windows ghi nhận 15,7 GiB |
+| GPU | NVIDIA GeForce RTX 2050, 4.096 MiB VRAM |
+| Driver NVIDIA | 581.86 |
+
+:::
+
+**Các tiến trình trên laptop.**
+
+::: {.spec-table .component-table}
+
+| Tiến trình | Tài nguyên và nhiệm vụ | Cấu hình ban đầu |
+|---|---|---|
+| API FastAPI | CPU và RAM cho REST, SSE và nghiệp vụ. Không nạp PaddleOCR hoặc trọng số PE-Core-L14-336. | Uvicorn với một API worker tại `127.0.0.1:8000` |
+| Worker Python | CPU và RAM cho Pillow, PaddleOCR. Nhận việc từ PostgreSQL và gọi dịch vụ mô hình để tạo vector ảnh. | Một tiến trình, xử lý một ảnh tại một thời điểm. PaddleOCR chạy trên CPU |
+| Dịch vụ mô hình | RAM và GPU dự kiến cho PE-Core-L14-336. Giữ bộ mã hóa ảnh và văn bản sau khi khởi động. | Một tiến trình tại `127.0.0.1:8002`, một yêu cầu suy luận tại một thời điểm, batch size bằng 1 |
+| Ngrok agent | Chuyển tiếp lưu lượng từ điểm vào HTTPS đến API. | Một tiến trình trên laptop, chỉ chuyển tiếp đến cổng 8000 |
+
+:::
+
+API gọi dịch vụ mô hình khi cần mã hóa mô tả. Worker gọi cùng dịch vụ khi cần mã hóa ảnh. Trọng số được nạp một lần và không khởi tạo lại trong từng request. Các yêu cầu suy luận được xếp hàng và xử lý lần lượt. API không chạy suy luận trực tiếp trong luồng xử lý REST và SSE.
+
+**Ước tính bộ nhớ mô hình.** Model card của PE-Core-L14-336 ghi khoảng 0,32 tỷ tham số cho bộ mã hóa ảnh và 0,31 tỷ cho bộ mã hóa văn bản. Theo tổng số làm tròn 0,63 tỷ tham số, riêng trọng số cần khoảng 1,26 GB ở FP16 hoặc 2,52 GB ở FP32. Đây là ước tính theo số tham số nhân số byte, không phải VRAM cao nhất khi chạy.
+
+Phương án khởi đầu giữ trọng số ở FP32 và dùng autocast FP16 cho các phép tính được hỗ trợ trên CUDA. Dịch vụ chạy trong chế độ suy luận không tính gradient với batch size bằng 1. Autocast không tự chuyển toàn bộ trọng số đang lưu sang FP16, nên ước tính trọng số cho phương án này là khoảng 2,52 GB, tương đương 2,35 GiB. Con số 1,26 GB phía trên chỉ dùng để so sánh với trường hợp chuyển trọng số sang FP16.
+
+Tổng VRAM còn gồm CUDA context, activation, bộ đệm và các bản sao phục vụ autocast. Vì vậy chưa thể kết luận RTX 2050 có 4 GB VRAM đáp ứng. RAM khi nạp checkpoint, RAM của PaddleOCR và bộ nhớ của API cũng chưa được đo. Nếu thiếu bộ nhớ hoặc thời gian xử lý không phù hợp, nhóm phải điều chỉnh cấu hình rồi kiểm tra lại.
+
+**Kết nối từ điện thoại.** Phương án ban đầu dùng ngrok Free với development domain do tài khoản cấp. Android → địa chỉ HTTPS của ngrok → ngrok agent trên laptop → API tại `http://127.0.0.1:8000`. Điện thoại có thể dùng Wi-Fi hoặc 4G để truy cập địa chỉ công khai. Không dùng `localhost` hoặc `127.0.0.1` làm địa chỉ Backend trong ứng dụng Android vì chúng trỏ về chính điện thoại.
+
+Ngrok cung cấp điểm kết thúc HTTPS. Đoạn từ ngrok agent đến API trên cùng laptop sử dụng HTTP qua loopback. Không chuyển tiếp cổng 8002 ra Internet. Backend vẫn kiểm tra phiên và quyền sở hữu dữ liệu. Laptop phải duy trì kết nối Internet và không chuyển sang chế độ ngủ trong phiên demo.
+
+Ngrok Free hiện có hạn mức 1 GB data transfer out và 20.000 HTTP request mỗi tháng. Trước demo cần kiểm tra hạn mức còn lại trong Dashboard, nhất là khi upload ảnh qua API. Domain cấp sẵn được dùng trong cấu hình Android. Chỉ đổi cấu hình khi endpoint thực tế đổi. Client Android cần kiểm tra phản hồi đúng JSON hoặc SSE. Nếu gặp trang cảnh báo của ngrok thì cấu hình header `ngrok-skip-browser-warning`, không coi đó là dữ liệu API.
+
+**Luồng tệp ảnh.** Khi upload, Android gửi tệp theo luồng qua HTTPS ngrok đến API. Backend kiểm tra quyền và dung lượng rồi ghi tệp vào Storage, không giữ toàn bộ lô ảnh trong RAM. Khi xem hoặc tải ảnh, Android xin URL có thời hạn từ Backend rồi tải trực tiếp qua HTTPS từ Storage. Byte ảnh tải xuống không đi qua ngrok nhưng vẫn được tính vào hạn mức egress hoặc cached egress của Supabase, tùy cách phục vụ tệp. Tệp trong bucket vẫn ở chế độ riêng tư.
+
+**Không chặn luồng API.** Lời gọi OpenAI, dịch vụ mô hình, PostgreSQL, Supabase Auth và Storage phải dùng client bất đồng bộ hoặc được chuyển sang thread pool có giới hạn. Quy tắc này cũng áp dụng khi lấy khóa từ JWKS hoặc gửi token đến Supabase Auth để xác minh. Không gọi hàm đồng bộ gây chặn trực tiếp trong event loop của endpoint bất đồng bộ. Các phép tính OCR và mã hóa ảnh nằm trong tiến trình riêng. Cần kiểm tra SSE vẫn gửi được tiến độ khi các lời gọi bên ngoài đang chờ.
+
+API trả SSE với kiểu nội dung `text/event-stream` và gửi sự kiện ngay khi có cập nhật. Khi chưa có sự kiện nghiệp vụ, API gửi heartbeat mỗi 20 giây. Khi kết nối bị ngắt, Android kết nối lại và tra cứu trạng thái bằng mã yêu cầu qua REST. Không tạo yêu cầu thay đổi dữ liệu mới chỉ vì kết nối SSE bị mất.
+
+**Các dịch vụ cloud.** Supabase Auth quản lý danh tính và phiên đăng nhập. PostgreSQL do Supabase quản lý lưu tài khoản ứng dụng, ảnh, album, hội thoại, đề xuất, yêu cầu xử lý và hàng đợi. pgvector lưu vector và hỗ trợ tìm theo độ tương đồng. PostGIS phục vụ đối chiếu GPS với ranh giới tỉnh thành. Phần này cần bộ dữ liệu ranh giới và danh mục địa phương cùng phiên bản, không tự suy địa điểm từ cảnh vật. Storage riêng tư lưu tệp ảnh gốc và ảnh đại diện. Backend ghi, xóa và cấp URL sau khi kiểm tra quyền. Trong mã xử lý ảnh, Worker chỉ thực hiện thao tác đọc tệp. Đây là phân công trách nhiệm, chưa phải giới hạn quyền được Storage bảo đảm. Nếu Worker được cấp service key thì khóa này vẫn có thể thực hiện thao tác ghi và xóa do bỏ qua RLS.
+
+Region của dự án Supabase chưa được xác nhận, phải ghi theo Dashboard trước khi triển khai. Với gói Free, nếu mạng laptop chỉ có IPv4 thì API và Worker dự kiến kết nối PostgreSQL qua shared pooler ở session mode. Connection string được lấy từ Dashboard. Kết nối dùng `sslmode=verify-full` và chứng chỉ gốc phù hợp để xác minh chứng chỉ cùng tên máy chủ. Nếu mạng hỗ trợ IPv6 thì có thể dùng direct connection với cùng yêu cầu xác minh TLS.
+
+Gói Free được dùng làm mốc lập kế hoạch demo với hạn mức database 500 MB, Storage 1 GB, egress 5 GB và cached egress 5 GB. Giới hạn upload của dịch vụ là 50 MB mỗi tệp. Đây là hạn mức dùng chung cho dự án. Giới hạn dung lượng từng tài khoản và kích thước ảnh của ứng dụng phải được chọn trong khả năng của dự án, có chừa dung lượng cho dữ liệu và chỉ mục.
+
+Trước demo cần đối chiếu gói dịch vụ và hạn mức còn lại trong Dashboard. Dự án Free ít hoạt động trong khoảng 7 ngày có thể bị tạm dừng, nên cần kiểm tra và khôi phục trước buổi demo nếu cần.
+
+**LLM và dịch mô tả.** Phương án dự kiến sử dụng OpenAI Responses API với `gpt-6-luna` cho cả hai tác vụ. Mức `reasoning.effort` khởi đầu là `none` cho hội thoại và dịch mô tả. Tên model và mức reasoning được đặt trong cấu hình để có thể điều chỉnh sau khi kiểm tra.
+
+Trước demo cần xác nhận tài khoản API có quyền dùng model và đã bật thanh toán phù hợp. Chưa có kết quả kiểm tra chất lượng tiếng Việt, độ trễ hoặc chi phí thực tế. LLM chạy tại nhà cung cấp và không sử dụng GPU của laptop.
+
+Với hội thoại, LLM trả thông tin có cấu trúc về ý định, điều kiện thay đổi, đối tượng và thông tin còn thiếu. Backend kiểm tra kết quả rồi mới cập nhật trạng thái hoặc gọi service. LLM không tự thực hiện thay đổi dữ liệu.
+
+Với tìm kiếm, chỉ mô tả nội dung được dịch sang tiếng Anh. Từ khóa OCR, tên địa phương và bộ lọc được giữ nguyên. Backend kiểm tra giới hạn 32 token sau dịch bằng tokenizer của bộ mã hóa văn bản. Nếu quá dài, yêu cầu người dùng rút gọn và không tự cắt bỏ nội dung.
+
+#### 3.1.6. Cấu hình và thông tin bí mật
+
+Các tiến trình máy chủ đọc cấu hình từ biến môi trường. Khi demo trên Windows, có thể nạp biến từ `.env` trên laptop. Tệp thật phải được loại khỏi Git bằng `.gitignore`. Kho mã chỉ lưu `.env.example` với giá trị mẫu.
+
+::: {.spec-table .draft-summary}
+
+| Cấu hình | Nơi sử dụng | Cách lưu |
+|---|---|---|
+| `OPENAI_API_KEY` | LLM Gateway trong Backend | Biến môi trường trên laptop |
+| Giao diện OpenAI API | LLM Gateway trong Backend | Dự kiến dùng Responses API |
+| `LLM_MODEL`, `TRANSLATION_MODEL` | Hội thoại và dịch mô tả | Giá trị dự kiến là `gpt-6-luna` |
+| `LLM_REASONING_EFFORT`, `TRANSLATION_REASONING_EFFORT` | LLM Gateway trong Backend | Giá trị khởi đầu là `none` cho cả hai tác vụ |
+| `MODEL_SERVICE_URL` | API và Worker | `http://127.0.0.1:8002` |
+| `MODEL_CHECKPOINT` | Dịch vụ mô hình | Dự kiến dùng PE-Core-L14-336. Ghi lại phiên bản checkpoint thực tế khi kiểm tra |
+| Độ chính xác và chế độ suy luận | Dịch vụ mô hình | Trọng số FP32, autocast FP16 trên CUDA, không tính gradient và batch size bằng 1 |
+| `SUPABASE_URL` | Android, Backend và Worker khi gọi dịch vụ Supabase | URL công khai của dự án, lưu trong cấu hình của từng thành phần |
+| `SUPABASE_PUBLISHABLE_KEY` | Android và Backend khi gọi Auth API | Khóa công khai của dự án, không phải khóa bí mật |
+| Issuer, audience và thuật toán JWT được chấp nhận | Backend | Cấu hình theo dự án Supabase. Kiểm tra token trước khi chấp nhận phiên |
+| Địa chỉ JWKS | Backend khi dự án dùng khóa ký bất đối xứng | URL công khai của dự án, dùng để lấy khóa xác minh chữ ký |
+| Xác minh token HS256 | Backend nếu dự án dùng HS256 | Gửi access token qua HTTPS đến Supabase Auth để xác minh. Phương án này không yêu cầu Backend lưu JWT secret |
+| Thông tin kết nối PostgreSQL | API và Worker | Biến môi trường trên laptop. Chọn session pooler nếu mạng chỉ có IPv4 |
+| Cấu hình TLS của PostgreSQL | API và Worker | Dùng `sslmode=verify-full` và đường dẫn chứng chỉ gốc phù hợp |
+| Khóa bí mật của Storage | Tiến trình máy chủ cần truy cập Storage | Biến môi trường, không đưa vào Android. Nếu cấp service key cho Worker thì chưa có giới hạn chỉ đọc ở mức quyền truy cập |
+| Thông tin xác thực ngrok | Ngrok agent | Cấu hình cục bộ của ngrok |
+| Địa chỉ HTTPS của Backend | Android | Cấu hình ứng dụng, cập nhật khi địa chỉ thay đổi |
+
+:::
+
+Không đưa khóa bí mật của dịch vụ, mật khẩu cơ sở dữ liệu hoặc khóa OpenAI vào Android, Git hay log. Địa chỉ Backend và khóa công khai dùng cho client không được coi là thông tin bí mật. LLM Gateway chỉ gửi văn bản cần thiết, không gửi ảnh gốc, thông tin xác thực hoặc toàn bộ thư viện.
+
+#### 3.1.7. Kế hoạch kiểm tra triển khai
+
+Tại thời điểm lập tài liệu, mới xác nhận cấu hình phần cứng. Có thể kiểm tra bằng bản thử nhỏ gồm REST, SSE và script nạp mô hình trước khi ứng dụng hoàn chỉnh. Các trường hợp dưới đây chưa được thực hiện và chưa có số đo tài nguyên. Phần này là kế hoạch kiểm tra, không phải kết quả chạy thử.
+
+::: {.spec-table .draft-summary}
+
+| Trường hợp | Cách kiểm tra khi có phần mềm chạy được | Thông tin cần ghi |
+|---|---|---|
+| Khởi động | Chạy API, Worker, dịch vụ mô hình và ngrok. Chờ mô hình nạp xong | Thời gian khởi động, RAM từng tiến trình và VRAM sau khi nạp |
+| Một ảnh | Upload một ảnh và chờ xử lý metadata, OCR, embedding | Thời gian từng bước, RAM và VRAM cao nhất, kết quả xử lý |
+| Một lượt tìm | Gửi mô tả tiếng Việt để dịch và tìm ảnh | Thời gian dịch, thời gian chờ mô hình và tổng thời gian trả kết quả |
+| Tải đồng thời | Upload ba ảnh liên tiếp. Khi Worker đang chạy, gửi một lượt tìm và giữ SSE | RAM, VRAM cao nhất, thời gian chờ tìm kiếm, tiến độ Worker và SSE |
+| Wi-Fi và 4G | Gọi REST và mở SSE từ điện thoại qua từng loại kết nối | Khả năng truy cập HTTPS và việc nhận sự kiện theo từng lần gửi |
+| Ngắt mạng | Ngắt kết nối khi đang theo dõi thao tác rồi kết nối lại | Tra cứu đúng mã yêu cầu, giữ phần đã hoàn thành và không tạo kết quả trùng |
+| Tải ảnh từ Storage | Dùng điện thoại qua 4G để xin URL và tải ảnh trực tiếp. Thử lại sau khi URL hết hạn | Tải được khi URL còn hiệu lực, URL hết hạn bị từ chối và người dùng có quyền xin được URL mới |
+| Worker dừng giữa chừng | Dừng Worker khi đang xử lý. Khởi động lại trước khi hết thời hạn giữ việc rồi tiếp tục theo dõi sau khi thời hạn kết thúc | Tác vụ chưa được nhận lại khi thời hạn giữ việc còn hiệu lực. Sau khi hết hạn, tác vụ được nhận lại và giữ phần đã thành công |
+| Kết nối PostgreSQL | Kết nối từ mạng laptop bằng cấu hình đã chọn. Kiểm tra xác minh chứng chỉ và tên máy chủ | Endpoint, chế độ kết nối, khả năng truy cập qua mạng thực tế và kết quả xác minh TLS |
+| Thiếu VRAM | Giả lập phản hồi thiếu VRAM từ dịch vụ mô hình để kiểm tra cách Worker xử lý | Nhận đúng mã `MODEL_OUT_OF_MEMORY`, lưu bước thất bại và không tự thử lại |
+
+:::
+
+Ảnh trong hàng đợi được Worker xử lý lần lượt. Mã hóa ảnh và văn bản cũng được dịch vụ mô hình thực hiện lần lượt. Cần kiểm tra API có tiếp tục trả trạng thái và gửi SSE trong thời gian chờ hay không.
+
+Mỗi lần kiểm tra phải ghi ngày, cấu hình, checkpoint và kết quả thực tế. Nếu thiếu RAM, thiếu VRAM hoặc thời gian chờ không phù hợp cho demo, nhóm điều chỉnh phương án rồi kiểm tra lại. Chưa thể kết luận đáp ứng hoặc đánh dấu hoàn tất yêu cầu kiểm chứng khi các trường hợp này chưa được chạy.
+
+
+Nguồn đối chiếu cấu hình:
+
+- [Thông tin model gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
+- [Vòng đời model OpenAI](https://developers.openai.com/api/docs/deprecations)
+- [Model card PE-Core-L14-336](https://huggingface.co/facebook/PE-Core-L14-336)
+- [Autocast và độ chính xác hỗn hợp trong PyTorch](https://docs.pytorch.org/docs/stable/amp.html)
+- [Giới hạn ngrok Free](https://ngrok.com/docs/pricing-limits/free-plan-limits)
+- [Gói dịch vụ và hạn mức Supabase](https://supabase.com/pricing)
+- [Kết nối PostgreSQL của Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)
+- [Kiểm soát quyền truy cập Storage](https://supabase.com/docs/guides/storage/security/access-control)
+- [Xác minh JWT của Supabase](https://supabase.com/docs/guides/auth/jwts)
 
 ### 3.2. Sơ đồ lớp
 
