@@ -224,7 +224,9 @@ Lưu mật khẩu đã băm và định danh Google của tài khoản.
 
 :::
 
-Ràng buộc chung: `password_hash` và `google_sub` không được đồng thời NULL.
+**Ràng buộc chung**
+
+- Tài khoản phải có `password_hash`, `google_sub` hoặc cả hai.
 
 #### 4.2.4. Bảng email_verifications
 
@@ -266,10 +268,11 @@ Payload chỉ nhận các trường đúng kiểu theo mục đích. Dữ liệu
 
 **Ràng buộc chung**
 
-- Mỗi cặp email và purpose có tối đa một challenge chưa vô hiệu, bảo vệ bằng chỉ mục duy nhất có điều kiện `WHERE is_invalidated = false`. Vô hiệu challenge hết hạn trước khi tạo bản mới.
-- Mã email gồm sáu chữ số ngẫu nhiên an toàn. Gửi lại sau ít nhất 60 giây tính từ lần gửi gần nhất của cùng email và purpose, kể cả khi tạo challenge mới. Mã mới phải khác mã trước; thay code_hash, cập nhật last_sent_at và expires_at, giữ request_id và failed_attempts. Challenge đủ 5 lần sai không được gửi lại để mở khóa.
-- Các thao tác tạo, gửi lại và xác minh được thực hiện tuần tự theo tài khoản đích nếu có, sau đó theo cặp email và purpose và bản ghi challenge. Khi xác minh, kiểm tra lại email, purpose, request_id, hạn dùng và is_invalidated sau khi lấy khóa. Số lần nhập sai phải được ghi nhận kể cả khi xác minh thất bại.
-- Khi mã hoặc bằng chứng hợp lệ, ghi thay đổi nghiệp vụ và vô hiệu challenge trong cùng giao dịch. Lỗi ghi nghiệp vụ không được làm mất quyền dùng mã còn hợp lệ. Với liên kết Google, xác thực lại bằng thông tin đăng nhập hiện tại trong giao dịch này, không dùng kết quả xác minh cũ từ giao dịch trước. Đổi mật khẩu hoặc thêm phương thức đăng nhập phải vô hiệu các challenge còn lại của tài khoản trong cùng giao dịch. Thu hồi phiên khi thay đổi mật khẩu được đặc tả ở mục 4.2.5.
+- Chỉ mục duy nhất trên `(email, purpose) WHERE is_invalidated = false` bảo đảm mỗi email có tối đa một lượt xác minh còn hiệu lực cho từng mục đích. Lượt đã hết hạn phải được vô hiệu trước khi tạo lượt mới.
+- Gửi lại mã thay `code_hash` và cập nhật `last_sent_at`, `expires_at`, giữ nguyên `request_id` và `failed_attempts`. Mã mới phải khác mã trước. Khoảng chờ gửi lại tính theo email và mục đích, kể cả khi tạo lượt mới. Lượt đã đủ số lần nhập sai không được mở lại bằng cách gửi lại mã.
+- Thứ tự khóa là tài khoản nếu có, cặp email và mục đích, rồi lượt xác minh. Sau khi khóa, kiểm tra lại email, purpose, request_id và hiệu lực của lượt. Số lần nhập sai vẫn phải được lưu khi từ chối xác minh.
+- Thay đổi dữ liệu tài khoản và vô hiệu lượt xác minh phải được ghi trong cùng giao dịch. Nếu lưu thất bại, mã còn hợp lệ vẫn dùng được. Với liên kết Google, việc kiểm tra thông tin đăng nhập hiện tại và ghi `google_sub` cũng phải nằm trong cùng giao dịch.
+- Thêm phương thức đăng nhập phải vô hiệu các lượt xác minh còn lại của tài khoản trong cùng giao dịch. Thay đổi mật khẩu và thu hồi phiên thực hiện theo mục 4.2.5.
 
 #### 4.2.5. Bảng sessions
 
@@ -290,10 +293,9 @@ Lưu thông tin và thời hạn của từng phiên đăng nhập. Refresh toke
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Phiên đã bị thu hồi hoặc quá refresh_expires_at không được dùng để truy cập hay cấp lại token. Access token còn phải khớp access_token_hash và chưa quá access_expires_at.
-- Khi đổi, khôi phục hoặc thiết lập mật khẩu, cập nhật password_hash, vô hiệu các challenge còn lại và thu hồi các phiên cũ trong cùng giao dịch. Việc cấp phiên cũng khóa cùng bản ghi tài khoản để không tạo phiên bằng thông tin đăng nhập vừa bị thay thế. Nếu cần duy trì đăng nhập, cấp phiên mới sau khi thay đổi thành công.
+- Khi đổi, khôi phục hoặc thiết lập mật khẩu, ghi `password_hash`, vô hiệu các lượt xác minh còn lại và thu hồi các phiên cũ trong cùng giao dịch. Cấp phiên cũng khóa cùng bản ghi users để tránh tạo phiên bằng thông tin đăng nhập vừa bị thay thế.
 
 #### 4.2.6. Bảng session_refresh_tokens
 
@@ -312,11 +314,11 @@ Lưu hash của các refresh token đã cấp cho một phiên, gồm cả token
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Mỗi phiên có tối đa một refresh token chưa dùng, bảo vệ bằng chỉ mục duy nhất trên `session_id WHERE used_at IS NULL`. Chỉ lưu hash của access token và refresh token, không lưu token gốc.
-- Khi cấp lại token, khóa phiên và refresh token, kiểm tra hạn dùng, is_revoked và used_at. Trong cùng giao dịch, ghi used_at cho token cũ, tạo refresh token mới và cập nhật access_token_hash/access_expires_at. Token mới không vượt refresh_expires_at của phiên. Chỉ trả token sau khi giao dịch thành công; access token cũ hết hiệu lực. Nếu giao dịch lỗi, token cũ vẫn chưa bị đánh dấu đã dùng.
-- Nếu token đã có used_at bị gửi lại, ghi nhận thu hồi phiên rồi từ chối yêu cầu. Không hủy việc thu hồi khi trả lỗi. Hai yêu cầu dùng cùng refresh token không được cùng thành công.
+- Chỉ mục duy nhất trên `session_id WHERE used_at IS NULL` giới hạn mỗi phiên có một refresh token chưa dùng.
+- Xoay token phải khóa phiên và token cũ, kiểm tra hạn dùng, `is_revoked` và `used_at`. Việc ghi `used_at`, tạo refresh token mới và thay access token phải hoàn tất trong cùng giao dịch. Chỉ trả token mới sau khi lưu thành công. Nếu giao dịch lỗi, token cũ vẫn chưa được đánh dấu đã dùng.
+- Gửi lại refresh token đã có `used_at` làm phiên bị thu hồi. Trạng thái thu hồi phải được lưu dù API trả lỗi. Hai yêu cầu dùng cùng token không được cùng thành công.
 
 #### 4.2.7. Bảng provinces
 
@@ -369,12 +371,12 @@ Lưu thông tin ảnh và dữ liệu phục vụ tìm kiếm. Ảnh đã lưu �
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Ảnh đang xóa không xuất hiện trong thư viện, album, tìm kiếm hoặc được cấp URL mới. Lấy khóa tài khoản và yêu cầu xử lý, rồi khóa photos để ghi lifecycle = đang xóa, deletion_request_id và delete_progress cùng nhau. Giữ nguyên yêu cầu đã nhận xóa nếu nhận yêu cầu khác cho cùng ảnh.
-- Khi đánh dấu xóa, đặt lease_token và lease_until về NULL, chuyển job đang hoạt động sang thất bại với error_code = PHOTO_DELETING, retryable = false và next_attempt_at = NULL. Kết quả Worker đến muộn không được ghi lại ảnh. Các giao dịch này khóa photos trước image_jobs.
-- Sau mỗi lần xóa tệp thành công hoặc xác nhận tệp không tồn tại, cập nhật cờ tương ứng trong delete_progress. Không có thumbnail_key thì thumbnail_deleted = true. Lỗi giữ nguyên trạng thái đang xóa, khóa tệp, size_bytes và tiến độ để tiếp tục bước còn thiếu.
-- Khi cả hai tệp đã được dọn, xóa các liên kết/dữ liệu ảnh và trừ users.used_bytes theo size_bytes trong cùng giao dịch với kết quả mục thành công của yêu cầu. Chỉ trừ khi còn bản ghi photos đang xóa thuộc yêu cầu này, rồi xóa bản ghi đó; giao dịch lỗi giữ nguyên ảnh và dung lượng để thử lại. Ảnh không còn thì không trừ lại. Các FK ảnh trong kết quả và upload_items chuyển NULL, mã lịch sử vẫn giữ nguyên.
+- Ghi `lifecycle = đang xóa`, `deletion_request_id` và `delete_progress` trong cùng giao dịch, theo thứ tự khóa users, processing_requests, photos. Không thay yêu cầu đã nhận xóa bằng yêu cầu khác. Ảnh đang xóa không được hiển thị hoặc cấp URL mới.
+- Cùng lúc đánh dấu xóa, chuyển các job còn hoạt động sang thất bại với `error_code = PHOTO_DELETING`, `retryable = false`. Đặt `lease_token`, `lease_until` và `next_attempt_at` về NULL. Quy tắc khóa và kiểm tra kết quả Worker nằm ở mục 4.2.20.
+- `delete_progress` lưu riêng việc xóa ảnh gốc và ảnh thu nhỏ. Tệp đã không còn được coi là xóa xong. Không có `thumbnail_key` thì đặt `thumbnail_deleted = true`. Khi lỗi, giữ đường dẫn tệp, `size_bytes` và tiến độ đã lưu.
+- Khi cả hai tệp đã được dọn, xóa bản ghi ảnh và dữ liệu liên quan, trừ `used_bytes` theo `size_bytes`, rồi ghi kết quả mục thành công trong cùng giao dịch. Chỉ thực hiện khi bản ghi ảnh còn thuộc yêu cầu xóa này. Nếu giao dịch lỗi, giữ nguyên dữ liệu để tiếp tục. Ảnh đã bị xóa khỏi DB thì không trừ dung lượng lần nữa.
 
 #### 4.2.9. Bảng albums
 
@@ -477,12 +479,12 @@ Các khóa không có trong object mới `{}` nhận giá trị mặc định d�
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Lưu tin nhắn, state, state_version, latest_reply_id và danh sách kết quả mới nhất trong cùng giao dịch. Chỉ ghi khi deleted_at còn NULL và state_version khớp giá trị đã đọc; không khớp thì tải lại trạng thái trước khi xử lý tiếp.
-- Các mã ảnh/album trong state giữ nguyên khi đối tượng bị xóa. Khi sử dụng, kiểm tra lại sự tồn tại và quyền sở hữu; không coi các mã lịch sử là quyền truy cập.
-- Khi xóa, khóa hội thoại, ghi deleted_at và tăng state_version trước khi dọn tin nhắn, state, latest_reply_id và kết quả hiển thị trong cùng giao dịch. Đề xuất chưa xác nhận được đánh dấu hết hiệu lực; yêu cầu đã xác nhận vẫn giữ độc lập. Không nhận lượt mới hoặc ghi phản hồi đến muộn, cũng không tạo lại hội thoại nếu bản ghi đã bị dọn.
-- Giữ bản ghi đánh dấu xóa khi còn tác vụ đang chạy. Khi dọn bản ghi hội thoại, chỉ xóa dữ liệu hiển thị liên quan; các liên kết từ đề xuất và yêu cầu xử lý chuyển thành NULL, không xóa tiến độ đã xác nhận.
+- Tin nhắn, `state`, `state_version`, `latest_reply_id` và conversation_results phải được ghi cùng giao dịch. Điều kiện ghi là `deleted_at` còn NULL và `state_version` khớp bản đã đọc. Nếu khác phiên bản, phải đọc lại trạng thái trước khi cập nhật.
+- Mã ảnh và album trong `state` không bị xóa theo đối tượng gốc. Các mã này lưu ngữ cảnh, không thay thế việc kiểm tra quyền khi truy cập.
+- Xóa hội thoại phải khóa bản ghi, ghi `deleted_at` và tăng `state_version` cùng giao dịch với việc dọn nội dung và vô hiệu đề xuất chưa xác nhận. Hội thoại đã đánh dấu xóa không nhận lượt mới hoặc phản hồi muộn.
+- Giữ bản ghi đánh dấu xóa khi còn tác vụ đang chạy. Khi dọn bản ghi, các liên kết từ action_proposals và processing_requests chuyển NULL. Yêu cầu đã xác nhận và tiến độ vẫn được giữ, không tạo lại hội thoại đã xóa.
 
 #### 4.2.14. Bảng messages
 
@@ -561,11 +563,11 @@ Lưu phiên bản hiện tại của đề xuất. Bản đã hiển thị nằm
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Khóa duy nhất `(owner_id, proposal_id)` làm đích cho FK ghép từ yêu cầu xử lý. Khi conversation_id có giá trị, tài khoản phải khớp chủ hội thoại. Không xóa đề xuất còn được tin nhắn hoặc yêu cầu xử lý tham chiếu.
-- Chỉ sửa hoặc hủy khi status là chờ xác nhận và chưa có yêu cầu thực hiện. Khóa đề xuất, kiểm tra version đã đọc, rồi ghi payload, các mục của phiên bản mới, version tăng một và hạn dùng mới trong cùng giao dịch. Giữ các mục của phiên bản cũ và snapshot tin nhắn, không cập nhật chúng theo nội dung mới.
-- Một hội thoại có tối đa một đề xuất đang chờ, bảo vệ bằng chỉ mục duy nhất trên `conversation_id WHERE status = 'chờ xác nhận' AND conversation_id IS NOT NULL`. Khi thay đề xuất, khóa hội thoại, đánh dấu đề xuất đang chờ cũ hết hiệu lực rồi tạo đề xuất mới trong cùng giao dịch. Đổi tác vụ hoặc xóa hội thoại cũng làm đề xuất đang chờ hết hiệu lực. Các trạng thái đang thực hiện, thành công, một phần và lỗi đối chiếu theo yêu cầu thực hiện chính thức.
+- Khóa duy nhất `(owner_id, proposal_id)` dùng cho FK ghép từ processing_requests. Đề xuất phải cùng chủ sở hữu với hội thoại và không được xóa khi còn tin nhắn hoặc yêu cầu xử lý tham chiếu.
+- Chỉ sửa hoặc hủy đề xuất đang chờ xác nhận, chưa có yêu cầu thực hiện. Khi sửa, khóa đề xuất và kiểm tra phiên bản đã đọc. Ghi `payload`, các mục mới, `version` tăng một và `expires_at` cùng giao dịch. Giữ nguyên các mục và snapshot của phiên bản cũ.
+- Chỉ mục duy nhất trên `conversation_id WHERE status = 'chờ xác nhận' AND conversation_id IS NOT NULL` giới hạn một đề xuất chờ cho mỗi hội thoại. Đề xuất cũ hết hiệu lực cùng giao dịch tạo đề xuất thay thế, đổi tác vụ hoặc xóa hội thoại, dưới khóa hội thoại. Trạng thái sau xác nhận phải khớp yêu cầu xử lý chính thức.
 
 #### 4.2.17. Bảng proposal_items
 
@@ -625,14 +627,14 @@ Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và ti
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Khóa duy nhất có điều kiện `(owner_id, proposal_id, proposal_version) WHERE proposal_id IS NOT NULL` chống hai request_id thực hiện cùng xác nhận. Tạo bản ghi chính thức dưới khóa đề xuất; input và danh sách mục phải khớp phiên bản được khóa. Với cùng request_id, so sánh cả input_hash và input; khác nội dung thì từ chối.
-- Nếu nhận request_id khác cho cùng bộ trên, không tạo bản thực hiện thứ hai. Đối chiếu đầu vào và trả request_id chính thức cùng trạng thái, result_ref và tiến độ đã lưu. Những lần tra cứu/tiếp tục sau dùng mã chính thức được trả về. Tra bản đã có trước khi xét đề xuất còn chờ hoặc còn hạn, vì yêu cầu đã chạy vẫn phải tra cứu được.
-- Tạo album và ghi result_type = album, result_ref trong cùng giao dịch, dưới khóa yêu cầu. Mỗi lần thêm một ảnh, khóa cùng yêu cầu, kiểm tra mục chưa thành công rồi ghi liên kết album_photos và kết quả mục trong cùng giao dịch. Không xóa liên kết đã thành công chỉ vì một ảnh khác lỗi.
-- Các danh sách đã xong, có thể thử lại và không khả dụng được lấy từ result.items, không lưu thêm ba bản danh sách trùng nhau. Chỉ đánh dấu thất bại toàn bộ khi chưa có result_ref và chưa ghi nghiệp vụ; nếu đã có album hoặc mục thành công mà còn mục lỗi, chưa xử lý hoặc không khả dụng thì dùng một phần. Chỉ dùng thành công khi bước chung đã hoàn tất và mọi mục đều thành công.
-- Tiếp tục phần lỗi chỉ trên yêu cầu gốc có trạng thái một phần/thất bại, dưới khóa yêu cầu. Giữ result_ref và input, chỉ làm mục chưa thành công có can_retry = true; chuyển sang đang xử lý cùng thao tác nhận quyền tiếp tục. Gửi lại để xem trạng thái không tự chạy lại nghiệp vụ. Nếu album ở result_ref đã bị xóa hoặc phạm vi/quyền đã đổi, không tạo album thay thế; việc đổi nội dung phải được xác nhận lại.
-- Kết quả nghiệp vụ và trạng thái action_proposals được cập nhật cùng giao dịch với tiến độ. Lỗi lưu tin nhắn không làm mất yêu cầu đã thực hiện. Xóa hội thoại không xóa bản ghi này; tra cứu vẫn kiểm tra owner_id. Khi lưu phản hồi, chỉ cập nhật hội thoại còn tồn tại, chưa xóa và đúng state_version, không đưa dữ liệu đã dọn trở lại.
+- Khóa duy nhất `(owner_id, proposal_id, proposal_version) WHERE proposal_id IS NOT NULL` bảo đảm mỗi phiên bản đề xuất đã xác nhận có một yêu cầu thực hiện. Tạo yêu cầu dưới khóa đề xuất, với `input` khớp nội dung và danh sách mục của phiên bản đó.
+- Cùng `request_id` phải có cùng `input_hash` và `input`. Khác mã nhưng cùng đề xuất và phiên bản thì đối chiếu đầu vào và trả mã yêu cầu gốc cùng kết quả đã lưu. Bản ghi đã có vẫn tra cứu được khi đề xuất hết hạn hoặc không còn chờ xác nhận.
+- Album mới và `result_type = album`, `result_ref` phải được ghi cùng giao dịch. Mỗi liên kết album_photos được ghi cùng kết quả mục tương ứng, dưới khóa yêu cầu và sau khi kiểm tra mục chưa thành công. Lỗi ở mục khác không làm mất phần đã lưu.
+- `result.items` là nơi lưu tiến độ từng mục, không lưu thêm các danh sách kết quả trùng nhau. Chỉ ghi thất bại toàn bộ khi chưa có `result_ref` và chưa ghi dữ liệu nghiệp vụ. Đã có album hoặc mục thành công nhưng còn phần chưa xong thì ghi một phần. Chỉ ghi thành công khi bước chung và mọi mục đều hoàn tất.
+- Chỉ tiếp tục yêu cầu đang thất bại hoặc một phần. Khóa yêu cầu gốc, giữ `input`, `result_ref` và các mục đã thành công. Nhận xử lý phần còn lại có `can_retry = true` và chuyển yêu cầu sang đang xử lý trong cùng giao dịch. Tra cứu không tự chạy lại. Album đã xóa hoặc phạm vi, quyền truy cập đã đổi phải được xác nhận lại, không tự tạo album thay thế.
+- Kết quả nghiệp vụ, tiến độ và trạng thái action_proposals phải được ghi cùng giao dịch. Dữ liệu này không phụ thuộc việc lưu phản hồi hội thoại. Điều kiện ghi hoặc dọn hội thoại áp dụng theo mục 4.2.13.
 
 #### 4.2.19. Bảng upload_items
 
@@ -661,12 +663,13 @@ Lưu từng tệp trong yêu cầu tải lên, số byte đang giữ chỗ và t
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Cấp giữ chỗ dưới khóa bản ghi users. Khi giữ chỗ/đang tải, reserved_bytes bằng expected_bytes; đã lưu/thất bại thì bằng 0. Mục chờ dọn tiếp tục giữ số byte chưa hoàn trả. Chỉ nhận khi `used_bytes + SUM(reserved_bytes) + expected_bytes` không vượt storage_plans.limit_bytes; cập nhật reserved_bytes và trạng thái trong cùng giao dịch. Các thao tác cấp, chuyển và hoàn trả giữ chỗ của cùng tài khoản đều dùng khóa này. Không tính thumbnail hoặc avatar vào quota.
-- Gửi lại cùng `(owner_id, item_id)` phải khớp request_id và thông tin tệp đã lưu. Mục đã lưu trả lại photo_id_history và kết quả cũ, không tải lại hoặc cộng used_bytes lần nữa. Lỗi phân tích ở Worker không đổi mục đã lưu thành tải thất bại. Dung lượng giữ chỗ không được hiển thị như ảnh đã lưu.
-- Trước khi ghi Photo, kiểm tra stored_bytes khớp expected_bytes và không vượt reserved_bytes. Nếu tệp vượt số byte đã giữ, dừng tải và chuyển sang xử lý lỗi, không ghi ảnh thành công. Ghi photos với mã đã cấp, tăng users.used_bytes theo stored_bytes, đưa reserved_bytes về 0, chuyển status sang đã lưu, ghi kết quả mục và tạo các image_jobs trong cùng giao dịch. Cặp (album_id, photo_id) không ảnh hưởng phép tính quota.
-- Lỗi trước khi giao dịch lưu ảnh thành công đưa mục sang chờ dọn, giữ khóa tệp và reserved_bytes cho đến khi luồng tải đã dừng và dọn xong. Xóa tệp không còn tồn tại được coi là hoàn tất; thumbnail_key trống thì thumbnail_deleted = true. Khi hai cờ cleanup đã true, hoàn trả giữ chỗ đúng một lần bằng cách đặt reserved_bytes = 0 và status = thất bại trong cùng giao dịch. Thử lại rõ ràng phải giữ chỗ lại trước khi tải, không xóa mục chờ dọn để bỏ qua quota.
+- Cấp, chuyển và hoàn trả giữ chỗ đều khóa bản ghi users của tài khoản. Kiểm tra hạn mức và ghi giữ chỗ trong cùng giao dịch. Chỉ cấp mới khi `used_bytes + SUM(reserved_bytes) + expected_bytes ≤ storage_plans.limit_bytes`, với tổng giữ chỗ tính trong cùng tài khoản.
+- Khi giữ chỗ hoặc đang tải, `reserved_bytes = expected_bytes`. Khi đã lưu hoặc thất bại, `reserved_bytes = 0`. Mục chờ dọn vẫn giữ số byte chưa hoàn trả.
+- Cùng `(owner_id, item_id)` phải khớp `request_id` và thông tin tệp ban đầu. Mục đã lưu giữ `photo_id_history` và kết quả cũ, không tải lại hoặc cộng dung lượng lần nữa.
+- Chỉ ghi ảnh thành công khi `stored_bytes = expected_bytes` và không vượt `reserved_bytes`. Ghi photos, tăng `used_bytes`, đặt `reserved_bytes = 0`, chuyển mục sang đã lưu, ghi kết quả mục và tạo image_jobs trong cùng giao dịch.
+- Lỗi trước khi lưu ảnh thành công chuyển mục sang chờ dọn. Giữ đường dẫn tệp và số byte giữ chỗ đến khi luồng tải đã dừng, các tệp đã được dọn và hai cờ `cleanup` đều true. Tệp không còn được coi là đã dọn, không có ảnh thu nhỏ thì `thumbnail_deleted = true`. Sau đó ghi `reserved_bytes = 0` và trạng thái thất bại cùng giao dịch. Thử lại phải giữ chỗ lại sau khi dọn xong.
 
 #### 4.2.20. Bảng image_jobs
 
@@ -693,13 +696,14 @@ Lưu một công việc phân tích metadata, OCR hoặc embedding. Lease là th
 
 :::
 
-Ràng buộc chung:
+**Ràng buộc chung**
 
-- Chỉ mục duy nhất `(photo_id, job_type) WHERE status IN ('chờ xử lý', 'đang xử lý')` ngăn tạo hai job còn hoạt động cho cùng bước. Mọi thao tác nhận việc, ghi kết quả và xóa ảnh khóa theo thứ tự photos rồi image_jobs.
-- Nhận việc nguyên tử khi ảnh còn hoạt động, status = chờ xử lý, đã tới next_attempt_at và attempt_count < 3. Tăng attempt_count, cấp lease_token mới, ghi heartbeat_at và lease_until, đặt next_attempt_at = NULL trong cùng giao dịch. Heartbeat, ghi kết quả và ghi lỗi chỉ được chấp nhận khi status vẫn đang xử lý, token khớp, lease chưa hết hạn và ảnh chưa bị đánh dấu xóa. Lease cũ hết hạn không được gia hạn hoặc ghi kết quả sau khi job đã được nhận lại.
-- Job mới có next_attempt_at = created_at. Với lỗi tạm thời và attempt_count < 3, đặt retryable = true, status = chờ xử lý, next_attempt_at sau lần lỗi 5 giây nếu vừa thử lần 1, hoặc 15 giây nếu vừa thử lần 2. Xóa lease_token và lease_until khi kết thúc lần nhận. Lease hết hạn được ghi là lỗi tạm thời: xóa token/quyền giữ cũ, đưa về chờ xử lý theo lịch thử lại hoặc chuyển thất bại nếu đã đủ 3 lần. Không đặt lại attempt_count; lần nhận mới vẫn phải tới next_attempt_at.
-- Lỗi tệp hỏng, thiếu quyền hoặc MODEL_OUT_OF_MEMORY có retryable = false, status = thất bại và next_attempt_at = NULL. Đủ 3 lần mà chưa xong cũng chuyển thất bại, không nhận lại tự động. Người dùng yêu cầu thử lại sau khi kiểm tra nguyên nhân thì tạo job mới cho bước thất bại với attempt_count = 0 và cập nhật trạng thái bước đó ở photos về chờ xử lý trong cùng giao dịch; không chạy lại bước đã thành công.
-- Kết quả phân tích, trạng thái job và trường metadata_status/ocr_status/embedding_status tương ứng của photos được ghi trong cùng giao dịch. Kết quả embedding đi kèm model_name/model_version. Metadata trống hoặc OCR không có chữ vẫn có thể là thành công. Worker không tạo lại photos đã xóa, không sửa used_bytes và không thay đổi giữ chỗ quota.
+- Chỉ mục duy nhất `(photo_id, job_type) WHERE status IN ('chờ xử lý', 'đang xử lý')` giới hạn một job còn hoạt động cho mỗi ảnh và bước xử lý.
+- Các thao tác nhận việc, gia hạn, ghi kết quả và xóa ảnh khóa photos trước image_jobs. Thời gian kiểm tra hoặc gia hạn lease lấy từ DB sau khi khóa. Mỗi lần nhận việc tăng `attempt_count`, cấp `lease_token` mới, ghi `heartbeat_at`, `lease_until` và đặt `next_attempt_at = NULL` cùng giao dịch. Chỉ nhận khi ảnh đang hoạt động, job đang chờ, đã tới `next_attempt_at` và chưa đủ số lần thử.
+- Gia hạn, ghi kết quả hoặc ghi lỗi phải kiểm tra trong cùng giao dịch rằng token khớp, job đang xử lý, lease chưa hết hạn và ảnh đang hoạt động. Không thỏa điều kiện thì không ghi gì, kể cả khi chưa có Worker khác nhận lại. Kết quả hoặc lỗi được ghi cùng dữ liệu ảnh và trạng thái bước, trạng thái job tương ứng.
+- Job mới có `next_attempt_at = created_at`. Lỗi tạm thời có `retryable = true` thì chuyển về chờ và ghi `next_attempt_at` theo lịch tại mục 3.1.4, giữ nguyên `attempt_count`. Nếu `retryable = false` hoặc đã đủ số lần thử, chuyển thất bại và đặt `next_attempt_at = NULL`. Kết thúc lần xử lý phải xóa `lease_token` và `lease_until`.
+- Khôi phục lease hết hạn phải khóa và kiểm tra lại job đang xử lý, hạn lease và ảnh còn hoạt động. Không thay đổi job đã hoàn tất hoặc đã được gia hạn hoặc nhận lại. Lượt hết hạn áp dụng quy tắc thử lại ở trên, không đặt lại số lần thử.
+- Người dùng yêu cầu thử lại sau khi kiểm tra nguyên nhân thì tạo job mới cho bước thất bại với `attempt_count = 0`. Ghi job mới và trạng thái chờ của bước tương ứng trong photos cùng giao dịch. Giữ nguyên kết quả các bước đã thành công và dung lượng ảnh.
 
 #### 4.2.21. Dữ liệu lưu ngoài cơ sở dữ liệu
 
