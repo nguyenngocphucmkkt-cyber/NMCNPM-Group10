@@ -582,7 +582,7 @@ def legend_svg(x, y, width, items):
         if cx + w > x + width:
             cx, cy = x, cy + 40
         if item == 'act':
-            out.append(f'<rect x="{cx + 21}" y="{cy - 22}" width="14" height="30" fill="#ffffff" '
+            out.append(f'<rect x="{cx + 21}" y="{cy - 22}" width="14" height="30" fill="{BAR_FILL}" '
                        f'stroke="{INK}" stroke-width="1.4"/>')
         elif item == 'step':
             out += step_badge(cx + 28, cy - 6, '1')
@@ -678,15 +678,25 @@ class Diagram:
                 f'<rect width="100%" height="100%" fill="#ffffff"/>\n{body}\n</svg>\n')
 
 
+
 # ----------------------------------------------------------------------------- sơ đồ tuần tự
 
-SEQ_ROW = 44          # khoảng cách dọc giữa hai thông điệp
+SEQ_ROW = 44          # khoảng cách giữa hai mũi tên liên tiếp có nhãn một dòng
 ACT_W = 14            # độ rộng thanh kích hoạt
+SEQ_MARGIN = 40       # lề trái/phải của hàng đường đời
+LABEL_LINE = 23       # chiều cao một dòng nhãn thông điệp
+LABEL_PAD = 14        # khoảng cách từ đầu mũi tên tới nhãn
+BADGE_W = 30          # vòng tròn số bước và khoảng trống sau nó
+LOOP_W = 40           # độ rộng vòng tự gọi
+LIFELINE = '#aab3be'
+BAR_FILL = '#eef3fa'
+RET_INK = MUTED       # mũi tên trả về nhạt hơn mũi tên gọi
+LONG_WORD = 240       # cụm chữ dài hơn mức này được ngắt dòng sau dấu '('
 
 
 def step_badge(cx, cy, number):
     """Vòng tròn số bước, khớp với danh sách bước trong báo cáo."""
-    return [f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="12" fill="{ACCENT}"/>',
+    return [f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="11.5" fill="{ACCENT}"/>',
             text_svg(cx, cy + SIZE['step'] * 0.36, [Seg(str(number), '#ffffff', 600)], SIZE['step'], 'middle')]
 
 
@@ -720,161 +730,371 @@ def msg_segs(text, kind):
     return [Seg(text)]
 
 
+def wrap_segs(segs, max_w, size):
+    """Ngắt nhãn thành ít dòng nhất vừa max_w, rồi thu hẹp bề rộng ngắt để các dòng dài gần bằng nhau."""
+    lines = _wrap_greedy(segs, max_w, size)
+    if len(lines) > 1:
+        lo, hi = max(seg_width(l, size) for l in _wrap_greedy(segs, 1, size)), max_w
+        for _ in range(20):
+            mid = (lo + hi) / 2
+            if len(_wrap_greedy(segs, mid, size)) > len(lines):
+                lo = mid
+            else:
+                hi = mid
+        lines = _wrap_greedy(segs, hi, size)
+    return lines
+
+
+def _wrap_greedy(segs, max_w, size):
+    """Ngắt nhãn nhiều kiểu chữ thành các dòng không rộng quá max_w, giữ kiểu chữ của từng ký tự."""
+    chars = [(ch, (s.fill, s.weight, s.style)) for s in segs for ch in s.text]
+
+    def to_segs(cs):
+        out = []
+        for ch, st in cs:
+            if out and (out[-1].fill, out[-1].weight, out[-1].style) == st:
+                out[-1].text += ch
+            else:
+                out.append(Seg(ch, *st))
+        return out
+
+    words, cur = [], []                              # tách theo khoảng trắng
+    for ch, st in chars:
+        if ch == ' ':
+            if cur:
+                words.append(cur); cur = []
+        else:
+            cur.append((ch, st))
+    if cur:
+        words.append(cur)
+    tokens = []                                      # (ký tự, có khoảng trắng đứng trước)
+    for n, word in enumerate(words):
+        cut = next((i + 1 for i, (ch, _) in enumerate(word) if ch == '('), None)
+        if cut and cut < len(word) and seg_width(to_segs(word), size) > LONG_WORD:   # cụm quá dài: ngắt sau '('
+            tokens += [(word[:cut], n > 0), (word[cut:], False)]
+        else:
+            tokens.append((word, n > 0))
+    lines, line = [], []
+    for tok, spaced in tokens:
+        gap = [(' ', line[-1][1])] if line and spaced else []
+        cand = line + gap + tok if line else tok
+        if line and seg_width(to_segs(cand), size) > max_w:
+            lines.append(line); line = tok
+        else:
+            line = cand
+    lines.append(line)
+    return [to_segs(l) for l in lines]
+
+
 class Sequence:
     """Sơ đồ tuần tự trên một Diagram: đường đời, thông điệp, thanh kích hoạt, khung alt/opt/loop/break/ref.
 
-    Dùng theo thứ tự thời gian: msg(), act()/end(), frame()/branch()/close(), rồi finish().
+    Gọi theo thứ tự thời gian: msg(), act()/end(), frame()/branch()/close(), ref(), rồi finish().
+    Các lệnh chỉ được ghi lại; finish() mới dàn trang: giãn cột theo độ dài nhãn, ngắt dòng nhãn khi
+    thiếu chỗ, tính chiều cao và cho mỗi khung ôm vừa nội dung của nó.
     """
 
-    def __init__(self, d, parts, top=210, max_w=124, row=SEQ_ROW):
-        self.d, self.row = d, row
-        heads = []
+    def __init__(self, d, parts, top=210, max_w=104, row=SEQ_ROW):
+        self.d, self.row, self.top = d, row, top
+        self.keys = [p[0] for p in parts]
+        self.parts = {}
         for key, name, kind in parts:
             lines = wrap_name(name, max_w, SIZE['lifeline'])
-            w = max(FONTS.width(l, SIZE['lifeline'], 600) for l in lines) + 26
-            heads.append((key, lines, kind, max(w, 96)))
-        gap = (d.width - 120 - sum(h[3] for h in heads)) / (len(heads) - 1)
-        rows = max(len(h[1]) for h in heads)
-        self.head_h = 22 + rows * 24
-        self.top = top
-        self.parts, x = {}, 60
-        for key, lines, kind, w in heads:
-            self.parts[key] = dict(x=x, w=w, cx=x + w / 2, lines=lines, kind=kind)
-            x += w + gap
-        self.y = top + self.head_h + 46
-        self.open = {k: [] for k in self.parts}
-        self.bars, self.out, self.frames = [], [], []
+            w = max(max(FONTS.width(l, SIZE['lifeline'], 600) for l in lines) + 24, 92)
+            self.parts[key] = dict(w=w, lines=lines, kind=kind)
+        self.head_h = 22 + max(len(p['lines']) for p in self.parts.values()) * 24
+        self.ops = []
         d.add(self)
 
-    # Vị trí
+    # Ghi lệnh
+    def msg(self, a, b, text, kind='call', step=None):
+        self.ops.append(('msg', a, b, text, kind, step))
+
+    def act(self, key):
+        self.ops.append(('act', key))
+
+    def end(self, key):
+        self.ops.append(('end', key))
+
+    def gap(self, dy=16):
+        self.ops.append(('gap', dy))
+
+    def frame(self, kind, cond, keys, pad=None):
+        """pad giữ để tương thích; lề khung nay tự tính theo nội dung."""
+        f = dict(kind=kind, cond=cond, keys=keys, branches=[], text=None)
+        self.ops.append(('frame', f))
+        return f
+
+    def branch(self, f, cond):
+        self.ops.append(('branch', f, cond))
+
+    def close(self, f):
+        self.ops.append(('close', f))
+
+    def ref(self, text, keys, pad=None):
+        f = self.frame('ref', None, keys)
+        f['text'] = text
+        self.close(f)
+
+    # Dàn trang
     def cx(self, key):
         return self.parts[key]['cx']
 
-    def edge_x(self, key, toward):
+    def _room_for(self, text, kind, step, most=6):
+        """Bề rộng tối thiểu để nhãn vừa trong 1, 2, … most dòng (kể cả số bước)."""
+        segs, size = msg_segs(text, kind), SIZE['msg']
+        full = seg_width(segs, size)
+        widest = max(seg_width(l, size) for l in _wrap_greedy(segs, 1, size))   # cụm không ngắt được
+        out = []
+        for m in range(1, most + 1):
+            lo, hi = widest, full + 1
+            for _ in range(18):
+                mid = (lo + hi) / 2
+                if len(_wrap_greedy(segs, mid, size)) > m:
+                    lo = mid
+                else:
+                    hi = mid
+            out.append(hi + (BADGE_W if step else 0))
+        return out
+
+    def _layout_x(self):
+        """Đặt tâm đường đời: khoảng cách đủ cho nhãn dài nhất giữa hai cột, phần dư chia cho cột hẹp."""
+        keys, idx = self.keys, {k: i for i, k in enumerate(self.keys)}
+        w = [self.parts[k]['w'] for k in keys]
+        base = [(w[i] + w[i + 1]) / 2 + 16 for i in range(len(keys) - 1)]
+        reqs = []                                   # (cột đầu, cột cuối, độ rộng nhãn, phần cộng thêm)
+        for op in self.ops:
+            if op[0] != 'msg':
+                continue
+            _, a, b, text, kind, step = op
+            if a != b:                              # nhãn tự gọi tự chọn bên còn chỗ, không cần giãn cột
+                i, j = sorted((idx[a], idx[b]))
+                reqs.append((i, j, self._room_for(text, kind, step), 2 * LABEL_PAD + ACT_W))
+        reqs.sort(key=lambda r: r[1] - r[0])
+        avail = self.d.width - 2 * SEQ_MARGIN - w[0] / 2 - w[-1] / 2
+
+        g = list(base)
+        if sum(g) > avail:                          # quá nhiều đường đời: co đều khoảng tối thiểu
+            g = [x * avail / sum(g) for x in g]
+
+        def lines(i, j, need, extra):               # số dòng của nhãn với khoảng cột hiện tại
+            room = sum(g[i:j]) - extra
+            return next((m + 1 for m, r in enumerate(need) if r <= room), len(need) + 1)
+
+        while True:                                 # bớt từng dòng, ưu tiên nhãn nhiều dòng và tốn ít chỗ
+            spare = avail - sum(g)
+            options = []
+            for i, j, need, extra in reqs:
+                n = lines(i, j, need, extra)
+                if n > 1:
+                    cost = need[n - 2] + extra - sum(g[i:j]) + 0.5
+                    if cost <= spare:
+                        options.append((cost / n, cost, i, j))
+            if not options:
+                break
+            _, cost, i, j = min(options)
+            for k in range(i, j):
+                g[k] += cost / (j - i)
+        lo, hi = 0, avail                           # nâng các khoảng hẹp lên cùng một mức cho đều
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if sum(max(x, mid) for x in g) > avail:
+                hi = mid
+            else:
+                lo = mid
+        g = [max(x, lo) for x in g]
+        x = SEQ_MARGIN + w[0] / 2 + max(0, avail - sum(g)) / 2
+        for i, k in enumerate(keys):
+            self.parts[k]['cx'] = x
+            self.parts[k]['x'] = x - w[i] / 2
+            if i < len(g):
+                x += g[i]
+
+    def _edge_x(self, key, toward):
         """Điểm chạm vào thanh kích hoạt đang mở (nếu có) ở phía hướng tới."""
         depth = len(self.open[key])
         if not depth:
             return self.cx(key)
-        shift = (depth - 1) * 6      # thanh lồng nhau lệch phải 6 đơn vị mỗi tầng
         side = ACT_W / 2 if toward > self.cx(key) else -ACT_W / 2
-        return self.cx(key) + shift + side
+        return self.cx(key) + (depth - 1) * 6 + side
 
-    # Kích hoạt
-    def act(self, key):
-        self.open[key].append(self.y - 14)
+    def _extend(self, x0, x1):
+        for f in self.stack:
+            f['cmin'] = min(f['cmin'], x0)
+            f['cmax'] = max(f['cmax'], x1)
 
-    def end(self, key, pad=10):
-        y0 = self.open[key].pop()
-        self.bars.append((key, len(self.open[key]), y0, self.y - self.row + pad))
-
-    # Thông điệp
-    def msg(self, a, b, text, kind='call', step=None):
-        y = self.y
-        if a == b:
-            x = self.cx(a) + ACT_W / 2 + max(len(self.open[a]) - 1, 0) * 6
-            pts = [(x, y - 8), (x + 46, y - 8), (x + 46, y + 18), (x + 2, y + 18)]
-            line, head, _ = HEADS[kind]
-            dash = ' stroke-dasharray="8 6"' if line == 'dash' else ''
-            h_svg, h_len = head_svg(head, pts[-1], (-1, 0))
-            body = _trim(pts, True, h_len)
-            self.out.append(f'<path d="{rounded_path(body, 8)}" fill="none" stroke="{INK}" stroke-width="{STROKE}"{dash}/>')
-            self.out.append(h_svg)
-            width = seg_width(msg_segs(text, kind), SIZE['msg']) + (32 if step else 0)
-            if x + 58 + width > self.d.width - 40:           # sắp tràn lề phải: đặt nhãn bên trái đường đời
-                lx = self.cx(a) - ACT_W - 12
-                if step:
-                    self.out += step_badge(lx - 12, y + 5, step); lx -= 32
-                self.out.append(text_svg(lx, y + 11, msg_segs(text, kind), SIZE['msg'], 'end', halo=True))
-            else:
-                lx = x + 58
-                if step:
-                    self.out += step_badge(lx + 12, y + 5, step); lx += 32
-                self.out.append(text_svg(lx, y + 11, msg_segs(text, kind), SIZE['msg'], halo=True))
-            self.y += self.row + 22
-            return
-        xa = self.edge_x(a, self.cx(b))
-        xb = self.edge_x(b, self.cx(a))
-        line, head, _ = HEADS[kind]
-        direction = 1 if xb > xa else -1
-        h_svg, h_len = head_svg(head, (xb, y), (direction, 0))
-        body = _trim([(xa, y), (xb, y)], True, h_len)
-        dash = ' stroke-dasharray="8 6"' if line == 'dash' else ''
-        self.out.append(f'<path d="M{body[0][0]:.1f},{y} L{body[1][0]:.1f},{y}" stroke="{INK}" stroke-width="{STROKE}"{dash}/>')
-        self.out.append(h_svg)
-        lx, anchor = (xa + 12, 'start') if direction > 0 else (xa - 12, 'end')
-        width = seg_width(msg_segs(text, kind), SIZE['msg']) + (30 if step else 0)
-        if direction < 0 and lx - width < 50:              # sắp tràn lề trái: đặt nhãn phía đích
-            lx, anchor, direction = xb + 12, 'start', 1
-        elif direction > 0 and lx + width > self.d.width - 50:
-            lx, anchor, direction = xb - 12, 'end', -1
+    def _label(self, lx, top, lines, anchor, step):
+        """Nhãn nhiều dòng có nền trắng; lx là mép trái (anchor='start') hoặc mép phải ('end')."""
+        size = SIZE['msg']
+        width = max(seg_width(l, size) for l in lines) + (BADGE_W if step else 0)
+        x0 = lx if anchor == 'start' else lx - width
+        self.masks.append((x0 - 5, top - 1, width + 10, len(lines) * LABEL_LINE + 2))
+        tx = x0 + (BADGE_W if step else 0)
         if step:
-            bx = lx + 12 if direction > 0 else lx - 12
-            self.out += step_badge(bx, y - 18, step)
-            lx += 30 * direction
-        self.out.append(text_svg(lx, y - 11, msg_segs(text, kind), SIZE['msg'], anchor, halo=True))
-        self.y += self.row
+            self.texts.append(('step', x0 + 11.5, top + LABEL_LINE / 2, step))
+        for i, l in enumerate(lines):
+            self.texts.append(('text', tx, top + 16 + i * LABEL_LINE, l))
+        self._extend(x0, x0 + width)
 
-    def gap(self, dy=16):
-        self.y += dy
+    def _msg(self, a, b, text, kind, step, opens_target):
+        y, size = self.y, SIZE['msg']
+        line, head, _ = HEADS[kind]
+        ink = RET_INK if kind == 'ret' else INK
+        dash = ' stroke-dasharray="7 5"' if line == 'dash' else ''
+        if a == b:
+            self._self_msg(a, text, kind, step, ink, head, dash)
+            return
+        xa = self._edge_x(a, self.cx(b))
+        if opens_target:                       # thanh của đích bắt đầu ngay tại mũi tên gọi
+            self.open[b].append(None)
+        xb = self._edge_x(b, self.cx(a))
+        if opens_target:
+            self.open[b].pop()
+        direction = 1 if xb > xa else -1
+        lines = wrap_segs(msg_segs(text, kind), abs(xb - xa) - 2 * LABEL_PAD - (BADGE_W if step else 0), size)
+        arrow_y = y + len(lines) * LABEL_LINE + 6
+        h_svg, h_len = head_svg(head, (xb, arrow_y), (direction, 0))
+        body = _trim([(xa, arrow_y), (xb, arrow_y)], True, h_len)
+        self.arrows.append(f'<path d="M{body[0][0]:.1f},{arrow_y:.1f} L{body[1][0]:.1f},{arrow_y:.1f}" '
+                           f'stroke="{ink}" stroke-width="{STROKE}"{dash}/>')
+        self.arrows.append(h_svg.replace(INK, ink))
+        if direction > 0:
+            self._label(xa + LABEL_PAD, y, lines, 'start', step)
+        else:
+            self._label(xa - LABEL_PAD, y, lines, 'end', step)
+        self._extend(min(xa, xb), max(xa, xb))
+        self.last_y = arrow_y
+        self.y = arrow_y + self.row - LABEL_LINE - 6
 
-    def note(self, key, lines, dx=24):
-        """Ghi chú xám bên phải đường đời."""
-        self.out.append(Note(self.cx(key) + dx, self.y - 26, lines).svg())
-        self.y += len(lines) * 30 + 14
+    def _self_msg(self, a, text, kind, step, ink, head, dash):
+        """Vòng tự gọi bên phải thanh kích hoạt; lật sang trái khi bên phải không đủ chỗ cho nhãn."""
+        y, size = self.y, SIZE['msg']
+        segs, badge = msg_segs(text, kind), (BADGE_W if step else 0)
+        shift = max(len(self.open[a]) - 1, 0) * 6
+        pos = self.keys.index(a)
+        right_x = self.cx(a) + ACT_W / 2 + shift
+        right_lim = next((self.cx(k) - ACT_W / 2 - 10 for k in self.keys[pos + 1:] if self.open[k]),
+                         self.d.width - 30)
+        left_x = self.cx(a) - ACT_W / 2 + shift if self.open[a] else self.cx(a)
+        left_lim = next((self.cx(k) + ACT_W / 2 + 10 for k in reversed(self.keys[:pos]) if self.open[k]), 30)
+        right = wrap_segs(segs, right_lim - (right_x + LOOP_W + 12) - badge, size)
+        left = wrap_segs(segs, (left_x - LOOP_W - 12) - left_lim - badge, size)
+        side = -1 if len(left) < len(right) else 1
+        lines = left if side < 0 else right
+        x = left_x if side < 0 else right_x
+        y0 = y + 12
+        y1 = y0 + max(24, len(lines) * LABEL_LINE - 4)
+        pts = [(x, y0), (x + side * LOOP_W, y0), (x + side * LOOP_W, y1), (x + side * 2, y1)]
+        h_svg, h_len = head_svg(head, pts[-1], (-side, 0))
+        self.arrows.append(f'<path d="{rounded_path(_trim(pts, True, h_len), 8)}" fill="none" '
+                           f'stroke="{ink}" stroke-width="{STROKE}"{dash}/>')
+        self.arrows.append(h_svg.replace(INK, ink))
+        if side > 0:
+            self._label(x + LOOP_W + 12, y, lines, 'start', step)
+        else:
+            self._label(x - LOOP_W - 12, y, lines, 'end', step)
+        self._extend(min(x, x + side * LOOP_W), max(x, x + side * LOOP_W))
+        self.last_y = y1
+        self.y = max(y1, y + len(lines) * LABEL_LINE) + self.row - LABEL_LINE - 6
 
-    # Khung tương tác
-    def frame(self, kind, cond, keys, pad=86):
-        xs = [self.cx(k) for k in keys]
-        f = dict(kind=kind, cond=cond, x0=max(40, min(xs) - pad), x1=min(self.d.width - 40, max(xs) + pad),
-                 y0=self.y - 26, branches=[])
-        self.frames.append(f)
-        self.y += 36
-        return f
+    def _close_frame(self, f):
+        """Khung ôm các đường đời đã nêu, toàn bộ nội dung bên trong và dòng tiêu đề của nó."""
+        xs = [self.cx(k) for k in f['keys']]
+        x0 = min(min(xs) - 30, f['cmin'] - 16)
+        x1 = max(max(xs) + 30, f['cmax'] + 16)
+        tag_w = FONTS.width(f['kind'], SIZE['msg'], 600) + 26
+        head_w = tag_w + (FONTS.width(f'[{f["cond"]}]', SIZE['msg'], 400, 'italic') + 26 if f['cond'] else 0)
+        for _, cond in f['branches']:
+            head_w = max(head_w, FONTS.width(f'[{cond}]', SIZE['msg'], 400, 'italic') + 30)
+        if f['text']:
+            head_w = max(head_w, 2 * tag_w + FONTS.width(f['text'], SIZE['msg']) + 30)
+        x1 = max(x1, x0 + head_w)
+        lim0, lim1 = 22, self.d.width - 22
+        if x1 > lim1:
+            x0, x1 = max(lim0, x0 - (x1 - lim1)), lim1
+        f['x0'], f['x1'] = max(lim0, x0), x1
+        f['tag_w'] = tag_w
 
-    def branch(self, f, cond):
-        f['branches'].append((self.y - 22, cond))
-        self.y += 40
-
-    def close(self, f):
-        f['y1'] = self.y - 16
-        self.y += 24
-
-    def ref(self, text, keys, pad=86):
-        f = self.frame('ref', None, keys, pad)
-        f['text'] = text
-        self.y += 18
-        self.close(f)
-
-    def finish(self, bottom_pad=150):
-        self.bottom = self.y
-        self.d.height = int(self.y + bottom_pad)
+    def finish(self, legend=None):
+        """Dàn trang; legend là danh sách ký hiệu chú giải đặt ngay dưới đường đời."""
+        self._layout_x()
+        self.open = {k: [] for k in self.keys}
+        self.bars, self.arrows, self.masks, self.texts, self.frames, self.stack = [], [], [], [], [], []
+        self.y = self.top + self.head_h + 22
+        self.last_y = self.y
+        ops = self.ops
+        for n, op in enumerate(ops):
+            kind = op[0]
+            if kind == 'msg':
+                nxt = ops[n + 1] if n + 1 < len(ops) else None
+                opens = nxt is not None and nxt[0] == 'act' and nxt[1] == op[2] and op[1] != op[2]
+                self._msg(*op[1:], opens_target=opens)
+            elif kind == 'act':
+                self.open[op[1]].append(self.last_y)
+            elif kind == 'end':
+                y0 = self.open[op[1]].pop()
+                self.bars.append((op[1], len(self.open[op[1]]), y0, self.last_y))
+            elif kind == 'gap':
+                self.y += op[1]
+            elif kind == 'frame':
+                f = op[1]
+                f.update(y0=self.y, cmin=float('inf'), cmax=float('-inf'))
+                self.frames.append(f)
+                self.stack.append(f)
+                self.y += 30 + (32 if f['text'] else 12)
+            elif kind == 'branch':
+                f = op[1]
+                f['branches'].append((self.y - 4, op[2]))
+                self.y += 36
+            elif kind == 'close':
+                f = op[1]
+                f['y1'] = self.y - (6 if f['text'] else 0)
+                self.stack.remove(f)
+                if f['text']:
+                    f['cmin'] = min(f['cmin'], min(self.cx(k) for k in f['keys']))
+                    f['cmax'] = max(f['cmax'], max(self.cx(k) for k in f['keys']))
+                self._close_frame(f)
+                self._extend(f['x0'] - 12, f['x1'] + 12)     # khung ngoài ôm khung trong
+                self.y = f['y1'] + 14
+        for key, stack in self.open.items():                 # thanh chưa end(): kéo tới thông điệp cuối
+            while stack:
+                y0 = stack.pop()
+                self.bars.append((key, len(stack), y0, self.last_y))
+        self.bottom = self.y + 6
+        self.d.height = int(self.bottom + 40)
+        if legend:
+            y = self.bottom + 34
+            self.d.add(('legend', 60, y, self.d.width - 120, legend))
+            self.d.height = int(legend_svg(60, y, self.d.width - 120, legend)[1] + 26)
 
     # Vẽ
-    def _frame_svg(self, f, part):
-        """part='box': khung và vạch nhánh; part='text': nhãn, vẽ sau thanh kích hoạt để không bị che."""
-        if part == 'box':
-            out = [f'<rect x="{f["x0"]:.1f}" y="{f["y0"]:.1f}" width="{f["x1"] - f["x0"]:.1f}" '
-                   f'height="{f["y1"] - f["y0"]:.1f}" rx="10" fill="none" stroke="{FAINT}" stroke-width="1.5"/>']
-            out += [f'<line x1="{f["x0"]}" y1="{y:.1f}" x2="{f["x1"]}" y2="{y:.1f}" stroke="{FAINT}" '
-                    f'stroke-width="1.4" stroke-dasharray="7 5"/>' for y, _ in f['branches']]
-            return '\n'.join(out)
-        return self._frame_text(f)
+    def _frame_box(self, f):
+        out = [f'<rect x="{f["x0"]:.1f}" y="{f["y0"]:.1f}" width="{f["x1"] - f["x0"]:.1f}" '
+               f'height="{f["y1"] - f["y0"]:.1f}" rx="6" fill="none" stroke="{FAINT}" stroke-width="1.5"/>']
+        out += [f'<line x1="{f["x0"]:.1f}" y1="{y:.1f}" x2="{f["x1"]:.1f}" y2="{y:.1f}" stroke="{FAINT}" '
+                f'stroke-width="1.4" stroke-dasharray="7 5"/>' for y, _ in f['branches']]
+        return '\n'.join(out)
 
     def _frame_text(self, f):
-        out = []
-        tag_w = FONTS.width(f['kind'], SIZE['msg'], 600) + 26
-        x0, y0 = f['x0'], f['y0']
-        out.append(f'<path d="M{x0 + 10},{y0} H{x0 + tag_w} V{y0 + 20} L{x0 + tag_w - 10},{y0 + 30} H{x0} V{y0 + 10} '
-                   f'Q{x0},{y0} {x0 + 10},{y0} Z" fill="{FILL["value"]}" stroke="{FAINT}" stroke-width="1.5"/>')
-        out.append(text_svg(x0 + 11, y0 + 21, [Seg(f['kind'], INK, 600)], SIZE['msg']))
-        if f.get('text'):
-            out.append(text_svg((f['x0'] + f['x1']) / 2, (f['y0'] + f['y1']) / 2 + 12,
-                                [Seg(f['text'], INK)], SIZE['msg'], 'middle'))
+        size, out = SIZE['msg'], []
+        x0, y0, tag_w = f['x0'], f['y0'], f['tag_w']
+        out.append(f'<path d="M{x0 + 6:.1f},{y0:.1f} H{x0 + tag_w:.1f} V{y0 + 20:.1f} L{x0 + tag_w - 10:.1f},{y0 + 30:.1f} '
+                   f'H{x0:.1f} V{y0 + 6:.1f} Q{x0:.1f},{y0:.1f} {x0 + 6:.1f},{y0:.1f} Z" fill="{FILL["value"]}" '
+                   f'stroke="{FAINT}" stroke-width="1.5"/>')
+        out.append(text_svg(x0 + 11, y0 + 21, [Seg(f['kind'], INK, 600)], size))
+        labels = []
         if f['cond']:
-            out.append(text_svg(x0 + tag_w + 12, y0 + 21, [Seg(f'[{f["cond"]}]', MUTED, 400, 'italic')],
-                                SIZE['msg'], halo=True))
-        for y, cond in f['branches']:
-            out.append(text_svg(x0 + 14, y + 21, [Seg(f'[{cond}]', MUTED, 400, 'italic')], SIZE['msg'], halo=True))
+            labels.append((x0 + tag_w + 12, y0 + 21, f'[{f["cond"]}]'))
+        labels += [(x0 + 14, y + 23, f'[{cond}]') for y, cond in f['branches']]
+        for x, y, text in labels:
+            w = FONTS.width(text, size, 400, 'italic')
+            out.append(f'<rect x="{x - 5:.1f}" y="{y - 17:.1f}" width="{w + 10:.1f}" height="23" fill="#ffffff"/>')
+            out.append(text_svg(x, y, [Seg(text, MUTED, 400, 'italic')], size))
+        if f['text']:
+            cx, cy = (f['x0'] + f['x1']) / 2, (f['y0'] + f['y1']) / 2 + 7
+            w = FONTS.width(f['text'], size)
+            out.append(f'<rect x="{cx - w / 2 - 6:.1f}" y="{cy - 18:.1f}" width="{w + 12:.1f}" height="25" fill="#ffffff"/>')
+            out.append(text_svg(cx, cy, [Seg(f['text'], INK)], size, 'middle'))
         return '\n'.join(out)
 
     def _head_svg(self, key):
@@ -894,15 +1114,25 @@ class Sequence:
         return '\n'.join(out)
 
     def svg(self):
-        out = [self._frame_svg(f, 'box') for f in self.frames]
-        for key, part in self.parts.items():
-            out.append(f'<line x1="{part["cx"]:.1f}" y1="{self.top + self.head_h}" x2="{part["cx"]:.1f}" '
-                       f'y2="{self.bottom:.1f}" stroke="{FAINT}" stroke-width="1.3" stroke-dasharray="6 6"/>')
+        out = [self._frame_box(f) for f in self.frames]
+        for key in self.keys:
+            x = self.cx(key)
+            out.append(f'<line x1="{x:.1f}" y1="{self.top + self.head_h}" x2="{x:.1f}" y2="{self.bottom:.1f}" '
+                       f'stroke="{LIFELINE}" stroke-width="1.2" stroke-dasharray="5 6"/>')
+        out += [f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" fill="#ffffff"/>'
+                for x, y, w, h in self.masks]
         for key, depth, y0, y1 in self.bars:
             x = self.cx(key) - ACT_W / 2 + depth * 6
             out.append(f'<rect x="{x:.1f}" y="{y0:.1f}" width="{ACT_W}" height="{max(y1 - y0, 16):.1f}" '
-                       f'fill="#ffffff" stroke="{INK}" stroke-width="1.4"/>')
-        out += [self._frame_svg(f, 'text') for f in self.frames]
-        out += self.out
-        out += [self._head_svg(k) for k in self.parts]
+                       f'fill="{BAR_FILL}" stroke="{INK}" stroke-width="1.4"/>')
+        out += self.arrows
+        out += [self._frame_text(f) for f in self.frames]
+        # Diagram.svg() resets the font subset before rendering each diagram.
+        # Render cached labels here so their glyphs enter that diagram's subset.
+        for kind, x, y, content in self.texts:
+            if kind == 'step':
+                out += step_badge(x, y, content)
+            else:
+                out.append(text_svg(x, y, content, SIZE['msg']))
+        out += [self._head_svg(k) for k in self.keys]
         return '\n'.join(out)

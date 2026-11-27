@@ -105,6 +105,7 @@ Hình 3.3–3.6 (`03-so-do-lop-*`) và sơ đồ tuần tự 3.7–3.9 (`03-tuan
 python -m pip install fonttools          # cùng playwright đã cài ở trên
 python tools/build_diagrams.py           # dựng tất cả sơ đồ
 python tools/build_diagrams.py --only 03-so-do-lop-tim-kiem --no-png   # một sơ đồ, chỉ SVG
+python -m unittest discover -s tools -p "test_*.py"                  # kiểm tra font nhúng của nhãn tuần tự
 python tools/build_report.py --template 2                              # dựng lại báo cáo sau đó
 ```
 
@@ -113,6 +114,9 @@ python tools/build_report.py --template 2                              # dựng 
 - Tên lớp, thuộc tính, phương thức phải khớp mục 3.3 của báo cáo. Đổi một bên thì đổi cả bên kia.
 - Sơ đồ tuần tự dùng lớp `Sequence`: khai báo đường đời, rồi gọi theo thứ tự thời gian `msg(a, b, nhãn, 'call' hoặc 'ret', step=n)`,
   `act()`/`end()` cho thanh kích hoạt, `frame('alt'|'opt'|'loop'|'break', điều kiện, [các đường đời])`, `branch()`, `close()`,
-  `ref()`, cuối cùng `finish()`. Chiều cao hình tự tính; `row=` giảm khoảng cách dòng khi hình quá cao.
+  `ref()`, cuối cùng `finish(legend=[...])` với các ký hiệu có trong hình. Bố cục tự tính khi `finish()`: khoảng cách cột
+  giãn theo độ dài nhãn, nhãn tự ngắt dòng khi thiếu chỗ và có nền trắng che đường đời, khung tự ôm nội dung.
+  Nhãn bị ngắt nhiều dòng thường do hai đường đời có nhãn dài đứng sát nhau: đổi thứ tự đường đời trước khi sửa chữ.
+  `row=` giảm khoảng cách dòng, `max_w=` đổi độ rộng tối đa của hộp tên khi hình quá cao.
 - Hình rộng 1500 đơn vị, hiển thị 16 cm, nên cao tối đa khoảng 2100 để vừa một trang A4 cùng chú thích.
 - Mỗi mục h2 bắt đầu ở trang mới.
