@@ -48,6 +48,10 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 #link-figma { color: #0070c0; }
 #link-figma + p { font-size: 12pt; color: #0070c0; }
 
+/* Keep the short screen metadata and element tables intact across pages. */
+@media print {
+  .screen-info, .screen-elements { break-inside: avoid; }
+}
 /* Tables supplied with the conceptual model and architecture draft. */
 .draft-summary td:first-child, .draft-relations td:first-child { text-align: left; }
 .draft-summary th, .draft-relations th { white-space: normal; }

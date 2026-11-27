@@ -266,6 +266,10 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 #link-figma { color: #0070c0; }
 #link-figma + p { font-size: 12pt; color: #0070c0; }
 
+/* Keep the short screen metadata and element tables intact across pages. */
+@media print {
+  .screen-info, .screen-elements { break-inside: avoid; }
+}
 /* Tables supplied with the conceptual model and architecture draft. */
 .draft-summary td:first-child, .draft-relations td:first-child { text-align: left; }
 .draft-summary th, .draft-relations th { white-space: normal; }
@@ -303,7 +307,7 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 <div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
 <div class="cover-institution"><img src="data:image/png;base64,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" alt="Logo Đại học Khoa học tự nhiên"><div>Bộ môn Công nghệ phần mềm<br>Khoa Công nghệ thông tin<br>Đại học Khoa học tự nhiên TP HCM</div></div>
 </section>
-<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#phương-án-triển-khai-demo"><span>3.1.5. Phương án triển khai demo</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#cấu-hình-và-thông-tin-bí-mật"><span>3.1.6. Cấu hình và thông tin bí mật</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">13</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">15</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp1"><span>3.3.1. Lớp [TênLớp1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp2"><span>3.3.2. Lớp [TênLớp2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-1"><span>5.2.1. Màn hình [Tên màn hình 1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-2"><span>5.2.2. Màn hình [Tên màn hình 2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li></ul></nav>
+<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">9</span></a></li><li class="toc-detail"><a href="#phương-án-triển-khai-demo"><span>3.1.5. Phương án triển khai demo</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">11</span></a></li><li class="toc-detail"><a href="#cấu-hình-và-thông-tin-bí-mật"><span>3.1.6. Cấu hình và thông tin bí mật</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">14</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">17</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp1"><span>3.3.1. Lớp [TênLớp1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">17</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp2"><span>3.3.2. Lớp [TênLớp2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">17</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">19</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li><li class="toc-detail"><a href="#đăng-nhập"><span>5.2.1. Đăng nhập</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li><li class="toc-detail"><a href="#đăng-ký"><span>5.2.2. Đăng ký</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">25</span></a></li><li class="toc-detail"><a href="#xác-minh-email"><span>5.2.3. Xác minh email</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">26</span></a></li><li class="toc-detail"><a href="#khôi-phục-mật-khẩu"><span>5.2.4. Khôi phục mật khẩu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">28</span></a></li><li class="toc-detail"><a href="#mật-khẩu"><span>5.2.5. Mật khẩu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">29</span></a></li><li class="toc-detail"><a href="#tài-khoản"><span>5.2.6. Tài khoản</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">31</span></a></li><li class="toc-detail"><a href="#chỉnh-sửa-hồ-sơ"><span>5.2.7. Chỉnh sửa hồ sơ</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">32</span></a></li><li class="toc-detail"><a href="#thư-viện"><span>5.2.8. Thư viện</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">34</span></a></li><li class="toc-detail"><a href="#tải-ảnh"><span>5.2.9. Tải ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">35</span></a></li><li class="toc-detail"><a href="#chi-tiết-ảnh"><span>5.2.10. Chi tiết ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">37</span></a></li><li class="toc-detail"><a href="#xác-nhận-xóa-ảnh"><span>5.2.11. Xác nhận xóa ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">38</span></a></li><li class="toc-detail"><a href="#danh-sách-album"><span>5.2.12. Danh sách album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">40</span></a></li><li class="toc-detail"><a href="#tạo-album"><span>5.2.13. Tạo album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">41</span></a></li><li class="toc-detail"><a href="#chi-tiết-album"><span>5.2.14. Chi tiết album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">43</span></a></li><li class="toc-detail"><a href="#chọn-ảnh-cho-album"><span>5.2.15. Chọn ảnh cho album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">44</span></a></li><li class="toc-detail"><a href="#xác-nhận-xóa-album"><span>5.2.16. Xác nhận xóa album</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">46</span></a></li><li class="toc-detail"><a href="#điều-kiện-tìm-kiếm"><span>5.2.17. Điều kiện tìm kiếm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">47</span></a></li><li class="toc-detail"><a href="#kết-quả-tìm-kiếm"><span>5.2.18. Kết quả tìm kiếm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">49</span></a></li><li class="toc-detail"><a href="#lịch-sử-tìm-kiếm"><span>5.2.19. Lịch sử tìm kiếm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">50</span></a></li><li class="toc-detail"><a href="#hội-thoại-trợ-lý-ảnh"><span>5.2.20. Hội thoại Trợ lý ảnh</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">52</span></a></li><li class="toc-detail"><a href="#duyệt-đề-xuất"><span>5.2.21. Duyệt đề xuất</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">54</span></a></li><li class="toc-detail"><a href="#lịch-sử-hội-thoại"><span>5.2.22. Lịch sử hội thoại</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">56</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">58</span></a></li></ul></nav>
 <!-- report-content-start --><!--
 HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 
@@ -979,12 +983,18 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <h2 id="thiết-kế-giao-diện-người-dùng">5. Thiết kế giao diện người dùng</h2>
 <h3 id="sơ-đồ-màn-hình">5.1. Sơ đồ màn hình</h3>
-<p><em>Vẽ sơ đồ chuyển đổi giữa các màn hình và hộp thoại; ghi thao tác gây chuyển màn hình trên mũi tên. Danh sách màn hình lấy từ bản Figma của Template1.</em></p>
-<div class="figure-placeholder">
-<p>[Hình 5.1. Sơ đồ màn hình — <code>images/diagrams/05-so-do-man-hinh.png</code>]</p>
-</div>
+<figure class="diagram-figure">
+<img alt="Hình 5.1. Sơ đồ điều hướng màn hình" src="images/diagrams/05-so-do-man-hinh.svg"/>
+<figcaption aria-hidden="true">Hình 5.1. Sơ đồ điều hướng màn hình</figcaption>
+</figure>
 <div class="spec-table screen-list">
 <table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">STT</div></th>
@@ -996,28 +1006,153 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[Tên màn hình]</div></td>
-<td><div class="table-cell-content">[Mục đích của màn hình]</div></td>
-<td><div class="table-cell-content">[U00x]</div></td>
+<td><div class="table-cell-content">Đăng nhập</div></td>
+<td><div class="table-cell-content">Truy cập thư viện cá nhân.</div></td>
+<td><div class="table-cell-content">U002, U004</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">2</div></td>
-<td><div class="table-cell-content">[Tên màn hình]</div></td>
-<td><div class="table-cell-content">[Mục đích của màn hình]</div></td>
-<td><div class="table-cell-content">[U00x]</div></td>
+<td><div class="table-cell-content">Đăng ký</div></td>
+<td><div class="table-cell-content">Tạo tài khoản bằng email.</div></td>
+<td><div class="table-cell-content">U001</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Xác minh email</div></td>
+<td><div class="table-cell-content">Kiểm tra mã của đúng yêu cầu.</div></td>
+<td><div class="table-cell-content">U001, U003, U005</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">Khôi phục mật khẩu</div></td>
+<td><div class="table-cell-content">Yêu cầu cấp lại quyền truy cập.</div></td>
+<td><div class="table-cell-content">U003</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">Mật khẩu</div></td>
+<td><div class="table-cell-content">Đặt, thiết lập hoặc đổi mật khẩu.</div></td>
+<td><div class="table-cell-content">U003, U005</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">6</div></td>
+<td><div class="table-cell-content">Tài khoản</div></td>
+<td><div class="table-cell-content">Xem hồ sơ và mức sử dụng dung lượng.</div></td>
+<td><div class="table-cell-content">U004, U005, U015</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">7</div></td>
+<td><div class="table-cell-content">Chỉnh sửa hồ sơ</div></td>
+<td><div class="table-cell-content">Cập nhật tên hiển thị và ảnh đại diện.</div></td>
+<td><div class="table-cell-content">U005</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">8</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td><div class="table-cell-content">Duyệt ảnh, ảnh yêu thích và kỷ niệm.</div></td>
+<td><div class="table-cell-content">U006, U007, U008</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">9</div></td>
+<td><div class="table-cell-content">Tải ảnh</div></td>
+<td><div class="table-cell-content">Chọn tệp và theo dõi kết quả từng ảnh.</div></td>
+<td><div class="table-cell-content">U006, U015</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">10</div></td>
+<td><div class="table-cell-content">Chi tiết ảnh</div></td>
+<td><div class="table-cell-content">Xem ảnh và thao tác trên ảnh gốc.</div></td>
+<td><div class="table-cell-content">U007, U008, U009, U010</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">11</div></td>
+<td><div class="table-cell-content">Xác nhận xóa ảnh</div></td>
+<td><div class="table-cell-content">Kiểm tra ảnh gốc trước khi xóa.</div></td>
+<td><div class="table-cell-content">U010</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">12</div></td>
+<td><div class="table-cell-content">Danh sách album</div></td>
+<td><div class="table-cell-content">Duyệt các album của tài khoản.</div></td>
+<td><div class="table-cell-content">U011, U012</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">13</div></td>
+<td><div class="table-cell-content">Tạo album</div></td>
+<td><div class="table-cell-content">Đặt tên và chọn ảnh ban đầu.</div></td>
+<td><div class="table-cell-content">U011</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">14</div></td>
+<td><div class="table-cell-content">Chi tiết album</div></td>
+<td><div class="table-cell-content">Xem và quản lý các ảnh thuộc album.</div></td>
+<td><div class="table-cell-content">U011, U012, U013, U014, U018</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">15</div></td>
+<td><div class="table-cell-content">Chọn ảnh cho album</div></td>
+<td><div class="table-cell-content">Điều chỉnh danh sách ảnh thuộc album.</div></td>
+<td><div class="table-cell-content">U013</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">16</div></td>
+<td><div class="table-cell-content">Xác nhận xóa album</div></td>
+<td><div class="table-cell-content">Xác nhận đúng album trước khi xóa.</div></td>
+<td><div class="table-cell-content">U014</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">17</div></td>
+<td><div class="table-cell-content">Điều kiện tìm kiếm</div></td>
+<td><div class="table-cell-content">Kết hợp mô tả, chữ trong ảnh và bộ lọc.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">18</div></td>
+<td><div class="table-cell-content">Kết quả tìm kiếm</div></td>
+<td><div class="table-cell-content">Xem ảnh phù hợp với điều kiện của lượt tìm.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">19</div></td>
+<td><div class="table-cell-content">Lịch sử tìm kiếm</div></td>
+<td><div class="table-cell-content">Xem lại các lượt tìm trực tiếp đã lưu.</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">20</div></td>
+<td><div class="table-cell-content">Hội thoại Trợ lý ảnh</div></td>
+<td><div class="table-cell-content">Tìm ảnh, hỏi thông tin và yêu cầu thao tác bằng hội thoại.</div></td>
+<td><div class="table-cell-content">U017, U018, U019, U020, U021, U022, U023, U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">21</div></td>
+<td><div class="table-cell-content">Duyệt đề xuất</div></td>
+<td><div class="table-cell-content">Kiểm tra và điều chỉnh nội dung trước khi thực hiện.</div></td>
+<td><div class="table-cell-content">U018, U021, U022, U023, U024</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">22</div></td>
+<td><div class="table-cell-content">Lịch sử hội thoại</div></td>
+<td><div class="table-cell-content">Tiếp tục hoặc xóa một cuộc trò chuyện.</div></td>
+<td><div class="table-cell-content">U019</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
 </div>
 <h3 id="đặc-tả-màn-hình">5.2. Đặc tả màn hình</h3>
-<p><em>Mỗi màn hình trong danh sách ở mục 5.1 có một mục đặc tả, đánh số theo cùng thứ tự. Sao chép khung bên dưới cho từng màn hình. Màn hình nhiều phần tử có thể chia bảng theo vùng (ví dụ: A. Thanh tiêu đề, B. Danh sách ảnh).</em></p>
-<h4 id="màn-hình-tên-màn-hình-1">5.2.1. Màn hình [Tên màn hình 1]</h4>
-<div class="figure-placeholder">
-<p>[Hình 5.2. Màn hình [Tên màn hình 1] — <code>images/screens/[nhom]/[ten-man-hinh].png</code>]</p>
+<h4 id="đăng-nhập">5.2.1. Đăng nhập</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.2. Màn hình đăng nhập" src="../Template1/images/prototype/01-tai-khoan/dang-nhap.png"/>
+<figcaption aria-hidden="true">Hình 5.2. Màn hình đăng nhập</figcaption>
+</figure>
 </div>
-<p><strong>Thông tin chung</strong></p>
 <div class="spec-table screen-info">
 <table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">Mục</div></th>
@@ -1027,24 +1162,23 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">Màn hình</div></td>
-<td><div class="table-cell-content">[Tên màn hình]</div></td>
+<td><div class="table-cell-content">Đăng nhập</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Mô tả</div></td>
-<td><div class="table-cell-content">[Mục đích và nội dung chính của màn hình]</div></td>
+<td><div class="table-cell-content">Truy cập thư viện cá nhân.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Truy cập từ</div></td>
-<td><div class="table-cell-content">[Màn hình hoặc thao tác dẫn tới màn hình này]</div></td>
+<td><div class="table-cell-content">Khi mở ứng dụng chưa có phiên, sau đăng xuất hoặc khi phiên bị thu hồi. Khi phát hiện phiên bị thu hồi ở lần truy cập tiếp theo, ứng dụng thông báo phiên đã kết thúc và mở màn hình Đăng nhập.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Use Case liên quan</div></td>
-<td><div class="table-cell-content">[U00x]</div></td>
+<td><div class="table-cell-content">U002, U004</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<p><strong>Danh sách phần tử</strong></p>
 <div class="spec-table screen-elements">
 <table>
 <colgroup>
@@ -1064,24 +1198,44 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[Tên phần tử]</div></td>
-<td><div class="table-cell-content">[Button, Text Field, Image…]</div></td>
-<td><div class="table-cell-content">[Dữ liệu hiển thị, kiểm tra hợp lệ, hành động khi chạm]</div></td>
+<td><div class="table-cell-content">Email và mật khẩu</div></td>
+<td><div class="table-cell-content">Trường nhập</div></td>
+<td><div class="table-cell-content">Cho nhập thông tin tài khoản. Nếu xác thực thất bại, hiện lỗi và cho nhập lại.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">2</div></td>
-<td><div class="table-cell-content">[Tên phần tử]</div></td>
-<td><div class="table-cell-content">[Loại]</div></td>
-<td><div class="table-cell-content">[Quy tắc]</div></td>
+<td><div class="table-cell-content">Đăng nhập</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Gửi email và mật khẩu đã nhập. Khi xác thực thành công, mở Thư viện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Tiếp tục với Google</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Chọn tài khoản Google. Khi đăng nhập thành công, mở Thư viện. Nếu email đã có tài khoản nhưng chưa liên kết Google, mở hộp thoại liên kết ngay trên màn Đăng nhập.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">Liên kết tài khoản</div></td>
+<td><div class="table-cell-content">Hộp thoại</div></td>
+<td><div class="table-cell-content">Hiển thị email đã che một phần và ô nhập mật khẩu của tài khoản hiện có. Nút Liên kết gửi mật khẩu để xác minh. Nếu sai, báo lỗi và cho nhập lại. Thành công thì mở Thư viện. Nút Hủy hoặc yêu cầu hết hạn đưa người dùng về Đăng nhập, không tạo tài khoản hay thư viện mới. Liên kết Quên mật khẩu mở màn 4.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">Tạo tài khoản / Quên mật khẩu</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Mở màn Đăng ký hoặc Khôi phục mật khẩu tương ứng.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
 </div>
-<h4 id="màn-hình-tên-màn-hình-2">5.2.2. Màn hình [Tên màn hình 2]</h4>
-<div class="figure-placeholder">
-<p>[Hình 5.3. Màn hình [Tên màn hình 2] — <code>images/screens/[nhom]/[ten-man-hinh].png</code>]</p>
+<h4 id="đăng-ký">5.2.2. Đăng ký</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.3. Giao diện đăng ký tài khoản" src="../Template1/images/prototype/01-tai-khoan/dang-ky.png"/>
+<figcaption aria-hidden="true">Hình 5.3. Giao diện đăng ký tài khoản</figcaption>
+</figure>
 </div>
-<p><strong>Thông tin chung</strong></p>
 <div class="spec-table screen-info">
 <table>
 <thead>
@@ -1093,26 +1247,31 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">Màn hình</div></td>
-<td><div class="table-cell-content">[Tên màn hình]</div></td>
+<td><div class="table-cell-content">Đăng ký</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Mô tả</div></td>
-<td><div class="table-cell-content">[Mục đích và nội dung chính của màn hình]</div></td>
+<td><div class="table-cell-content">Tạo tài khoản bằng email.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Truy cập từ</div></td>
-<td><div class="table-cell-content">[Màn hình hoặc thao tác dẫn tới màn hình này]</div></td>
+<td><div class="table-cell-content">Đăng nhập → Tạo tài khoản</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Use Case liên quan</div></td>
-<td><div class="table-cell-content">[U00x]</div></td>
+<td><div class="table-cell-content">U001</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
-<p><strong>Danh sách phần tử</strong></p>
 <div class="spec-table screen-elements">
 <table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">STT</div></th>
@@ -1124,9 +1283,1437 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 <tbody>
 <tr>
 <td><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">[Tên phần tử]</div></td>
-<td><div class="table-cell-content">[Loại]</div></td>
-<td><div class="table-cell-content">[Quy tắc]</div></td>
+<td><div class="table-cell-content">Thông tin đăng ký</div></td>
+<td><div class="table-cell-content">Biểu mẫu</div></td>
+<td><div class="table-cell-content">Nhập tên, email, mật khẩu và xác nhận. Tên không trống sau trim; email đúng định dạng; mật khẩu ít nhất 8 ký tự gồm chữ hoa, chữ thường và số; hai mật khẩu phải khớp. Báo lỗi tại trường, giữ dữ liệu để sửa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Tạo tài khoản</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Gửi mã đến email. Sang bước xác minh rồi trở về đăng nhập sau khi kích hoạt thành công.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="xác-minh-email">5.2.3. Xác minh email</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.4. Nhập mã xác nhận email" src="../Template1/images/prototype/01-tai-khoan/xac-nhan-email.png"/>
+<figcaption aria-hidden="true">Hình 5.4. Nhập mã xác nhận email</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Xác minh email</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Kiểm tra mã của đúng yêu cầu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Sau đăng ký, yêu cầu khôi phục hoặc thiết lập mật khẩu</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U001, U003, U005</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Mã xác thực</div></td>
+<td><div class="table-cell-content">Trường nhập</div></td>
+<td><div class="table-cell-content">Hiển thị email và mục đích xác minh. Mã gồm 6 chữ số, hiệu lực 5 phút, tối đa 5 lần nhập sai; phân biệt sai, hết hạn và đã dùng. Không dùng mã đăng ký cho khôi phục hoặc thiết lập mật khẩu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Xác nhận / Gửi lại mã</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Đăng ký thành công thì về Đăng nhập; với khôi phục hoặc thiết lập mật khẩu, mở bước nhập mật khẩu mới. Gửi lại sau ít nhất 60 giây, hiển thị đếm ngược; mã mới vô hiệu mã trước.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="khôi-phục-mật-khẩu">5.2.4. Khôi phục mật khẩu</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.5. Nhập email để khôi phục mật khẩu" src="../Template1/images/prototype/01-tai-khoan/quen-mat-khau.png"/>
+<figcaption aria-hidden="true">Hình 5.5. Nhập email để khôi phục mật khẩu</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Khôi phục mật khẩu</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Yêu cầu cấp lại quyền truy cập.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Đăng nhập → Quên mật khẩu</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U003</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Email</div></td>
+<td><div class="table-cell-content">Trường nhập</div></td>
+<td><div class="table-cell-content">Kiểm tra định dạng email trước khi gửi. Nếu sai, báo lỗi tại trường để người dùng sửa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Gửi mã xác thực</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Chỉ mở Xác minh email khi gửi mã thành công. Nếu gửi lỗi hoặc mất mạng, hiển thị thông báo, giữ email đã nhập và cho gửi lại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="mật-khẩu">5.2.5. Mật khẩu</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.6. Giao diện đặt mật khẩu mới" src="../Template1/images/prototype/01-tai-khoan/dat-mat-khau-moi.png"/>
+<figcaption aria-hidden="true">Hình 5.6. Giao diện đặt mật khẩu mới</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Mật khẩu</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Đặt, thiết lập hoặc đổi mật khẩu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Sau xác minh hoặc từ Tài khoản</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U003, U005</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Mật khẩu mới và xác nhận</div></td>
+<td><div class="table-cell-content">Trường bảo mật</div></td>
+<td><div class="table-cell-content">Mật khẩu mới theo quy tắc đăng ký và xác nhận phải khớp. Đổi mật khẩu đã có yêu cầu mật khẩu hiện tại. Tài khoản chỉ có Google đi qua Xác minh email để thiết lập mật khẩu lần đầu; bước này không yêu cầu mật khẩu cũ.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Lưu</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Nếu lỗi, hiển thị lý do để sửa. Khôi phục mật khẩu thành công thì về Đăng nhập. Đổi mật khẩu thành công thì về Tài khoản, giữ phiên hiện tại và thu hồi các phiên khác. Thiết lập mật khẩu lần đầu thành công cũng về Tài khoản.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="tài-khoản">5.2.6. Tài khoản</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.7. Thông tin dung lượng lưu trữ của tài khoản" src="../Template1/images/prototype/01-tai-khoan/tai-khoan.png"/>
+<figcaption aria-hidden="true">Hình 5.7. Thông tin dung lượng lưu trữ của tài khoản</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Tài khoản</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Xem hồ sơ và mức sử dụng dung lượng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Thư viện → biểu tượng tài khoản</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U004, U005, U015</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Dung lượng</div></td>
+<td><div class="table-cell-content">Thanh tiến độ</div></td>
+<td><div class="table-cell-content">Hiển thị dung lượng ảnh gốc đã dùng, còn lại, hạn mức và số ảnh. Dùng kết quả đã lưu để cập nhật; ảnh thu nhỏ và ảnh đại diện không tính quota. Tải thông tin lỗi thì giữ số liệu cũ kèm trạng thái lỗi, không hiện thành 0.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Hồ sơ / mật khẩu</div></td>
+<td><div class="table-cell-content">Tác vụ</div></td>
+<td><div class="table-cell-content">Mở màn hình chỉnh sửa tương ứng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Đăng xuất</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Kết thúc phiên và về Đăng nhập. Kể cả mất mạng vẫn xóa token, dữ liệu đệm theo tài khoản và đóng kết nối nhận cập nhật trên thiết bị; không hiện dữ liệu người trước khi đổi tài khoản.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="chỉnh-sửa-hồ-sơ">5.2.7. Chỉnh sửa hồ sơ</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.8. Giao diện chỉnh sửa hồ sơ" src="../Template1/images/prototype/01-tai-khoan/chinh-sua-ho-so.png"/>
+<figcaption aria-hidden="true">Hình 5.8. Giao diện chỉnh sửa hồ sơ</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Chỉnh sửa hồ sơ</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Cập nhật tên hiển thị và ảnh đại diện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Tài khoản → Sửa hồ sơ</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U005</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Tên hiển thị</div></td>
+<td><div class="table-cell-content">Trường nhập</div></td>
+<td><div class="table-cell-content">Cho sửa giá trị hiện tại và báo lỗi nếu dữ liệu chưa hợp lệ.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Ảnh đại diện</div></td>
+<td><div class="table-cell-content">Bộ chọn ảnh</div></td>
+<td><div class="table-cell-content">Xem trước ảnh đã chọn. Khi hủy, giữ ảnh cũ.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Lưu hồ sơ</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Hiện thông tin đã cập nhật khi lưu thành công. Nếu lỗi, giữ phần đang sửa và cho thử lại; hồ sơ đã lưu vẫn hiển thị giá trị cũ đến khi Backend xác nhận thành công.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="thư-viện">5.2.8. Thư viện</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.9. Giao diện thư viện ảnh" src="../Template1/images/prototype/02-thu-vien/thu-vien-anh.png"/>
+<figcaption aria-hidden="true">Hình 5.9. Giao diện thư viện ảnh</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Thư viện</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Duyệt ảnh, ảnh yêu thích và kỷ niệm.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Sau đăng nhập hoặc từ thanh điều hướng</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U006, U007, U008</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Lưới ảnh</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Chạm ảnh để xem chi tiết, cuộn để tải trang tiếp. Yêu thích lọc ảnh đã đánh dấu; Kỷ niệm dùng ngày chụp, bỏ qua ảnh thiếu ngày chụp. Phân biệt thư viện trống với tải lỗi; tải trang sau lỗi vẫn giữ các ảnh đang xem và cho thử lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Tải ảnh</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Mở bộ chọn ảnh để tải lên.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Thanh điều hướng</div></td>
+<td><div class="table-cell-content">Thanh tab</div></td>
+<td><div class="table-cell-content">Chuyển giữa Thư viện, Album, Tìm kiếm và Trợ lý.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="tải-ảnh">5.2.9. Tải ảnh</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.10. Giao diện chọn ảnh tải lên" src="../Template1/images/prototype/02-thu-vien/tai-anh-len.png"/>
+<figcaption aria-hidden="true">Hình 5.10. Giao diện chọn ảnh tải lên</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Tải ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Chọn tệp và theo dõi kết quả từng ảnh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Thư viện → Tải ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U006, U015</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Ảnh đã chọn</div></td>
+<td><div class="table-cell-content">Lưới chọn</div></td>
+<td><div class="table-cell-content">Đánh dấu từng ảnh, chấp nhận PNG/JPG/JPEG; báo riêng tệp không hợp lệ và phần vượt dung lượng. Kiểm tra trên màn hình là tạm tính; dùng kết quả kiểm tra và giữ chỗ dung lượng từ Backend khi tải đồng thời.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Tải lên</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Báo đang tải, sau đó tách ảnh thành công và ảnh lỗi. Thử lại chỉ gửi ảnh lỗi, không tải lại ảnh đã lưu. Khi đầy dung lượng, cho quản lý ảnh hoặc quay lại và giữ lựa chọn còn lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Kết quả</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Cho mở thư viện sau khi lưu. Nếu tên trùng trong thư viện hoặc cùng lượt tải, hiển thị tên đã lưu với hậu tố trước phần mở rộng (ví dụ anh.jpg → anh (1).jpg). Giữ nguyên ảnh đã có. Ảnh đang phân tích vẫn xem được; hiển thị tiến độ/lỗi metadata, OCR và embedding, chỉ tham gia tìm kiếm khi cả ba thành công. Thiếu metadata hoặc ảnh không có chữ không đồng nghĩa xử lý lỗi.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="chi-tiết-ảnh">5.2.10. Chi tiết ảnh</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.11. Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh" src="../Template1/images/prototype/02-thu-vien/thong-tin-anh.png"/>
+<figcaption aria-hidden="true">Hình 5.11. Đánh dấu hoặc bỏ yêu thích tại màn hình ảnh</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Chi tiết ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Xem ảnh và thao tác trên ảnh gốc.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Chạm ảnh trong Thư viện, album, kết quả tìm kiếm hoặc Hội thoại Trợ lý ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U007, U008, U009, U010</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Ảnh và thông tin</div></td>
+<td><div class="table-cell-content">Vùng hiển thị</div></td>
+<td><div class="table-cell-content">Phân biệt ngày chụp với ngày tải lên. Nếu thiếu metadata, ghi rõ trường còn thiếu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Yêu thích</div></td>
+<td><div class="table-cell-content">Nút bật/tắt</div></td>
+<td><div class="table-cell-content">Đổi trạng thái đánh dấu và cập nhật danh sách Yêu thích khi lưu thành công. Nếu lỗi, khôi phục trạng thái đã lưu và cho thử lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Đổi tên / Xóa khỏi thư viện</div></td>
+<td><div class="table-cell-content">Tác vụ</div></td>
+<td><div class="table-cell-content">Đổi tên trim hai đầu, dài 1–255 ký tự, duy nhất trong tài khoản và phân biệt hoa/thường; chỉ đổi tên hiển thị, không đổi tệp gốc. Xóa mở bước xác nhận với ảnh đang chọn.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="xác-nhận-xóa-ảnh">5.2.11. Xác nhận xóa ảnh</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.12. Xác nhận xóa ảnh Rừng thông.jpg" src="../Template1/images/prototype/02-thu-vien/xac-nhan-xoa-anh.png"/>
+<figcaption aria-hidden="true">Hình 5.12. Xác nhận xóa ảnh Rừng thông.jpg</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Xác nhận xóa ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Kiểm tra ảnh gốc trước khi xóa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Chi tiết ảnh → Xóa khỏi thư viện</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U010</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Ảnh và tên</div></td>
+<td><div class="table-cell-content">Vùng xem trước</div></td>
+<td><div class="table-cell-content">Nêu rõ ảnh sẽ bị xóa khỏi thư viện và các album chứa ảnh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Xóa ảnh / Giữ lại</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Trong lúc xóa, hiện tiến độ và chặn gửi lặp. Chỉ khi Backend xác nhận hoàn tất mới về thư viện và cập nhật dung lượng một lần. Nếu lỗi hoặc mất kết nối, hiện trạng thái chưa hoàn tất và tra lại kết quả trước khi thử lại. Hủy thì trở lại ảnh.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="danh-sách-album">5.2.12. Danh sách album</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.13. Giao diện danh sách album" src="../Template1/images/prototype/03-album/danh-sach-album.png"/>
+<figcaption aria-hidden="true">Hình 5.13. Giao diện danh sách album</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Danh sách album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Duyệt các album của tài khoản.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Thanh điều hướng → Album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U011, U012</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Thẻ album</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Hiện tên, ảnh bìa và số ảnh; cuộn để tải tiếp, chạm để mở nội dung. Phân biệt chưa có album với tải lỗi; lỗi trang sau vẫn giữ các album đã tải.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Tạo album</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Mở biểu mẫu đặt tên và chọn ảnh ban đầu.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="tạo-album">5.2.13. Tạo album</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.14. Giao diện tạo album" src="../Template1/images/prototype/03-album/tao-album.png"/>
+<figcaption aria-hidden="true">Hình 5.14. Giao diện tạo album</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Tạo album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Đặt tên và chọn ảnh ban đầu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Danh sách album → Tạo album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U011</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Tên album</div></td>
+<td><div class="table-cell-content">Trường nhập</div></td>
+<td><div class="table-cell-content">Trim đầu/cuối, dài 1–255 ký tự, duy nhất trong tài khoản và phân biệt hoa/thường; giữ nguyên khoảng trắng bên trong và dấu tiếng Việt. Tên trùng báo tại trường nhập.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Chọn ảnh</div></td>
+<td><div class="table-cell-content">Bộ chọn</div></td>
+<td><div class="table-cell-content">Cho phép tạo album rỗng hoặc chọn ảnh có sẵn.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Tạo / Hủy</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Tạo trực tiếp U011 lưu album và ảnh ban đầu trong một giao dịch; thành công mới mở album. Nếu lỗi, không để album dở dang và giữ tên, ảnh đã chọn để sửa hoặc thử lại. Hủy không tạo dữ liệu.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="chi-tiết-album">5.2.14. Chi tiết album</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.15. Giao diện xem nội dung album" src="../Template1/images/prototype/03-album/noi-dung-album.png"/>
+<figcaption aria-hidden="true">Hình 5.15. Giao diện xem nội dung album</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Chi tiết album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Xem và quản lý các ảnh thuộc album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Danh sách album hoặc kết quả tạo album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U011, U012, U013, U014, U018</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Lưới ảnh</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Mở ảnh đã chọn. Album rỗng cho thêm ảnh; lỗi tải nội dung hiện thông báo và nút thử lại, không coi là album rỗng.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Thêm / Loại ảnh</div></td>
+<td><div class="table-cell-content">Tác vụ</div></td>
+<td><div class="table-cell-content">Mở danh sách chọn ảnh. Gỡ ảnh chỉ thay đổi thành phần của album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Đổi tên / Xóa album</div></td>
+<td><div class="table-cell-content">Menu</div></td>
+<td><div class="table-cell-content">Đổi tên dùng cùng quy tắc 1–255 ký tự và duy nhất như Tạo album; lỗi giữ tên đã lưu. Xóa yêu cầu xác nhận và giữ ảnh gốc.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="chọn-ảnh-cho-album">5.2.15. Chọn ảnh cho album</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.16. Chọn ảnh để thêm vào album" src="../Template1/images/prototype/03-album/them-anh-vao-album.png"/>
+<figcaption aria-hidden="true">Hình 5.16. Chọn ảnh để thêm vào album</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Chọn ảnh cho album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Điều chỉnh danh sách ảnh thuộc album.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Chi tiết album → Thêm hoặc loại ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U013</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Lưới chọn</div></td>
+<td><div class="table-cell-content">Bộ chọn nhiều</div></td>
+<td><div class="table-cell-content">Khi thêm, chọn ảnh từ thư viện. Khi gỡ, chỉ chọn trong album đang mở.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Áp dụng / Hủy</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Nếu chỉ thành công một phần, hiển thị riêng ảnh đã thêm/gỡ, ảnh lỗi có thể thử lại và ảnh không còn khả dụng do đã xóa hoặc mất quyền. Nút Thử lại chỉ áp dụng cho ảnh có thể thử lại. Khi hoàn tất cập nhật số lượng và về album. Hủy trước khi gửi giữ danh sách cũ.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="xác-nhận-xóa-album">5.2.16. Xác nhận xóa album</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.17. Giao diện xác nhận xóa album" src="../Template1/images/prototype/03-album/xac-nhan-xoa-album.png"/>
+<figcaption aria-hidden="true">Hình 5.17. Giao diện xác nhận xóa album</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Xác nhận xóa album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Xác nhận đúng album trước khi xóa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Chi tiết album → Xóa album</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U014</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Tên và ảnh bìa</div></td>
+<td><div class="table-cell-content">Vùng xem trước</div></td>
+<td><div class="table-cell-content">Hiện album sắp xóa và giải thích ảnh gốc vẫn nằm trong thư viện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Xóa / Giữ lại</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Khi người dùng xác nhận xóa, hiện tiến độ và chặn bấm lặp. Chỉ về Danh sách album khi Backend xác nhận đã xóa xong. Nếu lỗi hoặc mất kết nối, báo thao tác chưa hoàn tất và tra lại kết quả trước khi cho thử lại. Xóa album giữ nguyên ảnh gốc và dung lượng đã dùng. Chọn Giữ lại thì trở về album.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="điều-kiện-tìm-kiếm">5.2.17. Điều kiện tìm kiếm</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.18. Giao diện nhập điều kiện tìm kiếm" src="../Template1/images/prototype/04-tim-kiem/nhap-dieu-kien.png"/>
+<figcaption aria-hidden="true">Hình 5.18. Giao diện nhập điều kiện tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Điều kiện tìm kiếm</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Kết hợp mô tả, chữ trong ảnh và bộ lọc.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Thanh điều hướng → Tìm kiếm</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Mô tả / chữ trong ảnh</div></td>
+<td><div class="table-cell-content">Trường nhập</div></td>
+<td><div class="table-cell-content">Nhập mô tả nội dung hoặc từ khóa OCR; ít nhất một điều kiện. Giới hạn mô tả là 32 token sau dịch: nếu vượt, giữ câu đã nhập, giải thích và cho rút gọn; không âm thầm cắt nội dung. OCR không đi qua bước dịch.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Thời gian / địa điểm</div></td>
+<td><div class="table-cell-content">Bộ lọc</div></td>
+<td><div class="table-cell-content">Mở bộ chọn tương ứng; từ ngày không sau đến ngày, gồm trọn hai ngày theo UTC+7. Khoảng sai giữ dữ liệu để sửa. Áp dụng hiện điều kiện đã chọn, hủy giữ giá trị trước; không thay ngày chụp thiếu bằng ngày tải lên.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Tìm kiếm / Lịch sử</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Gửi điều kiện để xem kết quả hoặc mở lịch sử. Mỗi tài khoản có một lượt tìm đang chạy, tối đa 10 lượt mới/phút dùng chung với Trợ lý; lúc chờ khóa nút gửi, khi bị giới hạn hiện thời gian chờ để thử lại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="kết-quả-tìm-kiếm">5.2.18. Kết quả tìm kiếm</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.19. Giao diện kết quả tìm kiếm" src="../Template1/images/prototype/04-tim-kiem/ket-qua-tim-kiem.png"/>
+<figcaption aria-hidden="true">Hình 5.19. Giao diện kết quả tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Kết quả tìm kiếm</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Xem ảnh phù hợp với điều kiện của lượt tìm.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Gửi điều kiện tìm hoặc mở một lượt đã lưu</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Danh sách ảnh</div></td>
+<td><div class="table-cell-content">Lưới</div></td>
+<td><div class="table-cell-content">Chạm để mở chi tiết. Nếu kết quả chưa đầy đủ, hiển thị phạm vi đã tìm.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Trạng thái tìm</div></td>
+<td><div class="table-cell-content">Thông báo</div></td>
+<td><div class="table-cell-content">Phân biệt đang tìm, không có ảnh, kết quả một phần và lỗi; chỉ cho tiếp tục với phần đã có sau khi người dùng đồng ý. Giữ điều kiện để sửa hoặc thử lại. Khi đổi lượt tìm, phản hồi cũ không được ghi đè kết quả mới.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Lịch sử</div></td>
+<td><div class="table-cell-content">Trạng thái lưu</div></td>
+<td><div class="table-cell-content">Lỗi lưu lịch sử vẫn giữ kết quả. Thử lưu lại cùng lượt, không chạy lại truy vấn hoặc tạo bản ghi lịch sử trùng.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="lịch-sử-tìm-kiếm">5.2.19. Lịch sử tìm kiếm</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.20. Giao diện lịch sử tìm kiếm" src="../Template1/images/prototype/04-tim-kiem/lich-su-tim-kiem.png"/>
+<figcaption aria-hidden="true">Hình 5.20. Giao diện lịch sử tìm kiếm</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Lịch sử tìm kiếm</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Xem lại các lượt tìm trực tiếp đã lưu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Tìm kiếm → Lịch sử</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U016</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Lượt tìm</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Hiện tối đa 10 lượt. Mở lượt để xem kết quả theo thứ tự đã lưu. Ảnh đã xóa hoặc mất quyền giữ vị trí trong danh sách, hiển thị “Ảnh không còn khả dụng” và không cho mở chi tiết. Các ảnh còn khả dụng vẫn mở được. Chọn Tìm lại mới chạy truy vấn mới.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Xóa lượt</div></td>
+<td><div class="table-cell-content">Tác vụ</div></td>
+<td><div class="table-cell-content">Xác nhận trước khi xóa. Hiện trạng thái trống khi đã xóa hết.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="hội-thoại-trợ-lý-ảnh">5.2.20. Hội thoại Trợ lý ảnh</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.21. Giao diện bắt đầu trao đổi với trợ lý" src="../Template1/images/prototype/05-tro-ly/bat-dau-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Hình 5.21. Giao diện bắt đầu trao đổi với trợ lý</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Hội thoại Trợ lý ảnh</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Tìm ảnh, hỏi thông tin và yêu cầu thao tác bằng hội thoại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Thanh điều hướng → Trợ lý hoặc mở hội thoại cũ</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U017, U018, U019, U020, U021, U022, U023, U024</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Tin nhắn và ảnh</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Kết quả gắn với đúng cuộc trò chuyện. Chạm ảnh còn khả dụng để mở Chi tiết ảnh. Ảnh đã xóa hoặc mất quyền hiện “Ảnh không còn khả dụng” và không mở được. Khi hỏi thông tin ảnh hoặc album, nêu rõ dữ liệu thiếu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Ô nhập và gửi</div></td>
+<td><div class="table-cell-content">Trường nhập và nút</div></td>
+<td><div class="table-cell-content">Khi yêu cầu mơ hồ, hỏi lại để bổ sung đối tượng hoặc điều kiện và giữ ảnh đang được nhắc đến. Trong lúc chờ phản hồi, hiện “Đang xử lý” và khóa gửi lặp. Khi mất kết nối, tự kết nối lại và tra trạng thái theo mã yêu cầu, không tự gửi lại câu mới và không hiển thị phản hồi hai lần.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Bổ sung điều kiện</div></td>
+<td><div class="table-cell-content">Thẻ trong hội thoại</div></td>
+<td><div class="table-cell-content">Sau 2 lần hỏi lại vẫn thiếu, hiển thị ngay trong cuộc trò chuyện các điều kiện đã hiểu và trường còn thiếu để người dùng bổ sung rồi gửi. Lưu kết quả trong cuộc trò chuyện, không chuyển sang màn Điều kiện tìm kiếm và không tạo lượt trong Lịch sử tìm kiếm. Nếu kết quả tìm chưa đầy đủ, chỉ dùng phần đã có để lập đề xuất khi người dùng đồng ý.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">4</div></td>
+<td><div class="table-cell-content">Yêu cầu thay đổi</div></td>
+<td><div class="table-cell-content">Thẻ đề xuất</div></td>
+<td><div class="table-cell-content">Trình tên, đối tượng và phạm vi để người dùng duyệt.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">5</div></td>
+<td><div class="table-cell-content">Lịch sử</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Mở Lịch sử hội thoại để chọn và tiếp tục cuộc trò chuyện khác.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="duyệt-đề-xuất">5.2.21. Duyệt đề xuất</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.22. Giao diện điều chỉnh đề xuất tạo album" src="../Template1/images/prototype/05-tro-ly/dieu-chinh-de-xuat.png"/>
+<figcaption aria-hidden="true">Hình 5.22. Giao diện điều chỉnh đề xuất tạo album</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Duyệt đề xuất</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Kiểm tra và điều chỉnh nội dung trước khi thực hiện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Hội thoại → đề xuất thao tác</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U018, U021, U022, U023, U024</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Nội dung và đối tượng</div></td>
+<td><div class="table-cell-content">Thẻ và bộ chọn</div></td>
+<td><div class="table-cell-content">Tạo album cho sửa tên và danh sách ảnh; quy tắc tên như Tạo album trực tiếp. Tạo rỗng, đổi tên, thêm, gỡ hoặc xóa phải nêu đúng đối tượng và tác động. Nếu bỏ hết ảnh của U018, chỉ chuyển sang đề xuất tạo rỗng U021 khi người dùng chọn rõ và xác nhận nội dung mới.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Xác nhận / Hủy</div></td>
+<td><div class="table-cell-content">Nút</div></td>
+<td><div class="table-cell-content">Chỉ thực hiện đúng phiên bản vừa duyệt. Chỉnh sửa phải trình lại và xác nhận lại; đề xuất chờ quá 30 phút hoặc phiên bản cũ phải được làm mới trước khi xác nhận. Không cho sửa/hủy khi thao tác đã chạy. Hủy đề xuất còn chờ giữ nguyên dữ liệu.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">3</div></td>
+<td><div class="table-cell-content">Kết quả</div></td>
+<td><div class="table-cell-content">Thông báo</div></td>
+<td><div class="table-cell-content">Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album vừa tạo và hiển thị riêng ảnh đã thêm, ảnh lỗi có thể thử lại và ảnh không còn khả dụng. Nút Thử lại chỉ thêm tiếp các ảnh có thể thử lại vào album đó. Mất kết nối thì tra trạng thái trước khi gửi lại.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h4 id="lịch-sử-hội-thoại">5.2.22. Lịch sử hội thoại</h4>
+<div class="screen-shot">
+<figure>
+<img alt="Hình 5.23. Giao diện lịch sử hội thoại" src="../Template1/images/prototype/05-tro-ly/lich-su-hoi-thoai.png"/>
+<figcaption aria-hidden="true">Hình 5.23. Giao diện lịch sử hội thoại</figcaption>
+</figure>
+</div>
+<div class="spec-table screen-info">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Nội dung</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Màn hình</div></td>
+<td><div class="table-cell-content">Lịch sử hội thoại</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô tả</div></td>
+<td><div class="table-cell-content">Tiếp tục hoặc xóa một cuộc trò chuyện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Truy cập từ</div></td>
+<td><div class="table-cell-content">Hội thoại → Lịch sử</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Use Case liên quan</div></td>
+<td><div class="table-cell-content">U019</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div class="spec-table screen-elements">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">STT</div></th>
+<th><div class="table-cell-content">Phần tử</div></th>
+<th><div class="table-cell-content">Loại</div></th>
+<th><div class="table-cell-content">Ràng buộc / Quy tắc xử lý</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Danh sách hội thoại</div></td>
+<td><div class="table-cell-content">Danh sách</div></td>
+<td><div class="table-cell-content">Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Nếu ảnh đã xóa hoặc mất quyền, hiển thị “Ảnh không còn khả dụng” và không cho mở chi tiết; các ảnh còn khả dụng vẫn mở được. Khi tải lỗi, cho thử lại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Xóa cuộc trò chuyện</div></td>
+<td><div class="table-cell-content">Tác vụ</div></td>
+<td><div class="table-cell-content">Yêu cầu xác nhận và nêu rõ xóa một cuộc hay toàn bộ các cuộc đang có lúc xác nhận; Hủy giữ nguyên. Khi xóa thành công, phản hồi đến muộn không được làm cuộc cũ xuất hiện lại. Thao tác album đã xác nhận vẫn có thể hoàn tất, cho tra trạng thái bằng mã yêu cầu độc lập với cuộc đã xóa.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
