@@ -32,7 +32,7 @@ Theo [Template0](../reports/Template0/Template0-ProjectProposal.md) và Template
 - **Tác nhân thông minh:** diễn giải yêu cầu và chỉ gọi các chức năng Backend được cấp phép, không truy cập trực tiếp cơ sở dữ liệu hay kho ảnh.
 - **Lưu trữ:** kho lưu trữ đối tượng cho tệp ảnh và cơ sở dữ liệu cho tài khoản, siêu dữ liệu, album; vector tìm kiếm ngữ nghĩa lưu ngay trong cơ sở dữ liệu (pgvector).
 
-Template1 đã chốt công nghệ cho lưu trữ, cơ sở dữ liệu, xử lý ảnh và tìm kiếm (Supabase, PostgreSQL với pgvector và PostGIS, PE-Core-L14-336, PaddleOCR, opus-mt-vi-en). Framework Android, Backend và mô hình ngôn ngữ cho tác nhân còn mở; chi tiết xem [DECISIONS.md](DECISIONS.md).
+Template1 đã chốt công nghệ cho lưu trữ, cơ sở dữ liệu, xử lý ảnh và tìm kiếm (Supabase, PostgreSQL với pgvector và PostGIS, PE-Core-L14-336, PaddleOCR). Template1 chọn opus-mt-vi-en để dịch; phương án triển khai Template2 ở PR #22 dùng LlmGateway cho cả hội thoại và dịch mô tả, được ánh xạ vào lớp tại §3.2.13. API và Worker dùng ModelServiceClient gọi dịch vụ PE-Core riêng, không nạp trọng số tại từng tiến trình. Các lựa chọn triển khai và model vẫn cần kiểm chứng; chi tiết xem [DECISIONS.md](DECISIONS.md).
 
 ## 4. Yêu cầu môn học
 

@@ -4,7 +4,7 @@ Tên lớp, thuộc tính và phương thức phải khớp với đặc tả �
 Toạ độ đặt thủ công để đường nối ngắn, vuông góc và không cắt nhau; dùng cảnh báo của build để kiểm tra.
 """
 from diagram_kit import Box, Diagram, Edge, Note, Package, Seg, Sequence, Tree, MUTED
-from diagrams_template2_completion import tong_quan_day_du, tai_khoan, thu_vien
+from diagrams_template2_completion import tong_quan_day_du, tai_khoan, thu_vien, tich_hop_mo_hinh
 
 GAP = 28
 
@@ -74,8 +74,10 @@ def tim_kiem():
         '+ search(ownerId, criteria, origin): SearchResult', '- prepareQueryVector(contentText): Vector',
         '- selectMatchers(criteria): List<SearchMatcher>']))
 
-    qt = d.add(Box('QueryTranslator', C, 220, width=290, methods=['+ translate(text): String']))
-    te = d.add(Box('TextEncoder', C, qt.bottom + 30, width=290, methods=[
+    qt = d.add(Box('QueryTranslator', C, 220, width=290,
+                   attrs=['- llmGateway:\nLlmGateway'], methods=['+ translate(text): String']))
+    te = d.add(Box('TextEncoder', C, qt.bottom + 30, width=290,
+                   attrs=['- modelClient:\nModelServiceClient'], methods=[
         '+ countTokens(text): int', '+ encode(text): Vector']))
     rr = d.add(Box('ResultRanker', C, te.bottom + 30, width=290, attrs=['- k: int = 60'], methods=[
         '+ rank(lists, criteria):\nSearchResult']))
@@ -151,7 +153,8 @@ def tac_nhan():
     ag = d.add(Box('AlbumService', 1440 - 220, sg.bottom + 30, 'ghost', sub='nhóm Thư viện', width=220))
 
     ip = d.add(Box('IntentParser', L, 540, 'interface', width=350, methods=['+ parse(context): ParsedIntent']))
-    llm = d.add(Box('LlmIntentParser', L, ip.bottom + 80, sub='mô hình chọn ở mục 3.1', width=270))
+    llm = d.add(Box('LlmIntentParser', L, ip.bottom + 80, sub='qua Gateway phía Backend', width=300,
+                    attrs=['- llmGateway:\nLlmGateway']))
     pi = d.add(Box('ParsedIntent', L, llm.bottom + 90, 'value', width=390, attrs=[
         '- taskType: TaskType', '- criteriaChanges: CriteriaChanges', '- references: List<Reference>',
         '- missingInfo: List<MissingField>', '- outOfScope: boolean']))
@@ -427,6 +430,7 @@ DIAGRAMS = {
     '03-tuan-tu-tao-album': tuan_tu_tao_album,
     '03-so-do-lop-tai-khoan': tai_khoan,
     '03-so-do-lop-thu-vien': thu_vien,
+    '03-so-do-lop-tich-hop-mo-hinh': tich_hop_mo_hinh,
 }
 
 

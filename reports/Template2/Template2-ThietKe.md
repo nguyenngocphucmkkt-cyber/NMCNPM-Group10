@@ -94,7 +94,7 @@ Nguồn sơ đồ: tools/diagrams_template2.py và tools/diagrams_template2_comp
 Sửa nội dung sơ đồ cùng đặc tả, dựng SVG/PNG rồi dựng lại HTML/PDF.
 -->
 
-Các lớp được chia theo nhóm chức năng của Template1. Hình 3.3 trình bày toàn bộ lớp theo nhóm và phụ thuộc giữa các nhóm. Các hình 3.4 đến 3.6 trình bày chi tiết thuộc tính, phương thức của ba nhóm lớp trọng tâm: tìm kiếm ảnh, tác nhân và hội thoại, album và xác nhận thao tác.
+Các lớp được chia theo nhóm chức năng của Template1. Hình 3.3 trình bày các lớp chính theo nhóm và phụ thuộc giữa các nhóm. Các hình 3.4 đến 3.6 trình bày chi tiết thuộc tính, phương thức của ba nhóm lớp trọng tâm: tìm kiếm ảnh, tác nhân và hội thoại, album và xác nhận thao tác.
 
 Thiết kế dựa trên ba nguyên tắc:
 
@@ -106,7 +106,7 @@ Thiết kế dựa trên ba nguyên tắc:
 
 ![Hình 3.3. Tổng quan sơ đồ lớp](images/diagrams/03-so-do-lop-tong-quan.png){width=16cm}
 
-Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu cầu (SearchController, AgentController) nằm ngay trong nhóm chức năng của nó. Nhóm Tác nhân phụ thuộc nhóm Tìm kiếm và Thư viện vì tác nhân chỉ gọi lớp dịch vụ của hai nhóm này, không truy cập dữ liệu trực tiếp. Nhóm Dùng chung được mọi nhóm sử dụng để giới hạn gửi, chống thực hiện lặp và cấp URL ảnh. Các ViewModel và AndroidSessionManager nằm ở ứng dụng khách; các lớp nghiệp vụ còn lại nằm tại Backend hoặc Worker theo §3.1.
+Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu cầu (SearchController, AgentController) nằm ngay trong nhóm chức năng của nó. Nhóm Tác nhân phụ thuộc nhóm Tìm kiếm và Thư viện vì tác nhân chỉ gọi lớp dịch vụ của hai nhóm này, không truy cập dữ liệu trực tiếp. Nhóm Dùng chung cung cấp giới hạn gửi, chống thực hiện lặp, URL ảnh, LlmGateway và ModelServiceClient. Các ViewModel và AndroidSessionManager nằm ở ứng dụng khách; các lớp nghiệp vụ còn lại nằm tại Backend hoặc Worker theo §3.1. Client gọi dịch vụ mô hình là lớp phía máy chủ, không phải ứng dụng Android.
 
 ::: {.spec-table .class-list}
 
@@ -133,6 +133,7 @@ Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu c�
 | ProposalService | Tác nhân | Tạo, sửa, hủy, xác nhận và thực thi đề xuất. | U018, U021–U024 |
 | RequestRecord | Dùng chung | Trạng thái của từng mã yêu cầu; chống thực hiện lặp và ghi lại phần không thực hiện được. | U016–U019 |
 | RateLimiter, IdempotencyGuard, PhotoUrlSigner | Dùng chung | Giới hạn gửi, xử lý gửi trùng, cấp URL ảnh có thời hạn sau khi kiểm tra quyền. | U016–U019 |
+| LlmGateway, ModelServiceClient, ImageEncoder | Tích hợp phía máy chủ | Gateway dùng chung cho hội thoại/dịch mô tả; client gọi dịch vụ mã hóa dùng chung cho ảnh/văn bản. Không nạp trọng số trong API hoặc Worker. | U006, U016–U024 |
 
 :::
 
@@ -140,13 +141,13 @@ Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu c�
 
 ![Hình 3.4. Sơ đồ lớp nhóm tìm kiếm ảnh](images/diagrams/03-so-do-lop-tim-kiem.png){width=16cm}
 
-SearchService giữ các lớp hỗ trợ dưới dạng thuộc tính và điều phối chúng theo thứ tự ở mục 3.2.5. Mỗi luồng tìm là một lớp con của SearchMatcher, nên có thể thêm hoặc tắt một luồng mà không sửa SearchService. SearchRecord chứa riêng một bản SearchCriteria (quan hệ hợp thành) để lịch sử vẫn đúng khi điều kiện hiện tại thay đổi, và chỉ được tạo cho lượt tìm trực tiếp.
+SearchService giữ các lớp hỗ trợ dưới dạng thuộc tính và điều phối chúng theo thứ tự ở mục 3.2.5. QueryTranslator gọi LlmGateway để dịch; TextEncoder dùng ModelServiceClient để đếm token và mã hóa văn bản tại dịch vụ mô hình (§3.2.13). Mỗi luồng tìm là một lớp con của SearchMatcher, nên có thể thêm hoặc tắt một luồng mà không sửa SearchService. SearchRecord chứa riêng một bản SearchCriteria (quan hệ hợp thành) để lịch sử vẫn đúng khi điều kiện hiện tại thay đổi, và chỉ được tạo cho lượt tìm trực tiếp.
 
 #### 3.2.3. Sơ đồ lớp nhóm tác nhân và hội thoại
 
 ![Hình 3.5. Sơ đồ lớp nhóm tác nhân và hội thoại](images/diagrams/03-so-do-lop-hoi-thoai.png){width=16cm}
 
-AgentService không truy cập cơ sở dữ liệu hay kho ảnh: việc đọc thông tin đi qua ToolGateway, việc thay đổi dữ liệu đi qua ProposalService. IntentParser là giao diện và LlmIntentParser là phần hiện thực bằng mô hình ngôn ngữ, nên có thể thay mô hình mà không đổi các lớp khác. Conversation hợp thành các Message và đúng một ConversationState; khi xóa hội thoại, tin nhắn và trạng thái bị xóa theo, còn ảnh và album không bị ảnh hưởng.
+AgentService không truy cập cơ sở dữ liệu hay kho ảnh: việc đọc thông tin đi qua ToolGateway, việc thay đổi dữ liệu đi qua ProposalService. IntentParser là giao diện; LlmIntentParser hiện thực giao diện bằng cách gọi LlmGateway và kiểm tra ý định trả về, nên có thể thay nhà cung cấp mà không đổi AgentService. ToolGateway giới hạn công cụ nghiệp vụ, còn LlmGateway chỉ giao tiếp với nhà cung cấp LLM; hai lớp có trách nhiệm riêng. Conversation hợp thành các Message và đúng một ConversationState; khi xóa hội thoại, tin nhắn và trạng thái bị xóa theo, còn ảnh và album không bị ảnh hưởng.
 
 #### 3.2.4. Sơ đồ lớp nhóm album và xác nhận thao tác
 
@@ -162,7 +163,7 @@ Các hình 3.7 đến 3.9 dùng đúng tên lớp và phương thức của sơ 
 
 1. SearchController xác thực tài khoản rồi gọi IdempotencyGuard theo (ownerId, requestId, đầu vào). Mã cũ có cùng đầu vào trả trạng thái/kết quả đã lưu, không tính là lượt tìm mới; cùng mã nhưng đầu vào khác bị từ chối. Chỉ lượt mới mới qua RateLimiter: tối đa 10 yêu cầu tìm mới/phút/tài khoản và một lượt đang chạy, dùng chung cho tìm trực tiếp và tìm qua tác nhân.
 2. SearchCriteria kiểm tra có ít nhất một điều kiện và khoảng ngày hợp lệ.
-3. SearchService chọn các luồng cần chạy. Chỉ khi có mô tả nội dung mới dịch (QueryTranslator), kiểm tra 32 token và tạo vector (TextEncoder). Từ khóa chữ trong ảnh được giữ nguyên.
+3. SearchService chọn các luồng cần chạy. Chỉ khi có mô tả nội dung mới dịch qua QueryTranslator → LlmGateway, rồi dùng TextEncoder → ModelServiceClient để đếm token bằng tokenizer của bộ mã hóa và tạo vector. Quá 32 token thì báo yêu cầu rút gọn, không tự cắt nội dung. Từ khóa chữ trong ảnh, địa phương và bộ lọc được giữ nguyên, không gửi sang luồng dịch.
 4. MetadataFilter giới hạn tập ảnh theo thời gian và địa điểm. VectorMatcher và OcrMatcher chấm điểm trong tập đó, chỉ trên ảnh của tài khoản đã hoàn tất cả metadata, OCR và embedding. Ảnh đang xóa bị loại; metadata thiếu không được thay bằng giá trị đoán.
 5. ResultRanker gộp các danh sách, giữ tối đa 100 ảnh và tạo SearchResult với trạng thái hoàn tất, chưa đầy đủ, không có ảnh hoặc lỗi.
 6. Với tìm trực tiếp, SearchHistoryService lưu SearchRecord. Với tìm qua tác nhân, danh sách ảnh chỉ được lưu vào hội thoại (mục 3.2.6) và không tạo thêm lịch sử tìm trực tiếp, đúng bước 6 của U016.
@@ -179,7 +180,7 @@ Luồng nội dung chỉ giữ ảnh có độ tương đồng từ 0,20 trở l
 1. AgentController xác thực tài khoản, kiểm tra mã yêu cầu và cùng đầu vào trước khi tính giới hạn gửi cho lượt mới, rồi gọi AgentService. Lượt gọi tìm qua tác nhân dùng chung giới hạn tìm kiếm với U016.
 2. AgentService nạp Conversation và kiểm tra quyền sở hữu. Không tải được trạng thái thì báo lỗi và giữ câu mới, không xử lý như hội thoại mới.
 3. ContextBuilder ghép trạng thái, câu mới và các lượt gần nhất trong giới hạn token.
-4. IntentParser trả ParsedIntent gồm loại tác vụ và phần điều kiện người dùng vừa nêu. AgentService ánh xạ tham chiếu vào đối tượng trong cùng hội thoại theo quy tắc bên dưới.
+4. LlmIntentParser hiện thực IntentParser, gửi ngữ cảnh qua LlmGateway và kiểm tra cấu trúc ParsedIntent gồm loại tác vụ và phần điều kiện người dùng vừa nêu. Lỗi dịch vụ hoặc kết quả sai cấu trúc phải được báo, không coi là ý định hợp lệ. AgentService ánh xạ tham chiếu vào đối tượng trong cùng hội thoại theo quy tắc bên dưới.
 5. ConversationState gộp phần thay đổi vào trạng thái, giữ nguyên các điều kiện còn lại. Nếu loại tác vụ thay đổi, tác vụ đang chờ và đề xuất đang chờ bị hủy.
 6. Nếu còn thiếu thông tin hoặc tham chiếu chưa rõ, tác nhân trả câu hỏi lại và lưu các điều kiện đã xác định. Câu trả lời ở lượt sau quay lại bước 3 và chỉ bổ sung phần thiếu. Sau hai lần hỏi lại mà vẫn thiếu, ứng dụng hiển thị các điều kiện đã hiểu để người dùng bổ sung trực tiếp trên giao diện.
 7. Nếu yêu cầu ngoài phạm vi, thông báo giới hạn. Nếu đủ thông tin cho tác vụ chỉ đọc, gọi chức năng qua ToolGateway, ví dụ tìm ảnh theo mục 3.2.5. Tác vụ thay đổi dữ liệu được xử lý theo mục 3.2.7.
@@ -191,7 +192,7 @@ Danh sách ảnh đang được bàn tới được lưu riêng trong Conversati
 
 Giới hạn hai lần hỏi lại tránh vòng hỏi đáp kéo dài khi mô hình không hiểu cách diễn đạt của người dùng; lúc đó chọn điều kiện trên giao diện nhanh và chắc chắn hơn. Khi người dùng chuyển sang yêu cầu khác trong lúc đang được hỏi lại, tác vụ cũ bị hủy thay vì giữ lại. Nhờ vậy trạng thái hội thoại chỉ phản ánh một việc đang làm, và đề xuất cũ không bị xác nhận nhầm.
 
-ContextBuilder giới hạn ngữ cảnh ở 4.000 token, gồm trạng thái, câu mới và tối đa 10 tin nhắn gần nhất. Trạng thái đã chứa đủ điều kiện và đối tượng đang chọn, nên các lượt trước chỉ cần để hiểu cách diễn đạt gần đây. Giới hạn này giảm chi phí và độ trễ của mỗi lần gọi mô hình. Mô hình cụ thể được chọn ở mục 3.1; các lớp khác chỉ phụ thuộc giao diện IntentParser, nên có thể thay mô hình mà không đổi thiết kế.
+ContextBuilder giới hạn ngữ cảnh ở 4.000 token, gồm trạng thái, câu mới và tối đa 10 tin nhắn gần nhất. Trạng thái đã chứa đủ điều kiện và đối tượng đang chọn, nên các lượt trước chỉ cần để hiểu cách diễn đạt gần đây. Giới hạn này giảm chi phí và độ trễ của mỗi lần gọi mô hình. LlmGateway đọc model và mức reasoning từ cấu hình theo phương án §3.1; AgentService chỉ phụ thuộc giao diện IntentParser.
 
 #### 3.2.7. Phối hợp khi tạo album sau xác nhận
 
@@ -296,11 +297,23 @@ Mật khẩu được băm bằng thư viện Argon2id với salt do thư viện
 
 Backend cấp access token dạng opaque ngẫu nhiên tối thiểu 256 bit, hạn 15 phút, và refresh token hạn bảy ngày được xoay khi dùng; chỉ hash token được lưu trong Session. Kiểm tra mỗi API theo phiên còn hạn/chưa thu hồi và userId, không tự tin trường ownerId trong payload. Đăng xuất online thu hồi phiên; offline xóa token/cache và ngắt SSE ngay trên Android. Đổi/khôi phục mật khẩu thu hồi các phiên còn lại; phiên cũ không truy cập được bằng token đã thu hồi.
 
-**Các lựa chọn đã đề xuất để triển khai.** Tên album trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự; quota tính ảnh gốc, không tính thumbnail/avatar. Backend tạo thumbnail và giữ chỗ quota, Worker chỉ phân tích tệp. Worker giữ lease 120 giây, heartbeat mỗi 30 giây; thời gian lấy từ DB. Mỗi lần nhận việc có leaseToken mới; heartbeat, complete và fail từ token cũ hoặc lease đã hết hạn đều bị từ chối (§3.3.24). Thử tự động tối đa ba lần cho lỗi tạm thời; sau đó lưu FAILED và cho người dùng yêu cầu thử lại, không chạy lại phần đã thành công.
+**Các lựa chọn đã đề xuất để triển khai.** Tên album trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự; quota tính ảnh gốc, không tính thumbnail/avatar. Backend tạo thumbnail và giữ chỗ quota, Worker chỉ phân tích tệp. Worker giữ lease 120 giây, heartbeat mỗi 30 giây; thời gian lấy từ DB. Mỗi lần nhận việc có leaseToken mới; heartbeat, complete và fail từ token cũ hoặc lease đã hết hạn đều bị từ chối (§3.3.24).
+
+Theo §3.1.4, mỗi bước xử lý nền được chạy tối đa ba lần tính cả lần đầu trong một đợt tự động. Sau lần lỗi tạm thời thứ nhất, chờ 5 giây; sau lần thứ hai, chờ 15 giây tính từ thời điểm ghi lỗi. ImageJob lưu nextRunAt, mã lỗi và retryable; claim() chỉ nhận việc đã đến hạn và chưa hết số lần chạy. Lỗi tệp hỏng, thiếu quyền hoặc MODEL_OUT_OF_MEMORY không tự thử lại; thiếu VRAM luôn có retryable=false. Hết số lần hoặc lỗi không được tự thử lại thì ghi FAILED; chỉ yêu cầu thử lại rõ ràng sau khi xử lý nguyên nhân mới mở đợt mới, không chạy lại bước đã thành công.
 
 Giới hạn tìm kiếm, hỏi lại, ngữ cảnh và thời hạn đề xuất được nêu đủ ở §3.2.11. ContextBuilder lấy tối đa 4.000 token nhưng luôn chừa ít nhất 512 token cho phản hồi và không vượt cửa sổ mô hình; ưu tiên trạng thái và câu mới, không cắt mất điều kiện nghiệp vụ. Giới hạn gói và kích thước tệp được đọc từ StoragePlan/cấu hình, không viết cứng vào các lớp.
 
 **Căn cứ kỹ thuật:** [Supabase Identity Linking](https://supabase.com/docs/guides/auth/auth-identity-linking), [Google ID token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Các quy tắc và con số riêng của đồ án ở trên là cấu hình thiết kế ban đầu và được hiệu chỉnh qua kiểm thử.
+
+#### 3.2.13. Các lớp gọi LLM và dịch vụ mô hình
+
+![Hình 3.12. Liên kết lớp với LLM Gateway và dịch vụ mô hình](images/diagrams/03-so-do-lop-tich-hop-mo-hinh.png){width=16cm}
+
+QueryTranslator và LlmIntentParser cùng dùng LlmGateway trong Backend. Gateway giữ cấu hình và khóa dịch vụ ở máy chủ, gọi nhà cung cấp qua HTTPS, kiểm tra phản hồi và trả lỗi rõ ràng khi timeout hoặc sai cấu trúc. Theo phương án §3.1 mới, hội thoại và dịch mô tả dự kiến dùng OpenAI Responses API; tên model và mức reasoning lấy từ cấu hình. Luồng dịch chỉ gửi mô tả nội dung; luồng hội thoại chỉ gửi ngữ cảnh cần thiết, không gửi ảnh gốc hoặc thông tin xác thực. Gateway không thực thi công cụ hoặc tự ghi dữ liệu nghiệp vụ.
+
+TextEncoder và ImageEncoder dùng ModelServiceClient tại API và Worker để gọi HTTP nội bộ đến MODEL_SERVICE_URL, dự kiến là http://127.0.0.1:8002. Chỉ tiến trình dịch vụ mô hình nạp trọng số PE-Core-L14-336 và xử lý lần lượt các yêu cầu ảnh/văn bản. TextEncoder đếm token bằng tokenizer tại dịch vụ này; ImageEncoder gửi byte của một ảnh do Worker đọc từ Storage. Kết quả mã hóa giữ vector 1.024 chiều, tên và phiên bản mô hình; client kiểm tra chúng trước khi cho tìm kiếm hoặc ghi embedding, không dùng vector khác checkpoint. Lỗi dịch vụ được chuyển thành ProcessingError có code, reason và retryable; MODEL_OUT_OF_MEMORY luôn không được tự thử lại. API/Worker không tự nạp mô hình thay thế khi dịch vụ lỗi.
+
+Các lời gọi dịch vụ dùng client bất đồng bộ hoặc thread pool có giới hạn theo §3.1.5, không chặn event loop của REST/SSE. Android chỉ gọi API nghiệp vụ; không truy cập cổng dịch vụ mô hình hoặc giữ khóa LLM. Các chữ ký ở §3.3 mô tả hợp đồng nghiệp vụ, không yêu cầu gọi thư viện đồng bộ trên luồng API.
 
 ### 3.3. Đặc tả lớp
 
@@ -469,8 +482,8 @@ Lớp dịch vụ điều phối một lượt tìm. Chọn các luồng cần c
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | matchers: List\<SearchMatcher\> | private | Ít nhất một phần tử | Các luồng chấm điểm: nội dung, chữ, metadata. |
-| 2 | translator: QueryTranslator | private | Not Null | Dịch mô tả tiếng Việt sang tiếng Anh. |
-| 3 | textEncoder: TextEncoder | private | Not Null | Đếm token, tạo vector truy vấn. |
+| 2 | translator: QueryTranslator | private | Not Null | Dịch riêng mô tả tiếng Việt qua LlmGateway; không dịch từ khóa OCR hoặc bộ lọc. |
+| 3 | textEncoder: TextEncoder | private | Not Null | Dùng ModelServiceClient để đếm token và lấy vector truy vấn; không nạp trọng số trong API. |
 | 4 | ranker: ResultRanker | private | Not Null | Tổng hợp và xếp hạng kết quả. |
 | 5 | historyService: SearchHistoryService | private | Not Null | Lưu lịch sử tìm trực tiếp. |
 | 6 | maxQueryTokens: int | private | Mặc định 32 | Giới hạn token của mô tả sau dịch. |
@@ -659,7 +672,7 @@ Lớp dịch vụ điều phối một lượt hội thoại. Tác vụ chỉ đ
 
 #### 3.3.11. Lớp IntentParser
 
-Giao diện (interface) chuyển câu tiếng Việt và ngữ cảnh thành ý định có cấu trúc. Tách thành giao diện để thay mô hình ngôn ngữ mà không đổi AgentService, vì mô hình chưa được chốt. Lớp này không truy cập cơ sở dữ liệu hay kho ảnh.
+Giao diện (interface) chuyển câu tiếng Việt và ngữ cảnh thành ý định có cấu trúc. LlmIntentParser gọi LlmGateway theo cấu hình triển khai ở §3.1, kiểm tra cấu trúc và giá trị trả về trước khi tạo ParsedIntent. Giao diện giữ AgentService độc lập với nhà cung cấp/model; lỗi LLM không được coi là ý định hợp lệ. Lớp này không truy cập cơ sở dữ liệu hay kho ảnh.
 
 - **Kế thừa từ:** Không. Được hiện thực bởi LlmIntentParser.
 
@@ -840,15 +853,19 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | VectorMatcher | Tìm kiếm | Kế thừa SearchMatcher. So sánh cosine giữa vector truy vấn và vector ảnh cùng checkpoint; giữ ảnh có độ tương đồng từ minVectorScore (mặc định 0,20) trở lên. | U016 |
 | OcrMatcher | Tìm kiếm | Kế thừa SearchMatcher. Đối chiếu văn bản OCR đã chuẩn hóa, hỗ trợ gõ không dấu. | U016 |
 | MetadataFilter | Tìm kiếm | Kế thừa SearchMatcher. Lọc thời gian, tỉnh/thành; ảnh thiếu dữ liệu không đạt bộ lọc. Là điều kiện bắt buộc, không tham gia chấm điểm. | U016 |
-| QueryTranslator | Tìm kiếm | translate(text): dịch mô tả tiếng Việt sang tiếng Anh; bỏ qua nếu đã là tiếng Anh. | U016 |
-| TextEncoder | Tìm kiếm | countTokens(text), encode(text): đếm token và tạo vector truy vấn 1.024 chiều. | U016 |
+| QueryTranslator | Tìm kiếm | Giữ llmGateway: LlmGateway. translate(text): dịch riêng mô tả sang tiếng Anh qua translateDescription(); bỏ qua nếu đã là tiếng Anh. Không dịch OCR/địa phương/bộ lọc, không nạp mô hình dịch cục bộ. | U016 |
+| TextEncoder | Tìm kiếm | Giữ modelClient: ModelServiceClient. countTokens(text) gọi countTextTokens(); encode(text) gọi encodeText() và trả vector 1.024 chiều sau kiểm tra tên/phiên bản. Không nạp trọng số trong API. | U016 |
+| ImageEncoder | Thư viện | Giữ modelClient: ModelServiceClient. encode(imageBytes): EncodingResult gọi encodeImage() của cùng dịch vụ với TextEncoder; Worker chỉ đọc và gửi byte ảnh, không nạp PE-Core. | U006 |
+| ModelServiceClient | Dùng chung phía máy chủ | Giữ serviceUrl và timeout từ cấu hình; countTextTokens(text): int, encodeText(text): EncodingResult, encodeImage(imageBytes): EncodingResult. Gọi HTTP loopback đến dịch vụ mô hình dùng chung, kiểm tra phản hồi và trả ProcessingError khi lỗi; không tự suy luận tại API/Worker. | U006, U016–U018 |
+| EncodingResult, ProcessingError | Giá trị tích hợp | EncodingResult gồm vector 1.024 chiều, modelName và modelVersion. ProcessingError gồm code, reason và retryable; lỗi MODEL_OUT_OF_MEMORY, tệp hỏng hoặc thiếu quyền không tự thử lại. Không dùng kết quả sai cấu trúc/checkpoint. | U006, U016–U018 |
 | ResultRanker | Tìm kiếm | rank(lists, criteria): gộp các danh sách bằng Reciprocal Rank Fusion (k = 60) và giữ tối đa 100 ảnh; chỉ lọc thì xếp mới đến cũ (mục 3.2.5). | U016 |
 | SearchResult | Tìm kiếm | Kết quả một lượt: trạng thái, danh sách ảnh và điểm, số ảnh chưa xử lý, nguồn bị lỗi. Phân biệt không có ảnh với lỗi. | U016–U018 |
 | SearchHistoryService | Tìm kiếm | save(), list(), delete(): giữ tối đa 10 lượt; chỉ xóa mục cũ nhất sau khi lưu lượt mới thành công. | U016 |
 | ContextBuilder | Tác nhân | build(state, text, recentMessages): ưu tiên trạng thái và câu mới, rồi thêm các tin nhắn gần nhất; tối đa 4.000 token và 10 tin nhắn. | U017, U019 |
 | ConversationService | Tác nhân | list(ownerId), open(ownerId, conversationId), delete(ownerId, conversationIds): xem, mở và xóa hội thoại sau xác nhận. Chụp danh sách conversationId được xác nhận, đánh dấu xóa trước để phản hồi đến muộn không khôi phục cuộc; hủy đề xuất còn chờ và dọn tin nhắn/trạng thái/kết quả. Tác vụ ghi đã xác nhận có thể hoàn tất nhưng không ghi lại cuộc đã xóa. Giữ RequestRecord đủ để tra kết quả/chống lặp; không xóa ảnh hoặc album. | U019 |
 | ParsedIntent | Tác nhân | Kết quả của IntentParser: loại tác vụ, điều kiện thay đổi, tham chiếu, thông tin thiếu, cờ ngoài phạm vi. | U017–U024 |
-| LlmIntentParser | Tác nhân | Hiện thực IntentParser bằng mô hình ngôn ngữ được chọn ở mục 3.1. | U017–U024 |
+| LlmIntentParser | Tác nhân | Giữ llmGateway: LlmGateway; hiện thực parse(context) qua parseIntent(), kiểm tra kết quả để tạo ParsedIntent. Không tự gọi SDK nhà cung cấp hoặc thực thi công cụ. | U017–U024 |
+| LlmGateway | Dùng chung phía máy chủ | parseIntent(context): ParsedIntent, translateDescription(text): String. Quản lý lời gọi HTTPS đến nhà cung cấp LLM cho hai tác vụ, timeout và kiểm tra cấu trúc phản hồi. Dùng OPENAI_API_KEY, LLM_MODEL, TRANSLATION_MODEL và cấu hình reasoning phía Backend; lỗi không trở thành ý định hoặc bản dịch hợp lệ. Không nhận ảnh gốc, thông tin xác thực hay quyền thực thi nghiệp vụ. | U016–U024 |
 | ToolGateway | Tác nhân | invoke(tool, ownerId, args): chỉ gọi chức năng trong danh sách cấp phép (allowedTools), luôn dùng tài khoản hiện tại, không truy cập trực tiếp cơ sở dữ liệu. | U017–U024 |
 | AlbumPhoto | Thư viện | Quan hệ ảnh–album: albumId, photoId, addedAt; cặp (albumId, photoId) không lặp. | U013, U018, U023 |
 | CreateEmptyAlbumProposal, RenameProposal, AlbumPhotosProposal, DeleteProposal | Tác nhân | Kế thừa ActionProposal; phạm vi, dữ liệu trước thay đổi và phiên bản xác nhận được đặc tả tại §3.3.26–§3.3.29. | U021–U024 |
@@ -1083,9 +1100,12 @@ Thực thể công việc xử lý một bước metadata, OCR hoặc embedding 
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | jobId, photoId: UUID; jobType: ProcessingType | private | Not Null | Loại bước; không tạo hai công việc đang hoạt động cho cùng ảnh và bước. |
-| 2 | status: ProcessingStatus; attemptCount: int | private | Not Null; attemptCount ≥ 0 | Chờ, đang xử lý, thành công hoặc thất bại. |
+| 2 | status: ProcessingStatus; attemptCount: int | private | Not Null; 0 ≤ attemptCount ≤ maxAttempts | Chờ, đang xử lý, thành công hoặc thất bại. attemptCount đếm số lần claim trong đợt hiện tại, gồm lần đầu. |
 | 3 | leaseToken: UUID; leaseUntil: DateTime | private | Có giá trị khi đang xử lý; rỗng khi không giữ lease | Token mới cho mỗi lần nhận việc, lưu bền vững cùng hạn lease theo đồng hồ DB; không tái sử dụng token cũ. |
 | 4 | lastError: String | private | Có thể rỗng | Lỗi của lần xử lý được chấp nhận gần nhất; worker mất lease không được ghi đè. |
+| 5 | maxAttempts: int | private | Mặc định 3 | Tổng số lần chạy của một đợt tự động; không phải ba lần thử lại sau lần đầu. |
+| 6 | nextRunAt: DateTime | private | Có giá trị khi chờ; rỗng khi đang chạy hoặc kết thúc | Mốc nhận việc tiếp theo theo giờ DB; ban đầu là thời điểm tạo việc. |
+| 7 | lastErrorCode: String; retryable: boolean | private | Mã có thể rỗng; retryable mặc định false | Mã lỗi và phân loại của lần lỗi gần nhất. Thiếu VRAM dùng MODEL_OUT_OF_MEMORY với retryable=false. |
 
 :::
 
@@ -1095,16 +1115,18 @@ Thực thể công việc xử lý một bước metadata, OCR hoặc embedding 
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | claim(): UUID [0..1] | public | Ảnh ACTIVE; job chờ hoặc đang xử lý với lease đã hết hạn | Nhận việc nguyên tử: sinh/lưu token mới, tăng attemptCount, đặt đang xử lý và leaseUntil = giờ DB + 120 giây. Trả token cho worker; không nhận được thì trả rỗng. |
+| 1 | claim(): UUID [0..1] | public | Ảnh ACTIVE; job chờ; nextRunAt ≤ giờ DB; attemptCount < maxAttempts | Nhận việc nguyên tử: sinh/lưu token mới, tăng attemptCount, xóa nextRunAt, đặt đang xử lý và leaseUntil = giờ DB + 120 giây. Trả token; không nhận được thì trả rỗng. Job hết lease phải qua recoverExpiredLeases() trước. |
 | 2 | heartbeat(leaseToken): boolean | public | Token khớp DB; job đang xử lý; leaseUntil > giờ DB; ảnh ACTIVE | Gia hạn đến giờ DB + 120 giây mà không đổi token. Không thỏa điều kiện thì trả false, không gia hạn hoặc hồi sinh lease cũ. |
-| 3 | complete(leaseToken, result): boolean | public | Cùng điều kiện với heartbeat | Ghi dữ liệu metadata/OCR/embedding và trạng thái bước tương ứng cùng trạng thái job thành công trong một giao dịch; xóa token/hạn lease. Không đổi quota. |
-| 4 | fail(leaseToken, reason): boolean | public | Cùng điều kiện với heartbeat | Ghi lỗi và trạng thái thất bại của bước/job trong một giao dịch; xóa token/hạn lease. Token sai hoặc lease hết hạn trả false, không sửa lỗi hay dữ liệu đã lưu. |
+| 3 | complete(leaseToken, result): boolean | public | Cùng điều kiện với heartbeat; kết quả hợp lệ, embedding đúng checkpoint | Ghi dữ liệu metadata/OCR/embedding và trạng thái bước tương ứng cùng trạng thái job thành công trong một giao dịch; xóa token/hạn lease và nextRunAt. Không đổi quota. |
+| 4 | fail(leaseToken, error): boolean | public | Cùng điều kiện với heartbeat; error là ProcessingError | Ghi code/reason/retryable, xóa token/hạn lease. Lỗi tạm còn lượt thì chuyển job/bước về chờ, đặt nextRunAt sau 5 hoặc 15 giây; còn lại ghi FAILED và xóa nextRunAt. Token sai hoặc lease hết hạn trả false, không ghi gì. |
 
 :::
 
 **Kiểm tra lần nhận việc.** Worker giữ token do claim() trả về cho đến hết lần xử lý và truyền token đó vào mọi heartbeat/complete/fail. Mỗi thao tác cập nhật chạy trong giao dịch ngắn: khóa ảnh rồi job theo cùng thứ tự với luồng xóa, đọc giờ DB sau khi lấy khóa, kiểm tra token/trạng thái/hạn lease và ảnh ACTIVE trước khi ghi. Điều kiện không thỏa thì trả false, không ghi bất kỳ dữ liệu xử lý nào; complete() chỉ trả true sau khi cả dữ liệu ảnh và trạng thái job đã commit. Không kiểm tra lease ở một giao dịch rồi ghi kết quả ở giao dịch khác, và không giữ khóa trong lúc chạy OCR/mô hình.
 
-**Trả kết quả muộn.** A nhận job với token t1 rồi hết lease; B nhận lại cùng job với token t2 và hạn mới. complete(t1, result), fail(t1, reason) và heartbeat(t1) đều trả false kể cả khi lease của B còn hạn; dữ liệu, trạng thái và lỗi của B được giữ nguyên. Lease hết hạn nhưng chưa có B cũng không cho A gia hạn hoặc ghi kết quả. Khôi phục/thử lại phải vô hiệu token cũ; lần claim tiếp theo luôn cấp token mới. Kịch bản kiểm tra còn gồm: B hoàn tất rồi A báo lỗi, hai claim đồng thời, và ảnh chuyển sang DELETING trước khi worker ghi; chỉ lần nhận việc hiện tại trên ảnh ACTIVE mới được cập nhật.
+**Trả kết quả muộn.** A nhận job với token t1 rồi hết lease; hệ thống khôi phục và B nhận lại với token t2 sau thời điểm cho chạy lại. complete(t1, result), fail(t1, error) và heartbeat(t1) đều trả false kể cả khi lease của B còn hạn; dữ liệu, trạng thái và lỗi của B được giữ nguyên. Lease hết hạn nhưng chưa có B cũng không cho A gia hạn hoặc ghi kết quả. Khôi phục/thử lại phải vô hiệu token cũ; lần claim tiếp theo luôn cấp token mới. Kịch bản kiểm tra còn gồm: B hoàn tất rồi A báo lỗi, hai claim đồng thời, và ảnh chuyển sang DELETING trước khi worker ghi; chỉ lần nhận việc hiện tại trên ảnh ACTIVE mới được cập nhật.
+
+**Lịch thử lại.** Lần chạy thứ nhất có attemptCount=1; lỗi tạm thời với retryable=true đặt nextRunAt = giờ DB + 5 giây. Lỗi tương tự ở lần thứ hai đặt mốc +15 giây. Lần thứ ba lỗi thì kết thúc FAILED dù lỗi tạm thời. Lỗi tệp hỏng, thiếu quyền và MODEL_OUT_OF_MEMORY luôn dừng tự động ngay, không có nextRunAt. Chỉ bước đang lỗi thay đổi trạng thái, không xóa dữ liệu bước đã thành công. Khôi phục lease hết hạn cũng dùng cùng ngân sách số lần và lịch chờ; không đưa job đã hết lượt trở lại hàng đợi vô hạn.
 
 
 #### 3.3.25. Lớp ImageProcessingWorker
@@ -1120,7 +1142,8 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | jobRepository, photoRepository, storageGateway | private | Not Null | Nhận việc, đọc tệp và ghi kết quả trong quyền được cấp; không tạo/xóa tệp người dùng. |
-| 2 | metadataReader, ocrEngine, imageEncoder | private | Not Null | Pillow, PaddleOCR và PE-Core-L14-336; checkpoint tương thích bộ mã hóa truy vấn. |
+| 2 | metadataReader, ocrEngine | private | Not Null | Pillow và PaddleOCR chạy trên CPU của Worker. |
+| 3 | imageEncoder: ImageEncoder | private | Not Null | Dùng ModelServiceClient gọi dịch vụ PE-Core-L14-336; không nạp trọng số trong Worker, cùng checkpoint với TextEncoder. |
 
 :::
 
@@ -1130,9 +1153,9 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | processNext(): JobResult | public | claim() trả leaseToken | Giữ token riêng cho lần xử lý; heartbeat mỗi 30 giây và truyền cùng token vào complete/fail. Nếu bị từ chối thì bỏ kết quả và dừng lần xử lý, không ghi trực tiếp qua photoRepository. Chạy đúng jobType; tên/phiên bản mô hình và vector 1.024 chiều đi cùng nhau. |
-| 2 | retryFailed(photoId, jobType): void | public | Ảnh ACTIVE; chỉ bước thất bại | Đưa bước lỗi về chờ và xóa token/hạn lease cũ một cách nguyên tử; lần claim tiếp cấp token mới. Không tải lại ảnh hoặc chạy lại bước đã thành công. |
-| 3 | recoverExpiredLeases(): int | public | Job đang xử lý có leaseUntil ≤ giờ DB | Dưới khóa, kiểm tra lại job và ảnh ACTIVE, đưa việc hết hạn về chờ, xóa token/hạn lease cũ. Không sửa job đã hoàn tất hoặc đã được nhận lại/gia hạn trước khi lấy khóa. |
+| 1 | processNext(): JobResult | public | claim() trả leaseToken | Giữ token; heartbeat mỗi 30 giây và truyền cùng token vào complete/fail. Đọc metadata/OCR trên CPU; embedding qua ImageEncoder. Chuyển lỗi dịch vụ thành ProcessingError; thiếu VRAM không tự thử lại. Mất lease thì bỏ kết quả, không ghi trực tiếp qua photoRepository. |
+| 2 | retryFailed(photoId, jobType): void | public | Yêu cầu thử lại rõ ràng; ảnh ACTIVE; bước FAILED; đã kiểm tra/xử lý nguyên nhân | Mở đợt mới dưới khóa: đặt attemptCount=0, nextRunAt=giờ DB, xóa token/hạn lease cũ và đưa bước lỗi về chờ. Không tự gọi sau lỗi thiếu VRAM, không chạy lại bước đã thành công. |
+| 3 | recoverExpiredLeases(): int | public | Job đang xử lý có leaseUntil ≤ giờ DB | Dưới khóa ảnh/job, kiểm tra lại thời hạn và ảnh ACTIVE, vô hiệu token cũ, ghi lỗi WORKER_LEASE_EXPIRED. Áp dụng lịch 5/15 giây nếu còn lượt, hết lượt thì FAILED. Không sửa job đã hoàn tất/nhận lại/gia hạn trước khi lấy khóa. |
 
 :::
 

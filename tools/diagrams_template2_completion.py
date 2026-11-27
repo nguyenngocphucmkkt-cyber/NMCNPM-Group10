@@ -43,12 +43,13 @@ def tong_quan_day_du():
         return package
 
     group('Dùng chung', 60, 210, 1380,
-          ['RateLimiter', 'IdempotencyGuard', 'RequestRecord', 'PhotoUrlSigner', 'ExecutionResult', 'OperationItemResult'], 3)
+          ['RateLimiter', 'IdempotencyGuard', 'RequestRecord', 'PhotoUrlSigner', 'ExecutionResult', 'OperationItemResult',
+           'LlmGateway', 'ModelServiceClient'], 4)
     account = group('Tài khoản', 60, 490, 650,
                     ['User', 'AuthService', 'AuthGateway', 'BackendAuthAdapter', 'UserService', 'AndroidSessionManager'])
     library = group('Thư viện và xử lý ảnh', 790, 490, 650,
                     ['Photo', 'PhotoService', 'Album', 'AlbumService', 'AlbumPhoto', 'UploadService',
-                     'StorageQuotaService', 'ImageJob', 'ImageProcessingWorker', 'StorageGateway'])
+                     'StorageQuotaService', 'ImageJob', 'ImageProcessingWorker', 'StorageGateway', 'ImageEncoder'])
     search = group('Tìm kiếm', 60, 930, 650,
                    ['SearchController', 'SearchService', 'SearchCriteria', 'SearchMatcher', 'VectorMatcher', 'OcrMatcher',
                     'MetadataFilter', 'QueryTranslator', 'TextEncoder', 'ResultRanker', 'SearchRecord', 'SearchHistoryService'])
@@ -110,7 +111,8 @@ def thu_vien():
         '+ listMemories(ownerId, localDate, page)', '+ setFavorite(ownerId, photoId, value, requestId)',
         '+ rename(ownerId, photoId, name, requestId)', '+ delete(ownerId, photoIds, requestId): ExecutionResult']))
     worker = d.add(Box('ImageProcessingWorker', 790, y, width=650, attrs=[
-        '- jobRepository, photoRepository', '- storageGateway', '- metadataReader, ocrEngine, imageEncoder'], methods=[
+        '- jobRepository, photoRepository', '- storageGateway', '- metadataReader, ocrEngine',
+        '- imageEncoder: ImageEncoder'], methods=[
         '+ processNext(): JobResult', '+ retryFailed(photoId, jobType): void', '+ recoverExpiredLeases(): int']))
     z = max(photo.bottom, worker.bottom) + 100
     image = d.add(Box('Photo', 60, z, 'entity', width=650, attrs=[
@@ -120,12 +122,47 @@ def thu_vien():
         '+ belongsTo(userId): boolean', '+ isSearchableBy(mode): boolean', '+ rename(newName): void']))
     job = d.add(Box('ImageJob', 790, z, 'entity', width=650, attrs=[
         '- jobId, photoId: UUID', '- jobType: ProcessingType', '- status: ProcessingStatus',
-        '- attemptCount: int', '- leaseToken: UUID [0..1]', '- leaseUntil: DateTime [0..1]',
-        '- lastError: String [0..1]'], methods=[
+        '- attemptCount: int', '- maxAttempts: int = 3', '- nextRunAt: DateTime [0..1]',
+        '- leaseToken: UUID [0..1]', '- leaseUntil: DateTime [0..1]',
+        '- lastError, lastErrorCode: String [0..1]', '- retryable: boolean'], methods=[
         '+ claim(): UUID [0..1]', '+ heartbeat(leaseToken): boolean',
-        '+ complete(leaseToken, result): boolean', '+ fail(leaseToken, reason): boolean']))
+        '+ complete(leaseToken, result): boolean', '+ fail(leaseToken, error): boolean']))
     d.add(horizontal(upload, quota), vertical(photo, image), vertical(worker, job))
     d.add(Edge(upload, job, 'dep', points=[(upload.right, upload.bottom - 30), (750, upload.bottom - 30),
                                           (750, job.y - 40), (job.cx, job.y - 40), (job.cx, job.y)]))
     return finish(d, [upload, quota, photo, worker, image, job],
-                  'Ảnh đã lưu xem được ngay. Chỉ tìm kiếm khi cả metadata, OCR và embedding thành công; thiếu EXIF/OCR có thể là kết quả hợp lệ.')
+                  'Tối đa 3 lần chạy, gồm lần đầu; lỗi tạm chờ 5/15 giây. Thiếu VRAM không tự thử lại. ImageEncoder gọi ModelServiceClient; Worker không nạp PE-Core.')
+
+
+def tich_hop_mo_hinh():
+    d = Diagram('10', 'Gọi LLM và dịch vụ mô hình',
+                'Các lớp client nằm trong Backend/Worker; Android chỉ gọi API nghiệp vụ', height=1500)
+    translator = d.add(Box('QueryTranslator', 60, 220, width=400, attrs=[
+        '- llmGateway: LlmGateway'], methods=['+ translate(text): String']))
+    parser = d.add(Box('LlmIntentParser', 60, translator.bottom + 80, width=400, attrs=[
+        '- llmGateway: LlmGateway'], methods=['+ parse(context): ParsedIntent']))
+    gateway = d.add(Box('LlmGateway', 540, 220, width=480, attrs=[
+        '- model, translationModel: String', '- timeout: Duration', '- apiKey: Secret'], methods=[
+        '+ parseIntent(context): ParsedIntent', '+ translateDescription(text): String']))
+    provider = d.add(Box('OpenAI API', 1120, 220, 'ghost', sub='HTTPS; cấu hình theo §3.1', width=320))
+    d.add(horizontal(translator, gateway))
+    d.add(Edge(parser, gateway, 'nav', points=[(parser.right, parser.y + 65), (500, parser.y + 65),
+                                              (500, gateway.bottom - 35), (gateway.x, gateway.bottom - 35)]))
+    d.add(Edge(gateway, provider, 'dep', points=[(gateway.right, provider.y + 50), (provider.x, provider.y + 50)]))
+
+    y = max(parser.bottom, gateway.bottom) + 140
+    text = d.add(Box('TextEncoder', 60, y, width=400, attrs=[
+        '- modelClient: ModelServiceClient'], methods=['+ countTokens(text): int', '+ encode(text): Vector']))
+    image = d.add(Box('ImageEncoder', 60, text.bottom + 80, width=400, attrs=[
+        '- modelClient: ModelServiceClient'], methods=['+ encode(imageBytes): EncodingResult']))
+    client = d.add(Box('ModelServiceClient', 540, y, width=480, attrs=[
+        '- serviceUrl: String', '- timeout: Duration'], methods=[
+        '+ countTextTokens(text): int', '+ encodeText(text): EncodingResult',
+        '+ encodeImage(imageBytes): EncodingResult']))
+    model = d.add(Box('Dịch vụ PE-Core', 1120, y, 'ghost', sub='HTTP loopback; một tiến trình', width=320))
+    d.add(horizontal(text, client))
+    d.add(Edge(image, client, 'nav', points=[(image.right, image.y + 65), (500, image.y + 65),
+                                           (500, client.bottom - 35), (client.x, client.bottom - 35)]))
+    d.add(Edge(client, model, 'dep', points=[(client.right, model.y + 50), (model.x, model.y + 50)]))
+    return finish(d, [translator, parser, gateway, provider, text, image, client, model],
+                  'Chỉ dịch vụ PE-Core nạp trọng số. LlmGateway chỉ gửi văn bản cần thiết; không nhận ảnh gốc hoặc thông tin xác thực người dùng. Lỗi thiếu VRAM không tự thử lại.')
