@@ -202,7 +202,7 @@ Các tiến trình máy chủ đọc cấu hình từ biến môi trường. Khi
 | Google OAuth client ID được chấp nhận | Android và Backend | Client ID là thông tin công khai. Backend dùng giá trị đã cấu hình để kiểm tra audience của Google ID token |
 | Cấu hình xác minh Google ID token | Backend | Dùng thư viện xác minh chữ ký, issuer, audience và hạn dùng. Khóa công khai được lấy và lưu đệm theo cơ chế của thư viện |
 | Thông tin xác thực dịch vụ email | Backend | Khóa API được lưu trong biến môi trường. Dự kiến gọi dịch vụ qua HTTPS. Nhà cung cấp cần được chốt trước demo |
-| Thời hạn phiên, mã email và giới hạn gửi mã | Backend | Cấu hình máy chủ. Giá trị cụ thể cần được nhóm thống nhất trước demo |
+| Thời hạn phiên, mã email và giới hạn gửi mã | Backend | Access token có hạn 15 phút, refresh token 7 ngày và mã email 5 phút. Hai lần gửi mã cách nhau ít nhất 60 giây. Đây là cấu hình thiết kế ban đầu tại §3.2.12, cần kiểm tra trên máy demo |
 | Thông tin kết nối PostgreSQL | API và Worker | Biến môi trường trên laptop. Chọn session pooler nếu mạng chỉ có IPv4 |
 | Cấu hình TLS của PostgreSQL | API và Worker | Dùng `sslmode=verify-full` và đường dẫn chứng chỉ gốc phù hợp |
 | Khóa bí mật của Storage | Tiến trình máy chủ cần truy cập Storage | Biến môi trường, không đưa vào Android. Nếu cấp service key cho Worker thì chưa có giới hạn chỉ đọc ở mức quyền truy cập |
