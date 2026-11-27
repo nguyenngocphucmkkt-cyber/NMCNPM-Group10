@@ -185,7 +185,7 @@ Lưu các gói dung lượng.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | plan_id | CHAR | NOT NULL | Định danh duy nhất của gói dung lượng. |
+| PK | plan_id | UUID | NOT NULL | Định danh duy nhất của gói dung lượng. |
 |  | name | VARCHAR | NOT NULL, UNIQUE, tối đa 255 ký tự | Tên của gói dung lượng. |
 |  | limit_bytes | BIGINT | NOT NULL, > 0 | Dung lượng tối đa của gói, tính bằng byte. |
 
@@ -199,24 +199,24 @@ Lưu hồ sơ và quyền sở hữu dữ liệu.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | user_id | CHAR | NOT NULL | Định danh duy nhất của tài khoản người dùng. |
+| PK | user_id | UUID | NOT NULL | Định danh duy nhất của tài khoản người dùng. |
 |  | email | VARCHAR | NOT NULL, UNIQUE, tối đa 254 ký tự | Địa chỉ email của người dùng. |
 |  | display_name | VARCHAR | NOT NULL, không toàn khoảng trắng, tối đa 100 ký tự | Tên hiển thị của người dùng. |
 |  | avatar_key | VARCHAR | Tối đa 1024 ký tự | Đường dẫn lưu ảnh đại diện. |
-| FK | plan_id | CHAR | NOT NULL tham chiếu storage_plans.plan_id | Định danh của gói dung lượng. |
+| FK | plan_id | UUID | NOT NULL tham chiếu storage_plans.plan_id | Định danh của gói dung lượng. |
 |  | used_bytes | BIGINT | NOT NULL, mặc định 0, ≥ 0 | Tổng dung lượng ảnh đã lưu, tính bằng byte. |
 
 :::
 
 #### 4.2.3. Bảng login_credentials
 
-Lưu thông tin đăng nhập riêng với hồ sơ. (Bản nháp theo phương án Backend tự quản lý. Nhánh kiến trúc đang dùng Supabase Auth, cần nhóm thống nhất trước khi triển khai.)
+Lưu thông tin đăng nhập riêng với hồ sơ, theo BackendAuthAdapter ở §3.2.12. Backend quản lý mật khẩu và Google sub; Supabase chỉ cung cấp PostgreSQL và Storage. Email trùng chưa đủ để liên kết Google: phải chứng minh tài khoản hiện có trước khi ghi google_sub.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | user_id | CHAR | NOT NULL tham chiếu users.user_id | Định danh của tài khoản người dùng. |
+| PK, FK | user_id | UUID | NOT NULL tham chiếu users.user_id | Định danh của tài khoản người dùng. |
 |  | password_hash | VARCHAR | Tối đa 255 ký tự | Mật khẩu đăng nhập đã được băm. |
 |  | google_sub | VARCHAR | UNIQUE, tối đa 255 ký tự | Mã tài khoản do Google cung cấp. |
 
@@ -230,7 +230,7 @@ Lưu dữ liệu kiểm tra mã xác thực.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | verification_id | CHAR | NOT NULL | Định danh duy nhất của lượt xác thực. |
+| PK | verification_id | UUID | NOT NULL | Định danh duy nhất của lượt xác thực. |
 |  | email | VARCHAR | NOT NULL, tối đa 254 ký tự | Địa chỉ email của người dùng. |
 |  | purpose | VARCHAR | NOT NULL<br>Giá trị: đăng ký, khôi phục, thiết lập mật khẩu | Mục đích sử dụng mã xác thực. |
 |  | code_hash | VARCHAR | NOT NULL, tối đa 255 ký tự | Mã xác thực đã được băm. |
@@ -241,14 +241,14 @@ Lưu dữ liệu kiểm tra mã xác thực.
 
 #### 4.2.5. Bảng sessions
 
-Lưu phiên đăng nhập do Backend quản lý. (Có thể thay bằng dữ liệu do dịch vụ xác thực quản lý nếu nhóm chọn Supabase Auth.)
+Lưu phiên đăng nhập do BackendAuthAdapter quản lý; API kiểm tra hiệu lực và trạng thái thu hồi của phiên ở mỗi yêu cầu, theo §3.2.12.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | session_id | CHAR | NOT NULL | Định danh duy nhất của phiên đăng nhập. |
-| FK | user_id | CHAR | NOT NULL tham chiếu users.user_id | Định danh của tài khoản người dùng. |
+| PK | session_id | UUID | NOT NULL | Định danh duy nhất của phiên đăng nhập. |
+| FK | user_id | UUID | NOT NULL tham chiếu users.user_id | Định danh của tài khoản người dùng. |
 |  | refresh_token_hash | VARCHAR | NOT NULL, tối đa 255 ký tự | Token làm mới phiên đã được băm. |
 |  | expires_at | TIMESTAMP | NOT NULL | Thời điểm phiên đăng nhập hết hạn. |
 |  | is_revoked | BOOLEAN | NOT NULL, mặc định false | Cho biết phiên đăng nhập đã bị thu hồi. |
@@ -265,20 +265,20 @@ Danh mục tỉnh/thành dùng chung để lọc địa điểm.
 |---|---|---|---|---|
 | PK | province_code | VARCHAR | NOT NULL, tối đa 20 ký tự | Mã tỉnh hoặc thành phố. |
 |  | name | VARCHAR | NOT NULL, tối đa 255 ký tự | Tên tỉnh hoặc thành phố. |
-|  | boundary | TEXT | Văn bản WKT hợp lệ | Ranh giới địa lý của tỉnh hoặc thành phố. |
+|  | boundary | geometry(MultiPolygon, 4326) | Hình học hợp lệ, hệ tọa độ WGS 84 | Ranh giới địa lý tỉnh hoặc thành phố, lưu bằng PostGIS để lọc ảnh theo vị trí. |
 
 :::
 
 #### 4.2.7. Bảng photos
 
-Lưu thông tin ảnh và dữ liệu phục vụ tìm kiếm. Ảnh được tìm theo dữ liệu đã sẵn sàng, không cần chờ xử lý xong toàn bộ metadata, OCR và embedding.
+Lưu thông tin ảnh và dữ liệu phục vụ tìm kiếm. Ảnh đã lưu được xem trong thư viện, nhưng chỉ tham gia tìm kiếm khi metadata, OCR và embedding đều xử lý thành công, theo U006 và §3.2.10. Thiếu EXIF/GPS hoặc không có chữ vẫn có thể là xử lý thành công với giá trị rỗng; không tự suy diễn ngày chụp hay địa điểm.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | photo_id | CHAR | NOT NULL | Định danh duy nhất của ảnh. |
-| FK | owner_id | CHAR | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
+| PK | photo_id | UUID | NOT NULL | Định danh duy nhất của ảnh. |
+| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
 |  | name | VARCHAR | NOT NULL, duy nhất theo owner_id, phân biệt chữ hoa và chữ thường, tối đa 255 ký tự | Tên hiển thị của ảnh. Ảnh tải lên trùng tên được thêm (1), (2)… trước phần mở rộng. |
 |  | storage_key | VARCHAR | NOT NULL, UNIQUE, tối đa 1024 ký tự | Đường dẫn lưu tệp ảnh gốc. |
 |  | thumbnail_key | VARCHAR | Tối đa 1024 ký tự | Đường dẫn lưu ảnh thu nhỏ. |
@@ -288,13 +288,13 @@ Lưu thông tin ảnh và dữ liệu phục vụ tìm kiếm. Ảnh được t�
 |  | height | INTEGER | NOT NULL, > 0 | Chiều cao ảnh, tính bằng pixel. |
 |  | uploaded_at | TIMESTAMP | NOT NULL | Thời điểm ảnh được tải lên thành công. |
 |  | captured_at | TIMESTAMP |  | Ngày giờ chụp ảnh. |
-|  | latitude | DOUBLE PRECISION | từ −90 đến 90 | Vĩ độ nơi chụp ảnh. (Tạm dùng hai cột GPS.) |
+|  | latitude | DOUBLE PRECISION | từ −90 đến 90 | Vĩ độ nơi chụp ảnh. Dựng điểm PostGIS từ longitude, latitude với SRID 4326 khi lọc tỉnh/thành. |
 |  | longitude | DOUBLE PRECISION | từ −180 đến 180, có hoặc thiếu cùng latitude | Kinh độ nơi chụp ảnh. |
 | FK | province_code | VARCHAR | tham chiếu provinces.province_code, tối đa 20 ký tự | Mã tỉnh hoặc thành phố. |
 |  | is_favorite | BOOLEAN | NOT NULL, mặc định false | Cho biết ảnh có được đánh dấu yêu thích hay không. |
 |  | ocr_text | TEXT | Chuỗi rỗng nếu xử lý thành công nhưng không có chữ | Văn bản gốc nhận dạng được trong ảnh. |
 |  | ocr_normalized | TEXT |  | Văn bản trong ảnh đã được chuẩn hóa để tìm kiếm. |
-|  | embedding | TEXT | Mảng JSON gồm 1.024 số | Vector biểu diễn nội dung ảnh để tìm kiếm. |
+|  | embedding | vector(1024) | Đúng 1.024 chiều; có thể thiếu khi chưa xử lý thành công | Vector pgvector để tìm theo độ tương đồng; model_name và model_version phải khớp bộ mã hóa truy vấn. |
 |  | model_name | VARCHAR | Tối đa 255 ký tự | Tên mô hình tạo vector ảnh. |
 |  | model_version | VARCHAR | Tối đa 255 ký tự | Phiên bản mô hình tạo vector ảnh. |
 |  | metadata_status | VARCHAR | NOT NULL, mặc định chờ xử lý<br>Giá trị: chờ xử lý, đang xử lý, thành công, thất bại | Trạng thái trích xuất thông tin ảnh. |
@@ -311,8 +311,8 @@ Lưu thông tin album.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | album_id | CHAR | NOT NULL | Định danh duy nhất của album. |
-| FK | owner_id | CHAR | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
+| PK | album_id | UUID | NOT NULL | Định danh duy nhất của album. |
+| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
 |  | name | VARCHAR | NOT NULL, duy nhất theo owner_id, phân biệt chữ hoa và chữ thường, tối đa 255 ký tự, không trống hoặc toàn khoảng trắng | Tên của album. |
 |  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo album, dùng để sắp xếp album theo thời gian tạo. |
 
@@ -326,8 +326,8 @@ Liên kết ảnh và album. Ảnh và album phải cùng chủ sở hữu.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | album_id | CHAR | NOT NULL tham chiếu albums.album_id, ON DELETE CASCADE | Định danh của album. |
-| PK, FK | photo_id | CHAR | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Định danh của ảnh. |
+| PK, FK | album_id | UUID | NOT NULL tham chiếu albums.album_id, ON DELETE CASCADE | Định danh của album. |
+| PK, FK | photo_id | UUID | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Định danh của ảnh. |
 |  | added_at | TIMESTAMP | NOT NULL | Thời điểm ảnh được thêm vào album, dùng để sắp xếp ảnh theo thời gian thêm. |
 
 :::
@@ -340,8 +340,8 @@ Lưu tối đa 10 lượt tìm trực tiếp gần nhất mỗi tài khoản. Kh
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | search_id | CHAR | NOT NULL | Định danh duy nhất của lượt tìm kiếm. |
-| FK | owner_id | CHAR | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
+| PK | search_id | UUID | NOT NULL | Định danh duy nhất của lượt tìm kiếm. |
+| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
 |  | query_text | TEXT |  | Mô tả nội dung ảnh cần tìm. |
 |  | ocr_keyword | TEXT |  | Từ khóa cần tìm trong văn bản của ảnh. |
 |  | filters | TEXT | NOT NULL, mặc định {}, nội dung JSON hợp lệ | Các điều kiện lọc theo thời gian và địa điểm. (Tạm dùng JSON, cần chốt các trường.) |
@@ -358,24 +358,24 @@ Lưu kết quả theo thứ tự để mở lại lịch sử mà không tìm l�
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | search_id | CHAR | NOT NULL tham chiếu search_records.search_id | Định danh của lượt tìm kiếm. |
+| PK, FK | search_id | UUID | NOT NULL tham chiếu search_records.search_id | Định danh của lượt tìm kiếm. |
 | PK | position | INTEGER | NOT NULL, > 0 | Thứ tự ảnh trong kết quả tìm kiếm. |
-| FK | photo_id | CHAR | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, ảnh cùng chủ sở hữu với lượt tìm | Ảnh trong kết quả. Khi ảnh bị xóa, giá trị chuyển thành NULL, giữ nguyên mục kết quả và thứ tự. |
+| FK | photo_id | UUID | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, ảnh cùng chủ sở hữu với lượt tìm | Ảnh trong kết quả. Khi ảnh bị xóa, giá trị chuyển thành NULL, giữ nguyên mục kết quả và thứ tự. |
 
 :::
 
 #### 4.2.12. Bảng conversations
 
-Lưu cuộc hội thoại và ngữ cảnh. (Cần thống nhất cách xử lý tác vụ đang chạy khi xóa hội thoại.)
+Lưu cuộc hội thoại và ngữ cảnh. Theo §3.2.11, xóa hội thoại phải chặn phản hồi đến muộn, đồng thời giữ trạng thái thao tác đã xác nhận độc lập để tra cứu và tránh thực hiện lại; các cột và quan hệ cần đáp ứng quy tắc này.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | conversation_id | CHAR | NOT NULL | Định danh duy nhất của cuộc hội thoại. |
-| FK | owner_id | CHAR | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
+| PK | conversation_id | UUID | NOT NULL | Định danh duy nhất của cuộc hội thoại. |
+| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
 |  | state | TEXT | NOT NULL, mặc định {}, nội dung JSON hợp lệ | Thông tin trợ lý cần nhớ để tiếp tục hội thoại. (Cần chốt cấu trúc JSON.) |
-| FK | latest_reply_id | CHAR | tham chiếu messages.message_id, thuộc cùng hội thoại | Mã tin nhắn phản hồi mới nhất của trợ lý. |
+| FK | latest_reply_id | UUID | tham chiếu messages.message_id, thuộc cùng hội thoại | Mã tin nhắn phản hồi mới nhất của trợ lý. |
 |  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo cuộc hội thoại. |
 |  | updated_at | TIMESTAMP | NOT NULL | Thời điểm cập nhật cuộc hội thoại gần nhất. |
 
@@ -389,8 +389,8 @@ Lưu tin nhắn trong từng hội thoại.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | message_id | CHAR | NOT NULL | Định danh duy nhất của tin nhắn. |
-| FK | conversation_id | CHAR | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
+| PK | message_id | UUID | NOT NULL | Định danh duy nhất của tin nhắn. |
+| FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
 |  | sequence_no | INTEGER | NOT NULL, > 0, duy nhất theo conversation_id | Thứ tự tin nhắn trong cuộc hội thoại. |
 |  | role | VARCHAR | NOT NULL<br>Giá trị: user, assistant | Vai trò của bên gửi tin nhắn. |
 |  | content | TEXT | NOT NULL | Nội dung của tin nhắn. |
@@ -406,10 +406,10 @@ Chỉ giữ danh sách ảnh của phản hồi mới nhất. Phản hồi mới
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | conversation_id | CHAR | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
+| PK, FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
 | PK | position | INTEGER | NOT NULL, > 0 | Thứ tự ảnh trong phản hồi của trợ lý. |
-| FK | message_id | CHAR | NOT NULL tham chiếu messages.message_id, là phản hồi mới nhất của cùng hội thoại | Định danh của tin nhắn. |
-| FK | photo_id | CHAR | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, ảnh cùng chủ sở hữu với hội thoại | Ảnh trong kết quả. Khi ảnh bị xóa, giá trị chuyển thành NULL, giữ nguyên mục kết quả và thứ tự. |
+| FK | message_id | UUID | NOT NULL tham chiếu messages.message_id, là phản hồi mới nhất của cùng hội thoại | Định danh của tin nhắn. |
+| FK | photo_id | UUID | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, ảnh cùng chủ sở hữu với hội thoại | Ảnh trong kết quả. Khi ảnh bị xóa, giá trị chuyển thành NULL, giữ nguyên mục kết quả và thứ tự. |
 
 :::
 
@@ -421,13 +421,13 @@ Lưu thao tác dự kiến và phiên bản được người dùng xác nhận.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | proposal_id | CHAR | NOT NULL | Định danh duy nhất của thao tác đề xuất. |
-| FK | conversation_id | CHAR | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
+| PK | proposal_id | UUID | NOT NULL | Định danh duy nhất của thao tác đề xuất. |
+| FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
 |  | version | INTEGER | NOT NULL, mặc định 1, > 0 | Số phiên bản của đề xuất. |
 |  | action_type | VARCHAR | NOT NULL, tối đa 50 ký tự | Loại thao tác được đề xuất. |
 |  | payload | TEXT | NOT NULL, nội dung JSON hợp lệ | Nội dung thay đổi được đề xuất. (Cần chốt cấu trúc theo loại thao tác.) |
-|  | status | VARCHAR | NOT NULL<br>Giá trị: chờ xác nhận, hủy, đang thực hiện, thành công, một phần, lỗi | Trạng thái của đề xuất thao tác. (Cần chốt đầy đủ các trạng thái.) |
-|  | expires_at | TIMESTAMP |  | Thời điểm đề xuất hết hiệu lực. (Chưa chốt thời lượng.) |
+|  | status | VARCHAR | NOT NULL<br>Giá trị: chờ xác nhận, hủy, hết hiệu lực, đang thực hiện, thành công, một phần, lỗi | Trạng thái của đề xuất, theo ProposalStatus ở §3.3.12; chỉ sửa hoặc hủy khi còn chờ xác nhận. |
+|  | expires_at | TIMESTAMP |  | Đề xuất chờ hết hạn sau 30 phút theo §3.2.7; hết hạn không ngắt thao tác đã bắt đầu thực hiện. |
 
 :::
 
@@ -439,10 +439,10 @@ Lưu các ảnh hoặc album nằm trong phạm vi đề xuất.
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | proposal_id | CHAR | NOT NULL tham chiếu action_proposals.proposal_id | Định danh của thao tác đề xuất. |
+| PK, FK | proposal_id | UUID | NOT NULL tham chiếu action_proposals.proposal_id | Định danh của thao tác đề xuất. |
 | PK | position | INTEGER | NOT NULL, > 0 | Thứ tự đối tượng trong đề xuất. |
 |  | target_type | VARCHAR | NOT NULL<br>Giá trị: photo, album | Loại đối tượng được đề xuất thay đổi. |
-|  | target_id_history | CHAR | NOT NULL | Mã ảnh hoặc album được ghi nhận trong đề xuất. |
+|  | target_id_history | UUID | NOT NULL | Mã ảnh hoặc album được ghi nhận trong đề xuất. |
 |  | result | TEXT | Nội dung JSON hợp lệ | Kết quả thực hiện đối với đối tượng trong đề xuất. (Cần chốt cách gắn với phiên bản đề xuất.) |
 
 :::
@@ -455,10 +455,10 @@ Lưu yêu cầu để tra cứu sau mất mạng và tránh thực hiện lại 
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | owner_id | CHAR | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
-| PK | request_id | CHAR | NOT NULL | Mã yêu cầu do ứng dụng gửi để theo dõi kết quả. |
-| FK | conversation_id | CHAR | tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
-| FK | proposal_id | CHAR | tham chiếu action_proposals.proposal_id | Định danh của thao tác đề xuất. |
+| PK, FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
+| PK | request_id | UUID | NOT NULL | Mã yêu cầu do ứng dụng gửi để theo dõi kết quả. |
+| FK | conversation_id | UUID | tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
+| FK | proposal_id | UUID | tham chiếu action_proposals.proposal_id | Định danh của thao tác đề xuất. |
 |  | proposal_version | INTEGER | > 0 | Phiên bản đề xuất được người dùng xác nhận. |
 |  | request_type | VARCHAR | NOT NULL, tối đa 50 ký tự | Loại yêu cầu cần xử lý. |
 |  | input | TEXT | NOT NULL, nội dung JSON hợp lệ | Thông tin đầu vào của yêu cầu. |
@@ -476,8 +476,8 @@ Hàng đợi cho Worker xử lý metadata, OCR và embedding. (Tạm tách khỏ
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | job_id | CHAR | NOT NULL | Định danh duy nhất của công việc xử lý ảnh. |
-| FK | photo_id | CHAR | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Định danh của ảnh. |
+| PK | job_id | UUID | NOT NULL | Định danh duy nhất của công việc xử lý ảnh. |
+| FK | photo_id | UUID | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Định danh của ảnh. |
 |  | job_type | VARCHAR | NOT NULL<br>Giá trị: metadata, ocr, embedding | Bước xử lý ảnh cần thực hiện. |
 |  | status | VARCHAR | NOT NULL, mặc định chờ xử lý<br>Giá trị: chờ xử lý, đang xử lý, thành công, thất bại | Trạng thái của công việc xử lý ảnh. |
 |  | attempt_count | INTEGER | NOT NULL, mặc định 0, ≥ 0 | Số lần thực hiện công việc. |
@@ -489,7 +489,7 @@ Hàng đợi cho Worker xử lý metadata, OCR và embedding. (Tạm tách khỏ
 
 Tệp ảnh gốc, ảnh thu nhỏ và ảnh đại diện được lưu trong Storage riêng tư. Các cột `photos.storage_key`, `photos.thumbnail_key` và `users.avatar_key` lưu vị trí tệp. URL truy cập có thời hạn không được lưu cố định.
 
-Ranh giới địa lý tạm lưu dưới dạng WKT, embedding dưới dạng JSON gồm 1.024 số. (Khi triển khai PostGIS và pgvector, dùng kiểu chuyên biệt tương ứng.)
+PostgreSQL dùng extension PostGIS cho geometry(MultiPolygon, 4326) và pgvector cho vector(1024); không lưu hai trường này dưới dạng TEXT/JSON. Trên ERD, nhãn geometry được viết gọn; kiểu và SRID đầy đủ được đặc tả ở bảng provinces. Định danh dùng UUID thống nhất giữa khóa chính và khóa ngoại. Tham chiếu: [pgvector](https://github.com/pgvector/pgvector) và [PostGIS](https://postgis.net/docs/using_postgis_dbmanagement.html).
 
 ## 5. Thiết kế giao diện người dùng
 

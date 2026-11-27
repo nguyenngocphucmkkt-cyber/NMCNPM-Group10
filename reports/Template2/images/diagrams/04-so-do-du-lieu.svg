@@ -4,7 +4,7 @@
 <text x="265.0" y="300" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">storage_plans</text>
 <text x="100" y="336" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="152" y="336" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">plan_id</text>
-<text x="428" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="428" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="364" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="364" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">name</text>
 <text x="428" y="364" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -16,7 +16,7 @@
 <text x="700.0" y="300" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">users</text>
 <text x="510" y="336" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="562" y="336" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">user_id</text>
-<text x="888" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="888" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="510" y="364" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="562" y="364" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">email</text>
 <text x="888" y="364" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -28,7 +28,7 @@
 <text x="888" y="420" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
 <text x="510" y="448" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="562" y="448" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">plan_id</text>
-<text x="888" y="448" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="888" y="448" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="510" y="476" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="562" y="476" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">used_bytes</text>
 <text x="888" y="476" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">BIGINT</text><rect x="1000" y="270" width="400" height="130" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
@@ -37,7 +37,7 @@
 <text x="1200.0" y="300" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">login_credentials</text>
 <text x="1010" y="336" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="1062" y="336" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">user_id</text>
-<text x="1388" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1388" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1010" y="364" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="1062" y="364" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">password_hash</text>
 <text x="1388" y="364" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -49,10 +49,10 @@
 <text x="1775.0" y="300" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">sessions</text>
 <text x="1510" y="336" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="1562" y="336" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">session_id</text>
-<text x="2038" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2038" y="336" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1510" y="364" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="1562" y="364" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">user_id</text>
-<text x="2038" y="364" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2038" y="364" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1510" y="392" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="1562" y="392" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">refresh_token_hash</text>
 <text x="2038" y="392" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -67,7 +67,7 @@
 <text x="1775.0" y="580" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">email_verifications</text>
 <text x="1510" y="616" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="1562" y="616" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">verification_id</text>
-<text x="2038" y="616" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2038" y="616" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1510" y="644" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="1562" y="644" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">email</text>
 <text x="2038" y="644" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -88,10 +88,10 @@
 <text x="305.0" y="1030" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">photos</text>
 <text x="100" y="1066" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="152" y="1066" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">photo_id</text>
-<text x="508" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="508" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="1094" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="152" y="1094" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">owner_id</text>
-<text x="508" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="508" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="1122" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="1122" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">name</text>
 <text x="508" y="1122" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -139,7 +139,7 @@
 <text x="508" y="1514" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TEXT</text>
 <text x="100" y="1542" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="1542" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">embedding</text>
-<text x="508" y="1542" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TEXT</text>
+<text x="508" y="1542" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">vector(1024)</text>
 <text x="100" y="1570" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="1570" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">model_name</text>
 <text x="508" y="1570" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -160,10 +160,10 @@
 <text x="815.0" y="1030" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">albums</text>
 <text x="610" y="1066" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="662" y="1066" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">album_id</text>
-<text x="1018" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1018" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="610" y="1094" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="662" y="1094" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">owner_id</text>
-<text x="1018" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1018" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="610" y="1122" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="662" y="1122" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">name</text>
 <text x="1018" y="1122" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -175,10 +175,10 @@
 <text x="815.0" y="1280" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">album_photos</text>
 <text x="610" y="1316" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="662" y="1316" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">album_id</text>
-<text x="1018" y="1316" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1018" y="1316" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="610" y="1344" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="662" y="1344" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">photo_id</text>
-<text x="1018" y="1344" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1018" y="1344" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="610" y="1372" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="662" y="1372" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">added_at</text>
 <text x="1018" y="1372" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TIMESTAMP</text><rect x="600" y="1500" width="430" height="130" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
@@ -193,16 +193,16 @@
 <text x="1018" y="1594" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
 <text x="610" y="1622" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="662" y="1622" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">boundary</text>
-<text x="1018" y="1622" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TEXT</text><rect x="600" y="1750" width="430" height="214" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
+<text x="1018" y="1622" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">geometry</text><rect x="600" y="1750" width="430" height="214" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
 <path d="M603,1750 H1027 Q1030,1750 1030,1753 V1796 H600 V1753 Q600,1750 603,1750" fill="#e4edf8" />
 <path d="M600,1796 H1030" stroke="#1f2328" stroke-width="1.2" />
 <text x="815.0" y="1780" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">image_jobs</text>
 <text x="610" y="1816" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="662" y="1816" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">job_id</text>
-<text x="1018" y="1816" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1018" y="1816" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="610" y="1844" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="662" y="1844" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">photo_id</text>
-<text x="1018" y="1844" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1018" y="1844" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="610" y="1872" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="662" y="1872" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">job_type</text>
 <text x="1018" y="1872" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
@@ -220,10 +220,10 @@
 <text x="1350.0" y="1030" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">search_records</text>
 <text x="1140" y="1066" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="1192" y="1066" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">search_id</text>
-<text x="1558" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1558" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1140" y="1094" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="1192" y="1094" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">owner_id</text>
-<text x="1558" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1558" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1140" y="1122" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="1192" y="1122" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">query_text</text>
 <text x="1558" y="1122" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TEXT</text>
@@ -244,28 +244,28 @@
 <text x="1880.0" y="1030" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">search_results</text>
 <text x="1660" y="1066" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="1712" y="1066" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">search_id</text>
-<text x="2098" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2098" y="1066" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1660" y="1094" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="1712" y="1094" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">position</text>
 <text x="2098" y="1094" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">INTEGER</text>
 <text x="1660" y="1122" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="1712" y="1122" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">photo_id</text>
-<text x="2098" y="1122" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text><rect x="90" y="2450" width="600" height="214" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
+<text x="2098" y="1122" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text><rect x="90" y="2450" width="600" height="214" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
 <path d="M93,2450 H687 Q690,2450 690,2453 V2496 H90 V2453 Q90,2450 93,2450" fill="#e4edf8" />
 <path d="M90,2496 H690" stroke="#1f2328" stroke-width="1.2" />
 <text x="390.0" y="2480" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">conversations</text>
 <text x="100" y="2516" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="152" y="2516" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">conversation_id</text>
-<text x="678" y="2516" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2516" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2544" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="152" y="2544" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">owner_id</text>
-<text x="678" y="2544" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2544" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2572" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="2572" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">state</text>
 <text x="678" y="2572" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TEXT</text>
 <text x="100" y="2600" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="152" y="2600" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">latest_reply_id</text>
-<text x="678" y="2600" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2600" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2628" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="2628" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">created_at</text>
 <text x="678" y="2628" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TIMESTAMP</text>
@@ -277,10 +277,10 @@
 <text x="1100.0" y="2160" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">messages</text>
 <text x="810" y="2196" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="862" y="2196" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">message_id</text>
-<text x="1388" y="2196" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1388" y="2196" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="810" y="2224" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="862" y="2224" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">conversation_id</text>
-<text x="1388" y="2224" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1388" y="2224" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="810" y="2252" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="862" y="2252" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">sequence_no</text>
 <text x="1388" y="2252" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">INTEGER</text>
@@ -298,25 +298,25 @@
 <text x="1810.0" y="2160" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">conversation_results</text>
 <text x="1520" y="2196" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="1572" y="2196" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">conversation_id</text>
-<text x="2098" y="2196" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2098" y="2196" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1520" y="2224" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="1572" y="2224" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">position</text>
 <text x="2098" y="2224" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">INTEGER</text>
 <text x="1520" y="2252" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="1572" y="2252" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">message_id</text>
-<text x="2098" y="2252" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2098" y="2252" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1520" y="2280" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="1572" y="2280" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">photo_id</text>
-<text x="2098" y="2280" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text><rect x="800" y="2820" width="600" height="242" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
+<text x="2098" y="2280" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text><rect x="800" y="2820" width="600" height="242" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
 <path d="M803,2820 H1397 Q1400,2820 1400,2823 V2866 H800 V2823 Q800,2820 803,2820" fill="#e4edf8" />
 <path d="M800,2866 H1400" stroke="#1f2328" stroke-width="1.2" />
 <text x="1100.0" y="2850" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">action_proposals</text>
 <text x="810" y="2886" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="862" y="2886" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">proposal_id</text>
-<text x="1388" y="2886" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1388" y="2886" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="810" y="2914" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="862" y="2914" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">conversation_id</text>
-<text x="1388" y="2914" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="1388" y="2914" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="810" y="2942" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="862" y="2942" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">version</text>
 <text x="1388" y="2942" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">INTEGER</text>
@@ -337,7 +337,7 @@
 <text x="1810.0" y="2850" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">proposal_items</text>
 <text x="1520" y="2886" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="1572" y="2886" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">proposal_id</text>
-<text x="2098" y="2886" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2098" y="2886" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1520" y="2914" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="1572" y="2914" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">position</text>
 <text x="2098" y="2914" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">INTEGER</text>
@@ -346,7 +346,7 @@
 <text x="2098" y="2942" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">VARCHAR</text>
 <text x="1520" y="2970" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="1572" y="2970" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">target_id_history</text>
-<text x="2098" y="2970" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="2098" y="2970" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="1520" y="2998" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="1572" y="2998" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">result</text>
 <text x="2098" y="2998" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">TEXT</text><rect x="90" y="2820" width="600" height="326" rx="3" fill="white" stroke="#1f2328" stroke-width="1.6" />
@@ -355,16 +355,16 @@
 <text x="390.0" y="2850" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">processing_requests</text>
 <text x="100" y="2886" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK/FK</text>
 <text x="152" y="2886" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">owner_id</text>
-<text x="678" y="2886" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2886" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2914" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">PK</text>
 <text x="152" y="2914" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">request_id</text>
-<text x="678" y="2914" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2914" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2942" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="152" y="2942" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">conversation_id</text>
-<text x="678" y="2942" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2942" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2970" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start">FK</text>
 <text x="152" y="2970" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">proposal_id</text>
-<text x="678" y="2970" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">CHAR</text>
+<text x="678" y="2970" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">UUID</text>
 <text x="100" y="2998" font-size="12" font-weight="600" fill="#548dd0" text-anchor="start" />
 <text x="152" y="2998" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">proposal_version</text>
 <text x="678" y="2998" font-size="15" font-weight="400" fill="#5b636e" text-anchor="end">INTEGER</text>
