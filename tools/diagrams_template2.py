@@ -137,7 +137,7 @@ def tim_kiem():
 def tac_nhan():
     d = Diagram('03', 'Nhóm tác nhân và hội thoại',
                 'AgentService điều phối một lượt; mô hình ngôn ngữ chỉ trả ý định, trạng thái do mã nguồn cập nhật',
-                height=1840)
+                height=1960)
     L, M, R = 60, 520, 1110
 
     cb = d.add(Box('ContextBuilder', L, 220, width=410, attrs=[
@@ -146,7 +146,8 @@ def tac_nhan():
     agent = d.add(Box('AgentService', M, 220, width=535, attrs=['- conversationRepository'], methods=[
         '+ handleMessage(ownerId, conversationId,\ntext, requestId): AgentReply',
         '- resolveReferences(intent, conversation):\nParsedIntent',
-        '- dispatch(state, ownerId, requestId): AgentReply']))
+        '- dispatch(state, ownerId, requestId): AgentReply',
+        '+ submitConditions(ownerId, conversationId,\nconditions, requestId): AgentReply']))
     tg = d.add(Box('ToolGateway', R, 220, width=330, attrs=['- allowedTools: Set<String>'], methods=[
         '+ invoke(tool, ownerId, args):\nToolResult']))
     sg = d.add(Box('SearchService', R, tg.bottom + 70, 'ghost', sub='nhóm Tìm kiếm', width=220))
@@ -174,7 +175,8 @@ def tac_nhan():
         '- focusPhotoIds: List<UUID> {ordered}', '- missingInfo: List<MissingField>',
         '- pendingProposalId: UUID [0..1]', '- clarificationCount: int {0..2}'], methods=[
         '+ empty(): ConversationState {static}', '+ applyIntent(intent): ConversationState',
-        '+ needsClarification(): boolean', '+ clarificationQuestion(): String', '+ toContext(): String']))
+        '+ needsClarification(): boolean', '+ clarificationQuestion(): String', '+ toContext(): String',
+        '+ applyConditions(conditions):\nConversationState']))
     crit = d.add(Box('SearchCriteria', R, state.y + 120, 'ghost', sub='nhóm Tìm kiếm', width=240))
     conv_svc = d.add(Box('ConversationService', L, pi.bottom + 120, width=390, methods=[
         '+ list(ownerId): List<Conversation>', '+ open(ownerId,\nconversationId): Conversation',

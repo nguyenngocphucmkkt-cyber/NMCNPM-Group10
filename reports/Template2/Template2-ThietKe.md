@@ -182,7 +182,7 @@ Luồng nội dung chỉ giữ ảnh có độ tương đồng từ 0,20 trở l
 3. ContextBuilder ghép trạng thái, câu mới và các lượt gần nhất trong giới hạn token.
 4. LlmIntentParser hiện thực IntentParser, gửi ngữ cảnh qua LlmGateway và kiểm tra cấu trúc ParsedIntent gồm loại tác vụ và phần điều kiện người dùng vừa nêu. Lỗi dịch vụ hoặc kết quả sai cấu trúc phải được báo, không coi là ý định hợp lệ. AgentService ánh xạ tham chiếu vào đối tượng trong cùng hội thoại theo quy tắc bên dưới.
 5. ConversationState gộp phần thay đổi vào trạng thái, giữ nguyên các điều kiện còn lại. Nếu loại tác vụ thay đổi, tác vụ đang chờ và đề xuất đang chờ bị hủy.
-6. Nếu còn thiếu thông tin hoặc tham chiếu chưa rõ, tác nhân trả câu hỏi lại và lưu các điều kiện đã xác định. Câu trả lời ở lượt sau quay lại bước 3 và chỉ bổ sung phần thiếu. Sau hai lần hỏi lại mà vẫn thiếu, ứng dụng hiển thị các điều kiện đã hiểu để người dùng bổ sung trực tiếp trên giao diện.
+6. Nếu còn thiếu thông tin hoặc tham chiếu chưa rõ, tác nhân trả câu hỏi lại và lưu các điều kiện đã xác định. Câu trả lời ở lượt sau quay lại bước 3 và chỉ bổ sung phần thiếu. Sau hai lần hỏi lại mà vẫn thiếu, AgentService trả thẻ bổ sung điều kiện gồm các điều kiện đã hiểu và trường còn thiếu; thẻ hiển thị ngay trong màn hội thoại (§5.2.20). Android gửi phần người dùng điền qua AgentService.submitConditions() với mã yêu cầu mới. Backend gộp vào ConversationState, đặt lại số lần hỏi lại rồi tiếp tục bước 7. Kết quả lưu vào cùng hội thoại, không tạo lượt trong lịch sử tìm kiếm trực tiếp.
 7. Nếu yêu cầu ngoài phạm vi, thông báo giới hạn. Nếu đủ thông tin cho tác vụ chỉ đọc, gọi chức năng qua ToolGateway, ví dụ tìm ảnh theo mục 3.2.5. Tác vụ thay đổi dữ liệu được xử lý theo mục 3.2.7.
 8. Conversation lưu nguyên tử cặp tin nhắn, phản hồi, trạng thái và danh sách ảnh mới nhất theo mã yêu cầu, không tạo bản ghi trùng. Các lượt trong cùng hội thoại được tuần tự hóa bằng khóa/phiên bản; một câu hỏi lại không ghi đè trạng thái của lượt mới. Nếu lưu thất bại, giữ kết quả trong RequestRecord để chỉ thử lưu lại, không gọi lại mô hình hoặc thực thi nghiệp vụ. Cuộc đã đánh dấu xóa không nhận phản hồi đến muộn.
 
@@ -242,7 +242,7 @@ U011 trực tiếp tạo album cùng các ảnh đã chọn trong một giao d�
 | U016 | 6, 6c, 1a, 1b: lưu, xem, xóa lịch sử | SearchHistoryService.save(), list(), delete(); SearchRecord.toRetryCriteria() |
 | U017 | 2, 2b: quyền truy cập hội thoại | AgentService.handleMessage(), Conversation.belongsTo() |
 | U017 | 3, 3d, 6: phân tích, ngữ cảnh dài, yêu cầu nối tiếp | ContextBuilder.build(), IntentParser.parse(), ConversationState.applyIntent() |
-| U017 | 3a, 3b: thiếu thông tin, tham chiếu chưa rõ | AgentService.resolveReferences(), ConversationState.needsClarification() |
+| U017 | 3a, 3b: thiếu thông tin, tham chiếu chưa rõ, bổ sung trên giao diện | AgentService.resolveReferences(), submitConditions(); ConversationState.needsClarification(), applyConditions() |
 | U017 | 3e: ngoài phạm vi hỗ trợ | ParsedIntent.outOfScope |
 | U017 | 4, 4a, 4b: tìm kiếm qua tác nhân | ToolGateway.invoke(), SearchService.search(origin = AGENT) |
 | U017 | 5, 5a: lưu hội thoại | Conversation.appendTurn() theo mã yêu cầu |
@@ -291,7 +291,7 @@ Các cấu hình ban đầu gồm RRF k = 60, ngưỡng tương đồng 0,20, t�
 
 **Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions của mục 4. BackendAuthAdapter là thành phần xác thực trong Backend. Android chỉ thu thập bằng chứng đăng nhập Google và gọi API Backend; không có hai nguồn quản lý mật khẩu hoặc phiên song song.
 
-GoogleIdTokenVerifier dùng thư viện Google để kiểm tra chữ ký, issuer, audience đã cấu hình và expiry. Tra tài khoản bằng google_sub: đã liên kết thì dùng đúng userId; chưa liên kết và email đã có thì trả LINK_REQUIRED cùng challenge ngắn hạn, chưa cấp phiên mới. Chỉ linkIdentity() có bằng chứng tài khoản hiện có mới ghi google_sub duy nhất trong một giao dịch. Hủy hoặc chứng minh thất bại giữ nguyên tài khoản và thư viện. Email chưa có chỉ tạo hồ sơ sau khi bằng chứng Google hợp lệ; không dùng email do Android tự khai.
+GoogleIdTokenVerifier dùng thư viện Google để kiểm tra chữ ký, issuer, audience đã cấu hình và expiry. Tra tài khoản bằng google_sub: đã liên kết thì dùng đúng userId; chưa liên kết và email đã có thì trả LINK_REQUIRED kèm linkChallengeId và email đã che một phần, chưa cấp phiên mới. Challenge liên kết giữ userId của tài khoản hiện có và google_sub đã xác minh, hạn 5 phút, tối đa 5 lần nhập sai. Bằng chứng tài khoản hiện có là mật khẩu của tài khoản đó (tài khoản tạo bằng email nên luôn có mật khẩu). Chỉ linkIdentity(linkChallengeId, password) đúng mật khẩu mới ghi google_sub duy nhất trong một giao dịch rồi cấp phiên. Hủy, hết hạn hoặc chứng minh thất bại giữ nguyên tài khoản và thư viện; quên mật khẩu thì khôi phục theo U003 rồi đăng nhập Google lại. Email chưa có chỉ tạo hồ sơ sau khi bằng chứng Google hợp lệ; không dùng email do Android tự khai.
 
 Mật khẩu được băm bằng thư viện Argon2id với salt do thư viện tạo; cấu hình khởi đầu m = 19.456 KiB, t = 2, p = 1 và đo lại trên máy demo. Mã email gồm sáu chữ số sinh ngẫu nhiên an toàn, lưu HMAC/hash kèm bí mật máy chủ, hết hạn sau năm phút, tối đa năm lần nhập sai/challenge; gửi lại cách ít nhất 60 giây và vô hiệu mã trước. Challenge gắn email, mục đích và yêu cầu; dùng mã và đổi mật khẩu phải được ghi nguyên tử. Các con số này là cấu hình thiết kế ban đầu, không phải kết quả kiểm thử.
 
@@ -619,7 +619,7 @@ Lớp giá trị lưu những gì tác nhân đã hiểu trong hội thoại. Nh
 | 4 | selectedAlbumId: UUID | private | Có thể rỗng | Album đang được nhắc tới. |
 | 5 | missingInfo: List\<MissingField\> | private | Có thể rỗng | Thông tin còn thiếu, cần hỏi lại. |
 | 6 | pendingProposalId: UUID | private | Có thể rỗng; tối đa một | Đề xuất đang chờ xác nhận. |
-| 7 | clarificationCount: int | private | Từ 0 đến 2 | Số lần đã hỏi lại cho tác vụ hiện tại. Khi đạt 2, chuyển sang bổ sung trên giao diện. |
+| 7 | clarificationCount: int | private | Từ 0 đến 2 | Số lần đã hỏi lại cho tác vụ hiện tại. Khi đạt 2, AgentService trả thẻ bổ sung điều kiện thay cho câu hỏi lại. Đặt lại 0 khi người dùng gửi thẻ hoặc đổi tác vụ. |
 | 8 | focusPhotoIds: List\<UUID\> | private | Có thứ tự, có thể rỗng | Danh sách ảnh đang được bàn tới, dùng để hiểu tham chiếu như “ảnh thứ 3”. Giữ nguyên qua các lượt hỏi lại (mục 3.2.6). |
 
 :::
@@ -635,6 +635,7 @@ Lớp giá trị lưu những gì tác nhân đã hiểu trong hội thoại. Nh
 | 3 | needsClarification(): boolean | public | - | Trả true khi còn thông tin thiếu. |
 | 4 | clarificationQuestion(): String | public | needsClarification() là true | Câu hỏi cho phần còn thiếu, nêu rõ các điều kiện đã giữ lại. |
 | 5 | toContext(): String | public | - | Dạng rút gọn của trạng thái để đưa vào ngữ cảnh. |
+| 6 | applyConditions(conditions): ConversationState | public | Tác vụ hiện tại đang chờ bổ sung trên giao diện | Gộp các điều kiện người dùng điền trên thẻ, chỉ nhận trường thuộc tác vụ hiện tại và kiểm tra như SearchCriteria. Trường hợp lệ được bỏ khỏi missingInfo; clarificationCount đặt lại 0. Không đổi tác vụ, đề xuất đang chờ hoặc focusPhotoIds. |
 
 :::
 
@@ -664,9 +665,10 @@ Lớp dịch vụ điều phối một lượt hội thoại. Tác vụ chỉ đ
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | handleMessage(ownerId, conversationId, text, requestId): AgentReply | public | Đã qua giới hạn gửi và kiểm tra mã yêu cầu; hội thoại thuộc tài khoản | Xử lý một lượt theo mục 3.2.6, trả câu hỏi lại, kết quả, đề xuất hoặc thông báo giới hạn. |
+| 1 | handleMessage(ownerId, conversationId, text, requestId): AgentReply | public | Đã qua giới hạn gửi và kiểm tra mã yêu cầu; hội thoại thuộc tài khoản | Xử lý một lượt theo mục 3.2.6, trả câu hỏi lại, thẻ bổ sung điều kiện (khi đã hỏi lại 2 lần), kết quả, đề xuất hoặc thông báo giới hạn. |
 | 2 | resolveReferences(intent, conversation): ParsedIntent | private | - | Ánh xạ tham chiếu vào ảnh, album trong cùng hội thoại: ưu tiên đối tượng đang chọn trên giao diện, sau đó đến focusPhotoIds của trạng thái (mục 3.2.6). Chưa rõ thì thêm vào thông tin còn thiếu. |
 | 3 | dispatch(state, ownerId, requestId): AgentReply | private | Đủ thông tin | Tác vụ chỉ đọc thì gọi ToolGateway; tác vụ thay đổi dữ liệu thì gọi ProposalService. |
+| 4 | submitConditions(ownerId, conversationId, conditions, requestId): AgentReply | public | Cùng kiểm tra quyền, giới hạn gửi và mã yêu cầu như handleMessage; hội thoại đang chờ thẻ bổ sung | Gộp phần điền qua ConversationState.applyConditions(), không gọi lại IntentParser. Còn thiếu hoặc sai thì trả lại thẻ kèm lỗi từng trường; đủ thì gọi dispatch(). Tìm kiếm chạy với origin = AGENT nên không ghi lịch sử tìm trực tiếp. Lượt được lưu vào Conversation theo mã yêu cầu. |
 
 :::
 
@@ -930,8 +932,8 @@ Thực thể hồ sơ ứng dụng và chủ sở hữu dữ liệu (U001–U005
 | 1 | register(input): VerificationChallenge | public | Tên hợp lệ; email đúng dạng; mật khẩu ≥ 8 ký tự, có hoa, thường, số và xác nhận khớp | Băm mật khẩu trước và giữ pendingRegistration gồm tên, email và passwordHash trong challenge ngắn hạn; không giữ mật khẩu thô. Chỉ tạo tài khoản sau xác minh; gửi lại mã vô hiệu mã trước, hủy/hết hạn dọn dữ liệu chờ. |
 | 2 | verifyRegistration(challengeId, code): AuthResult | public | Mã đúng email/mục đích, còn hạn, chưa dùng | Hoàn tất xác minh rồi bảo đảm đúng một hồ sơ và thư viện; lỗi khởi tạo được báo và có thể tiếp tục an toàn. |
 | 3 | loginEmail(email, password): AuthResult | public | Dữ liệu hợp lệ | Lỗi chung Email hoặc mật khẩu không đúng; không ghi bí mật vào log. |
-| 4 | loginGoogle(identityProof): AuthResult | public | Bằng chứng Google được xác minh qua AuthGateway | Danh tính đã liên kết dùng cùng userId. Email trùng chưa liên kết phải chứng minh quyền tài khoản hiện có, không tự gộp chỉ theo email. |
-| 5 | linkIdentity(ownerId, identityProof, reauthProof): AuthResult | public | Xác thực lại cả tài khoản hiện tại và danh tính cần liên kết | Hủy liên kết không tạo hồ sơ, thư viện hoặc phiên mới. |
+| 4 | loginGoogle(identityProof): AuthResult | public | Bằng chứng Google được xác minh qua AuthGateway | Danh tính đã liên kết dùng cùng userId. Email trùng chưa liên kết trả LINK_REQUIRED kèm linkChallengeId và email đã che một phần, chưa cấp phiên; không tự gộp chỉ theo email. |
+| 5 | linkIdentity(linkChallengeId, password): AuthResult | public | Challenge liên kết còn hạn, chưa dùng và chưa quá 5 lần nhập sai | Kiểm tra mật khẩu của tài khoản hiện có. Đúng thì ghi google_sub cho userId của challenge trong một giao dịch, đánh dấu challenge đã dùng rồi cấp phiên. Sai thì tăng số lần thử. Hủy hoặc hết hạn không tạo hồ sơ, thư viện hoặc phiên mới. |
 | 6 | requestPasswordReset(email), resetPassword(challengeId, code, newPassword): AuthResult | public | Tài khoản có mật khẩu; mã đúng mục đích, một lần | Chỉ thay mật khẩu sau xác minh và kiểm tra hợp lệ; lỗi giữ mật khẩu cũ. Thiết lập mật khẩu cho tài khoản Google dùng challenge riêng của U005. |
 | 7 | changePassword(ownerId, currentProof, newPassword): AuthResult | public | Xác thực lại; mật khẩu mới hợp lệ | Cập nhật password_hash trong login_credentials; không thay mật khẩu Google. |
 | 8 | logout(session): void | public | Phiên hiện tại | Thu hồi phiên ứng dụng trong sessions; AndroidSessionManager luôn xóa phiên và dữ liệu cá nhân trên thiết bị kể cả khi mất mạng. |
@@ -955,8 +957,8 @@ Giao diện không giữ trạng thái. Adapter và thư viện xác minh chạy
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | verifySession(bearerToken): AuthPrincipal | public | Token phiên còn hiệu lực, chưa thu hồi | Băm bearer token, tìm phiên hợp lệ và trả AuthPrincipal gồm userId/sessionId; kiểm tra quyền bằng userId. |
-| 2 | beginChallenge(email, purpose), verifyChallenge(id, code): VerifiedChallenge | public | Mã gắn email, mục đích và yêu cầu | Phân biệt đăng ký, khôi phục và thiết lập mật khẩu; mã cũ vô hiệu khi gửi mã mới. |
-| 3 | signInEmail(), verifyGoogle(), linkIdentity(): AuthResult | public | Theo hợp đồng AuthService | Backend đối chiếu password_hash; Google được xác minh bằng thư viện, tra google_sub trước rồi mới xét email và bước liên kết có xác thực lại. |
+| 2 | beginChallenge(email, purpose), verifyChallenge(id, code): VerifiedChallenge | public | Mã gắn email, mục đích và yêu cầu | Phân biệt đăng ký, khôi phục, thiết lập mật khẩu và liên kết Google; mã cũ vô hiệu khi gửi mã mới. Challenge liên kết Google không gửi mã email, chỉ giữ userId, google_sub và số lần nhập sai mật khẩu. |
+| 3 | signInEmail(), verifyGoogle(), linkIdentity(): AuthResult | public | Theo hợp đồng AuthService | Backend đối chiếu password_hash; Google được xác minh bằng thư viện, tra google_sub trước rồi mới xét email; bước liên kết kiểm tra mật khẩu của tài khoản hiện có theo challenge liên kết. |
 | 4 | setPassword(), revokeSession(): AuthResult | public | Bằng chứng phù hợp thao tác | Cập nhật hash mật khẩu hoặc thu hồi phiên nguyên tử; token phiên chỉ lưu dạng hash. Không lưu raw token vào RequestRecord. |
 
 :::

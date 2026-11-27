@@ -69,7 +69,7 @@ def tai_khoan():
         '- authGateway: AuthGateway', '- userRepository', '- quotaService'], methods=[
         '+ register(input): VerificationChallenge', '+ verifyRegistration(id, code): AuthResult',
         '+ loginEmail(email, password): AuthResult', '+ loginGoogle(proof): AuthResult',
-        '+ linkIdentity(ownerId, proof,\nreauthProof): AuthResult',
+        '+ linkIdentity(linkChallengeId,\npassword): AuthResult',
         '+ requestPasswordReset(email)', '+ resetPassword(id, code, password): AuthResult',
         '+ changePassword(ownerId, proof, password)', '+ logout(session): void']))
     gateway = d.add(Box('AuthGateway', 790, 220, 'interface', width=650, methods=[
