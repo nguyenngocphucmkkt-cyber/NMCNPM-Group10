@@ -273,7 +273,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Email và mật khẩu | Trường nhập | Cho nhập thông tin tài khoản. Nếu xác thực thất bại, hiện lỗi và cho nhập lại. |
-| 2 | Đăng nhập | Nút | Mở Thư viện khi phiên hợp lệ. Với Google, chọn tài khoản và xác nhận liên kết khi được yêu cầu. |
+| 2 | Đăng nhập | Nút | Mở Thư viện khi phiên hợp lệ. Với Google, nếu email đã có tài khoản nhưng chưa liên kết, hiển thị bước chứng minh tài khoản hiện có rồi mới liên kết và đăng nhập; hủy hoặc xác minh lỗi thì giữ ở Đăng nhập. Không tự tạo thư viện thứ hai. |
 | 3 | Tạo tài khoản / Quên mật khẩu | Liên kết | Mở biểu mẫu đăng ký hoặc khôi phục tương ứng. |
 
 :::
@@ -301,7 +301,7 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Thông tin đăng ký | Biểu mẫu | Nhập tên, email, mật khẩu và xác nhận mật khẩu. Báo lỗi tại trường chưa hợp lệ. |
+| 1 | Thông tin đăng ký | Biểu mẫu | Nhập tên, email, mật khẩu và xác nhận. Tên không trống sau trim; email đúng định dạng; mật khẩu ít nhất 8 ký tự gồm chữ hoa, chữ thường và số; hai mật khẩu phải khớp. Báo lỗi tại trường, giữ dữ liệu để sửa. |
 | 2 | Tạo tài khoản | Nút | Gửi mã đến email. Sang bước xác minh rồi trở về đăng nhập sau khi kích hoạt thành công. |
 
 :::
@@ -329,8 +329,8 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Mã xác thực | Trường nhập | Hiển thị email nhận mã. Khi mã sai hoặc hết hạn, cho nhập lại hoặc yêu cầu mã mới. |
-| 2 | Xác nhận | Nút | Đăng ký thành công thì về Đăng nhập. Với yêu cầu mật khẩu, mở bước nhập mật khẩu mới. |
+| 1 | Mã xác thực | Trường nhập | Hiển thị email và mục đích xác minh. Mã gồm 6 chữ số, hiệu lực 5 phút, tối đa 5 lần nhập sai; phân biệt sai, hết hạn và đã dùng. Không dùng mã đăng ký cho khôi phục hoặc thiết lập mật khẩu. |
+| 2 | Xác nhận / Gửi lại mã | Nút | Đăng ký thành công thì về Đăng nhập; với khôi phục hoặc thiết lập mật khẩu, mở bước nhập mật khẩu mới. Gửi lại sau ít nhất 60 giây, hiển thị đếm ngược; mã mới vô hiệu mã trước. |
 
 :::
 
@@ -385,7 +385,7 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Mật khẩu mới và xác nhận | Trường bảo mật | Yêu cầu hai giá trị khớp nhau. Khi đổi mật khẩu đang dùng, nhập thêm mật khẩu hiện tại. |
+| 1 | Mật khẩu mới và xác nhận | Trường bảo mật | Mật khẩu mới theo quy tắc đăng ký và xác nhận phải khớp. Đổi mật khẩu đã có yêu cầu mật khẩu hiện tại. Tài khoản chỉ có Google đi qua Xác minh email để thiết lập mật khẩu lần đầu; bước này không yêu cầu mật khẩu cũ. |
 | 2 | Lưu | Nút | Hiển thị lỗi để sửa hoặc xác nhận đã lưu. Khôi phục thành công dẫn về đăng nhập. |
 
 :::
@@ -413,9 +413,9 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Dung lượng | Thanh tiến độ | Hiển thị số đã dùng và hạn mức. Tải nhiều ảnh dùng kết quả lưu thực tế để cập nhật. |
+| 1 | Dung lượng | Thanh tiến độ | Hiển thị dung lượng ảnh gốc đã dùng, còn lại, hạn mức và số ảnh. Dùng kết quả đã lưu để cập nhật; ảnh thu nhỏ và ảnh đại diện không tính quota. Tải thông tin lỗi thì giữ số liệu cũ kèm trạng thái lỗi, không hiện thành 0. |
 | 2 | Hồ sơ / mật khẩu | Tác vụ | Mở màn hình chỉnh sửa tương ứng. |
-| 3 | Đăng xuất | Nút | Kết thúc phiên và quay về Đăng nhập. |
+| 3 | Đăng xuất | Nút | Kết thúc phiên và về Đăng nhập. Kể cả mất mạng vẫn xóa token, dữ liệu đệm theo tài khoản và đóng kết nối nhận cập nhật trên thiết bị; không hiện dữ liệu người trước khi đổi tài khoản. |
 
 :::
 
@@ -444,7 +444,7 @@ Ví dụ nội dung:
 |---|---|---|---|
 | 1 | Tên hiển thị | Trường nhập | Cho sửa giá trị hiện tại và báo lỗi nếu dữ liệu chưa hợp lệ. |
 | 2 | Ảnh đại diện | Bộ chọn ảnh | Xem trước ảnh đã chọn. Khi hủy, giữ ảnh cũ. |
-| 3 | Lưu hồ sơ | Nút | Hiện thông tin đã cập nhật khi lưu thành công. Nếu lỗi, giữ phần đang sửa. |
+| 3 | Lưu hồ sơ | Nút | Hiện thông tin đã cập nhật khi lưu thành công. Nếu lỗi, giữ phần đang sửa và cho thử lại; hồ sơ đã lưu vẫn hiển thị giá trị cũ đến khi Backend xác nhận thành công. |
 
 :::
 
@@ -471,7 +471,7 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Lưới ảnh | Danh sách | Chạm ảnh để xem chi tiết. Chọn Yêu thích để lọc ảnh đã đánh dấu, mở Kỷ niệm để xem ảnh theo ngày chụp. |
+| 1 | Lưới ảnh | Danh sách | Chạm ảnh để xem chi tiết, cuộn để tải trang tiếp. Yêu thích lọc ảnh đã đánh dấu; Kỷ niệm dùng ngày chụp, bỏ qua ảnh thiếu ngày chụp. Phân biệt thư viện trống với tải lỗi; tải trang sau lỗi vẫn giữ các ảnh đang xem và cho thử lại. |
 | 2 | Tải ảnh | Nút | Mở bộ chọn ảnh để tải lên. |
 | 3 | Thanh điều hướng | Thanh tab | Chuyển giữa Thư viện, Album, Tìm kiếm và Trợ lý. |
 
@@ -500,9 +500,9 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Ảnh đã chọn | Lưới chọn | Đánh dấu từng ảnh và kiểm tra dung lượng trước khi gửi. |
-| 2 | Tải lên | Nút | Báo đang tải, sau đó tách ảnh thành công và ảnh lỗi. Khi đầy dung lượng, cho quản lý ảnh hoặc quay lại. |
-| 3 | Kết quả | Danh sách | Cho mở thư viện sau khi lưu. Ảnh đang phân tích vẫn xem được, chỉ tham gia tìm kiếm khi xử lý xong. |
+| 1 | Ảnh đã chọn | Lưới chọn | Đánh dấu từng ảnh, chấp nhận PNG/JPG/JPEG; báo riêng tệp không hợp lệ và phần vượt dung lượng. Kiểm tra trên màn hình là tạm tính; dùng kết quả kiểm tra và giữ chỗ dung lượng từ Backend khi tải đồng thời. |
+| 2 | Tải lên | Nút | Báo đang tải, sau đó tách ảnh thành công và ảnh lỗi. Thử lại chỉ gửi ảnh lỗi, không tải lại ảnh đã lưu. Khi đầy dung lượng, cho quản lý ảnh hoặc quay lại và giữ lựa chọn còn lại. |
+| 3 | Kết quả | Danh sách | Cho mở thư viện sau khi lưu. Ảnh đang phân tích vẫn xem được; hiển thị tiến độ/lỗi metadata, OCR và embedding, chỉ tham gia tìm kiếm khi cả ba thành công. Thiếu metadata hoặc ảnh không có chữ không đồng nghĩa xử lý lỗi. |
 
 :::
 
@@ -530,8 +530,8 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Ảnh và thông tin | Vùng hiển thị | Phân biệt ngày chụp với ngày tải lên. Nếu thiếu metadata, ghi rõ trường còn thiếu. |
-| 2 | Yêu thích | Nút bật/tắt | Đổi trạng thái đánh dấu của ảnh và cập nhật danh sách Yêu thích. |
-| 3 | Đổi tên / Xóa khỏi thư viện | Tác vụ | Đổi tên yêu cầu tên hợp lệ và duy nhất. Xóa mở bước xác nhận với ảnh đang chọn. |
+| 2 | Yêu thích | Nút bật/tắt | Đổi trạng thái đánh dấu và cập nhật danh sách Yêu thích khi lưu thành công. Nếu lỗi, khôi phục trạng thái đã lưu và cho thử lại. |
+| 3 | Đổi tên / Xóa khỏi thư viện | Tác vụ | Đổi tên trim hai đầu, dài 1–255 ký tự, duy nhất trong tài khoản và phân biệt hoa/thường; chỉ đổi tên hiển thị, không đổi tệp gốc. Xóa mở bước xác nhận với ảnh đang chọn. |
 
 :::
 
@@ -559,7 +559,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Ảnh và tên | Vùng xem trước | Nêu rõ ảnh sẽ bị xóa khỏi thư viện và các album chứa ảnh. |
-| 2 | Xóa ảnh / Giữ lại | Nút | Xác nhận thành công thì về thư viện và cập nhật dung lượng một lần. Hủy thì trở lại ảnh. |
+| 2 | Xóa ảnh / Giữ lại | Nút | Trong lúc xóa, hiện tiến độ và chặn gửi lặp. Chỉ khi Backend xác nhận hoàn tất mới về thư viện và cập nhật dung lượng một lần. Nếu lỗi hoặc mất kết nối, hiện trạng thái chưa hoàn tất và tra lại kết quả trước khi thử lại. Hủy thì trở lại ảnh. |
 
 :::
 
@@ -586,7 +586,7 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Thẻ album | Danh sách | Hiện tên, ảnh bìa và số ảnh. Chạm để mở nội dung. |
+| 1 | Thẻ album | Danh sách | Hiện tên, ảnh bìa và số ảnh; cuộn để tải tiếp, chạm để mở nội dung. Phân biệt chưa có album với tải lỗi; lỗi trang sau vẫn giữ các album đã tải. |
 | 2 | Tạo album | Nút | Mở biểu mẫu đặt tên và chọn ảnh ban đầu. |
 
 :::
@@ -614,9 +614,9 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Tên album | Trường nhập | Yêu cầu tên có nội dung và chưa được dùng trong tài khoản. |
+| 1 | Tên album | Trường nhập | Trim đầu/cuối, dài 1–255 ký tự, duy nhất trong tài khoản và phân biệt hoa/thường; giữ nguyên khoảng trắng bên trong và dấu tiếng Việt. Tên trùng báo tại trường nhập. |
 | 2 | Chọn ảnh | Bộ chọn | Cho phép tạo album rỗng hoặc chọn ảnh có sẵn. |
-| 3 | Tạo / Hủy | Nút | Tạo thành công mở album vừa tạo. Khi tên trùng, giữ lựa chọn để sửa. |
+| 3 | Tạo / Hủy | Nút | Tạo trực tiếp U011 lưu album và ảnh ban đầu trong một giao dịch; thành công mới mở album. Nếu lỗi, không để album dở dang và giữ tên, ảnh đã chọn để sửa hoặc thử lại. Hủy không tạo dữ liệu. |
 
 :::
 
@@ -643,9 +643,9 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Lưới ảnh | Danh sách | Mở ảnh đã chọn. Album rỗng cho phép thêm ảnh. |
+| 1 | Lưới ảnh | Danh sách | Mở ảnh đã chọn. Album rỗng cho thêm ảnh; lỗi tải nội dung hiện thông báo và nút thử lại, không coi là album rỗng. |
 | 2 | Thêm / Loại ảnh | Tác vụ | Mở danh sách chọn ảnh. Gỡ ảnh chỉ thay đổi thành phần của album. |
-| 3 | Đổi tên / Xóa album | Menu | Kiểm tra tên trống hoặc trùng khi lưu. Xóa yêu cầu xác nhận và giữ ảnh gốc. |
+| 3 | Đổi tên / Xóa album | Menu | Đổi tên dùng cùng quy tắc 1–255 ký tự và duy nhất như Tạo album; lỗi giữ tên đã lưu. Xóa yêu cầu xác nhận và giữ ảnh gốc. |
 
 :::
 
@@ -673,7 +673,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Lưới chọn | Bộ chọn nhiều | Khi thêm, chọn ảnh từ thư viện. Khi gỡ, chỉ chọn trong album đang mở. |
-| 2 | Áp dụng / Hủy | Nút | Quay về album với số lượng mới sau khi lưu. Hủy giữ danh sách trước đó. |
+| 2 | Áp dụng / Hủy | Nút | Hiển thị ảnh đã thêm/gỡ và ảnh lỗi riêng khi chỉ thành công một phần; chỉ thử lại mục chưa xong, giữ kết quả đã lưu. Khi hoàn tất cập nhật số lượng và về album. Hủy trước khi gửi giữ danh sách cũ. |
 
 :::
 
@@ -728,9 +728,9 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Mô tả / chữ trong ảnh | Trường nhập | Nhập mô tả nội dung hoặc từ khóa OCR theo mục đích tìm. |
-| 2 | Thời gian / địa điểm | Bộ lọc | Mở bộ chọn tương ứng. Áp dụng để hiện điều kiện đã chọn, hủy để giữ giá trị trước. |
-| 3 | Tìm kiếm / Lịch sử | Nút | Gửi điều kiện để xem kết quả hoặc mở các lượt tìm đã lưu. |
+| 1 | Mô tả / chữ trong ảnh | Trường nhập | Nhập mô tả nội dung hoặc từ khóa OCR; ít nhất một điều kiện. Giới hạn mô tả là 32 token sau dịch: nếu vượt, giữ câu đã nhập, giải thích và cho rút gọn; không âm thầm cắt nội dung. OCR không đi qua bước dịch. |
+| 2 | Thời gian / địa điểm | Bộ lọc | Mở bộ chọn tương ứng; từ ngày không sau đến ngày, gồm trọn hai ngày theo UTC+7. Khoảng sai giữ dữ liệu để sửa. Áp dụng hiện điều kiện đã chọn, hủy giữ giá trị trước; không thay ngày chụp thiếu bằng ngày tải lên. |
+| 3 | Tìm kiếm / Lịch sử | Nút | Gửi điều kiện để xem kết quả hoặc mở lịch sử. Mỗi tài khoản có một lượt tìm đang chạy, tối đa 10 lượt mới/phút dùng chung với Trợ lý; lúc chờ khóa nút gửi, khi bị giới hạn hiện thời gian chờ để thử lại. |
 
 :::
 
@@ -758,8 +758,8 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Danh sách ảnh | Lưới | Chạm để mở chi tiết. Nếu kết quả chưa đầy đủ, hiển thị phạm vi đã tìm. |
-| 2 | Trạng thái tìm | Thông báo | Phân biệt đang tìm, không có ảnh và lỗi. Cho sửa điều kiện hoặc thử lại khi phù hợp. |
-| 3 | Lịch sử | Trạng thái lưu | Lỗi lưu lịch sử vẫn giữ kết quả. Cho thử lưu lại cùng lượt. |
+| 2 | Trạng thái tìm | Thông báo | Phân biệt đang tìm, không có ảnh, kết quả một phần và lỗi; chỉ cho tiếp tục với phần đã có sau khi người dùng đồng ý. Giữ điều kiện để sửa hoặc thử lại. Khi đổi lượt tìm, phản hồi cũ không được ghi đè kết quả mới. |
+| 3 | Lịch sử | Trạng thái lưu | Lỗi lưu lịch sử vẫn giữ kết quả. Thử lưu lại cùng lượt, không chạy lại truy vấn hoặc tạo bản ghi lịch sử trùng. |
 
 :::
 
@@ -815,7 +815,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Tin nhắn và ảnh | Danh sách | Kết quả gắn với đúng cuộc trò chuyện. Khi hỏi thông tin ảnh hoặc album, nêu rõ dữ liệu thiếu. |
-| 2 | Ô nhập và gửi | Trường nhập và nút | Khi yêu cầu mơ hồ, hỏi lại để bổ sung đối tượng hoặc điều kiện. Nếu tìm chưa đủ, cho người dùng chọn tiếp tục với phần đã có. |
+| 2 | Ô nhập và gửi | Trường nhập và nút | Khi yêu cầu mơ hồ, hỏi lại để bổ sung đối tượng hoặc điều kiện; tối đa 2 lần rồi cho mở biểu mẫu điều kiện. Trong lúc hỏi lại vẫn giữ ảnh đang được nhắc đến. Nếu tìm chưa đủ, cho người dùng chọn tiếp tục với phần đã có; không tự lấy phần kết quả để tạo đề xuất. |
 | 3 | Yêu cầu thay đổi | Thẻ đề xuất | Trình tên, đối tượng và phạm vi để người dùng duyệt. Có thể mở lịch sử để tiếp tục cuộc khác. |
 
 :::
@@ -843,8 +843,8 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Nội dung và đối tượng | Thẻ và bộ chọn | Tạo album cho sửa tên và danh sách ảnh. Tạo rỗng, đổi tên, thêm, gỡ hoặc xóa phải thể hiện đúng đối tượng và tác động. |
-| 2 | Xác nhận / Hủy | Nút | Chỉ thực hiện nội dung vừa duyệt. Chỉnh sửa phải xác nhận lại. Hủy đóng đề xuất và giữ nguyên dữ liệu. |
+| 1 | Nội dung và đối tượng | Thẻ và bộ chọn | Tạo album cho sửa tên và danh sách ảnh; quy tắc tên như Tạo album trực tiếp. Tạo rỗng, đổi tên, thêm, gỡ hoặc xóa phải nêu đúng đối tượng và tác động. Nếu bỏ hết ảnh của U018, chỉ chuyển sang đề xuất tạo rỗng U021 khi người dùng chọn rõ và xác nhận nội dung mới. |
+| 2 | Xác nhận / Hủy | Nút | Chỉ thực hiện đúng phiên bản vừa duyệt. Chỉnh sửa phải trình lại và xác nhận lại; đề xuất chờ quá 30 phút hoặc phiên bản cũ phải được làm mới trước khi xác nhận. Không cho sửa/hủy khi thao tác đã chạy. Hủy đề xuất còn chờ giữ nguyên dữ liệu. |
 | 3 | Kết quả | Thông báo | Khi tạo album, báo số ảnh đã thêm và cho mở album. Nếu thành công một phần, giữ album đó và chỉ thử lại ảnh còn thiếu. Mất kết nối thì tra trạng thái trước khi gửi lại. |
 
 :::
@@ -873,7 +873,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Danh sách hội thoại | Danh sách | Mở đúng cuộc, khôi phục tin nhắn và ảnh của phản hồi mới nhất. Khi tải lỗi, cho thử lại. |
-| 2 | Xóa cuộc trò chuyện | Tác vụ | Yêu cầu xác nhận. Hủy giữ cuộc trò chuyện. Mở lại lịch sử chỉ hiển thị kết quả đã ghi. |
+| 2 | Xóa cuộc trò chuyện | Tác vụ | Yêu cầu xác nhận và nêu rõ xóa một cuộc hay toàn bộ các cuộc đang có lúc xác nhận; Hủy giữ nguyên. Khi xóa thành công, phản hồi đến muộn không được làm cuộc cũ xuất hiện lại. Thao tác album đã xác nhận vẫn có thể hoàn tất, cho tra trạng thái bằng mã yêu cầu độc lập với cuộc đã xóa. |
 
 :::
 
