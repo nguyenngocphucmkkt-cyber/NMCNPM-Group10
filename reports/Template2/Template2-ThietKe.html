@@ -235,6 +235,8 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .component-table th:nth-child(2), .component-table col:nth-child(2) { width: 50% !important; }
 .component-table th:nth-child(3), .component-table col:nth-child(3) { width: 28% !important; }
 .component-table td:first-child { text-align: left; font-weight: bold; }
+/* Keep each process and its resource budget together when printing. */
+.spec-table.process-resources tbody tr { break-inside: avoid; page-break-inside: avoid; }
 .class-attributes th:nth-child(1), .class-attributes col:nth-child(1),
 .class-methods th:nth-child(1), .class-methods col:nth-child(1) { width: 9% !important; }
 .class-attributes th:nth-child(2), .class-attributes col:nth-child(2),
@@ -263,6 +265,16 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .screen-elements th:nth-child(4), .screen-elements col:nth-child(4) { width: 51% !important; }
 #link-figma { color: #0070c0; }
 #link-figma + p { font-size: 12pt; color: #0070c0; }
+
+/* Tables supplied with the conceptual model and architecture draft. */
+.draft-summary td:first-child, .draft-relations td:first-child { text-align: left; }
+.draft-summary th, .draft-relations th { white-space: normal; }
+.draft-summary th:first-child, .draft-summary col:first-child { width: 25% !important; }
+.draft-relations th:nth-child(1), .draft-relations col:nth-child(1) { width: 16% !important; }
+.draft-relations th:nth-child(2), .draft-relations col:nth-child(2),
+.draft-relations th:nth-child(3), .draft-relations col:nth-child(3) { width: 20% !important; }
+.draft-relations th:nth-child(4), .draft-relations col:nth-child(4) { width: 44% !important; }
+.draft-summary tr, .draft-relations tr { break-inside: avoid; }
 </style><style id="report-front-matter">
 .report-cover { position:relative; height:257mm; break-after:page; font-family:"Segoe UI",Arial,sans-serif; color:#000; }
 .report-cover .cover-heading { position:absolute; top:4mm; width:100%; text-align:center; font-size:20pt; font-weight:700; }
@@ -291,7 +303,7 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 <div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
 <div class="cover-institution"><img src="data:image/png;base64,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" alt="Logo Đại học Khoa học tự nhiên"><div>Bộ môn Công nghệ phần mềm<br>Khoa Công nghệ thông tin<br>Đại học Khoa học tự nhiên TP HCM</div></div>
 </section>
-<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp1"><span>3.3.1. Lớp [TênLớp1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp2"><span>3.3.2. Lớp [TênLớp2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-1"><span>5.2.1. Màn hình [Tên màn hình 1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-2"><span>5.2.2. Màn hình [Tên màn hình 2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">11</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">12</span></a></li></ul></nav>
+<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#mô-hình-quan-niệm"><span>2. Mô hình quan niệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-main"><a href="#thiết-kế-kiến-trúc"><span>3. Thiết kế kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#sơ-đồ-kiến-trúc"><span>3.1. Sơ đồ kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#cây-phân-rã-hệ-thống"><span>3.1.1. Cây phân rã hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-detail"><a href="#sơ-đồ-kiến-trúc-tổng-thể"><span>3.1.2. Sơ đồ kiến trúc tổng thể</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-detail"><a href="#thành-phần-và-trách-nhiệm"><span>3.1.3. Thành phần và trách nhiệm</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-detail"><a href="#các-điểm-đặc-biệt-trong-kiến-trúc"><span>3.1.4. Các điểm đặc biệt trong kiến trúc</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-detail"><a href="#phương-án-triển-khai-demo"><span>3.1.5. Phương án triển khai demo</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-detail"><a href="#cấu-hình-và-thông-tin-bí-mật"><span>3.1.6. Cấu hình và thông tin bí mật</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">13</span></a></li><li class="toc-sub"><a href="#sơ-đồ-lớp"><span>3.2. Sơ đồ lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">15</span></a></li><li class="toc-sub"><a href="#đặc-tả-lớp"><span>3.3. Đặc tả lớp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp1"><span>3.3.1. Lớp [TênLớp1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-detail"><a href="#lớp-tênlớp2"><span>3.3.2. Lớp [TênLớp2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-main"><a href="#thiết-kế-dữ-liệu"><span>4. Thiết kế dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-sub"><a href="#sơ-đồ-dữ-liệu"><span>4.1. Sơ đồ dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-sub"><a href="#đặc-tả-dữ-liệu"><span>4.2. Đặc tả dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_1"><span>4.2.1. Bảng [ten_bang_1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-detail"><a href="#bảng-ten_bang_2"><span>4.2.2. Bảng [ten_bang_2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-detail"><a href="#dữ-liệu-lưu-ngoài-cơ-sở-dữ-liệu"><span>4.2.3. Dữ liệu lưu ngoài cơ sở dữ liệu</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-main"><a href="#thiết-kế-giao-diện-người-dùng"><span>5. Thiết kế giao diện người dùng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#sơ-đồ-màn-hình"><span>5.1. Sơ đồ màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#đặc-tả-màn-hình"><span>5.2. Đặc tả màn hình</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-1"><span>5.2.1. Màn hình [Tên màn hình 1]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-detail"><a href="#màn-hình-tên-màn-hình-2"><span>5.2.2. Màn hình [Tên màn hình 2]</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-main"><a href="#link-figma"><span>6. Link Figma</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li></ul></nav>
 <!-- report-content-start --><!--
 HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 
@@ -350,23 +362,43 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 </tbody>
 </table>
 <h2 id="mô-hình-quan-niệm">2. Mô hình quan niệm</h2>
-<p><em>Trình bày sơ đồ thể hiện các thực thể ngữ nghĩa trong phần mềm, có thể dùng mô hình EER (MySQL Workbench, Power Designer hoặc công cụ tương đương). Nêu ngắn gọn các thực thể chính và mối quan hệ giữa chúng.</em></p>
-<div class="figure-placeholder">
-<p>[Hình 2.1. Mô hình quan niệm — <code>images/diagrams/02-mo-hinh-quan-niem.png</code>]</p>
-</div>
-<p>[Mô tả ngắn các thực thể chính và mối quan hệ giữa chúng.]</p>
+<figure class="diagram-figure">
+<img alt="Hình 2.1. Mô hình quan niệm" src="images/diagrams/02-mo-hinh-quan-niem.svg"/>
+<figcaption aria-hidden="true">Hình 2.1. Mô hình quan niệm</figcaption>
+</figure>
+<p>Mô hình gồm các nhóm thực thể sau:</p>
+<ul>
+<li><strong>Tài khoản và lưu trữ:</strong> Tài khoản, Gói dung lượng, Ảnh, Album và Tỉnh thành. Mỗi tài khoản có thư viện riêng và sử dụng một gói dung lượng. Một ảnh có thể thuộc nhiều album.</li>
+<li><strong>Tìm kiếm trực tiếp:</strong> Lượt tìm trực tiếp và Mục kết quả tìm. Mỗi lượt tìm lưu điều kiện và danh sách kết quả theo thứ tự.</li>
+<li><strong>Hội thoại:</strong> Hội thoại, Tin nhắn và Mục kết quả hội thoại. Hội thoại lưu tin nhắn và ngữ cảnh để xử lý yêu cầu nối tiếp.</li>
+<li><strong>Thao tác qua tác nhân:</strong> Đề xuất thao tác và Mục đề xuất. Đề xuất lưu nội dung thay đổi cùng các đối tượng cần được người dùng xác nhận.</li>
+<li><strong>Theo dõi xử lý:</strong> Yêu cầu xử lý lưu mã yêu cầu, đầu vào, trạng thái và kết quả để tra cứu khi mất kết nối hoặc gửi lại.</li>
+</ul>
+<p>Các ràng buộc chính của mô hình:</p>
+<ul>
+<li>Các liên kết giữa dữ liệu cá nhân như ảnh, album, lịch sử tìm kiếm, hội thoại và đề xuất phải nằm trong cùng tài khoản. Gói dung lượng và Tỉnh thành là các danh mục dùng chung. Một tài khoản có thể đăng nhập bằng Google, email và mật khẩu hoặc cả hai phương thức đã liên kết.</li>
+<li>Album chỉ chứa liên kết đến ảnh. Thêm ảnh vào nhiều album không tạo bản sao và không làm tăng dung lượng lưu trữ. Mỗi cặp album–ảnh chỉ xuất hiện một lần.</li>
+<li>Ảnh lưu metadata, văn bản OCR và vector embedding kèm tên, phiên bản mô hình. Trạng thái xử lý metadata, OCR và embedding được theo dõi riêng với trạng thái lưu trữ.</li>
+<li>Mỗi tài khoản giữ tối đa 10 lượt tìm trực tiếp. Hội thoại lưu toàn bộ tin nhắn nhưng chỉ giữ danh sách ảnh của phản hồi mới nhất.</li>
+<li>Khi sửa đề xuất chưa bắt đầu thực hiện, hệ thống giữ nguyên mã và tăng phiên bản. Người dùng phải xác nhận đúng phiên bản hiện tại. Nội dung đã hiển thị trong tin nhắn cũ được giữ nguyên để xem lại.</li>
+<li>Khi gửi lại cùng thao tác, ứng dụng giữ nguyên mã yêu cầu và thông tin đầu vào. Hệ thống trả trạng thái hoặc kết quả đã lưu và không thực hiện lại phần đã thành công.</li>
+<li>Các mục kết quả và mục đề xuất giữ mã ảnh lịch sử khi ảnh bị xóa. Liên kết đến ảnh không còn khả dụng sẽ không được dùng để mở ảnh.</li>
+</ul>
 <h2 id="thiết-kế-kiến-trúc">3. Thiết kế kiến trúc</h2>
 <h3 id="sơ-đồ-kiến-trúc">3.1. Sơ đồ kiến trúc</h3>
 <h4 id="cây-phân-rã-hệ-thống">3.1.1. Cây phân rã hệ thống</h4>
-<p><em>Trình bày hình vẽ cây phân rã hệ thống, cho biết hệ thống gồm những thành phần nào (phân rã theo chiều dọc).</em></p>
-<div class="figure-placeholder">
-<p>[Hình 3.1. Cây phân rã hệ thống — <code>images/diagrams/03-cay-phan-ra.png</code>]</p>
-</div>
+<figure class="diagram-figure">
+<img alt="Hình 3.1. Cây phân rã hệ thống" src="images/diagrams/03-cay-phan-ra.svg"/>
+<figcaption aria-hidden="true">Hình 3.1. Cây phân rã hệ thống</figcaption>
+</figure>
+<p>Hệ thống gồm ứng dụng Android, Backend, Worker xử lý ảnh, dịch vụ mô hình và các dịch vụ ngoài. Phần truy vấn và dịch mô tả là module trong Backend. Dịch vụ mô hình chạy riêng và được dùng chung cho mã hóa ảnh và văn bản.</p>
 <h4 id="sơ-đồ-kiến-trúc-tổng-thể">3.1.2. Sơ đồ kiến trúc tổng thể</h4>
-<p><em>Trình bày sơ đồ kiến trúc tổng thể, tham khảo C4 Model (mức Context và Container): các thành phần triển khai, công nghệ của từng thành phần và cách chúng giao tiếp với nhau.</em></p>
-<div class="figure-placeholder">
-<p>[Hình 3.2. Sơ đồ kiến trúc tổng thể — <code>images/diagrams/03-kien-truc-tong-the.png</code>]</p>
-</div>
+<figure class="diagram-figure">
+<img alt="Hình 3.2. Kiến trúc tổng thể và triển khai demo" src="images/diagrams/03-kien-truc-tong-the.svg"/>
+<figcaption aria-hidden="true">Hình 3.2. Kiến trúc tổng thể và triển khai demo</figcaption>
+</figure>
+<p>Hệ thống sử dụng kiến trúc Client–Server. Android gửi yêu cầu và hiển thị kết quả. Backend xác thực, kiểm tra quyền và xử lý nghiệp vụ. Worker xử lý ảnh ở nền. Dịch vụ mô hình giữ một bộ mã hóa ảnh và văn bản để API và Worker cùng sử dụng.</p>
+<p>Trong phương án demo, Android truy cập địa chỉ HTTPS của ngrok. Ngrok chuyển tiếp REST và SSE đến API trên laptop. Android tải ảnh trực tiếp từ Storage bằng URL có thời hạn do Backend cấp. PostgreSQL lưu dữ liệu nghiệp vụ, hàng đợi và trạng thái xử lý. Storage riêng tư lưu ảnh gốc, ảnh thu nhỏ và ảnh đại diện. Backend quản lý thông tin đăng nhập và phiên trong PostgreSQL. Android lấy Google ID token để Backend xác minh khi đăng nhập Google. OpenAI Responses API được dùng cho hội thoại và dịch mô tả.</p>
 <h4 id="thành-phần-và-trách-nhiệm">3.1.3. Thành phần và trách nhiệm</h4>
 <div class="spec-table component-table">
 <table>
@@ -384,23 +416,309 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 </thead>
 <tbody>
 <tr>
-<td><div class="table-cell-content">[Tên thành phần]</div></td>
-<td><div class="table-cell-content">[Trách nhiệm chính]</div></td>
-<td><div class="table-cell-content">[Thành phần liên quan, giao thức]</div></td>
+<td><div class="table-cell-content">Android</div></td>
+<td><div class="table-cell-content">Dùng Kotlin và Jetpack Compose theo MVVM và Repository, hỗ trợ từ Android 8.0 với minSdk 26. Gửi yêu cầu và theo dõi tiến độ. Khi kết nối lại, tra cứu kết quả bằng mã yêu cầu. Lấy Google ID token khi đăng nhập Google và xin URL có thời hạn để tải ảnh.</div></td>
+<td><div class="table-cell-content">Backend qua Retrofit và OkHttp cho REST, OkHttp SSE cho sự kiện. Google Identity để lấy ID token. Storage qua HTTPS bằng URL có thời hạn.</div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content">[Tên thành phần]</div></td>
-<td><div class="table-cell-content">[Trách nhiệm chính]</div></td>
-<td><div class="table-cell-content">[Thành phần liên quan, giao thức]</div></td>
+<td><div class="table-cell-content">API và xác thực</div></td>
+<td><div class="table-cell-content">Tiếp nhận yêu cầu và kiểm tra phiên do Backend quản lý. BackendAuthAdapter xử lý mật khẩu, mã email và phiên. GoogleIdTokenVerifier xác minh Google ID token bằng thư viện.</div></td>
+<td><div class="table-cell-content">Android, Google Identity, dịch vụ gửi email, PostgreSQL và các service trong Backend.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Service nghiệp vụ</div></td>
+<td><div class="table-cell-content">Kiểm tra quyền sở hữu và đầu vào. Xử lý ảnh, album, dung lượng, tìm kiếm, hội thoại và đề xuất. Giữ chỗ dung lượng, tạo ảnh thu nhỏ và lưu mã yêu cầu, trạng thái, kết quả.</div></td>
+<td><div class="table-cell-content">API, Agent, PostgreSQL, Storage và dịch vụ mô hình.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Agent và LLM Gateway</div></td>
+<td><div class="table-cell-content">Diễn giải yêu cầu, hỏi lại khi thiếu và lập đề xuất thay đổi dữ liệu. Kiểm tra kết quả từ LLM trước khi gọi công cụ được phép.</div></td>
+<td><div class="table-cell-content">Service nghiệp vụ và OpenAI API qua HTTPS.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Module truy vấn</div></td>
+<td><div class="table-cell-content">Dịch riêng mô tả qua LLM Gateway, kiểm tra giới hạn token và gọi dịch vụ mô hình để mã hóa văn bản. Kết hợp tìm theo nội dung, OCR và bộ lọc.</div></td>
+<td><div class="table-cell-content">Service tìm kiếm, LLM Gateway, PostgreSQL và dịch vụ mô hình.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Worker xử lý ảnh</div></td>
+<td><div class="table-cell-content">Nhận việc từ PostgreSQL. Đọc metadata bằng Pillow và nhận dạng chữ bằng PaddleOCR trên CPU. Gọi dịch vụ mô hình để mã hóa ảnh rồi lưu kết quả.</div></td>
+<td><div class="table-cell-content">PostgreSQL qua TLS, Storage qua HTTPS và dịch vụ mô hình qua HTTP nội bộ.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Dịch vụ mô hình</div></td>
+<td><div class="table-cell-content">Nạp PE-Core-L14-336 khi khởi động và dùng lại cho các yêu cầu mã hóa ảnh, văn bản. Thực hiện lần lượt các yêu cầu suy luận.</div></td>
+<td><div class="table-cell-content">API và Worker qua HTTP tại địa chỉ loopback.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Adapter Storage và lớp truy cập dữ liệu</div></td>
+<td><div class="table-cell-content">Đọc, ghi dữ liệu theo quyền được cấp. Quản lý tệp và cấp URL có thời hạn sau khi kiểm tra quyền.</div></td>
+<td><div class="table-cell-content">PostgreSQL và Storage riêng tư.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Ngrok</div></td>
+<td><div class="table-cell-content">Cung cấp điểm vào HTTPS và chuyển tiếp REST, SSE đến API trên laptop.</div></td>
+<td><div class="table-cell-content">Android và API FastAPI.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
 </div>
 <h4 id="các-điểm-đặc-biệt-trong-kiến-trúc">3.1.4. Các điểm đặc biệt trong kiến trúc</h4>
-<p><em>Trình bày các điểm đặc biệt trong kiến trúc, ví dụ mẫu thiết kế (Design Pattern) được áp dụng, kiến trúc Client–Server/Tier/MVC, cơ chế plug-in… Với mỗi điểm, nêu lý do lựa chọn.</em></p>
+<p><strong>Kotlin, Jetpack Compose và MVVM trên Android.</strong> Ứng dụng dùng Kotlin và Jetpack Compose, tổ chức theo MVVM và Repository. Phiên bản tối thiểu là Android 8.0 với <code>minSdk 26</code>. Mức này hỗ trợ các thư viện đã chọn và giảm phần xử lý tương thích với Android cũ. Retrofit kết hợp OkHttp gọi REST, còn thư viện OkHttp SSE nhận sự kiện. Lớp Use Case phối hợp các luồng nhiều bước như gửi xác nhận rồi theo dõi kết quả. Khi SSE bị ngắt, ứng dụng kết nối lại và tra cứu trạng thái bằng mã yêu cầu.</p>
+<p><strong>Backend quản lý xác thực.</strong> BackendAuthAdapter quản lý thông tin đăng nhập, mã xác minh email và phiên trong PostgreSQL. Mật khẩu chỉ được lưu dưới dạng băm. GoogleIdTokenVerifier dùng thư viện để kiểm tra chữ ký, issuer, audience và hạn dùng của Google ID token. Nếu email đã có tài khoản nhưng Google sub chưa được liên kết, Backend yêu cầu người dùng chứng minh quyền sở hữu tài khoản hiện có trước khi gắn danh tính. Không tự liên kết hoặc cấp phiên chỉ vì trùng email.</p>
+<p>Google ID token được dùng khi đăng nhập hoặc liên kết Google. Sau khi xác minh thành công, Backend cấp phiên của ứng dụng. Các API nghiệp vụ kiểm tra phiên còn hiệu lực và quyền sở hữu dữ liệu ở mỗi yêu cầu. Supabase chỉ cung cấp PostgreSQL và Storage trong phương án này.</p>
+<p><strong>Cấu hình xác thực ban đầu.</strong> Tham chiếu hợp đồng xác thực tại §3.2.12. Mật khẩu được băm bằng thư viện Argon2id với <code>m = 19456 KiB</code>, <code>t = 2</code>, <code>p = 1</code> và salt do thư viện tạo. Mã email có 6 chữ số được sinh ngẫu nhiên an toàn, hết hạn sau 5 phút và cho phép tối đa 5 lần nhập sai trong một challenge. Hai lần gửi mã cách nhau ít nhất 60 giây, mã mới vô hiệu mã trước. Backend lưu HMAC của mã với bí mật máy chủ và gắn challenge với email, mục đích và yêu cầu.</p>
+<p>Access token là chuỗi opaque ngẫu nhiên tối thiểu 256 bit, có hạn 15 phút. Refresh token có hạn 7 ngày và được xoay khi dùng. Session chỉ lưu hash token. Đăng xuất online thu hồi phiên. Khi offline, Android xóa token và bộ đệm rồi ngắt SSE. Đổi hoặc khôi phục mật khẩu thu hồi các phiên còn lại. Việc dùng mã và đổi mật khẩu được ghi nguyên tử.</p>
+<p><strong>Service nghiệp vụ dùng chung.</strong> Thao tác trực tiếp và thao tác qua tác nhân sử dụng cùng service. Quyền sở hữu, tên đối tượng và dung lượng được kiểm tra tại đây. Agent không truy cập trực tiếp cơ sở dữ liệu.</p>
+<p><strong>Xử lý nền và mô hình dùng chung.</strong> API ghi việc cần xử lý vào hàng đợi PostgreSQL. Worker đọc metadata và OCR trên CPU rồi gọi dịch vụ mô hình. Chỉ dịch vụ này nạp trọng số PE-Core-L14-336, tránh việc mỗi API worker hoặc Worker giữ một bản riêng.</p>
+<p><strong>Thử lại công việc nền.</strong> Mỗi tác vụ lưu số lần chạy, thời điểm được chạy lại và thời hạn giữ việc. Worker giữ lease 120 giây và gửi heartbeat mỗi 30 giây, dùng thời gian từ PostgreSQL. Mỗi lần nhận việc có leaseToken mới. Heartbeat, complete và fail từ token cũ hoặc lease đã hết hạn đều bị từ chối.</p>
+<p>Mỗi bước xử lý nền được chạy tối đa 3 lần tính cả lần đầu trong một đợt tự động. Sau lỗi tạm thời thứ nhất, chờ 5 giây. Sau lỗi tạm thời thứ hai, chờ 15 giây tính từ lúc ghi lỗi. Worker chỉ nhận việc đã đến hạn và chưa hết số lần chạy. Lỗi tệp hỏng, thiếu quyền hoặc <code>MODEL_OUT_OF_MEMORY</code> không được tự thử lại. Khi thiếu VRAM, dịch vụ mô hình trả <code>retryable=false</code>. Hết số lần hoặc gặp lỗi không được tự thử lại thì ghi FAILED. Chỉ yêu cầu thử lại rõ ràng sau khi xử lý nguyên nhân mới mở đợt mới. Các bước đã thành công được giữ lại và kết quả đến muộn không được ghi vào ảnh đã bị xóa.</p>
+<p><strong>Xác nhận đúng phiên bản.</strong> Thao tác ghi qua tác nhân phải có đề xuất được người dùng xác nhận. Backend kiểm tra mã và phiên bản trước khi thực hiện. Nếu nội dung thay đổi, hệ thống tăng phiên bản và yêu cầu xác nhận lại.</p>
+<p><strong>Theo dõi bằng mã yêu cầu.</strong> Trạng thái và kết quả được lưu trong PostgreSQL, độc lập với SSE. Gửi lại cùng yêu cầu không tạo album thứ hai hoặc thực hiện lại phần đã thành công. Backend cũng kiểm soát việc thực hiện trùng theo mã đề xuất và phiên bản. Khi xóa hội thoại, Backend đánh dấu đã xóa trước để chặn phản hồi đến muộn. Trạng thái thao tác đã xác nhận được lưu độc lập với hội thoại để tiếp tục tra cứu và tránh thực hiện lại.</p>
+<p><strong>Tách dữ liệu nghiệp vụ và tệp ảnh.</strong> PostgreSQL lưu thông tin ảnh, album, hội thoại, đề xuất và yêu cầu xử lý. Storage riêng tư lưu ảnh gốc, ảnh thu nhỏ và ảnh đại diện. Backend giữ chỗ dung lượng theo số byte ảnh gốc trước khi nhận tệp. Khi upload hoàn tất, Backend đối chiếu kích thước thực tế và ghi nhận dung lượng đã dùng. Khi upload thất bại, phần giữ chỗ phải được giải phóng theo trạng thái tác vụ. Backend tạo ảnh thu nhỏ và chịu trách nhiệm ghi, xóa, cấp đường dẫn sau khi kiểm tra quyền. Ảnh thu nhỏ và ảnh đại diện không tính vào hạn mức của tài khoản nhưng vẫn chiếm dung lượng Storage của dự án. Worker đọc và phân tích tệp.</p>
+<p><strong>Dữ liệu tìm kiếm.</strong> Metadata, OCR và embedding có trạng thái riêng với trạng thái lưu trữ. Lỗi phân tích không làm mất ảnh gốc. Ảnh chỉ được đưa vào tìm kiếm khi các phần xử lý đều thành công. Bộ mã hóa ảnh và văn bản dùng cùng checkpoint. Vector ảnh có 1.024 chiều và được lưu kèm tên, phiên bản mô hình.</p>
+<h4 id="phương-án-triển-khai-demo">3.1.5. Phương án triển khai demo</h4>
+<p>Thiết kế chọn laptop Windows của Ngọc Phúc làm máy demo. Các cấu hình là thiết kế ban đầu, việc chạy thử và đo tài nguyên thực hiện ở Template 3.</p>
+<div class="spec-table draft-summary">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Thành phần</div></th>
+<th><div class="table-cell-content">Cấu hình đã ghi nhận</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Máy demo</div></td>
+<td><div class="table-cell-content">Laptop của Ngọc Phúc, chạy Windows</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">CPU</div></td>
+<td><div class="table-cell-content">Intel Core i5-12450HX, 8 nhân và 12 luồng</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">RAM</div></td>
+<td><div class="table-cell-content">Khoảng 16 GB, Windows ghi nhận 15,7 GiB</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">GPU</div></td>
+<td><div class="table-cell-content">NVIDIA GeForce RTX 2050, 4.096 MiB VRAM</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Driver NVIDIA</div></td>
+<td><div class="table-cell-content">581.86</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<p><strong>Các tiến trình trên laptop.</strong></p>
+<div class="spec-table process-resources">
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Tiến trình</div></th>
+<th><div class="table-cell-content">Nhiệm vụ</div></th>
+<th><div class="table-cell-content">Cấu hình ban đầu</div></th>
+<th><div class="table-cell-content">Tài nguyên ước tính</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">API FastAPI</div></td>
+<td><div class="table-cell-content">REST, SSE, xác thực, nghiệp vụ và tạo ảnh thu nhỏ bằng Pillow. Không nạp PaddleOCR hoặc PE-Core-L14-336</div></td>
+<td><div class="table-cell-content">Uvicorn với một API worker tại <code>127.0.0.1:8000</code>. Băm mật khẩu và tạo ảnh thu nhỏ chạy trong thread pool có giới hạn</div></td>
+<td><div class="table-cell-content">RAM 0,3–0,8 GiB. Không dùng VRAM</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Worker Python</div></td>
+<td><div class="table-cell-content">Đọc metadata bằng Pillow và chạy PaddleOCR trên CPU. Nhận việc từ PostgreSQL và gọi dịch vụ mô hình</div></td>
+<td><div class="table-cell-content">Một tiến trình, xử lý một ảnh tại một thời điểm</div></td>
+<td><div class="table-cell-content">RAM 1–3 GiB. Không dùng VRAM</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Dịch vụ mô hình</div></td>
+<td><div class="table-cell-content">Giữ bộ mã hóa ảnh và văn bản PE-Core-L14-336 sau khi khởi động</div></td>
+<td><div class="table-cell-content">Một tiến trình tại <code>127.0.0.1:8002</code>. Một yêu cầu suy luận mỗi lần, batch size bằng 1. Trọng số FP32 và autocast FP16, tắt bộ nhớ đệm trọng số autocast</div></td>
+<td><div class="table-cell-content">RAM 3–6 GiB, gồm dự phòng khi nạp checkpoint. VRAM 3–4 GiB</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Ngrok agent</div></td>
+<td><div class="table-cell-content">Chuyển tiếp lưu lượng từ điểm vào HTTPS đến API</div></td>
+<td><div class="table-cell-content">Một tiến trình trên laptop, chỉ chuyển tiếp đến cổng 8000</div></td>
+<td><div class="table-cell-content">RAM 0,05–0,15 GiB. Không dùng VRAM</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<p>Các khoảng RAM trên là ngân sách ước tính cho tiến trình, thư viện và một đầu vào đang xử lý. Tổng RAM các tiến trình khoảng 4,35–9,95 GiB. Với 15,7 GiB RAM của laptop, phần còn lại khoảng 5,75–11,35 GiB dành cho Windows và công cụ phát triển.</p>
+<p>API gọi dịch vụ mô hình khi cần mã hóa mô tả. Worker gọi cùng dịch vụ khi cần mã hóa ảnh. Trọng số được nạp một lần và không khởi tạo lại trong từng request. Các yêu cầu suy luận được xếp hàng và xử lý lần lượt. API không chạy suy luận trực tiếp trong luồng xử lý REST và SSE.</p>
+<p><strong>Ước tính bộ nhớ mô hình.</strong> Model card của PE-Core-L14-336 ghi khoảng 0,32 tỷ tham số cho bộ mã hóa ảnh và 0,31 tỷ cho bộ mã hóa văn bản. Theo tổng số làm tròn 0,63 tỷ tham số, riêng trọng số cần khoảng 1,26 GB ở FP16 hoặc 2,52 GB ở FP32. Đây là ước tính theo số tham số nhân số byte, không phải VRAM cao nhất khi chạy.</p>
+<p>Dịch vụ giữ trọng số ở FP32 và dùng autocast FP16 cho các phép tính được hỗ trợ trên CUDA. Cấu hình <code>cache_enabled=False</code> tắt bộ nhớ đệm trọng số trong autocast để giảm phần bộ nhớ giữ các bản chuyển kiểu. Dịch vụ chạy trong chế độ suy luận không tính gradient với batch size bằng 1. Autocast không tự chuyển toàn bộ trọng số đang lưu sang FP16, nên ước tính trọng số cho phương án này là khoảng 2,52 GB, tương đương 2,35 GiB. Con số 1,26 GB phía trên chỉ dùng để so sánh với trường hợp chuyển trọng số sang FP16.</p>
+<p>Ngân sách VRAM 3–4 GiB gồm khoảng 2,35 GiB trọng số FP32 và khoảng 0,65–1,65 GiB dành cho CUDA context, activation, bộ đệm và các phép chuyển kiểu tạm thời. Đây là ước tính thiết kế khi batch size bằng 1 và chỉ có một yêu cầu suy luận. Dịch vụ không nạp thêm bản mô hình khác và trả lỗi <code>MODEL_OUT_OF_MEMORY</code> nếu cấp phát vượt bộ nhớ khả dụng.</p>
+<p><strong>Kết nối từ điện thoại.</strong> Hệ thống dùng ngrok Free với development domain do tài khoản cấp. Android → địa chỉ HTTPS của ngrok → ngrok agent trên laptop → API tại <code>http://127.0.0.1:8000</code>. Điện thoại có thể dùng Wi-Fi hoặc 4G để truy cập địa chỉ công khai. Không dùng <code>localhost</code> hoặc <code>127.0.0.1</code> làm địa chỉ Backend trong ứng dụng Android vì chúng trỏ về chính điện thoại.</p>
+<p>Ngrok cung cấp điểm kết thúc HTTPS. Đoạn từ ngrok agent đến API trên cùng laptop sử dụng HTTP qua loopback. Không chuyển tiếp cổng 8002 ra Internet. Backend vẫn kiểm tra phiên và quyền sở hữu dữ liệu. Laptop phải duy trì kết nối Internet và không chuyển sang chế độ ngủ trong phiên demo.</p>
+<p>Ngrok Free có hạn mức 1 GB data transfer out và 20.000 HTTP request mỗi tháng. Android dùng development domain được cấp và chỉ đổi cấu hình khi endpoint thực tế đổi. Client nhận phản hồi đúng JSON hoặc SSE. Nếu gặp trang cảnh báo của ngrok thì gửi header <code>ngrok-skip-browser-warning</code>.</p>
+<p><strong>Luồng tệp ảnh.</strong> Trước khi nhận tệp, Backend kiểm tra quyền và giữ chỗ dung lượng theo số byte ảnh gốc. Android gửi tệp theo luồng qua HTTPS ngrok đến API. Backend kiểm tra kích thước thực tế, ghi ảnh gốc và tạo ảnh thu nhỏ trong Storage, không giữ toàn bộ lô ảnh trong RAM. Khi xem hoặc tải ảnh, Android xin URL có thời hạn từ Backend rồi tải trực tiếp qua HTTPS từ Storage. Byte ảnh tải xuống không đi qua ngrok nhưng vẫn được tính vào hạn mức egress hoặc cached egress của Supabase, tùy cách phục vụ tệp. Tệp trong bucket vẫn ở chế độ riêng tư.</p>
+<p><strong>Không chặn luồng API.</strong> Lời gọi OpenAI, dịch vụ mô hình, PostgreSQL, Storage và dịch vụ gửi email phải dùng client bất đồng bộ hoặc được chuyển sang thread pool có giới hạn. Quy tắc này cũng áp dụng khi lấy khóa công khai của Google. Băm mật khẩu, xác minh chữ ký và tạo ảnh thu nhỏ phải được xử lý ngoài event loop khi thư viện thực hiện đồng bộ. Không gọi hàm đồng bộ gây chặn trực tiếp trong event loop của endpoint bất đồng bộ. Các phép tính OCR và mã hóa ảnh nằm trong tiến trình riêng. SSE phải tiếp tục gửi tiến độ khi các lời gọi bên ngoài đang chờ.</p>
+<p>API trả SSE với kiểu nội dung <code>text/event-stream</code> và gửi sự kiện ngay khi có cập nhật. Khi chưa có sự kiện nghiệp vụ, API gửi heartbeat mỗi 20 giây. Khi kết nối bị ngắt, Android kết nối lại và tra cứu trạng thái bằng mã yêu cầu qua REST. Không tạo yêu cầu thay đổi dữ liệu mới chỉ vì kết nối SSE bị mất.</p>
+<p><strong>Các dịch vụ cloud.</strong> Google Identity cung cấp Google ID token và khóa công khai để Backend xác minh. Resend gửi mã xác minh và mã khôi phục qua HTTPS API theo yêu cầu của Backend. Backend gọi <code>POST https://api.resend.com/emails</code>, giữ khóa trong <code>RESEND_API_KEY</code> và địa chỉ gửi trong <code>EMAIL_FROM</code>. Gói Free có 3.000 email mỗi tháng, tối đa 100 email mỗi ngày. Tên miền của địa chỉ gửi phải được xác minh để gửi đến các tài khoản người dùng. Địa chỉ thử nghiệm trên resend.dev chỉ gửi đến email của chủ tài khoản Resend. PostgreSQL do Supabase quản lý lưu thông tin đăng nhập, mã xác minh, phiên, tài khoản ứng dụng, ảnh, album, hội thoại, đề xuất, yêu cầu xử lý và hàng đợi. pgvector lưu vector và hỗ trợ tìm theo độ tương đồng. PostGIS phục vụ đối chiếu GPS với ranh giới tỉnh thành. Phần này cần bộ dữ liệu ranh giới và danh mục địa phương cùng phiên bản, không tự suy địa điểm từ cảnh vật. Storage riêng tư lưu ảnh gốc, ảnh thu nhỏ và ảnh đại diện. Backend ghi, xóa và cấp URL sau khi kiểm tra quyền. Trong mã xử lý ảnh, Worker chỉ thực hiện thao tác đọc tệp. Đây là phân công trách nhiệm, chưa phải giới hạn quyền được Storage bảo đảm. Nếu Worker được cấp service key thì khóa này vẫn có thể thực hiện thao tác ghi và xóa do bỏ qua RLS.</p>
+<p>API và Worker kết nối PostgreSQL qua shared pooler ở session mode để hỗ trợ mạng IPv4. Connection string được lấy từ cấu hình dự án. Kết nối dùng <code>sslmode=verify-full</code> và chứng chỉ gốc phù hợp để xác minh chứng chỉ cùng tên máy chủ.</p>
+<p>Supabase Free được chọn cho bản thiết kế với hạn mức database 500 MB, Storage 1 GB, egress 5 GB và cached egress 5 GB. Giới hạn upload của dịch vụ là 50 MB mỗi tệp. Đây là hạn mức dùng chung cho dự án. Giới hạn dung lượng từng tài khoản và kích thước ảnh được đọc từ StoragePlan và cấu hình trong khả năng của dự án. Cần chừa dung lượng cho dữ liệu, chỉ mục, ảnh thu nhỏ và ảnh đại diện.</p>
+<p><strong>Ghi chú vận hành.</strong> Khi triển khai ở Template 3, điền region và các địa chỉ thực tế theo cấu hình dự án. Kiểm tra hạn mức ngrok, Supabase và Resend còn lại. Dự án Supabase Free ít hoạt động có thể bị tạm dừng, nên cần xác nhận trạng thái trước phiên demo.</p>
+<p><strong>LLM và dịch mô tả.</strong> Hệ thống sử dụng OpenAI Responses API với <code>gpt-6-luna</code> cho cả hai tác vụ. Mức <code>reasoning.effort</code> khởi đầu là <code>none</code> cho hội thoại và dịch mô tả. Tên model và mức reasoning được đặt trong cấu hình máy chủ.</p>
+<p>Tài khoản API cần có quyền dùng model đã chọn và hạn mức thanh toán phù hợp. LLM chạy tại nhà cung cấp và không sử dụng GPU của laptop.</p>
+<p>Với hội thoại, LLM trả thông tin có cấu trúc về ý định, điều kiện thay đổi, đối tượng và thông tin còn thiếu. Backend kiểm tra kết quả rồi mới cập nhật trạng thái hoặc gọi service. LLM không tự thực hiện thay đổi dữ liệu.</p>
+<p>Với tìm kiếm, chỉ mô tả nội dung được dịch sang tiếng Anh. Từ khóa OCR, tên địa phương và bộ lọc được giữ nguyên. Backend kiểm tra giới hạn 32 token sau dịch bằng tokenizer của bộ mã hóa văn bản. Nếu quá dài, yêu cầu người dùng rút gọn và không tự cắt bỏ nội dung.</p>
+<h4 id="cấu-hình-và-thông-tin-bí-mật">3.1.6. Cấu hình và thông tin bí mật</h4>
+<p>Các tiến trình máy chủ đọc cấu hình từ biến môi trường. Khi demo trên Windows, có thể nạp biến từ <code>.env</code> trên laptop. Tệp thật phải được loại khỏi Git bằng <code>.gitignore</code>. Kho mã chỉ lưu <code>.env.example</code> với giá trị mẫu.</p>
+<div class="spec-table draft-summary">
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Cấu hình</div></th>
+<th><div class="table-cell-content">Nơi sử dụng</div></th>
+<th><div class="table-cell-content">Cách lưu</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content"><code>OPENAI_API_KEY</code></div></td>
+<td><div class="table-cell-content">LLM Gateway trong Backend</div></td>
+<td><div class="table-cell-content">Biến môi trường trên laptop</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Giao diện OpenAI API</div></td>
+<td><div class="table-cell-content">LLM Gateway trong Backend</div></td>
+<td><div class="table-cell-content">Dùng Responses API</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>LLM_MODEL</code>, <code>TRANSLATION_MODEL</code></div></td>
+<td><div class="table-cell-content">Hội thoại và dịch mô tả</div></td>
+<td><div class="table-cell-content">Giá trị là <code>gpt-6-luna</code></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mức reasoning cho hội thoại và dịch</div></td>
+<td><div class="table-cell-content">LLM Gateway trong Backend</div></td>
+<td><div class="table-cell-content">Giá trị khởi đầu là <code>none</code> cho cả hai tác vụ</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>MODEL_SERVICE_URL</code></div></td>
+<td><div class="table-cell-content">API và Worker</div></td>
+<td><div class="table-cell-content"><code>http://127.0.0.1:8002</code></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>MODEL_CHECKPOINT</code></div></td>
+<td><div class="table-cell-content">Dịch vụ mô hình</div></td>
+<td><div class="table-cell-content">Dùng PE-Core-L14-336 cho cả ảnh và văn bản. Lưu tên và phiên bản checkpoint cùng vector</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Độ chính xác và chế độ suy luận</div></td>
+<td><div class="table-cell-content">Dịch vụ mô hình</div></td>
+<td><div class="table-cell-content">Trọng số FP32, autocast FP16 trên CUDA với <code>cache_enabled=False</code>, không tính gradient và batch size bằng 1</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>SUPABASE_URL</code></div></td>
+<td><div class="table-cell-content">Backend và Worker khi gọi Storage</div></td>
+<td><div class="table-cell-content">URL công khai của dự án, lưu trong cấu hình của từng tiến trình</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Google OAuth client ID được chấp nhận</div></td>
+<td><div class="table-cell-content">Android và Backend</div></td>
+<td><div class="table-cell-content">Client ID là thông tin công khai. Backend dùng giá trị đã cấu hình để kiểm tra audience của Google ID token</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Cấu hình xác minh Google ID token</div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Dùng thư viện xác minh chữ ký, issuer, audience và hạn dùng. Khóa công khai được lấy và lưu đệm theo cơ chế của thư viện</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>RESEND_API_KEY</code></div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Khóa API Resend lưu trong biến môi trường máy chủ, dùng khi gọi HTTPS API</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>EMAIL_FROM</code></div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Địa chỉ gửi thuộc tên miền đã xác minh trên Resend</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><code>EMAIL_CODE_SECRET</code></div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Bí mật máy chủ dùng tạo HMAC của mã email, lưu trong biến môi trường</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Phiên ứng dụng</div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Access token opaque tối thiểu 256 bit có hạn 15 phút. Refresh token có hạn 7 ngày và xoay khi dùng. Session chỉ lưu hash token. Tham chiếu §3.2.12</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mã email và giới hạn gửi</div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Mã 6 chữ số, hạn 5 phút, tối đa 5 lần nhập sai mỗi challenge. Gửi lại cách ít nhất 60 giây và vô hiệu mã trước. Tham chiếu §3.2.12</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Băm mật khẩu</div></td>
+<td><div class="table-cell-content">Backend</div></td>
+<td><div class="table-cell-content">Argon2id với <code>m = 19456 KiB</code>, <code>t = 2</code>, <code>p = 1</code>. Salt do thư viện tạo. Tham chiếu §3.2.12</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Thông tin kết nối PostgreSQL</div></td>
+<td><div class="table-cell-content">API và Worker</div></td>
+<td><div class="table-cell-content">Biến môi trường trên laptop. Chọn session pooler nếu mạng chỉ có IPv4</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Cấu hình TLS của PostgreSQL</div></td>
+<td><div class="table-cell-content">API và Worker</div></td>
+<td><div class="table-cell-content">Dùng <code>sslmode=verify-full</code> và đường dẫn chứng chỉ gốc phù hợp</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Khóa bí mật của Storage</div></td>
+<td><div class="table-cell-content">Tiến trình máy chủ cần truy cập Storage</div></td>
+<td><div class="table-cell-content">Biến môi trường, không đưa vào Android. Nếu cấp service key cho Worker thì chưa có giới hạn chỉ đọc ở mức quyền truy cập</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Thông tin xác thực ngrok</div></td>
+<td><div class="table-cell-content">Ngrok agent</div></td>
+<td><div class="table-cell-content">Cấu hình cục bộ của ngrok</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Địa chỉ HTTPS của Backend</div></td>
+<td><div class="table-cell-content">Android</div></td>
+<td><div class="table-cell-content">Cấu hình ứng dụng, cập nhật khi địa chỉ thay đổi</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
+</div>
+<p>Các biến <code>LLM_REASONING_EFFORT</code> và <code>TRANSLATION_REASONING_EFFORT</code> lần lượt cấu hình mức reasoning cho hội thoại và dịch mô tả.</p>
+<p>Không đưa khóa bí mật của dịch vụ, mật khẩu cơ sở dữ liệu hoặc khóa OpenAI vào Android, Git hay log. Địa chỉ Backend và Google OAuth client ID không được coi là thông tin bí mật. Không ghi mật khẩu, mã xác minh, mã phiên hoặc Google ID token vào log. LLM Gateway chỉ gửi văn bản cần thiết, không gửi ảnh gốc, thông tin xác thực hoặc toàn bộ thư viện.</p>
+<p><strong>Nguồn đối chiếu cấu hình</strong></p>
 <ul>
-<li><strong>[Điểm đặc biệt]:</strong> [Mô tả và lý do lựa chọn.]</li>
-<li><strong>[Điểm đặc biệt]:</strong> [Mô tả và lý do lựa chọn.]</li>
+<li><a href="https://developers.openai.com/api/docs/models/gpt-6-luna">Thông tin model gpt-6-luna</a></li>
+<li><a href="https://developers.openai.com/api/docs/deprecations">Vòng đời model OpenAI</a></li>
+<li><a href="https://huggingface.co/facebook/PE-Core-L14-336">Model card PE-Core-L14-336</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/amp.html">Autocast và độ chính xác hỗn hợp trong PyTorch</a></li>
+<li><a href="https://ngrok.com/docs/pricing-limits/free-plan-limits">Giới hạn ngrok Free</a></li>
+<li><a href="https://supabase.com/pricing">Gói dịch vụ và hạn mức Supabase</a></li>
+<li><a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Kết nối PostgreSQL của Supabase</a></li>
+<li><a href="https://supabase.com/docs/guides/storage/security/access-control">Kiểm soát quyền truy cập Storage</a></li>
+<li><a href="https://developers.google.com/identity/sign-in/android/backend-auth">Xác minh Google ID token tại Backend</a></li>
+<li><a href="https://developer.android.com/develop/ui/compose/setup">Jetpack Compose và Kotlin</a></li>
+<li><a href="https://github.com/lysine-dev/retrofit">Retrofit</a></li>
+<li><a href="https://github.com/lysine-dev/okhttp/tree/main/okhttp-sse">OkHttp SSE</a></li>
+<li><a href="https://resend.com/pricing">Resend Free</a></li>
+<li><a href="https://resend.com/docs/api-reference/emails/send-email">Resend Send Email API</a></li>
+<li><a href="https://resend.com/docs/knowledge-base/403-error-resend-dev-domain">Điều kiện tên miền gửi của Resend</a></li>
 </ul>
 <h3 id="sơ-đồ-lớp">3.2. Sơ đồ lớp</h3>
 <p><em>Trình bày sơ đồ lớp của hệ thống, thể hiện thuộc tính, phương thức chính và quan hệ giữa các lớp (kế thừa, kết hợp, phụ thuộc).</em></p>
