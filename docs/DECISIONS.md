@@ -51,7 +51,7 @@ Các phương án dưới đây đã có đặc tả và luồng phối hợp; v
 | U018 và retry | Một albumId và một yêu cầu chính thức cho mỗi phiên bản xác nhận; lưu tiến độ từng ảnh và tiếp tục phần lỗi trên album cũ | Đúng U018-6a/6b; giao dịch album cùng resultRef, giao dịch riêng cho liên kết và tiến độ từng mục. |
 | Tên album | Trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự, duy nhất trong tài khoản | Theo hợp đồng dữ liệu hiện tại, không thêm cột normalizedName riêng. |
 | Ảnh tham gia tìm kiếm | Metadata, OCR và embedding đều thành công; dữ liệu thiếu hợp lệ vẫn có thể xử lý thành công | Theo U006 và UI; Cương cần sửa mô tả tìm theo từng phần ở §4.2.7. |
-| Quota, thumbnail và xử lý nền | Quota theo byte ảnh gốc; Backend giữ chỗ/tạo thumbnail; Worker chỉ phân tích, lease 120 giây, heartbeat 30 giây | Tránh vượt quota khi tải đồng thời và ghi kết quả từ worker cũ. Cần thể hiện trạng thái bền vững trong §4. |
+| Quota, thumbnail và xử lý nền | Quota theo byte ảnh gốc; Backend giữ chỗ/tạo thumbnail; Worker chỉ phân tích, lease 120 giây, heartbeat 30 giây theo giờ DB; mỗi claim cấp leaseToken mới | Heartbeat/complete/fail kiểm tra token hiện tại, lease còn hạn và ảnh ACTIVE cùng giao dịch ghi; từ chối worker cũ kể cả khi worker mới đang giữ lease. Cần ánh xạ token/hạn lease và trạng thái bền vững trong §4. |
 | Cấu hình | RRF k=60, cosine 0,20; tối đa 100 ảnh, trang 30; hỏi lại 2 lần; ngữ cảnh tối đa 4.000 token/10 tin; đề xuất chờ 30 phút | Là cấu hình khởi đầu có lý do ở §3.2, được đo và hiệu chỉnh khi kiểm thử; không tuyên bố đã đạt chỉ tiêu. |
 
 Commit được chia theo tài khoản, thư viện và đề xuất/phục hồi; timestamp là thời điểm thực sự hoàn tất kiểm tra từng nhóm, không sửa ngày giờ để mô phỏng tiến độ.

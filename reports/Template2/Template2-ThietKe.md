@@ -280,7 +280,7 @@ RequestRecord được lưu theo khóa (ownerId, requestId), giữ đầu vào �
 
 Lỗi trước khi ghi nghiệp vụ được ghi vào yêu cầu và giải phóng lượt tìm đang chạy; mọi nhánh kết thúc, lỗi hoặc hết thời gian phải giải phóng đúng slot đã nhận. Người dùng thử lại rõ ràng mới cho yêu cầu FAILED/PARTIAL chuyển về đang thực hiện dưới khóa yêu cầu gốc. Nếu chưa có albumId thì kiểm tra lại và tạo một lần; nếu đã có thì tiếp tục album đó. Quyền và phạm vi hiện tại không còn khớp nội dung đã duyệt phải được trình lại, không tự sửa đầu vào khi retry.
 
-Tệp ảnh nằm ngoài PostgreSQL nên tải/xóa không thể coi là một giao dịch DB bao trùm Storage. UploadService dùng giữ chỗ quota, tệp tạm và bước dọn khi lỗi. PhotoService giữ trạng thái xóa và tiến độ cho đến khi xóa tệp, metadata/liên kết và quota hoàn tất. Worker nhận việc bằng lease, kiểm tra ảnh chưa xóa trước khi ghi. Các trạng thái/giữ chỗ này cần được ánh xạ trong mục 4 thay vì chỉ tồn tại trong bộ nhớ.
+Tệp ảnh nằm ngoài PostgreSQL nên tải/xóa không thể coi là một giao dịch DB bao trùm Storage. UploadService dùng giữ chỗ quota, tệp tạm và bước dọn khi lỗi. PhotoService giữ trạng thái xóa và tiến độ cho đến khi xóa tệp, metadata/liên kết và quota hoàn tất. Worker nhận việc bằng leaseToken mới cho mỗi lần claim; heartbeat và ghi kết quả phải đối chiếu token hiện tại, lease còn hạn và ảnh còn ACTIVE trong cùng giao dịch cập nhật (§3.3.24). Các trạng thái/giữ chỗ này cần được ánh xạ trong mục 4 thay vì chỉ tồn tại trong bộ nhớ.
 
 Lưu lượt hội thoại phải giữ đồng thời tin nhắn, stateVersion và kết quả mới nhất. Xóa hội thoại ghi dấu xóa trước, dọn nội dung theo đúng các mã đã xác nhận và từ chối phản hồi đến muộn. RequestRecord được giữ theo chính sách lưu vết để không thực hiện lại nghiệp vụ đã xong; liên kết hội thoại đã dọn có thể rỗng. Snapshot của tin nhắn giữ phiên bản/nội dung đề xuất cũ, còn ảnh chỉ được mở bằng URL mới sau kiểm tra quyền hiện tại.
 
@@ -296,7 +296,7 @@ Mật khẩu được băm bằng thư viện Argon2id với salt do thư viện
 
 Backend cấp access token dạng opaque ngẫu nhiên tối thiểu 256 bit, hạn 15 phút, và refresh token hạn bảy ngày được xoay khi dùng; chỉ hash token được lưu trong Session. Kiểm tra mỗi API theo phiên còn hạn/chưa thu hồi và userId, không tự tin trường ownerId trong payload. Đăng xuất online thu hồi phiên; offline xóa token/cache và ngắt SSE ngay trên Android. Đổi/khôi phục mật khẩu thu hồi các phiên còn lại; phiên cũ không truy cập được bằng token đã thu hồi.
 
-**Các lựa chọn đã đề xuất để triển khai.** Tên album trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự; quota tính ảnh gốc, không tính thumbnail/avatar. Backend tạo thumbnail và giữ chỗ quota, Worker chỉ phân tích tệp. Worker giữ lease 120 giây, heartbeat mỗi 30 giây; hết lease mới cho nhận lại, kết quả từ lease cũ bị từ chối. Thử tự động tối đa ba lần cho lỗi tạm thời; sau đó lưu FAILED và cho người dùng yêu cầu thử lại, không chạy lại phần đã thành công.
+**Các lựa chọn đã đề xuất để triển khai.** Tên album trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự; quota tính ảnh gốc, không tính thumbnail/avatar. Backend tạo thumbnail và giữ chỗ quota, Worker chỉ phân tích tệp. Worker giữ lease 120 giây, heartbeat mỗi 30 giây; thời gian lấy từ DB. Mỗi lần nhận việc có leaseToken mới; heartbeat, complete và fail từ token cũ hoặc lease đã hết hạn đều bị từ chối (§3.3.24). Thử tự động tối đa ba lần cho lỗi tạm thời; sau đó lưu FAILED và cho người dùng yêu cầu thử lại, không chạy lại phần đã thành công.
 
 Giới hạn tìm kiếm, hỏi lại, ngữ cảnh và thời hạn đề xuất được nêu đủ ở §3.2.11. ContextBuilder lấy tối đa 4.000 token nhưng luôn chừa ít nhất 512 token cho phản hồi và không vượt cửa sổ mô hình; ưu tiên trạng thái và câu mới, không cắt mất điều kiện nghiệp vụ. Giới hạn gói và kích thước tệp được đọc từ StoragePlan/cấu hình, không viết cứng vào các lớp.
 
@@ -1084,7 +1084,8 @@ Thực thể công việc xử lý một bước metadata, OCR hoặc embedding 
 |---|---|---|---|---|
 | 1 | jobId, photoId: UUID; jobType: ProcessingType | private | Not Null | Loại bước; không tạo hai công việc đang hoạt động cho cùng ảnh và bước. |
 | 2 | status: ProcessingStatus; attemptCount: int | private | Not Null; attemptCount ≥ 0 | Chờ, đang xử lý, thành công hoặc thất bại. |
-| 3 | leaseUntil: DateTime; lastError: String | private | Có thể rỗng | Thời hạn giữ việc và lỗi của lần xử lý; khôi phục việc nếu worker dừng giữa chừng. |
+| 3 | leaseToken: UUID; leaseUntil: DateTime | private | Có giá trị khi đang xử lý; rỗng khi không giữ lease | Token mới cho mỗi lần nhận việc, lưu bền vững cùng hạn lease theo đồng hồ DB; không tái sử dụng token cũ. |
+| 4 | lastError: String | private | Có thể rỗng | Lỗi của lần xử lý được chấp nhận gần nhất; worker mất lease không được ghi đè. |
 
 :::
 
@@ -1094,10 +1095,16 @@ Thực thể công việc xử lý một bước metadata, OCR hoặc embedding 
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | claim(now, leaseUntil): boolean | public | Chờ hoặc lease cũ hết hạn | Nhận việc nguyên tử; hai worker không đồng thời ghi kết quả cho cùng lần xử lý. |
-| 2 | complete(result), fail(reason): void | public | Đúng lease và ảnh còn hoạt động | Ghi kết quả/trạng thái; không phục hồi ảnh đã xóa và không đổi quota. |
+| 1 | claim(): UUID [0..1] | public | Ảnh ACTIVE; job chờ hoặc đang xử lý với lease đã hết hạn | Nhận việc nguyên tử: sinh/lưu token mới, tăng attemptCount, đặt đang xử lý và leaseUntil = giờ DB + 120 giây. Trả token cho worker; không nhận được thì trả rỗng. |
+| 2 | heartbeat(leaseToken): boolean | public | Token khớp DB; job đang xử lý; leaseUntil > giờ DB; ảnh ACTIVE | Gia hạn đến giờ DB + 120 giây mà không đổi token. Không thỏa điều kiện thì trả false, không gia hạn hoặc hồi sinh lease cũ. |
+| 3 | complete(leaseToken, result): boolean | public | Cùng điều kiện với heartbeat | Ghi dữ liệu metadata/OCR/embedding và trạng thái bước tương ứng cùng trạng thái job thành công trong một giao dịch; xóa token/hạn lease. Không đổi quota. |
+| 4 | fail(leaseToken, reason): boolean | public | Cùng điều kiện với heartbeat | Ghi lỗi và trạng thái thất bại của bước/job trong một giao dịch; xóa token/hạn lease. Token sai hoặc lease hết hạn trả false, không sửa lỗi hay dữ liệu đã lưu. |
 
 :::
+
+**Kiểm tra lần nhận việc.** Worker giữ token do claim() trả về cho đến hết lần xử lý và truyền token đó vào mọi heartbeat/complete/fail. Mỗi thao tác cập nhật chạy trong giao dịch ngắn: khóa ảnh rồi job theo cùng thứ tự với luồng xóa, đọc giờ DB sau khi lấy khóa, kiểm tra token/trạng thái/hạn lease và ảnh ACTIVE trước khi ghi. Điều kiện không thỏa thì trả false, không ghi bất kỳ dữ liệu xử lý nào; complete() chỉ trả true sau khi cả dữ liệu ảnh và trạng thái job đã commit. Không kiểm tra lease ở một giao dịch rồi ghi kết quả ở giao dịch khác, và không giữ khóa trong lúc chạy OCR/mô hình.
+
+**Trả kết quả muộn.** A nhận job với token t1 rồi hết lease; B nhận lại cùng job với token t2 và hạn mới. complete(t1, result), fail(t1, reason) và heartbeat(t1) đều trả false kể cả khi lease của B còn hạn; dữ liệu, trạng thái và lỗi của B được giữ nguyên. Lease hết hạn nhưng chưa có B cũng không cho A gia hạn hoặc ghi kết quả. Khôi phục/thử lại phải vô hiệu token cũ; lần claim tiếp theo luôn cấp token mới. Kịch bản kiểm tra còn gồm: B hoàn tất rồi A báo lỗi, hai claim đồng thời, và ảnh chuyển sang DELETING trước khi worker ghi; chỉ lần nhận việc hiện tại trên ảnh ACTIVE mới được cập nhật.
 
 
 #### 3.3.25. Lớp ImageProcessingWorker
@@ -1123,9 +1130,9 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | processNext(): JobResult | public | Có việc nhận được bằng lease | Chạy đúng jobType, ghi trạng thái phần đó; tên/phiên bản mô hình và vector 1.024 chiều đi cùng nhau. |
-| 2 | retryFailed(photoId, jobType): void | public | Ảnh còn tồn tại; chỉ bước thất bại | Không tải lại ảnh hoặc chạy lại các bước đã thành công. |
-| 3 | recoverExpiredLeases(now): int | public | Lease hết hạn | Đưa việc bị bỏ dở về trạng thái có thể nhận; kiểm tra trạng thái ảnh trước khi ghi kết quả. |
+| 1 | processNext(): JobResult | public | claim() trả leaseToken | Giữ token riêng cho lần xử lý; heartbeat mỗi 30 giây và truyền cùng token vào complete/fail. Nếu bị từ chối thì bỏ kết quả và dừng lần xử lý, không ghi trực tiếp qua photoRepository. Chạy đúng jobType; tên/phiên bản mô hình và vector 1.024 chiều đi cùng nhau. |
+| 2 | retryFailed(photoId, jobType): void | public | Ảnh ACTIVE; chỉ bước thất bại | Đưa bước lỗi về chờ và xóa token/hạn lease cũ một cách nguyên tử; lần claim tiếp cấp token mới. Không tải lại ảnh hoặc chạy lại bước đã thành công. |
+| 3 | recoverExpiredLeases(): int | public | Job đang xử lý có leaseUntil ≤ giờ DB | Dưới khóa, kiểm tra lại job và ảnh ACTIVE, đưa việc hết hạn về chờ, xóa token/hạn lease cũ. Không sửa job đã hoàn tất hoặc đã được nhận lại/gia hạn trước khi lấy khóa. |
 
 :::
 

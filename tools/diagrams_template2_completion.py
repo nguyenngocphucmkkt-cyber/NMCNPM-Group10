@@ -111,7 +111,7 @@ def thu_vien():
         '+ rename(ownerId, photoId, name, requestId)', '+ delete(ownerId, photoIds, requestId): ExecutionResult']))
     worker = d.add(Box('ImageProcessingWorker', 790, y, width=650, attrs=[
         '- jobRepository, photoRepository', '- storageGateway', '- metadataReader, ocrEngine, imageEncoder'], methods=[
-        '+ processNext(): JobResult', '+ retryFailed(photoId, jobType): void', '+ recoverExpiredLeases(now): int']))
+        '+ processNext(): JobResult', '+ retryFailed(photoId, jobType): void', '+ recoverExpiredLeases(): int']))
     z = max(photo.bottom, worker.bottom) + 100
     image = d.add(Box('Photo', 60, z, 'entity', width=650, attrs=[
         '- photoId: UUID', '- ownerId: UUID', '- storageKey: String', '- storageState: StorageState',
@@ -120,8 +120,10 @@ def thu_vien():
         '+ belongsTo(userId): boolean', '+ isSearchableBy(mode): boolean', '+ rename(newName): void']))
     job = d.add(Box('ImageJob', 790, z, 'entity', width=650, attrs=[
         '- jobId, photoId: UUID', '- jobType: ProcessingType', '- status: ProcessingStatus',
-        '- attemptCount: int', '- leaseUntil: DateTime [0..1]', '- lastError: String [0..1]'], methods=[
-        '+ claim(now, leaseUntil): boolean', '+ complete(result): void', '+ fail(reason): void']))
+        '- attemptCount: int', '- leaseToken: UUID [0..1]', '- leaseUntil: DateTime [0..1]',
+        '- lastError: String [0..1]'], methods=[
+        '+ claim(): UUID [0..1]', '+ heartbeat(leaseToken): boolean',
+        '+ complete(leaseToken, result): boolean', '+ fail(leaseToken, reason): boolean']))
     d.add(horizontal(upload, quota), vertical(photo, image), vertical(worker, job))
     d.add(Edge(upload, job, 'dep', points=[(upload.right, upload.bottom - 30), (750, upload.bottom - 30),
                                           (750, job.y - 40), (job.cx, job.y - 40), (job.cx, job.y)]))

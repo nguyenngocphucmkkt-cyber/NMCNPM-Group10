@@ -4,7 +4,7 @@
 
 **Template:** T02 – Thiết kế
 
-**Thời gian ghi nhận:** 23/11/2026 19:01:26 – 27/11/2026 16:14:13 (UTC+7)
+**Thời gian ghi nhận:** 23/11/2026 19:01:26 – 27/11/2026 15:48:09 (UTC+7)
 
 ## W06 – 23/11/2026 đến 29/11/2026
 
@@ -20,4 +20,3 @@
 | T02-20261127-001 | 27/11/2026 13:41:24 | Công việc chung; không sửa nội dung dự án; tham chiếu `reports/Template2/`, `CONTRIBUTING.md` | Đông Quân | Hỗ trợ lấy các nhánh Template2 vào worktree riêng bên ngoài repository chính để chuẩn bị review. |
 | T02-20261127-002 | 27/11/2026 15:23:03 | `reports/Template2/`; `tools/diagrams_template2.py`; `tools/diagrams_template2_completion.py`; `docs/DECISIONS.md`; `docs/PROJECT_CONTEXT.md`; `docs/ai-usage/` | Đông Quân | Hỗ trợ hoàn thiện thiết kế lớp với phương án theo những nội dung được người dùng giao. |
 | T02-20261127-003 | 27/11/2026 15:48:09 | `tools/diagram_kit.py`<br>`tools/diagrams_template2.py`<br>`tools/README.md`<br>`reports/Template2/images/diagrams/`<br>`reports/Template2/Template2-ThietKe.pdf` | Đông Quân | Hỗ trợ cải thiện bố cục và thẩm mỹ ba sơ đồ tuần tự (Hình 3.7–3.9) bằng cách tự dàn trang trong bộ dựng sơ đồ. |
-| T02-20261127-007 | 27/11/2026 16:14:13 | `tools/diagram_kit.py`<br>`tools/test_diagram_kit.py`<br>`tools/diagrams_template2.py`<br>`tools/README.md`<br>`reports/Template2/`<br>`docs/ai-usage/AI-Usage-T02.md` | Đông Quân | Hỗ trợ review, sửa lỗi font nhúng trong sơ đồ tuần tự và kiểm tra bản xuất trước khi commit lên nhánh cá nhân. |
