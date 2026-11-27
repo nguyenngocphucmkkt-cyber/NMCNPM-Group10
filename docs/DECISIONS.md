@@ -36,16 +36,19 @@ Các mục cần chốt trong Template2 – Thiết kế:
 - Dự kiến dùng ngrok để cung cấp HTTPS cho điện thoại truy cập REST và SSE. Chỉ chuyển tiếp đến cổng 8000, không công khai dịch vụ mô hình ở cổng 8002.
 - LLM và dịch mô tả dự kiến dùng OpenAI Responses API với `gpt-6-luna`. Mức reasoning khởi đầu là `none` cho cả hai tác vụ. Cần xác nhận quyền dùng model, thanh toán API, chất lượng tiếng Việt, chi phí và độ trễ.
 - Cấu hình bí mật được lưu trong biến môi trường hoặc `.env` phía máy chủ. Không đưa khóa bí mật vào Android, Git hoặc log.
-- Backend dự kiến xác minh JWT bằng khóa công khai từ JWKS khi dự án dùng khóa ký bất đối xứng. Nếu dự án dùng HS256, Backend gửi access token đến Supabase Auth để xác minh và không lưu JWT secret. Loại khóa ký cần được xác nhận theo cấu hình dự án.
+- Phần xác thực được đồng bộ với cập nhật trên nhánh kiến trúc. BackendAuthAdapter quản lý mật khẩu, mã email và phiên trong PostgreSQL. GoogleIdTokenVerifier xác minh Google ID token bằng thư viện. Không tự liên kết tài khoản chỉ vì trùng email.
+- Dịch vụ gửi mã email, Google OAuth client ID, thời hạn phiên và thời hạn mã xác minh cần được cấu hình và rà soát trước demo. Các API nghiệp vụ dùng phiên do Backend cấp.
 - PE-Core-L14-336 dự kiến giữ trọng số FP32 và dùng autocast FP16 trên CUDA, ở chế độ suy luận không tính gradient với batch size bằng 1. Riêng trọng số được ước tính khoảng 2,52 GB, tương đương 2,35 GiB. Đây không phải tổng VRAM khi chạy. Chưa xác nhận GPU 4 GB đáp ứng.
-- Phương án cloud dùng Supabase Auth, PostgreSQL với pgvector và PostGIS, cùng Storage riêng tư. Region phải được xác nhận theo dự án thực tế. Với gói Free, nếu mạng laptop chỉ có IPv4 thì dự kiến kết nối PostgreSQL qua shared pooler ở session mode. Kết nối dùng `sslmode=verify-full` và chứng chỉ gốc phù hợp.
+- Phương án cloud dùng PostgreSQL với pgvector và PostGIS, cùng Storage riêng tư của Supabase. Xác thực ứng dụng do Backend quản lý. Google Identity phục vụ đăng nhập Google. Region phải được xác nhận theo dự án thực tế. Với gói Free, nếu mạng laptop chỉ có IPv4 thì dự kiến kết nối PostgreSQL qua shared pooler ở session mode. Kết nối dùng `sslmode=verify-full` và chứng chỉ gốc phù hợp.
 - Hạn mức Supabase Free được dùng làm mốc lập kế hoạch. Dung lượng từng gói của ứng dụng và kích thước ảnh tối đa phải phù hợp với hạn mức dùng chung của dự án. Cần kiểm tra dung lượng, lưu lượng còn lại và tình trạng hoạt động trước demo.
 - Upload ảnh đi từ Android qua ngrok đến Backend rồi đến Storage. Download ảnh đi trực tiếp từ Android đến Storage bằng URL có thời hạn do Backend cấp và vẫn được tính vào lưu lượng Supabase.
+- Backend giữ chỗ dung lượng theo byte ảnh gốc trước khi nhận tệp và tạo ảnh thu nhỏ. Ảnh thu nhỏ và ảnh đại diện không tính vào hạn mức tài khoản nhưng vẫn chiếm dung lượng Storage của dự án.
+- Khi xóa hội thoại, Backend chặn phản hồi đến muộn. Trạng thái thao tác đã xác nhận được giữ độc lập để tra cứu và tránh thực hiện lại.
 - Worker chỉ thực hiện thao tác đọc tệp trong mã xử lý ảnh. Nếu được cấp service key thì đây chưa phải giới hạn quyền chỉ đọc do Storage bảo đảm.
 - Ngrok dự kiến dùng gói Free với development domain do tài khoản cấp. Cần kiểm tra hạn mức trước demo.
 - Worker thử tối đa 3 lần tính cả lần đầu với lỗi tạm thời. Hai lần thử lại cách lần thất bại trước lần lượt 5 giây và 15 giây. Chỉ chạy lại bước thất bại và tránh hai tiến trình cùng nhận một việc. Lỗi `MODEL_OUT_OF_MEMORY` không được tự thử lại.
 - Các lựa chọn triển khai cần được nhóm rà soát trước khi chốt. Chưa có so sánh đầy đủ để kết luận phương án tối ưu.
-- Cần kiểm tra RAM, VRAM, tải đồng thời, kết nối Wi-Fi, 4G và SSE theo Template2 mục 3.1.7 khi có phần mềm chạy được. Hiện chưa có kết quả kiểm tra thực tế.
+- Cần kiểm tra xác thực, giữ chỗ dung lượng, xóa hội thoại đang xử lý, RAM, VRAM, tải đồng thời, kết nối Wi-Fi, 4G và SSE theo Template2 mục 3.1.7 khi có phần mềm chạy được. Hiện chưa có kết quả kiểm tra thực tế.
 
 Các mục khác:
 
