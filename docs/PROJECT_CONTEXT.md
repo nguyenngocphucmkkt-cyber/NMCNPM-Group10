@@ -1,6 +1,6 @@
 # Bối cảnh dự án
 
-Tài liệu tóm tắt bối cảnh để thành viên và AI Agent nắm nhanh dự án. Nội dung chi tiết nằm trong các báo cáo; khi có khác biệt, báo cáo mới nhất đã được nhóm review là căn cứ.
+Tài liệu tóm tắt bối cảnh để thành viên và AI Agent nắm nhanh dự án. Nội dung chi tiết nằm trong các báo cáo; khi có khác biệt, báo cáo mới nhất đã được leader Đông Quân duyệt là căn cứ. Agent chuẩn bị đề xuất hoàn chỉnh để leader đánh giá; không chờ biểu quyết của các thành viên.
 
 ## 1. Thông tin môn học
 

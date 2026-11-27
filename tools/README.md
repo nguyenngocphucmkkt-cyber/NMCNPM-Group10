@@ -96,6 +96,7 @@ Hình 3.3–3.6 (`03-so-do-lop-*`) và sơ đồ tuần tự 3.7–3.9 (`03-tuan
 | File | Vai trò |
 |---|---|
 | `tools/diagrams_template2.py` | Nội dung từng sơ đồ: lớp, thuộc tính, phương thức, toạ độ, đường nối. Sửa ở đây. |
+| `tools/diagrams_template2_completion.py` | Tổng quan đầy đủ và hai sơ đồ bổ sung tài khoản, thư viện (Hình 3.10–3.11); cùng bộ dựng xuất toàn bộ chín hình. |
 | `tools/diagram_kit.py` | Bộ dựng: hộp lớp UML, khung nhóm, đường nối vuông góc, đầu mũi tên, chú giải, nhúng font. |
 | `tools/build_diagrams.py` | Xuất SVG và PNG (2×) vào `reports/Template2/images/diagrams/`. |
 | `tools/fonts/inter/` | Font Inter (giấy phép OFL, đã cắt gọn còn Latin và tiếng Việt) để đo chữ và nhúng vào SVG. |

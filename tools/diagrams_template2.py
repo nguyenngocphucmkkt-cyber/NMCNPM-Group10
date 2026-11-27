@@ -4,6 +4,7 @@ Tên lớp, thuộc tính và phương thức phải khớp với đặc tả �
 Toạ độ đặt thủ công để đường nối ngắn, vuông góc và không cắt nhau; dùng cảnh báo của build để kiểm tra.
 """
 from diagram_kit import Box, Diagram, Edge, Note, Package, Seg, Sequence, Tree, MUTED
+from diagrams_template2_completion import tong_quan_day_du, tai_khoan, thu_vien
 
 GAP = 28
 
@@ -52,77 +53,7 @@ def lab(text, x, y, anchor='start'):
 # ----------------------------------------------------------------------------- 01. Tổng quan
 
 def tong_quan():
-    d = Diagram('01', 'Tổng quan các nhóm lớp',
-                'Năm nhóm theo chức năng; mũi tên đứt giữa các khung là phụ thuộc giữa các nhóm', height=1800)
-    small = dict(name_size=22)
-
-    # Dùng chung và Tài khoản
-    shared = d.add(Package('Dùng chung', 60, 210, 1040, 124, tag='dùng bởi mọi nhóm'))
-    account = d.add(Package('Tài khoản', 1140, 210, 300, 124))
-    rl, ig, rr, us = row(d, [mini('RateLimiter', **small), mini('IdempotencyGuard', **small),
-                             mini('RequestRecord', 'entity', **small), mini('PhotoUrlSigner', **small)],
-                         cy=290, span=(60, 1100), gap=40)
-    d.add(hline(ig, rr))
-    user = row(d, [mini('User', 'entity', **small)], cy=290, span=(1140, 1440))[0]
-
-    # Tác nhân
-    agent = d.add(Package('Tác nhân', 60, 384, 1380, 610))
-    L, R = 90, 1410
-    ac, asv, cb, tg, ps = row(d, [mini('AgentController', **small), mini('AgentService', **small),
-                                  mini('ContextBuilder', **small), mini('ToolGateway', **small),
-                                  mini('ProposalService', **small)], cy=470, x0=L, gap=52)
-    d.add(hline(ac, asv))
-    ip, llm, pi, cs_svc = row(d, [mini('IntentParser', 'interface', **small), mini('LlmIntentParser', **small),
-                                  mini('ParsedIntent', 'value', **small), mini('ConversationService', **small)],
-                              cy=586, x0=L, gap=52)
-    d.add(hline(llm, ip, 'real'))
-    msg, conv, state = row(d, [mini('Message', 'entity', **small), mini('Conversation', 'entity', **small),
-                               mini('ConversationState', 'value', **small)], cy=700, x0=L, gap=80)
-    d.add(hline(conv, msg, 'comp'), hline(conv, state, 'comp'))
-    subs = row(d, [mini('CreateAlbumProposal', **small), mini('RenameProposal', **small),
-                   mini('AlbumPhotosProposal', **small), mini('DeleteProposal', **small)], cy=930, span=(L, R), gap=36)
-    ap = row(d, [mini('ActionProposal', abstract=True, **small)], cy=808, span=(L, R))[0]
-    d.add(Tree(ap, subs, bus_y=870))
-    d.add(Edge(ps, ap, 'dep', points=[(ps.cx, ps.bottom), (ps.cx, ap.cy), (ap.right, ap.cy)],
-               **lab('tạo, xác nhận', ps.cx + 12, ap.cy - 12)))
-
-    # Tìm kiếm
-    search = d.add(Package('Tìm kiếm', 60, 1064, 840, 556))
-    sc, ss, crit = row(d, [mini('SearchController', **small), mini('SearchService', **small),
-                           mini('SearchCriteria', 'value', **small)], cy=1146, x0=L, gap=56)
-    d.add(hline(sc, ss), hline(ss, crit, 'dep'))
-    row(d, [mini('QueryTranslator', **small), mini('TextEncoder', **small), mini('ResultRanker', **small)],
-        cy=1246, x0=L, gap=40)
-    hs, rec, res = row(d, [mini('SearchHistoryService', **small), mini('SearchRecord', 'entity', **small),
-                           mini('SearchResult', 'value', **small)], cy=1346, x0=L, gap=56)
-    d.add(hline(hs, rec))
-    vm, om, mf = row(d, [mini('VectorMatcher', **small), mini('OcrMatcher', **small), mini('MetadataFilter', **small)],
-                     cy=1560, span=(60, 900), gap=40)
-    sm = row(d, [mini('SearchMatcher', abstract=True, **small)], cy=1446, span=(60, 900))[0]
-    d.add(Tree(sm, [vm, om, mf], bus_y=1505))
-
-    # Thư viện
-    library = d.add(Package('Thư viện', 1020, 1064, 420, 556))
-    asv2 = row(d, [mini('AlbumService', **small)], cy=1146, span=(1020, 1300))[0]
-    album = row(d, [mini('Album', 'entity', **small)], cy=1290, span=(1020, 1300))[0]
-    photo = row(d, [mini('Photo', 'entity', **small)], cy=1530, span=(1020, 1300))[0]
-    ap_link = row(d, [mini('AlbumPhoto', 'entity', **small)], cy=1410, x0=1250)[0]
-    d.add(vline(asv2, album, 'dep'))
-    d.add(vline(album, photo, 'assoc', ma='0..*', ma_at=(album.cx + 10, album.bottom + 24, 'start'),
-                mb='0..*', mb_at=(album.cx + 10, photo.y - 10, 'start')))
-    d.add(Edge(ap_link, album, 'link', points=[(ap_link.x, 1410), (album.cx, 1410)]))
-
-    # Phụ thuộc giữa các nhóm
-    d.add(Edge(agent, search, 'dep', points=[(400, agent.bottom), (400, search.y)],
-               **lab('gọi SearchService, dùng SearchCriteria', 414, agent.bottom + 44)))
-    d.add(Edge(agent, library, 'dep', points=[(1230, agent.bottom), (1230, library.y)],
-               **lab('gọi AlbumService', 1216, agent.bottom + 44, 'end')))
-    d.add(Edge(search, library, 'dep', points=[(search.right, 1460), (library.x, 1460)],
-               **lab('Photo', (search.right + library.x) / 2, 1448, 'middle')))
-    d.add(Note(60, 1640, ['Mọi lớp thực thể có ownerId tham chiếu User; mọi truy vấn và thay đổi đều giới hạn '
-                          'trong tài khoản hiện tại.']))
-    legend(d, ['gen', 'real', 'comp', 'nav', 'dep', 'link', 'assoc', 'entity', 'value', 'service'])
-    return d
+    return tong_quan_day_du()
 
 
 # ----------------------------------------------------------------------------- 02. Tìm kiếm ảnh
@@ -275,25 +206,26 @@ def tac_nhan():
 
 def album():
     d = Diagram('04', 'Nhóm album và xác nhận thao tác',
-                'Thay đổi qua tác nhân đi qua đề xuất có phiên bản; album và ảnh được ghi trong một giao dịch',
+                'Thay đổi qua tác nhân đi qua đề xuất có phiên bản; lưu album và tiến độ để tiếp tục phần ảnh còn lỗi',
                 height=1930)
     L, M, R = 60, 558, 1061          # ba cột, khe 48
 
     ps = d.add(Box('ProposalService', L, 220, width=450, attrs=['- proposalRepository'], methods=[
         '+ createAlbumProposal(conversation, name,\nphotoIds): CreateAlbumProposal',
-        '+ editProposal(proposalId, changes):\nActionProposal',
+        '+ editProposal(ownerId, proposalId,\nexpectedVersion, changes):\nActionProposal',
         '+ confirm(ownerId, proposalId, version,\nrequestId): ExecutionResult',
-        '+ cancel(proposalId): void', '+ getResult(requestId): ExecutionResult']))
+        '+ cancel(ownerId, proposalId,\nexpectedVersion): void', '+ getResult(ownerId, requestId):\nExecutionResult']))
     ig = d.add(Box('IdempotencyGuard', M + 100, 240, width=240, compact=True, stereo=''))
     rr = d.add(Box('RequestRecord', R, 220, 'entity', width=379, attrs=[
         '- requestId: UUID', '- ownerId: UUID', '- operation: OperationType', '- status: RequestStatus',
-        '- resultRef: String [0..1]', '- completedItems: List<UUID>', '- skippedItems: List<UUID>',
-        '- createdAt: DateTime', '- updatedAt: DateTime'], methods=[
-        '+ markSucceeded(resultRef): void', '+ markPartial(done, skipped): void', '+ markFailed(reason): void']))
+        '- resultRef: String [0..1]', '- completedItems: List<UUID>', '- retryableItems: List<UUID>', '- unavailableItems: List<UUID>',
+        '- createdAt: DateTime', '- updatedAt: DateTime', '- inputHash: String',
+        '- proposalId: UUID [0..1]', '- proposalVersion: int [0..1]'], methods=[
+        '+ markSucceeded(resultRef): void', '+ markPartial(done, retryable,\nunavailable): void', '+ markFailed(reason): void']))
     asv = d.add(Box('AlbumService', M, ig.bottom + 90, width=455, attrs=[
         '- albumRepository', '- photoRepository'], methods=[
         '+ validateName(ownerId,\nname): NameCheck', '+ filterAvailablePhotos(ownerId,\nphotoIds): PhotoCheck',
-        '+ createAlbum(ownerId, name,\nrequestId): Album',
+        '+ createAlbum(ownerId, name,\nrequestId, photoIds = []): Album',
         '+ createAlbumWithPhotos(ownerId, name,\nphotoIds, requestId): ExecutionResult',
         '+ addPhotos(ownerId, albumId, photoIds,\nrequestId): ExecutionResult']))
 
@@ -309,8 +241,8 @@ def album():
                  '+ isEmpty(): boolean', '+ describeChanges(): String']))
 
     album_box = d.add(Box('Album', M, asv.bottom + 110, 'entity', width=390, attrs=[
-        '- albumId: UUID', '- ownerId: UUID', '- name: String', '- normalizedName: String {unique}',
-        '- createdAt: DateTime', '- updatedAt: DateTime'], methods=[
+        '- albumId: UUID', '- ownerId: UUID', '- name: String {unique / ownerId}',
+        '- createdAt: DateTime'], methods=[
         '+ belongsTo(userId): boolean', '+ addPhotos(photoIds): AddResult', '+ removePhotos(photoIds): void',
         '+ rename(newName): void']))
     photo = d.add(Box('Photo', 1440 - 418, max(rr.bottom, asv.bottom) + 60, 'entity', width=418, attrs=[
@@ -363,14 +295,14 @@ def tuan_tu_tim_anh():
                      ('te', 'TextEncoder', 'service'), ('mat', 'SearchMatcher', 'service'),
                      ('rr', 'ResultRanker', 'service'), ('hist', 'SearchHistoryService', 'service')])
     s.msg('app', 'ctl', 'search(criteria, requestId)'); s.act('ctl')
-    s.msg('ctl', 'rl', 'check(ownerId)', step=1)
+    s.msg('ctl', 'ig', 'begin(ownerId, requestId, input)', step=1)
+    s.msg('ig', 'ctl', 'mã mới hoặc kết quả cũ', 'ret')
+    f = s.frame('break', 'mã cũ, cùng đầu vào', ['app', 'ctl'], pad=60)
+    s.msg('ctl', 'app', 'trả trạng thái cũ, không tính lượt mới', 'ret'); s.close(f)
+    s.msg('ctl', 'rl', 'check(ownerId) cho lượt mới')
     s.msg('rl', 'ctl', 'cho phép', 'ret')
     f = s.frame('break', 'vượt giới hạn', ['app', 'ctl'], pad=60)
     s.msg('ctl', 'app', 'HTTP 429, thời gian chờ', 'ret'); s.close(f)
-    s.msg('ctl', 'ig', 'begin(requestId)')
-    s.msg('ig', 'ctl', 'mã mới', 'ret')
-    f = s.frame('break', 'mã đã có kết quả', ['app', 'ctl'], pad=60)
-    s.msg('ctl', 'app', 'trạng thái hoặc kết quả đã có', 'ret'); s.close(f)
     s.msg('ctl', 'ctl', 'criteria.validate()', step=2)
     s.msg('ctl', 'svc', 'search(ownerId, criteria, DIRECT)'); s.act('svc')
     f = s.frame('opt', 'có mô tả nội dung', ['svc', 'te'])
@@ -390,7 +322,7 @@ def tuan_tu_tim_anh():
     s.msg('hist', 'svc', 'SearchRecord', 'ret'); s.close(f)
     s.msg('svc', 'ctl', 'SearchResult', 'ret'); s.end('svc')
     s.msg('ctl', 'ctl', 'PhotoUrlSigner.sign(…) cho ảnh thu nhỏ', step=7)
-    s.msg('ctl', 'ig', 'complete(requestId, result)')
+    s.msg('ctl', 'ig', 'complete(ownerId, requestId, result)')
     s.msg('ctl', 'app', 'kết quả, URL ảnh, trạng thái', 'ret'); s.end('ctl')
     s.finish()
     legend(d, SEQ_LEGEND)
@@ -406,7 +338,7 @@ def tuan_tu_hoi_thoai():
                      ('st', 'ConversationState', 'value'), ('tg', 'ToolGateway', 'service'),
                      ('ss', 'SearchService', 'ghost')])
     s.msg('app', 'ctl', 'sendMessage(conversationId, text, requestId)'); s.act('ctl')
-    s.msg('ctl', 'ctl', 'RateLimiter, IdempotencyGuard', step=1)
+    s.msg('ctl', 'ctl', 'xác thực, chống lặp, giới hạn lượt mới', step=1)
     s.msg('ctl', 'ag', 'handleMessage(ownerId, conversationId, text, requestId)'); s.act('ag')
     s.msg('ag', 'conv', 'nạp và belongsTo(ownerId)', step=2)
     s.msg('conv', 'ag', 'Conversation, state', 'ret')
@@ -432,7 +364,7 @@ def tuan_tu_hoi_thoai():
     s.branch(f, 'tác vụ thay đổi dữ liệu')
     s.msg('ag', 'ag', 'lập đề xuất qua ProposalService (Hình 3.9)')
     s.close(f)
-    s.msg('ag', 'conv', 'appendTurn(userMessage, reply, newState, photoIds, requestId)', step=8)
+    s.msg('ag', 'conv', 'appendTurn(…, requestId): nguyên tử, kiểm tra dấu xóa', step=8)
     s.msg('ag', 'ctl', 'AgentReply', 'ret'); s.end('ag')
     s.msg('ctl', 'app', 'câu hỏi lại, kết quả, đề xuất hoặc thông báo', 'ret'); s.end('ctl')
     s.finish()
@@ -442,46 +374,46 @@ def tuan_tu_hoi_thoai():
 
 def tuan_tu_tao_album():
     d = Diagram('07', 'Tuần tự: tạo album sau xác nhận',
-                'U018; xác nhận gắn với mã đề xuất và phiên bản, album và ảnh được ghi trong một giao dịch')
+                'U018; cùng phiên bản chỉ thực hiện một lần, phần ảnh lỗi tiếp tục trên album đã tạo')
     s = Sequence(d, [('app', 'Ứng dụng Android', 'ghost'), ('ctl', 'AgentController', 'service'),
                      ('ag', 'AgentService', 'service'), ('ps', 'ProposalService', 'service'),
                      ('cap', 'CreateAlbumProposal', 'service'), ('ig', 'IdempotencyGuard', 'service'),
-                     ('as', 'AlbumService', 'service'), ('conv', 'Conversation', 'entity')], row=40)
+                     ('as', 'AlbumService', 'service'), ('conv', 'Conversation', 'entity')], row=38)
     s.ref('Xử lý hội thoại và tìm ảnh: Hình 3.7, 3.8', ['app', 'conv'], pad=40)
     f = s.frame('opt', 'kết quả tìm chưa đầy đủ', ['app', 'ag'], pad=60)
     s.msg('ag', 'app', 'nêu phạm vi đã tìm, hỏi có tiếp tục', 'ret', step=1)
     s.msg('app', 'ag', 'đồng ý tiếp tục'); s.close(f)
-    s.act('ag')
-    s.msg('ag', 'ps', 'createAlbumProposal(conversation, name, photoIds)', step=2); s.act('ps')
+    s.msg('ag', 'ps', 'createAlbumProposal(conversation, name, photoIds)', step=2)
     s.msg('ps', 'cap', 'tạo, version = 1, đề xuất cũ hết hiệu lực')
-    s.msg('ps', 'ag', 'CreateAlbumProposal', 'ret'); s.end('ps')
-    s.msg('ag', 'app', 'tên album dự kiến, danh sách ảnh', 'ret'); s.end('ag')
-    f = s.frame('loop', 'người dùng sửa đề xuất', ['app', 'cap'], pad=60)
+    s.msg('ps', 'app', 'tên và ảnh dự kiến để duyệt', 'ret')
+    f = s.frame('loop', 'sửa đề xuất còn chờ', ['app', 'cap'], pad=60)
     s.msg('app', 'ctl', 'sửa tên, thêm hoặc bỏ ảnh', step=3)
-    s.msg('ctl', 'ps', 'editProposal(proposalId, changes)')
-    s.msg('ps', 'cap', 'rename() / addPhotos() / removePhotos()')
-    s.msg('cap', 'ps', 'version + 1, đặt lại thời hạn', 'ret')
-    s.msg('ps', 'ctl', 'đề xuất mới', 'ret')
-    s.msg('ctl', 'app', 'hiển thị phiên bản mới', 'ret'); s.close(f)
-    s.msg('app', 'ctl', 'confirm(proposalId, version, requestId)', step=4); s.act('ctl')
-    s.msg('ctl', 'ps', 'confirm(ownerId, proposalId, version, requestId)'); s.act('ps')
-    s.msg('ps', 'ig', 'begin(requestId)')
-    f = s.frame('break', 'mã đã có kết quả', ['ctl', 'ig'], pad=70)
-    s.msg('ps', 'ctl', 'kết quả cũ, không tạo album thứ hai', 'ret', step=7); s.close(f)
-    s.msg('ps', 'cap', 'isConfirmable(version, now)')
-    s.msg('ps', 'as', 'validateName(ownerId, name)', step=5)
-    s.msg('ps', 'as', 'filterAvailablePhotos(ownerId, photoIds)')
-    s.msg('as', 'ps', 'tên hợp lệ, ảnh còn khả dụng', 'ret')
-    f = s.frame('break', 'nội dung phải thay đổi', ['ctl', 'cap'], pad=70)
-    s.msg('ps', 'cap', 'cập nhật đề xuất, version + 1')
-    s.msg('ps', 'ctl', 'cần xác nhận lại', 'ret'); s.close(f)
-    s.msg('ps', 'as', 'createAlbumWithPhotos(ownerId, name, photoIds, requestId)', step=6); s.act('as')
-    s.msg('as', 'as', 'một giao dịch: tạo album, thêm ảnh')
-    s.msg('as', 'ig', 'complete(requestId, result)')
-    s.msg('as', 'ps', 'ExecutionResult (thành công hoặc một phần)', 'ret'); s.end('as')
-    s.msg('ps', 'ctl', 'ExecutionResult', 'ret'); s.end('ps')
-    s.msg('ctl', 'conv', 'appendTurn(…, requestId): lưu kết quả', step=8)
-    s.msg('ctl', 'app', 'số ảnh đã thêm, mở album', 'ret'); s.end('ctl')
+    s.msg('ctl', 'ps', 'editProposal(ownerId, id, expectedVersion, changes)')
+    s.msg('ps', 'cap', 'kiểm tra quyền/phiên bản, sửa nguyên tử')
+    s.msg('cap', 'app', 'version + 1, hiển thị lại', 'ret'); s.close(f)
+    s.msg('app', 'ctl', 'confirm(proposalId, version, requestId)', step=4)
+    s.msg('ctl', 'ps', 'confirm(ownerId, proposalId, version, requestId)')
+    s.msg('ps', 'ig', 'tra yêu cầu, đối chiếu đầu vào và phiên bản')
+    f = s.frame('break', 'đã có yêu cầu chính thức của phiên bản', ['ctl', 'ig'], pad=70)
+    s.msg('ps', 'ctl', 'trạng thái/kết quả cũ, không tạo album mới', 'ret'); s.close(f)
+    s.msg('ps', 'cap', 'isConfirmable(version, now), khóa phiên bản')
+    s.msg('ps', 'as', 'validateName(), filterAvailablePhotos()', step=5)
+    f = s.frame('break', 'nội dung hoặc phạm vi phải thay đổi', ['ctl', 'cap'], pad=70)
+    s.msg('ps', 'cap', 'tăng phiên bản và yêu cầu duyệt lại')
+    s.msg('ps', 'ctl', 'chưa thực hiện, cần xác nhận lại', 'ret'); s.close(f)
+    s.msg('ps', 'as', 'createAlbumWithPhotos(ownerId, name, photoIds, requestId)', step=6)
+    s.msg('as', 'as', 'tạo album một lần và lưu resultRef')
+    f = s.frame('loop', 'ảnh đã xác nhận, mỗi mục ghi cùng tiến độ', ['as', 'conv'], pad=70)
+    s.msg('as', 'as', 'thêm liên kết, ghi đã xong hoặc lỗi'); s.close(f)
+    s.msg('as', 'ps', 'ExecutionResult: xong / PARTIAL và albumId', 'ret')
+    f = s.frame('opt', 'mất mạng hoặc người dùng thử lại phần lỗi', ['app', 'as'], pad=60)
+    s.msg('app', 'ps', 'getResult(ownerId, requestId)', step=7)
+    s.msg('ps', 'app', 'albumId, mục đã xong và mục còn lỗi', 'ret')
+    s.msg('app', 'ps', 'retryIncomplete(ownerId, requestId)')
+    s.msg('ps', 'as', 'resumeIncomplete(ownerId, requestId)')
+    s.msg('as', 'as', 'khóa yêu cầu, chỉ mục canRetry, giữ albumId'); s.close(f)
+    s.msg('ps', 'conv', 'appendTurn(…, requestId), không lưu trùng', step=8)
+    s.msg('ps', 'app', 'số ảnh đã thêm và phần còn thiếu', 'ret')
     s.finish()
     legend(d, SEQ_LEGEND)
     return d
@@ -495,10 +427,9 @@ DIAGRAMS = {
     '03-tuan-tu-tim-anh': tuan_tu_tim_anh,
     '03-tuan-tu-hoi-thoai': tuan_tu_hoi_thoai,
     '03-tuan-tu-tao-album': tuan_tu_tao_album,
+    '03-so-do-lop-tai-khoan': tai_khoan,
+    '03-so-do-lop-thu-vien': thu_vien,
 }
 
 
-from diagrams_template2_completion import tai_khoan
-DIAGRAMS["03-so-do-lop-tai-khoan"] = tai_khoan
-from diagrams_template2_completion import thu_vien
-DIAGRAMS["03-so-do-lop-thu-vien"] = thu_vien
+# Bổ sung nhóm còn thiếu; tổng quan dùng cùng danh mục lớp hoàn chỉnh.

@@ -87,69 +87,11 @@ HƯỚNG DẪN ĐIỀN (không hiển thị trong HTML/PDF)
 ### 3.2. Sơ đồ lớp
 
 <!--
-CHIẾN LƯỢC MỤC 3.2–3.3 (không hiển thị trong HTML/PDF)
-
-- Sơ đồ lớp chia 4 hình: Hình 3.3 tổng quan (chỉ tên lớp và quan hệ) và 3 hình chi tiết theo nhóm.
-  Một hình chứa đủ thuộc tính, phương thức của mọi lớp sẽ không đọc được trên khổ A4.
-- Trọng tâm là 3 luồng: tìm ảnh (U016), hội thoại và hỏi lại (U017, U019), tạo album sau xác nhận
-  (U018, dùng chung U011, U013, U021). Lớp tài khoản, tải ảnh, dung lượng hiện chỉ có ở hình tổng quan
-  và mục 3.3.17; bổ sung đặc tả sau.
-- Lớp thực thể dùng cùng tên khái niệm với bảng dữ liệu mục 4 (photo_id, search_id, conversation_id...).
-  Đổi tên một bên thì đổi cả bên kia.
-- Hình 3.3–3.9 được sinh bằng mã: nội dung ở tools/diagrams_template2.py, dựng lại bằng
-  python tools/build_diagrams.py (xem tools/README.md). Không sửa tay file SVG/PNG.
-  Đổi tên lớp, thuộc tính hoặc phương thức ở mục 3.3 thì sửa cả file sơ đồ rồi dựng lại.
-- Nội dung là BẢN NHÁP do AI soạn từ Template1, chờ nhóm review.
-
-ĐIỂM CẦN LÀM RÕ VÀ PHƯƠNG ÁN ĐÃ ÁP DỤNG
-Định dạng: Vấn đề → Use Case → Phương án → Lớp/mục bị ảnh hưởng → Trạng thái.
-Mọi phương án do AI đề xuất và đã viết vào bài; trạng thái chung là "Chờ nhóm review".
-Nếu nhóm đổi phương án nào thì sửa các mục được nêu ở cột thứ tư.
-
- 1. Tách mô tả nội dung với từ khóa chữ trong ảnh → U016, U017
-    → Hai trường riêng contentText, ocrKeyword; từ khóa không dịch
-    → SearchCriteria, IntentParser (3.3.4, 3.3.11) → Chờ review
- 2. Cách tổng hợp điểm, ngưỡng, số ảnh mỗi lượt → U016
-    → Reciprocal Rank Fusion (k = 60); ngưỡng vector khởi đầu 0,20; tối đa 100 ảnh, trang 30 ảnh
-    → ResultRanker, VectorMatcher, SearchService (3.2.5, 3.3.5, 3.3.16) → Chờ review; ngưỡng hiệu chỉnh ở Template3
- 3. Nơi lưu kết quả tìm qua tác nhân → U016 bước 6, U017
-    → Chỉ lưu trong Conversation, không tạo SearchRecord
-    → Conversation, SearchService (3.2.5) → Chờ review
- 4. Ai cập nhật trạng thái hội thoại → U017 bước 3, 6
-    → IntentParser chỉ trả phần thay đổi; AgentService kiểm tra rồi gọi ConversationState.applyIntent()
-    → AgentService, ConversationState (3.2, 3.2.6) → Chờ review
- 5. Hiểu tham chiếu "ảnh thứ n", kể cả sau câu hỏi lại → U017 kịch bản 3b, U019 kịch bản 3b
-    → Ưu tiên đối tượng chọn trên giao diện, rồi focusPhotoIds (ảnh của đề xuất nếu có, không thì kết quả tìm gần nhất);
-      focusPhotoIds giữ qua các lượt hỏi lại, tách khỏi latestPhotoIds dùng để hiển thị
-    → ConversationState, AgentService (3.2.6, 3.3.9, 3.3.10) → Chờ review
- 6. Giới hạn hỏi lại, đổi chủ đề khi đang hỏi lại → U017 kịch bản 3a
-    → Tối đa 2 lần rồi chuyển sang bổ sung trên giao diện; đổi tác vụ thì hủy tác vụ đang chờ
-    → ConversationState (3.2.6, 3.3.9) → Chờ review
- 7. Giới hạn ngữ cảnh → U017 kịch bản 3d
-    → Tối đa 4.000 token, trạng thái + câu mới + tối đa 10 tin nhắn; mô hình chọn ở mục 3.1
-    → ContextBuilder, LlmIntentParser (3.2.6, 3.3.16) → Chờ review; phụ thuộc mục 3.1
- 8. Khi nào đề xuất hết hiệu lực → U018, U019 (xác nhận cũ không có hiệu lực)
-    → Khi hủy, đổi tác vụ, có đề xuất mới, hoặc sau 30 phút không sửa; sửa đề xuất chỉ tăng phiên bản
-    → ActionProposal, ProposalService (3.2.7, 3.3.12) → Chờ review
- 9. Nguồn ảnh khi thêm vào đề xuất → U018 bước 4
-    → Bộ chọn thư viện của U013 hoặc tin nhắn tìm thêm
-    → CreateAlbumProposal (3.2.7, 3.3.13) → Chờ review
-10. Giao dịch hay theo lô khi tạo album → U018 kịch bản 6a, 6b
-    → Một giao dịch; "một phần" chỉ còn là ảnh bị xóa sau bước kiểm tra lại, được báo lại thay vì thử lại
-    → AlbumService, ProposalService, RequestRecord (3.2.7, 3.3.3, 3.3.14, 3.3.15)
-    → Chờ review; cần người làm mục 4 xác nhận và cả nhóm đồng ý cách hiểu U018-6a
-11. Quy tắc tên album trùng; ảnh chưa xử lý xong → U011, U018 kịch bản 5a
-    → Không phân biệt hoa thường, bỏ khoảng trắng thừa, giữ dấu, 1–100 ký tự; ảnh chưa xử lý vẫn thêm được
-    → Album, AlbumService (3.3.2, 3.3.3) → Chờ review
-12. Kết quả tìm chưa đầy đủ khi tạo album → U018 kịch bản 2b, 2c
-    → Báo phạm vi, chỉ lập đề xuất khi người dùng chọn tiếp tục
-    → AgentService, CreateAlbumProposal (3.2.7) → Chờ review
-13. Lớp quản lý lịch sử hội thoại → U019
-    → ConversationService (list, open, delete); AgentService chỉ xử lý từng lượt
-    → ConversationService (3.2.8, 3.3.16) → Chờ review
-14. Công nghệ làm căn cứ → Template1 mục 3.2.1
-    → Theo Template1; tên lớp nghiệp vụ không gắn tên công nghệ
-    → Toàn mục → Cần cập nhật mục "Còn mở" trong docs/DECISIONS.md
+Mục 3.2–3.3 là đề xuất thiết kế hoàn chỉnh để leader Đông Quân duyệt nội dung. Agent tự chuẩn bị phương án, lý do và tác động liên phần; không yêu cầu các thành viên biểu quyết để hoàn tất đề xuất.
+Các ngưỡng tìm kiếm, số ảnh, hạn đề xuất và giới hạn ngữ cảnh là cấu hình ban đầu,
+cần kiểm chứng khi kiểm thử. Hành vi nghiệp vụ giữ theo Template1, đặc biệt U018-6a.
+Nguồn sơ đồ: tools/diagrams_template2.py và tools/diagrams_template2_completion.py.
+Sửa nội dung sơ đồ cùng đặc tả, dựng SVG/PNG rồi dựng lại HTML/PDF.
 -->
 
 Các lớp được chia theo nhóm chức năng của Template1. Hình 3.3 trình bày toàn bộ lớp theo nhóm và phụ thuộc giữa các nhóm. Các hình 3.4 đến 3.6 trình bày chi tiết thuộc tính, phương thức của ba nhóm lớp trọng tâm: tìm kiếm ảnh, tác nhân và hội thoại, album và xác nhận thao tác.
@@ -164,7 +106,7 @@ Thiết kế dựa trên ba nguyên tắc:
 
 ![Hình 3.3. Tổng quan sơ đồ lớp](images/diagrams/03-so-do-lop-tong-quan.png){width=16cm}
 
-Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu cầu (SearchController, AgentController) nằm ngay trong nhóm chức năng của nó. Nhóm Tác nhân phụ thuộc nhóm Tìm kiếm và Thư viện vì tác nhân chỉ gọi lớp dịch vụ của hai nhóm này, không truy cập dữ liệu trực tiếp. Nhóm Dùng chung được mọi nhóm sử dụng để giới hạn gửi, chống thực hiện lặp và cấp URL ảnh.
+Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu cầu (SearchController, AgentController) nằm ngay trong nhóm chức năng của nó. Nhóm Tác nhân phụ thuộc nhóm Tìm kiếm và Thư viện vì tác nhân chỉ gọi lớp dịch vụ của hai nhóm này, không truy cập dữ liệu trực tiếp. Nhóm Dùng chung được mọi nhóm sử dụng để giới hạn gửi, chống thực hiện lặp và cấp URL ảnh. Các ViewModel và AndroidSessionManager nằm ở ứng dụng khách; các lớp nghiệp vụ còn lại nằm tại Backend hoặc Worker theo §3.1.
 
 ::: {.spec-table .class-list}
 
@@ -218,10 +160,10 @@ Các hình 3.7 đến 3.9 dùng đúng tên lớp và phương thức của sơ 
 
 ![Hình 3.7. Sơ đồ tuần tự tìm ảnh](images/diagrams/03-tuan-tu-tim-anh.png){width=16cm}
 
-1. SearchController xác thực tài khoản, gọi RateLimiter và IdempotencyGuard với mã yêu cầu. Nếu gửi trùng mã, trả trạng thái hoặc kết quả đã có.
+1. SearchController xác thực tài khoản rồi gọi IdempotencyGuard theo (ownerId, requestId, đầu vào). Mã cũ có cùng đầu vào trả trạng thái/kết quả đã lưu, không tính là lượt tìm mới; cùng mã nhưng đầu vào khác bị từ chối. Chỉ lượt mới mới qua RateLimiter: tối đa 10 yêu cầu tìm mới/phút/tài khoản và một lượt đang chạy, dùng chung cho tìm trực tiếp và tìm qua tác nhân.
 2. SearchCriteria kiểm tra có ít nhất một điều kiện và khoảng ngày hợp lệ.
 3. SearchService chọn các luồng cần chạy. Chỉ khi có mô tả nội dung mới dịch (QueryTranslator), kiểm tra 32 token và tạo vector (TextEncoder). Từ khóa chữ trong ảnh được giữ nguyên.
-4. MetadataFilter giới hạn tập ảnh theo thời gian và địa điểm. VectorMatcher và OcrMatcher chấm điểm trong tập đó, chỉ trên ảnh đã xử lý thành công của tài khoản.
+4. MetadataFilter giới hạn tập ảnh theo thời gian và địa điểm. VectorMatcher và OcrMatcher chấm điểm trong tập đó, chỉ trên ảnh của tài khoản đã hoàn tất cả metadata, OCR và embedding. Ảnh đang xóa bị loại; metadata thiếu không được thay bằng giá trị đoán.
 5. ResultRanker gộp các danh sách, giữ tối đa 100 ảnh và tạo SearchResult với trạng thái hoàn tất, chưa đầy đủ, không có ảnh hoặc lỗi.
 6. Với tìm trực tiếp, SearchHistoryService lưu SearchRecord. Với tìm qua tác nhân, danh sách ảnh chỉ được lưu vào hội thoại (mục 3.2.6) và không tạo thêm lịch sử tìm trực tiếp, đúng bước 6 của U016.
 7. PhotoUrlSigner cấp URL có thời hạn cho ảnh thu nhỏ theo từng trang 30 ảnh. IdempotencyGuard ghi kết quả vào RequestRecord.
@@ -234,14 +176,14 @@ Luồng nội dung chỉ giữ ảnh có độ tương đồng từ 0,20 trở l
 
 ![Hình 3.8. Sơ đồ tuần tự xử lý hội thoại và hỏi lại](images/diagrams/03-tuan-tu-hoi-thoai.png){width=16cm}
 
-1. AgentController kiểm tra giới hạn gửi và mã yêu cầu, rồi gọi AgentService.
+1. AgentController xác thực tài khoản, kiểm tra mã yêu cầu và cùng đầu vào trước khi tính giới hạn gửi cho lượt mới, rồi gọi AgentService. Lượt gọi tìm qua tác nhân dùng chung giới hạn tìm kiếm với U016.
 2. AgentService nạp Conversation và kiểm tra quyền sở hữu. Không tải được trạng thái thì báo lỗi và giữ câu mới, không xử lý như hội thoại mới.
 3. ContextBuilder ghép trạng thái, câu mới và các lượt gần nhất trong giới hạn token.
 4. IntentParser trả ParsedIntent gồm loại tác vụ và phần điều kiện người dùng vừa nêu. AgentService ánh xạ tham chiếu vào đối tượng trong cùng hội thoại theo quy tắc bên dưới.
 5. ConversationState gộp phần thay đổi vào trạng thái, giữ nguyên các điều kiện còn lại. Nếu loại tác vụ thay đổi, tác vụ đang chờ và đề xuất đang chờ bị hủy.
 6. Nếu còn thiếu thông tin hoặc tham chiếu chưa rõ, tác nhân trả câu hỏi lại và lưu các điều kiện đã xác định. Câu trả lời ở lượt sau quay lại bước 3 và chỉ bổ sung phần thiếu. Sau hai lần hỏi lại mà vẫn thiếu, ứng dụng hiển thị các điều kiện đã hiểu để người dùng bổ sung trực tiếp trên giao diện.
 7. Nếu yêu cầu ngoài phạm vi, thông báo giới hạn. Nếu đủ thông tin cho tác vụ chỉ đọc, gọi chức năng qua ToolGateway, ví dụ tìm ảnh theo mục 3.2.5. Tác vụ thay đổi dữ liệu được xử lý theo mục 3.2.7.
-8. Conversation lưu tin nhắn, phản hồi, trạng thái và danh sách ảnh mới nhất theo mã yêu cầu, không tạo bản ghi trùng.
+8. Conversation lưu nguyên tử cặp tin nhắn, phản hồi, trạng thái và danh sách ảnh mới nhất theo mã yêu cầu, không tạo bản ghi trùng. Các lượt trong cùng hội thoại được tuần tự hóa bằng khóa/phiên bản; một câu hỏi lại không ghi đè trạng thái của lượt mới. Nếu lưu thất bại, giữ kết quả trong RequestRecord để chỉ thử lưu lại, không gọi lại mô hình hoặc thực thi nghiệp vụ. Cuộc đã đánh dấu xóa không nhận phản hồi đến muộn.
 
 Tham chiếu được hiểu theo thứ tự ưu tiên: trước hết là ảnh hoặc album người dùng đang chọn trên giao diện, sau đó đến danh sách ảnh đang được bàn tới. Khi có đề xuất đang chờ, danh sách này là danh sách ảnh của đề xuất. Nếu không có đề xuất, đó là kết quả tìm gần nhất trong hội thoại. Ví dụ, “bỏ ảnh thứ 3” là bỏ phần tử thứ ba của danh sách đó, còn “album đó” là album đang được nhắc tới trong trạng thái.
 
@@ -255,20 +197,18 @@ ContextBuilder giới hạn ngữ cảnh ở 4.000 token, gồm trạng thái, c
 
 ![Hình 3.9. Sơ đồ tuần tự tạo album sau xác nhận](images/diagrams/03-tuan-tu-tao-album.png){width=16cm}
 
-1. Hội thoại được xử lý như mục 3.2.6 và tìm ảnh theo mục 3.2.5. Nếu không có ảnh phù hợp, tác nhân chưa lập đề xuất và cho người dùng sửa điều kiện. Nếu kết quả chưa đầy đủ vì còn ảnh chưa xử lý hoặc một luồng tìm bị lỗi, tác nhân nêu rõ phạm vi đã tìm và hỏi người dùng có tiếp tục với phần ảnh này không. Chỉ khi người dùng đồng ý, đề xuất mới được lập và được đánh dấu là lập từ kết quả chưa đầy đủ.
-2. ProposalService tạo CreateAlbumProposal với tên album dự kiến và tối đa 100 ảnh từ kết quả tìm, phiên bản 1. Đề xuất đang chờ trước đó của hội thoại hết hiệu lực.
-3. Người dùng có thể sửa tên, bỏ ảnh, hoặc thêm ảnh bằng bộ chọn thư viện hay bằng tin nhắn như “thêm cả ảnh hoàng hôn”. Mỗi lần sửa, đề xuất tăng phiên bản. Nếu người dùng hủy, đề xuất bị hủy và không tạo album.
-4. Khi xác nhận, ứng dụng gửi mã đề xuất, phiên bản đang xem và mã yêu cầu. ProposalService chỉ chấp nhận đề xuất đang chờ, đúng phiên bản và chưa hết hạn.
-5. AlbumService kiểm tra lại quyền, tên album và tình trạng ảnh. Nếu tên đã được dùng hoặc có ảnh không còn khả dụng, đề xuất được cập nhật và người dùng xác nhận lại.
-6. AlbumService tạo album và thêm ảnh trong một giao dịch, rồi ghi RequestRecord. Ảnh bị xóa ngay sau bước 5 được bỏ qua và báo lại.
-7. Gửi lại cùng mã yêu cầu thì trả kết quả đã có, không tạo album thứ hai. Nếu giao dịch thất bại, không có dữ liệu nào được ghi và người dùng có thể thử lại với cùng mã yêu cầu.
-8. Conversation lưu kết quả thực hiện. Ứng dụng báo số ảnh đã thêm và cho mở album.
+1. Hội thoại được xử lý như §3.2.6 và tìm ảnh theo §3.2.5. Không có ảnh thì chưa lập đề xuất. Kết quả tìm lỗi hoặc chưa đầy đủ phải nêu phạm vi và chỉ tiếp tục nếu người dùng đồng ý.
+2. ProposalService lập CreateAlbumProposal, giữ tên, danh sách ảnh có thứ tự và phiên bản 1. Đề xuất đang chờ trước đó hết hiệu lực. Sửa cùng đề xuất giữ mã và tăng phiên bản; tin nhắn cũ giữ bản nội dung đã trình.
+3. Người dùng sửa tên, thêm/bỏ ảnh hoặc hủy. Ảnh thêm được chọn từ thư viện U013 hoặc tìm thêm trong cùng hội thoại. Mỗi lần sửa phải kiểm tra chủ sở hữu và expectedVersion, rồi tăng phiên bản và đặt lại hạn. Bỏ hết ảnh thì chọn thêm hoặc trình lại đề xuất tạo album rỗng U021; không tự tạo rỗng theo xác nhận cũ.
+4. Ứng dụng gửi proposalId, version và requestId. ProposalService kiểm tra chủ sở hữu, cùng đầu vào và bản thực hiện đã có trước khi kiểm tra trạng thái chờ. Vì vậy gửi lại sau mất mạng vẫn đọc được kết quả của đề xuất đã thực hiện. Một (ownerId, proposalId, version) chỉ có một yêu cầu thực hiện chính thức, kể cả khi thiết bị gửi hai requestId khác nhau.
+5. Với xác nhận mới, kiểm tra đề xuất đang chờ, đúng phiên bản, còn hạn; khóa bản đề xuất để việc sửa/hủy đồng thời không thay nội dung đã xác nhận. Kiểm tra lại tên, quyền và ảnh. Nếu phải đổi tên/phạm vi, lưu phiên bản mới và yêu cầu người dùng duyệt lại, chưa tạo album.
+6. AlbumService ghi album đúng một lần cùng resultRef trong RequestRecord. Sau đó thêm từng ảnh đã duyệt; mỗi liên kết và kết quả mục được ghi nguyên tử, cặp (albumId, photoId) không lặp. Các mục thành công được giữ lại khi một mục khác lỗi. Nếu còn mục chưa xong, trạng thái là PARTIAL và kết quả chỉ rõ ảnh đã thêm, ảnh lỗi có thể thử lại và ảnh không còn khả dụng. Tạo album thất bại trước khi có resultRef thì không báo album đã tạo.
+7. Mất mạng thì tra trạng thái bằng (ownerId, requestId), không gửi một thao tác tạo album mới. Người dùng chọn thử lại phần chưa xong thì gọi retryIncomplete() với yêu cầu gốc; khóa yêu cầu, dùng albumId đã lưu và chỉ xử lý các mục còn lỗi có canRetry=true. Không thêm lại ảnh đã thành công. Ảnh đã xóa/mất quyền được báo không khả dụng; thay danh sách hoặc tên phải trình lại để xác nhận, không âm thầm thay nội dung đã duyệt.
+8. Lưu kết quả vào hội thoại theo mã yêu cầu và trả số ảnh đã thêm cùng đường mở album. Lỗi lưu hội thoại không làm thực thi lại nghiệp vụ. Khi mở lại cuộc, cấp URL mới cho ảnh còn khả dụng; chỉ đọc lịch sử, không chạy lại tác vụ.
 
-Đề xuất hết hiệu lực khi người dùng hủy, khi người dùng chuyển sang tác vụ khác hoặc tác nhân lập đề xuất mới trong cùng hội thoại, hoặc sau 30 phút kể từ lần tạo hay sửa gần nhất. Tin nhắn sửa chính đề xuất không làm đề xuất hết hiệu lực mà chỉ tăng phiên bản. Thời hạn 30 phút đủ để người dùng xem và chỉnh danh sách ảnh, nhưng ngăn việc mở lại một hội thoại cũ rồi xác nhận một đề xuất được lập từ dữ liệu đã thay đổi. Khi đề xuất hết hạn, người dùng chỉ cần yêu cầu lại để tác nhân lập đề xuất mới từ thư viện hiện tại.
+Đề xuất hết hiệu lực khi người dùng hủy, đổi tác vụ, có đề xuất mới hoặc quá thời hạn cấu hình. Giá trị ban đầu là 30 phút sau lần tạo/sửa gần nhất. Thời hạn chờ xác nhận không được dùng để hủy một thao tác đã bắt đầu; thao tác đang thực hiện hoặc PARTIAL được theo dõi bằng yêu cầu gốc. Chỉnh sửa một đề xuất đang chạy bị từ chối.
 
-Ảnh thêm vào đề xuất được chọn qua bộ chọn thư viện của chức năng thêm ảnh vào album (U013), nên không cần thiết kế màn hình mới. Với yêu cầu thêm ảnh bằng tin nhắn, hệ thống tìm theo mục 3.2.5 rồi gộp kết quả vào đề xuất hiện tại, bỏ ảnh trùng.
-
-Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ sở dữ liệu. Vì đề xuất có tối đa 100 ảnh, một giao dịch đủ nhanh, và lỗi giữa chừng không để lại album thiếu ảnh. Do đó trường hợp hoàn thành một phần của U018 (kịch bản 6a) chỉ còn xảy ra khi có ảnh bị xóa trong khoảng giữa bước kiểm tra lại và bước ghi. Những ảnh này không còn trong thư viện, nên hệ thống báo lại cho người dùng thay vì thử lại.
+U011 trực tiếp tạo album cùng các ảnh đã chọn trong một giao dịch để không tạo album dở dang. U018 cho phép hoàn thành một phần theo kịch bản 6a, nên album và tiến độ phải được lưu trước khi tiếp tục phần ảnh lỗi. Hai luồng dùng cùng kiểm tra quyền, tên và liên kết; khác cách điều phối giao dịch theo yêu cầu của từng Use Case.
 
 #### 3.2.8. Đối chiếu sơ đồ lớp với Use Case
 
@@ -288,6 +228,10 @@ Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ
 | U008 | Đánh dấu/bỏ yêu thích, giữ giá trị cũ khi lỗi | PhotoService.setFavorite() với trạng thái đích |
 | U009 | Kiểm tra và đổi tên hiển thị của ảnh | PhotoService.rename(); Photo.rename() |
 | U010 | Xóa sau xác nhận, tiếp tục bước lỗi, trừ quota một lần | PhotoService.delete(); StorageQuotaService.releaseDeletedPhoto(); RequestRecord |
+| U011 | Tạo rỗng hoặc cùng ảnh đã chọn, hủy, gửi lại | AlbumService.createAlbum(); IdempotencyGuard |
+| U012 | Danh sách, mở album, đổi tên | AlbumService.list(), get(), rename() |
+| U013 | Thêm/gỡ, ảnh trùng, hoàn thành một phần | AlbumService.addPhotos(), removePhotos(); RequestRecord |
+| U014 | Xóa album và liên kết, giữ ảnh gốc | AlbumService.delete(); IdempotencyGuard |
 | U015 | Đã dùng, còn lại, giới hạn, tải/xóa đồng thời | StorageQuotaService.getUsage(), reserve(), commitReservation(), releaseDeletedPhoto() |
 | U016 | 3, 3c, 3d: xác thực, giới hạn gửi, gửi trùng | RateLimiter.check(), IdempotencyGuard.begin() |
 | U016 | 3a, 3b: thiếu điều kiện, khoảng ngày sai | SearchCriteria.validate() |
@@ -304,10 +248,15 @@ Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ
 | U018 | 2, 3, 2b, 2c: tìm ảnh và lập đề xuất | ProposalService.createAlbumProposal() |
 | U018 | 4, 4a, 4b: sửa, hủy, bỏ hết ảnh | CreateAlbumProposal.rename(), addPhotos(), removePhotos(), isEmpty(); ProposalService.cancel() |
 | U018 | 5, 5a: kiểm tra lại trước khi thực hiện | ProposalService.confirm(), AlbumService.validateName(), filterAvailablePhotos() |
-| U018 | 6, 6a, 6b: tạo album, thêm một phần, mất mạng | AlbumService.createAlbumWithPhotos() trong một giao dịch, RequestRecord.markPartial(), ProposalService.getResult() |
+| U018 | 6, 6a, 6b: tạo album, thêm một phần, mất mạng | AlbumService.createAlbumWithPhotos(), RequestRecord.markPartial(), ProposalService.getResult(), retryIncomplete(); dùng lại albumId đã lưu |
 | U019 | 2, 3, 3c: danh sách, mở hội thoại, ảnh không còn | ConversationService.list(), open(); Conversation.loadMessages(); PhotoUrlSigner.sign() |
 | U019 | 4, 5a: tiếp tục hội thoại, xác nhận cũ | ConversationState, ActionProposal.isConfirmable() |
 | U019 | 3d, 3e: xóa hội thoại | ConversationService.delete() |
+| U020 | Đọc metadata hiện tại; phân biệt thiếu, đã xóa, lỗi | ToolGateway.invoke(); PhotoService.getDetail(); AlbumService.get() |
+| U021 | Tạo album rỗng sau xác nhận, gửi lại | CreateEmptyAlbumProposal; ProposalService.confirm(); AlbumService.createAlbum() |
+| U022 | Hỏi tên/đối tượng còn thiếu, tên cũ đã đổi, xác nhận lại | RenameProposal; ProposalService.confirm(); PhotoService.rename(), AlbumService.rename() |
+| U023 | Phạm vi thay đổi, không có ảnh cần cập nhật, tiếp tục phần lỗi | AlbumPhotosProposal; AlbumService.addPhotos(), removePhotos(); ProposalService.retryIncomplete() |
+| U024 | Phạm vi xóa, hậu quả, đã xóa, lỗi một phần | DeleteProposal; PhotoService.delete(), AlbumService.delete(); ProposalService.retryIncomplete() |
 
 :::
 
@@ -323,9 +272,23 @@ AuthService điều phối các luồng U001–U005 qua AuthGateway. BackendAuth
 
 UploadService giữ chỗ quota trước khi lưu từng tệp, ghi thông tin ảnh và tạo việc nền sau khi lưu thành công. PhotoService dùng cùng StorageQuotaService khi xóa; worker chỉ xử lý dữ liệu tìm kiếm và không cộng/trừ dung lượng. Các hình chi tiết chỉ liệt kê thành viên chính; chữ ký và ràng buộc đầy đủ nằm ở §3.3.
 
+#### 3.2.11. Lưu trạng thái và phối hợp khi có lỗi
+
+Mỗi API nghiệp vụ lấy ownerId từ phiên đã xác minh, không lấy quyền từ trường người dùng gửi. Kiểm tra chủ sở hữu áp dụng cả tra cứu trạng thái, sửa/hủy đề xuất, cấp URL và các mục của kết quả. Đối tượng lồng nhau phải thuộc cùng tài khoản và hội thoại.
+
+RequestRecord được lưu theo khóa (ownerId, requestId), giữ đầu vào đã xác nhận, kết quả và tiến độ. Ghi nghiệp vụ và tiến độ trong cùng giao dịch cho từng đơn vị công việc; khóa duy nhất theo (ownerId, proposalId, proposalVersion) chống hai requestId thực thi cùng xác nhận. Sửa đề xuất cần expectedVersion và chỉ áp dụng khi còn PENDING; xác nhận cũ trả yêu cầu đang có, không sinh tác vụ mới.
+
+Lỗi trước khi ghi nghiệp vụ được ghi vào yêu cầu và giải phóng lượt tìm đang chạy; mọi nhánh kết thúc, lỗi hoặc hết thời gian phải giải phóng đúng slot đã nhận. Người dùng thử lại rõ ràng mới cho yêu cầu FAILED/PARTIAL chuyển về đang thực hiện dưới khóa yêu cầu gốc. Nếu chưa có albumId thì kiểm tra lại và tạo một lần; nếu đã có thì tiếp tục album đó. Quyền và phạm vi hiện tại không còn khớp nội dung đã duyệt phải được trình lại, không tự sửa đầu vào khi retry.
+
+Tệp ảnh nằm ngoài PostgreSQL nên tải/xóa không thể coi là một giao dịch DB bao trùm Storage. UploadService dùng giữ chỗ quota, tệp tạm và bước dọn khi lỗi. PhotoService giữ trạng thái xóa và tiến độ cho đến khi xóa tệp, metadata/liên kết và quota hoàn tất. Worker nhận việc bằng lease, kiểm tra ảnh chưa xóa trước khi ghi. Các trạng thái/giữ chỗ này cần được ánh xạ trong mục 4 thay vì chỉ tồn tại trong bộ nhớ.
+
+Lưu lượt hội thoại phải giữ đồng thời tin nhắn, stateVersion và kết quả mới nhất. Xóa hội thoại ghi dấu xóa trước, dọn nội dung theo đúng các mã đã xác nhận và từ chối phản hồi đến muộn. RequestRecord được giữ theo chính sách lưu vết để không thực hiện lại nghiệp vụ đã xong; liên kết hội thoại đã dọn có thể rỗng. Snapshot của tin nhắn giữ phiên bản/nội dung đề xuất cũ, còn ảnh chỉ được mở bằng URL mới sau kiểm tra quyền hiện tại.
+
+Các cấu hình ban đầu gồm RRF k = 60, ngưỡng tương đồng 0,20, tối đa 100 kết quả, trang 30 ảnh, tối đa hai lần hỏi lại, ngữ cảnh 4.000 token/10 tin nhắn và hạn đề xuất 30 phút. Chúng được cấu hình ở Backend, kiểm thử trước khi chốt; không thay đổi hợp đồng nghiệp vụ của Template1. UI phải nhận được trạng thái cần bổ sung điều kiện, hết hạn hoặc phiên bản đã thay đổi để hiển thị đúng hành động tiếp theo.
+
 #### 3.2.12. Hợp đồng xác thực và cấu hình triển khai ban đầu
 
-**Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions của mục 4. Đề xuất kiến trúc ở §3.1 cần đổi phần Supabase Auth/Auth SDK thành BackendAuthAdapter và Google Identity trên Android khi leader duyệt phương án này; đây là thay đổi liên phần cụ thể, không phải một bước chờ nhóm thống nhất.
+**Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions của mục 4. BackendAuthAdapter là thành phần xác thực trong Backend. Android chỉ thu thập bằng chứng đăng nhập Google và gọi API Backend; không có hai nguồn quản lý mật khẩu hoặc phiên song song.
 
 GoogleIdTokenVerifier dùng thư viện Google để kiểm tra chữ ký, issuer, audience đã cấu hình và expiry. Tra tài khoản bằng google_sub: đã liên kết thì dùng đúng userId; chưa liên kết và email đã có thì trả LINK_REQUIRED cùng challenge ngắn hạn, chưa cấp phiên mới. Chỉ linkIdentity() có bằng chứng tài khoản hiện có mới ghi google_sub duy nhất trong một giao dịch. Hủy hoặc chứng minh thất bại giữ nguyên tài khoản và thư viện. Email chưa có chỉ tạo hồ sơ sau khi bằng chứng Google hợp lệ; không dùng email do Android tự khai.
 
@@ -337,11 +300,11 @@ Backend cấp access token dạng opaque ngẫu nhiên tối thiểu 256 bit, h�
 
 Giới hạn tìm kiếm, hỏi lại, ngữ cảnh và thời hạn đề xuất được nêu đủ ở §3.2.11. ContextBuilder lấy tối đa 4.000 token nhưng luôn chừa ít nhất 512 token cho phản hồi và không vượt cửa sổ mô hình; ưu tiên trạng thái và câu mới, không cắt mất điều kiện nghiệp vụ. Giới hạn gói và kích thước tệp được đọc từ StoragePlan/cấu hình, không viết cứng vào các lớp.
 
-**Căn cứ kỹ thuật:** [Supabase Identity Linking](https://supabase.com/docs/guides/auth/auth-identity-linking), [Google ID token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Các quy tắc và con số riêng của đồ án ở trên là đề xuất thiết kế cho leader duyệt.
+**Căn cứ kỹ thuật:** [Supabase Identity Linking](https://supabase.com/docs/guides/auth/auth-identity-linking), [Google ID token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Các quy tắc và con số riêng của đồ án ở trên là cấu hình thiết kế ban đầu và được hiệu chỉnh qua kiểm thử.
 
 ### 3.3. Đặc tả lớp
 
-Mục này đặc tả các lớp thuộc nhóm tìm kiếm, tác nhân và album. Các lớp hỗ trợ có trách nhiệm hẹp được mô tả gộp ở mục 3.3.16.
+Mục này đặc tả các lớp của tài khoản, thư viện ảnh, tìm kiếm và tác nhân. Các lớp hỗ trợ có trách nhiệm hẹp được mô tả gộp ở mục 3.3.16; thuộc tính và phương thức chính của các nhóm bổ sung nằm ở mục 3.3.17–3.3.29.
 
 <!-- Thứ tự: lớp thực thể trước, lớp dịch vụ sau, theo từng nhóm. Kiểu dữ liệu ghi sau dấu hai chấm. -->
 
@@ -390,7 +353,7 @@ Lớp thực thể đại diện cho một ảnh trong thư viện. Trạng thá
 
 Lớp thực thể đại diện cho một album của tài khoản. Quan hệ với ảnh đi qua AlbumPhoto, nên một ảnh có thể thuộc nhiều album mà không nhân bản tệp.
 
-Tên album được so khớp không phân biệt chữ hoa, chữ thường, sau khi bỏ khoảng trắng ở đầu, cuối và gộp các khoảng trắng liên tiếp; dấu tiếng Việt được giữ nguyên. Ví dụ, “Biển 2026” trùng với “biển  2026” nhưng không trùng với “Bien 2026”. Người dùng thường coi hai cách viết hoa khác nhau là cùng một album, và cũng hay gọi tên album bằng chữ thường khi trò chuyện với tác nhân. Dấu được giữ vì nếu bỏ dấu, nhiều tên khác nghĩa sẽ bị coi là trùng.
+Tên album được bỏ khoảng trắng đầu/cuối, không rỗng và tối đa 255 ký tự. Kiểm tra trùng trong cùng tài khoản phân biệt chữ hoa/thường và giữ nguyên dấu, khoảng trắng bên trong, đồng bộ quy tắc của bảng albums tại mục 4.2. Tìm đối tượng theo tên trong hội thoại vẫn phải xác định mã album; nếu nhiều lựa chọn gần giống, tác nhân hỏi lại trước khi lập đề xuất.
 
 - **Kế thừa từ:** Không.
 
@@ -402,10 +365,9 @@ Tên album được so khớp không phân biệt chữ hoa, chữ thường, sa
 |---|---|---|---|---|
 | 1 | albumId: UUID | private | Khóa, Not Null | Mã album. |
 | 2 | ownerId: UUID | private | Not Null, tham chiếu User | Tài khoản sở hữu album. |
-| 3 | name: String | private | Not Null, 1–100 ký tự sau khi bỏ khoảng trắng đầu cuối | Tên album hiển thị. |
-| 4 | normalizedName: String | private | Unique trong tài khoản | Tên đã chuẩn hóa, dùng để kiểm tra trùng. |
-| 5 | createdAt, updatedAt: DateTime | private | Not Null | Thời điểm tạo và cập nhật. |
-| 6 | photos: List\<AlbumPhoto\> | private | Không lặp ảnh | Các ảnh trong album. |
+| 3 | name: String | private | Not Null, 1–255 ký tự sau trim, Unique trong tài khoản, phân biệt hoa/thường | Tên album hiển thị và kiểm tra trùng; không dùng làm khóa đối tượng. |
+| 4 | createdAt: DateTime | private | Not Null | Thời điểm tạo. Không yêu cầu cột updatedAt của album để thực hiện các luồng hiện tại. |
+| 5 | photos: List\<AlbumPhoto\> | private | Không lặp ảnh | Các ảnh trong album. |
 
 :::
 
@@ -448,9 +410,14 @@ Lớp dịch vụ xử lý nghiệp vụ album. Thao tác trực tiếp trên gi
 |---|---|---|---|---|
 | 1 | validateName(ownerId, name): NameCheck | public | - | Chuẩn hóa tên theo quy tắc ở mục 3.3.2, kiểm tra độ dài và không trùng album khác của tài khoản. |
 | 2 | filterAvailablePhotos(ownerId, photoIds): PhotoCheck | public | - | Tách ảnh còn khả dụng và ảnh đã xóa hoặc không thuộc tài khoản. Ảnh chưa xử lý xong vẫn khả dụng, vì album không phụ thuộc việc ảnh đã sẵn sàng cho tìm kiếm hay chưa. |
-| 3 | createAlbum(ownerId, name, requestId): Album | public | Tên hợp lệ | Tạo album rỗng (U011, U021). Gửi lại cùng mã không tạo album thứ hai. |
-| 4 | createAlbumWithPhotos(ownerId, name, photoIds, requestId): ExecutionResult | public | Gọi sau khi đề xuất được xác nhận; tối đa 100 ảnh | Tạo album và thêm ảnh trong một giao dịch, ghi RequestRecord. Ảnh không còn khả dụng lúc ghi được bỏ qua và trả về trong kết quả. |
-| 5 | addPhotos(ownerId, albumId, photoIds, requestId): ExecutionResult | public | Album, ảnh thuộc tài khoản | Thêm ảnh vào album có sẵn trong một giao dịch, bỏ qua ảnh đã có. Dùng cho U013, U023. |
+| 3 | createAlbum(ownerId, name, requestId, photoIds = []): Album | public | Tên hợp lệ | Tạo album cùng ảnh ban đầu trong một giao dịch (U011); photoIds rỗng dùng cho U021. Gửi lại cùng mã không tạo album thứ hai. |
+| 4 | createAlbumWithPhotos(ownerId, name, photoIds, requestId): ExecutionResult | public | Gọi sau khi đề xuất được xác nhận; tối đa 100 ảnh | Ghi album và resultRef đúng một lần; lưu tiến độ từng ảnh để trả PARTIAL và tiếp tục trên cùng album. Không dùng giao dịch toàn bộ để xóa kết quả các ảnh đã thành công. |
+| 5 | addPhotos(ownerId, albumId, photoIds, requestId): ExecutionResult | public | Album, ảnh thuộc tài khoản | Thêm riêng các liên kết chưa có, ghi kết quả từng mục và cho tiếp tục phần chưa xong; giữ nguyên ảnh đã thêm. Dùng cho U013, U023. |
+| 6 | list(ownerId, page), get(ownerId, albumId, page): AlbumPage | public | Phân trang, đúng chủ sở hữu | Danh sách album, số ảnh và thành viên; phân biệt rỗng với lỗi lấy dữ liệu. |
+| 7 | rename(ownerId, albumId, name, requestId): Album | public | Tên hợp lệ, không trùng album khác | Chỉ đổi tên, giữ ảnh và dung lượng; lỗi giữ tên cũ. |
+| 8 | removePhotos(ownerId, albumId, photoIds, requestId): ExecutionResult | public | Phạm vi đã xác nhận | Gỡ liên kết, giữ tệp và album khác; ghi kết quả từng mục, không xử lý lại phần đã xong. |
+| 9 | delete(ownerId, albumIds, requestId): ExecutionResult | public | Đúng các album đã xác nhận | Xóa album cùng liên kết trong giao dịch cho từng album, giữ toàn bộ tệp ảnh và quota. |
+| 10 | resumeIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu gốc còn phần có thể thử lại | Khóa tiến độ; có resultRef thì dùng album đã lưu và chỉ thêm/gỡ mục chưa xong. Nếu lần trước chưa ghi album, kiểm tra lại đầu vào đã xác nhận rồi mới tạo; không đổi nội dung được duyệt. |
 
 :::
 
@@ -572,6 +539,7 @@ Lớp thực thể đại diện cho một cuộc hội thoại với tác nhân
 | 4 | state: ConversationState | private | Not Null; rỗng khi tạo mới | Trạng thái hiện tại của hội thoại. |
 | 5 | latestPhotoIds: List\<UUID\> | private | Có thứ tự, có thể rỗng | Ảnh của phản hồi mới nhất. Rỗng nếu phản hồi đó không trả ảnh. |
 | 6 | createdAt, updatedAt: DateTime | private | Not Null | Dùng để sắp xếp lịch sử hội thoại. |
+| 7 | deletedAt: DateTime; stateVersion: long | private | deletedAt có thể rỗng; phiên bản tăng khi lưu lượt | Dấu xóa chặn phản hồi đến muộn; khóa phiên bản bảo vệ cập nhật hội thoại đồng thời. |
 
 :::
 
@@ -601,11 +569,11 @@ Lớp thực thể lưu một tin nhắn của người dùng hoặc phản hồ
 |---|---|---|---|---|
 | 1 | messageId: UUID | private | Khóa, Not Null | Mã tin nhắn. |
 | 2 | conversationId: UUID | private | Not Null, tham chiếu Conversation | Hội thoại chứa tin nhắn. |
-| 3 | role: MessageRole | private | USER hoặc AGENT | Người gửi. |
+| 3 | role: MessageRole | private | USER hoặc ASSISTANT | Người gửi. |
 | 4 | kind: MessageKind | private | Not Null | Văn bản, câu hỏi lại, kết quả tìm, đề xuất, kết quả thực hiện hoặc lỗi. |
 | 5 | content: String | private | Not Null | Nội dung tin nhắn. |
-| 6 | requestId: UUID | private | Not Null | Mã yêu cầu của lượt; chống lưu trùng. |
-| 7 | proposalId: UUID | private | Có thể rỗng | Đề xuất gắn với tin nhắn, nếu có. |
+| 6 | requestId: UUID | private | Not Null; Unique cùng conversationId và role | Mỗi yêu cầu có một tin người dùng và một phản hồi, không áp UNIQUE riêng requestId cho cả hai. |
+| 7 | proposalId: UUID; proposalVersion: int; proposalSnapshot: ProposalView | private | Có thể rỗng, cùng hội thoại | Mã, phiên bản và bản nội dung đã trình; sửa đề xuất không làm tin nhắn cũ hiển thị nội dung mới. |
 | 8 | createdAt: DateTime | private | Not Null | Thời điểm tạo. |
 
 :::
@@ -789,7 +757,8 @@ Lớp dịch vụ quản lý vòng đời đề xuất: tạo, sửa, hủy, xá
 |---|---|---|---|---|
 | 1 | proposalRepository | private | Not Null | Đọc, lưu đề xuất. |
 | 2 | albumService: AlbumService | private | Not Null | Kiểm tra lại và thực thi thao tác album. |
-| 3 | idempotencyGuard: IdempotencyGuard | private | Not Null | Trả kết quả cũ khi xác nhận được gửi lại. |
+| 3 | idempotencyGuard: IdempotencyGuard | private | Not Null | Trả yêu cầu chính thức khi xác nhận được gửi lại. |
+| 4 | photoService: PhotoService | private | Not Null | Đọc, đổi tên và xóa ảnh đã được duyệt; không tự truy cập Storage. |
 
 :::
 
@@ -800,10 +769,12 @@ Lớp dịch vụ quản lý vòng đời đề xuất: tạo, sửa, hủy, xá
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | createAlbumProposal(conversation, name, photoIds): CreateAlbumProposal | public | Hội thoại thuộc tài khoản | Tạo đề xuất phiên bản 1; đề xuất đang chờ trước đó hết hiệu lực. |
-| 2 | editProposal(proposalId, changes): ActionProposal | public | Đề xuất đang chờ | Áp dụng thay đổi của người dùng, trả phiên bản mới. |
-| 3 | confirm(ownerId, proposalId, version, requestId): ExecutionResult | public | isConfirmable() là true | Kiểm tra lại quyền, tên, ảnh. Nếu nội dung phải đổi thì cập nhật đề xuất và yêu cầu xác nhận lại; ngược lại thực thi qua AlbumService. Gửi lại cùng mã trả kết quả cũ. |
-| 4 | cancel(proposalId): void | public | Đề xuất đang chờ | Hủy đề xuất. |
-| 5 | getResult(requestId): ExecutionResult | public | - | Tra kết quả của một lần xác nhận sau khi mất kết nối, để ứng dụng biết album đã được tạo hay chưa trước khi cho thử lại. |
+| 2 | editProposal(ownerId, proposalId, expectedVersion, changes): ActionProposal | public | Đề xuất đang chờ | Kiểm tra chủ sở hữu và expectedVersion trước khi sửa; chỉ thay bản đang chờ. Ghi thay đổi, tăng phiên bản và hạn dùng nguyên tử; cập nhật đồng thời sai phiên bản bị từ chối. |
+| 3 | confirm(ownerId, proposalId, version, requestId): ExecutionResult | public | Xác nhận mới cần isConfirmable(); gửi lại được đọc kết quả cũ | Tra yêu cầu cũ trước, đối chiếu đầu vào và khóa duy nhất theo chủ sở hữu/đề xuất/phiên bản. Chỉ xác nhận mới mới kiểm tra isConfirmable(), khóa phiên bản và thực thi đúng service. Thay nội dung phải duyệt lại; gửi trùng trả yêu cầu chính thức. |
+| 4 | cancel(ownerId, proposalId, expectedVersion): void | public | Đúng chủ, phiên bản và đang chờ | Hủy nguyên tử; không hủy lại một tác vụ đã thực hiện. |
+| 5 | getResult(ownerId, requestId): ExecutionResult | public | Yêu cầu thuộc tài khoản | Kiểm tra quyền yêu cầu rồi trả trạng thái/kết quả đã lưu, không thực hiện lại. Chỉ trả dữ liệu của ownerId đang đăng nhập. |
+| 6 | retryIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu gốc thuộc tài khoản, còn mục có thể thử lại | Dùng nội dung đã xác nhận và resultRef, khóa lần tiếp tục, chỉ thực hiện mục chưa xong; không tạo album mới. |
+| 7 | createProposal(ownerId, conversationId, kind, payload): ActionProposal | public | Đã xác định đúng đối tượng và tác động | Lập CreateEmptyAlbumProposal, RenameProposal, AlbumPhotosProposal hoặc DeleteProposal; chỉ trả đề xuất để duyệt, chưa ghi nghiệp vụ. |
 
 :::
 
@@ -819,13 +790,15 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | requestId: UUID | private | Khóa, Not Null | Mã yêu cầu, giữ nguyên khi ứng dụng gửi lại. |
+| 1 | requestId: UUID | private | Cùng ownerId tạo khóa, Not Null | Mã yêu cầu giữ nguyên khi gửi lại; không coi mã của tài khoản khác là cùng yêu cầu. |
 | 2 | ownerId: UUID | private | Not Null | Tài khoản gửi yêu cầu. |
 | 3 | operation: OperationType | private | Not Null | Tìm ảnh, gửi tin nhắn, tạo album, thêm ảnh... |
 | 4 | status: RequestStatus | private | Not Null | Đang xử lý, thành công, thất bại hoặc một phần. |
 | 5 | resultRef: String | private | Có thể rỗng | Mã kết quả: search_id, album_id hoặc message_id. |
-| 6 | completedItems, skippedItems: List\<UUID\> | private | Có thể rỗng | Đối tượng đã xử lý và đối tượng bị bỏ qua vì không còn khả dụng. |
+| 6 | completedItems, retryableItems, unavailableItems: List\<UUID\> | private | Ba tập không giao nhau | Đã xong, lỗi có thể thử lại và không còn khả dụng; mọi mục giữ nguyên định danh đã xác nhận. |
 | 7 | createdAt, updatedAt: DateTime | private | Not Null | Thời điểm tạo và cập nhật. |
+| 8 | inputSnapshot: OperationInput; inputHash: String | private | Not Null; không chứa bí mật xác thực | Loại thao tác, đối tượng, nội dung đã xác nhận; dùng phát hiện cùng mã nhưng đầu vào khác. |
+| 9 | proposalId: UUID; proposalVersion: int | private | Có thể rỗng; duy nhất khi cùng ownerId, proposalId và version | Một phiên bản xác nhận không được thực hiện lại bằng requestId mới. |
 
 :::
 
@@ -836,8 +809,8 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | markSucceeded(resultRef): void | public | Đang xử lý | Ghi thành công và mã kết quả. |
-| 2 | markPartial(done, skipped): void | public | Đang xử lý | Ghi phần đã xong và phần bị bỏ qua. |
-| 3 | markFailed(reason): void | public | Đang xử lý | Ghi thất bại. Không có dữ liệu nào bị thay đổi nên có thể gửi lại cùng mã yêu cầu. |
+| 2 | markPartial(done, retryable, unavailable): void | public | Đang xử lý | Ghi tiến độ và lỗi từng mục; chỉ retryable được tiếp tục, không mất resultRef hoặc completedItems. |
+| 3 | markFailed(reason): void | public | Đang xử lý | Ghi lỗi và tiến độ thực tế. Chỉ dùng FAILED toàn bộ khi chưa ghi nghiệp vụ; nếu đã có album hoặc mục thành công thì dùng PARTIAL. Gửi lại để tra cứu không tự chạy lại; tiếp tục qua retryIncomplete(). |
 
 :::
 
@@ -849,17 +822,19 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 
 | Lớp | Nhóm | Trách nhiệm và phương thức chính | Use Case liên quan |
 |---|---|---|---|
-| SearchController, AgentController | Tìm kiếm, Tác nhân | Nhận yêu cầu, xác thực, gọi RateLimiter và IdempotencyGuard trước khi chuyển cho lớp dịch vụ. | U016–U019 |
-| RateLimiter | Dùng chung | check(ownerId, kind): giới hạn ban đầu 10 yêu cầu mới/phút/tài khoản, một lượt tìm đang chạy; vượt thì trả HTTP 429 kèm thời gian chờ. Lượt gọi nội bộ từ tác nhân không tính thêm. | U016, U017 |
-| IdempotencyGuard | Dùng chung | begin(requestId), lookup(requestId), complete(requestId, result): đọc, ghi RequestRecord; gửi trùng thì trả trạng thái hoặc kết quả đã có. Yêu cầu đã thất bại thì cho thực hiện lại với cùng mã. | U016–U019 |
+| SearchController, AgentController | Tìm kiếm, Tác nhân | Nhận yêu cầu, xác thực, chống lặp theo chủ sở hữu rồi giới hạn lượt mới trước khi chuyển cho lớp dịch vụ. | U016–U024 |
+| RateLimiter | Dùng chung | check(ownerId): chỉ đếm yêu cầu mới sau chống lặp; tối đa 10 lượt tìm mới/phút và một lượt đang chạy/tài khoản, dùng chung tìm trực tiếp và tác nhân. Giá trị là cấu hình. | U016–U018 |
+| IdempotencyGuard | Dùng chung | begin(ownerId, requestId, input): nhận quyền xử lý nguyên tử; cùng mã/cùng đầu vào trả trạng thái, khác đầu vào bị từ chối. Khóa thêm theo proposalId/version và ghi tiến độ cùng nghiệp vụ để tránh hai xác nhận đồng thời. | U006, U010–U014, U016–U024 |
 | AndroidSessionManager | Android | logoutLocal(): xóa token và cache theo tài khoản, dừng SSE, hủy yêu cầu hiển thị; hoạt động khi mất mạng. Đổi tài khoản không dùng cache của tài khoản cũ. | U002, U004 |
-| BackendAuthAdapter | Tài khoản | Hiện thực AuthGateway bằng login_credentials, email_verifications, sessions; dùng thư viện Argon2id và xác minh Google, không tự viết thuật toán mật mã. | U001–U005 |
-| GoogleIdTokenVerifier | Tài khoản | verify(idToken): xác minh chữ ký/issuer/audience/expiry theo thư viện Google, trả googleSub và email để đối chiếu; email không thay thế định danh sub. | U002, U005 |
-| LoginCredential, VerificationChallenge, Session | Tài khoản | Credential giữ userId, passwordHash tùy chọn và googleSub duy nhất; challenge giữ email/purpose, hash mã, hạn dùng, số lần thử, dữ liệu đăng ký chờ đã băm và trạng thái; session giữ userId, hash access/refresh token, hạn dùng và trạng thái thu hồi. | U001–U005 |
+| SearchViewModel | Android | Giữ activeRequestId, điều kiện và trạng thái tải/lỗi; phản hồi cũ không ghi đè lượt mới. Lỗi lưu lịch sử giữ kết quả và chỉ thử lưu lại, không tìm lại. | U016 |
+| ConversationViewModel | Android | Giữ conversationId, proposalId, version đang xem, requestId và trạng thái theo dõi; phản hồi cuộc đã xóa không khôi phục cuộc đó. | U017–U024 |
 | StorageGateway | Lưu trữ | put(), read(), delete(), sign(): truy cập Storage riêng tư bằng khóa tệp. Không lưu URL có thời hạn như dữ liệu bền vững. | U005–U010 |
 | StoragePlan, StorageUsage | Thư viện | Gói có planId, tên và limitBytes; kết quả dung lượng gồm usedBytes, remainingBytes, limitBytes, photoCount. | U006, U015 |
 | UploadResult, UploadItem | Thư viện | itemId ổn định, tên đã lưu, photoId, trạng thái và lý do lỗi từng tệp; phân biệt lưu tệp thành công với xử lý nền. | U006 |
 | ExecutionResult, OperationItemResult | Dùng chung | requestId, resultRef, trạng thái; từng đối tượng có targetId, trạng thái, lỗi và canRetry. Kết quả lưu bền vững để tra cứu hoặc tiếp tục phần chưa xong. | U010–U014, U018, U021–U024 |
+| BackendAuthAdapter | Tài khoản | Hiện thực AuthGateway bằng login_credentials, email_verifications, sessions; dùng thư viện Argon2id và xác minh Google, không tự viết thuật toán mật mã. | U001–U005 |
+| GoogleIdTokenVerifier | Tài khoản | verify(idToken): xác minh chữ ký/issuer/audience/expiry theo thư viện Google, trả googleSub và email để đối chiếu; email không thay thế định danh sub. | U002, U005 |
+| LoginCredential, VerificationChallenge, Session | Tài khoản | Credential giữ userId, passwordHash tùy chọn và googleSub duy nhất; challenge giữ email/purpose, hash mã, hạn dùng, số lần thử, dữ liệu đăng ký chờ đã băm và trạng thái; session giữ userId, hash access/refresh token, hạn dùng và trạng thái thu hồi. | U001–U005 |
 | PhotoUrlSigner | Dùng chung | sign(ownerId, photoId): kiểm tra quyền rồi cấp URL có thời hạn; không lưu URL. | U016, U019 |
 | SearchMatcher | Tìm kiếm | Lớp trừu tượng. match(ownerId, criteria, queryVector): chấm điểm theo mã ảnh, chỉ trên ảnh đã xử lý thành công cho luồng đó. | U016 |
 | VectorMatcher | Tìm kiếm | Kế thừa SearchMatcher. So sánh cosine giữa vector truy vấn và vector ảnh cùng checkpoint; giữ ảnh có độ tương đồng từ minVectorScore (mặc định 0,20) trở lên. | U016 |
@@ -871,12 +846,12 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | SearchResult | Tìm kiếm | Kết quả một lượt: trạng thái, danh sách ảnh và điểm, số ảnh chưa xử lý, nguồn bị lỗi. Phân biệt không có ảnh với lỗi. | U016–U018 |
 | SearchHistoryService | Tìm kiếm | save(), list(), delete(): giữ tối đa 10 lượt; chỉ xóa mục cũ nhất sau khi lưu lượt mới thành công. | U016 |
 | ContextBuilder | Tác nhân | build(state, text, recentMessages): ưu tiên trạng thái và câu mới, rồi thêm các tin nhắn gần nhất; tối đa 4.000 token và 10 tin nhắn. | U017, U019 |
-| ConversationService | Tác nhân | list(ownerId), open(ownerId, conversationId), delete(ownerId, conversationIds): xem, mở và xóa hội thoại sau xác nhận. Xóa tin nhắn, trạng thái và đề xuất của hội thoại, không xóa ảnh hoặc album. | U019 |
+| ConversationService | Tác nhân | list(ownerId), open(ownerId, conversationId), delete(ownerId, conversationIds): xem, mở và xóa hội thoại sau xác nhận. Chụp danh sách conversationId được xác nhận, đánh dấu xóa trước để phản hồi đến muộn không khôi phục cuộc; hủy đề xuất còn chờ và dọn tin nhắn/trạng thái/kết quả. Tác vụ ghi đã xác nhận có thể hoàn tất nhưng không ghi lại cuộc đã xóa. Giữ RequestRecord đủ để tra kết quả/chống lặp; không xóa ảnh hoặc album. | U019 |
 | ParsedIntent | Tác nhân | Kết quả của IntentParser: loại tác vụ, điều kiện thay đổi, tham chiếu, thông tin thiếu, cờ ngoài phạm vi. | U017–U024 |
 | LlmIntentParser | Tác nhân | Hiện thực IntentParser bằng mô hình ngôn ngữ được chọn ở mục 3.1. | U017–U024 |
 | ToolGateway | Tác nhân | invoke(tool, ownerId, args): chỉ gọi chức năng trong danh sách cấp phép (allowedTools), luôn dùng tài khoản hiện tại, không truy cập trực tiếp cơ sở dữ liệu. | U017–U024 |
 | AlbumPhoto | Thư viện | Quan hệ ảnh–album: albumId, photoId, addedAt; cặp (albumId, photoId) không lặp. | U013, U018, U023 |
-| RenameProposal, AlbumPhotosProposal, DeleteProposal | Tác nhân | Kế thừa ActionProposal cho đổi tên ảnh hoặc album, thêm hoặc loại ảnh khỏi album, xóa ảnh hoặc album. [Bổ sung thuộc tính khi đặc tả chi tiết U022–U024] | U022–U024 |
+| CreateEmptyAlbumProposal, RenameProposal, AlbumPhotosProposal, DeleteProposal | Tác nhân | Kế thừa ActionProposal; phạm vi, dữ liệu trước thay đổi và phiên bản xác nhận được đặc tả tại §3.3.26–§3.3.29. | U021–U024 |
 
 :::
 
@@ -998,7 +973,6 @@ Giao diện không giữ trạng thái. Adapter và thư viện xác minh chạy
 | 3 | updateAvatar(ownerId, file, requestId): UserProfile | public | Tệp PNG/JPG/JPEG mở được | Lưu tệp mới trước, cập nhật khóa hồ sơ rồi thu hồi tệp cũ; lỗi ghi hồ sơ dọn tệp mới và giữ khóa cũ. |
 
 :::
-
 
 
 #### 3.3.21. Lớp PhotoService
@@ -1152,6 +1126,124 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 | 1 | processNext(): JobResult | public | Có việc nhận được bằng lease | Chạy đúng jobType, ghi trạng thái phần đó; tên/phiên bản mô hình và vector 1.024 chiều đi cùng nhau. |
 | 2 | retryFailed(photoId, jobType): void | public | Ảnh còn tồn tại; chỉ bước thất bại | Không tải lại ảnh hoặc chạy lại các bước đã thành công. |
 | 3 | recoverExpiredLeases(now): int | public | Lease hết hạn | Đưa việc bị bỏ dở về trạng thái có thể nhận; kiểm tra trạng thái ảnh trước khi ghi kết quả. |
+
+:::
+
+
+#### 3.3.26. Lớp CreateEmptyAlbumProposal
+
+Đề xuất tạo album rỗng U021. Chuyển từ U018 sau khi bỏ hết ảnh phải hiển thị lại nội dung tạo rỗng và chờ xác nhận mới.
+
+- **Kế thừa từ:** ActionProposal.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | albumName: String | private | Tên hợp lệ theo Album | Tên dự kiến; danh sách ảnh luôn rỗng. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | rename(name): void | public | Đang chờ | Đổi tên dự kiến, tăng phiên bản và đặt lại hạn. |
+| 2 | describeChanges(): String | public | - | Nêu tên và việc album chưa chứa ảnh. |
+
+:::
+
+
+#### 3.3.27. Lớp RenameProposal
+
+Đề xuất đổi tên đúng một ảnh hoặc album U022. Chụp tên cũ để phát hiện đối tượng đã thay đổi sau khi trình.
+
+- **Kế thừa từ:** ActionProposal.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | targetType: TargetType; targetId: UUID | private | PHOTO hoặc ALBUM; thuộc tài khoản | Đối tượng được xác định theo mã, không chỉ theo tên. |
+| 2 | oldName, newName: String | private | Not Null | Tên cũ đã trình và tên mới đã chuẩn hóa. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | setNewName(name): void | public | Đang chờ | Sửa tên dự kiến và tăng phiên bản. Tên giống tên hiện tại trả không có thay đổi. |
+| 2 | validateCurrent(ownerId): ValidationResult | public | Ngay trước thực hiện | Tên cũ/đối tượng thay đổi thì trình lại và yêu cầu xác nhận mới; đã xóa thì kết thúc. |
+| 3 | describeChanges(): String | public | - | Nêu loại, đối tượng, tên cũ và tên mới. |
+
+:::
+
+
+#### 3.3.28. Lớp AlbumPhotosProposal
+
+Đề xuất thêm/gỡ ảnh U023. Chỉ trình danh sách thực sự thay đổi, gỡ ảnh giữ nguyên tệp gốc.
+
+- **Kế thừa từ:** ActionProposal.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | albumId: UUID; mode: AlbumPhotoMode | private | Album thuộc tài khoản; ADD hoặc REMOVE | Album đích và loại thay đổi. |
+| 2 | photoIds: List<UUID> | private | Không lặp, cùng chủ sở hữu | Khi thêm bỏ ảnh đã có; khi gỡ bỏ ảnh không thuộc album. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | editPhotos(photoIds): void | public | Đang chờ | Thay phạm vi và tăng phiên bản; danh sách rỗng trả thông báo không có ảnh cần cập nhật. |
+| 2 | validateCurrent(ownerId): ValidationResult | public | Trước thực hiện | Phạm vi thực sự thay đổi khác bản đã duyệt thì trình lại để xác nhận. |
+| 3 | describeChanges(): String | public | - | Nêu album, thêm/gỡ, danh sách và việc ảnh gốc được giữ khi gỡ. |
+
+:::
+
+
+#### 3.3.29. Lớp DeleteProposal
+
+Đề xuất xóa ảnh hoặc album U024. Phạm vi được chụp tại lúc trình; ảnh mới thêm sau xác nhận không tự nằm trong phạm vi xóa.
+
+- **Kế thừa từ:** ActionProposal.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | targetType: TargetType; targetIds: List<UUID> | private | PHOTO hoặc ALBUM; không lặp | Các mã đối tượng đã được hiển thị. |
+| 2 | impactSnapshot: DeleteImpact | private | Not Null | Tên/ảnh xem trước và tác động: xóa ảnh mất tệp và liên kết; xóa album giữ ảnh gốc. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | editTargets(ids): void | public | Đang chờ | Thay phạm vi, tăng phiên bản và yêu cầu xác nhận mới. |
+| 2 | validateCurrent(ownerId): ValidationResult | public | Ngay trước xóa | Kiểm tra lại quyền và đối tượng; thay phạm vi/tác động phải trình lại. |
+| 3 | describeChanges(): String | public | - | Hiển thị đúng phạm vi và hậu quả trước khi người dùng xác nhận. |
 
 :::
 

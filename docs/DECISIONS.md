@@ -1,6 +1,6 @@
 # Quyết định dự án
 
-Ghi nhận những gì nhóm đã chốt và những vấn đề còn mở. Chỉ chuyển một mục sang "Đã chốt" khi cả nhóm đã thống nhất, kèm nguồn (báo cáo, biên bản họp hoặc Pull Request).
+Leader Đông Quân quyết định cuối cùng và duyệt nội dung đề xuất. Agent chuẩn bị phương án đầy đủ cùng lý do, tác động và cách kiểm tra; ý kiến thành viên là đầu vào review, không phải điều kiện biểu quyết. Chỉ ghi một đề xuất là đã được duyệt khi có xác nhận thực tế của leader.
 
 ## Đã chốt
 
@@ -34,8 +34,24 @@ Các mục cần chốt trong Template2 – Thiết kế:
 - Mô hình ngôn ngữ cho tác nhân (dịch vụ bên ngoài hay tự triển khai). Thiết kế lớp ở Template2 mục 3.2–3.3 đi qua giao diện IntentParser nên không phụ thuộc lựa chọn này.
 - Phiên bản Android tối thiểu và cấu hình thiết bị hỗ trợ.
 - Hạn mức dung lượng của từng gói, kích thước ảnh tối đa; ngưỡng độ tương đồng và thời gian phản hồi (hiệu chỉnh khi kiểm thử).
-- Các quy tắc thiết kế đề xuất cho tìm ảnh, hội thoại và tạo album sau xác nhận (danh sách ở comment đầu Template2 mục 3.2), đang chờ nhóm review.
+- Nội dung thiết kế lớp để leader duyệt đã được viết đầy đủ ở Template2 §3.2.5–§3.2.12 và §3.3; không cần brainstorm thêm cho các phương án thông thường.
 
 Các mục khác:
 
 - Điều kiện review/merge (số người duyệt) và quy tắc bảo vệ nhánh trên GitHub.
+
+## Đề xuất thiết kế lớp để leader duyệt
+
+Các phương án dưới đây đã có đặc tả và luồng phối hợp; việc commit tài liệu không thay cho xác nhận duyệt nội dung của leader.
+
+| Nội dung | Phương án đề xuất | Lý do và tác động |
+|---|---|---|
+| Quyền quyết định và review | Đông Quân review toàn bộ và quyết định cuối cùng; agent tự hoàn thiện đề xuất | Theo chỉ đạo ngày 27/11/2026; bỏ yêu cầu chờ nhóm biểu quyết hoặc review vòng tròn. |
+| Xác thực | BackendAuthAdapter, thư viện Argon2id/Google; Supabase chỉ phục vụ PostgreSQL/Storage trong phương án này | Giữ U002 liên kết Google sau chứng minh tài khoản hiện có; tránh tự liên kết theo email. Phúc cần đồng bộ §3.1; Cương giữ các bảng xác thực và bổ sung trường phiên/challenge cần thiết. Chi tiết và nguồn: Template2 §3.2.12. |
+| U018 và retry | Một albumId và một yêu cầu chính thức cho mỗi phiên bản xác nhận; lưu tiến độ từng ảnh và tiếp tục phần lỗi trên album cũ | Đúng U018-6a/6b; giao dịch album cùng resultRef, giao dịch riêng cho liên kết và tiến độ từng mục. |
+| Tên album | Trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự, duy nhất trong tài khoản | Theo hợp đồng dữ liệu hiện tại, không thêm cột normalizedName riêng. |
+| Ảnh tham gia tìm kiếm | Metadata, OCR và embedding đều thành công; dữ liệu thiếu hợp lệ vẫn có thể xử lý thành công | Theo U006 và UI; Cương cần sửa mô tả tìm theo từng phần ở §4.2.7. |
+| Quota, thumbnail và xử lý nền | Quota theo byte ảnh gốc; Backend giữ chỗ/tạo thumbnail; Worker chỉ phân tích, lease 120 giây, heartbeat 30 giây | Tránh vượt quota khi tải đồng thời và ghi kết quả từ worker cũ. Cần thể hiện trạng thái bền vững trong §4. |
+| Cấu hình | RRF k=60, cosine 0,20; tối đa 100 ảnh, trang 30; hỏi lại 2 lần; ngữ cảnh tối đa 4.000 token/10 tin; đề xuất chờ 30 phút | Là cấu hình khởi đầu có lý do ở §3.2, được đo và hiệu chỉnh khi kiểm thử; không tuyên bố đã đạt chỉ tiêu. |
+
+Commit được chia theo tài khoản, thư viện và đề xuất/phục hồi; timestamp là thời điểm thực sự hoàn tất kiểm tra từng nhóm, không sửa ngày giờ để mô phỏng tiến độ.
