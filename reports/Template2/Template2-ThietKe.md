@@ -83,8 +83,8 @@ Android gửi yêu cầu đến Backend qua HTTPS. REST được dùng để g�
 
 | Thành phần | Trách nhiệm | Giao tiếp với |
 |---|---|---|
-| Android | Hiển thị giao diện, giữ trạng thái màn hình và gửi yêu cầu. Theo dõi tiến độ và tra cứu kết quả khi kết nối lại. | Backend qua REST và SSE. Supabase Auth qua Auth SDK. |
-| API và xác thực | Tiếp nhận yêu cầu, kiểm tra phiên, đầu vào và giới hạn gửi. Cung cấp chức năng tra cứu trạng thái. | Android, dịch vụ xác thực và các service trong Backend. |
+| Android | Hiển thị giao diện, giữ trạng thái màn hình và gửi yêu cầu. Theo dõi tiến độ và tra cứu kết quả khi kết nối lại. | Backend qua REST và SSE; Google Identity để lấy ID token khi đăng nhập Google. |
+| API và xác thực | Tiếp nhận yêu cầu, kiểm tra phiên do Backend quản lý, đầu vào và giới hạn gửi. BackendAuthAdapter xử lý mật khẩu, mã email và phiên; GoogleIdTokenVerifier kiểm tra ID token bằng thư viện. | Android, Google Identity, dịch vụ gửi email, PostgreSQL và các service trong Backend. |
 | Service nghiệp vụ | Xử lý ảnh, album, dung lượng, tìm kiếm, lịch sử, hội thoại và đề xuất. Kiểm tra quyền sở hữu và quản lý trạng thái yêu cầu. | API, Agent, PostgreSQL và adapter Storage. |
 | Agent và LLM Gateway | Diễn giải yêu cầu, hỏi lại khi thiếu thông tin và lập đề xuất cho thao tác thay đổi dữ liệu. Chỉ gọi các công cụ được phép. | Service nghiệp vụ và nhà cung cấp LLM. |
 | Worker xử lý ảnh | Nhận việc từ hàng đợi PostgreSQL. Dùng Pillow đọc metadata, PaddleOCR nhận dạng chữ và PE-Core-L14-336 tạo embedding ảnh. | PostgreSQL và Storage. |
@@ -97,19 +97,21 @@ Android gửi yêu cầu đến Backend qua HTTPS. REST được dùng để g�
 
 **Tổ chức Android theo MVVM và Repository.** Giao diện được tách khỏi phần quản lý trạng thái và truy cập dữ liệu để dễ bảo trì. Lớp Use Case phối hợp các luồng nhiều bước như gửi xác nhận rồi theo dõi kết quả.
 
+**Backend quản lý xác thực.** Theo thiết kế lớp §3.2.12, BackendAuthAdapter quản lý thông tin đăng nhập, challenge và phiên trong PostgreSQL; Supabase chỉ cung cấp PostgreSQL và Storage. Android lấy Google ID token rồi gửi Backend xác minh chữ ký, issuer, audience và hạn dùng. Nếu email đã có tài khoản nhưng Google sub chưa liên kết, Backend yêu cầu chứng minh tài khoản hiện có trước khi gắn danh tính; không tự liên kết hoặc cấp phiên chỉ vì trùng email. API kiểm tra phiên còn hiệu lực và quyền sở hữu ở mỗi yêu cầu.
+
 **Dùng chung service nghiệp vụ.** Thao tác trực tiếp và thao tác qua tác nhân sử dụng cùng các service. Các quy tắc về quyền sở hữu, tên đối tượng và dung lượng được kiểm tra thống nhất. Agent không truy cập trực tiếp cơ sở dữ liệu.
 
 **Xử lý ảnh ở nền.** Worker chạy riêng để việc phân tích ảnh không giữ luồng tiếp nhận yêu cầu. Metadata, OCR và embedding có trạng thái riêng. Khi một phần thất bại, hệ thống chỉ xử lý lại phần đó. Ảnh đã lưu vẫn xem được trong thư viện nhưng chỉ được tìm kiếm khi cả ba phần xử lý thành công.
 
 **Kiểm soát thay đổi qua đề xuất.** Các thao tác ghi do tác nhân đề xuất phải được người dùng xác nhận trước khi thực hiện. Backend kiểm tra mã đề xuất và phiên bản đã xác nhận. Nếu nội dung cần thay đổi, hệ thống tăng phiên bản và yêu cầu xác nhận lại.
 
-**Theo dõi bằng mã yêu cầu.** Trạng thái và kết quả được lưu trong PostgreSQL, độc lập với kết nối SSE. Khi mất mạng, Android tra cứu bằng mã yêu cầu. Gửi lại cùng yêu cầu không tạo thêm album hoặc thực hiện lại phần đã thành công. Backend cũng kiểm soát việc thực hiện trùng theo mã đề xuất và phiên bản.
+**Theo dõi bằng mã yêu cầu.** Trạng thái và kết quả được lưu trong PostgreSQL, độc lập với kết nối SSE. Khi mất mạng, Android tra cứu bằng mã yêu cầu. Gửi lại cùng yêu cầu không tạo thêm album hoặc thực hiện lại phần đã thành công. Backend cũng kiểm soát việc thực hiện trùng theo mã đề xuất và phiên bản. Khi xóa hội thoại, Backend đánh dấu đã xóa trước để chặn phản hồi đến muộn; trạng thái thao tác đã xác nhận được giữ độc lập để tra cứu và tránh chạy lại. Chi tiết giao dịch và khôi phục theo §3.2.11.
 
-**Tách dữ liệu nghiệp vụ và tệp ảnh.** PostgreSQL lưu thông tin ảnh, album, hội thoại, đề xuất và yêu cầu xử lý. Storage riêng tư lưu tệp ảnh gốc và ảnh đại diện. Worker chỉ đọc tệp. Backend chịu trách nhiệm ghi, xóa và cấp đường dẫn truy cập sau khi kiểm tra quyền.
+**Tách dữ liệu nghiệp vụ và tệp ảnh.** PostgreSQL lưu thông tin ảnh, album, hội thoại, đề xuất và yêu cầu xử lý. Storage riêng tư lưu ảnh gốc, ảnh thu nhỏ và ảnh đại diện. Backend giữ chỗ dung lượng theo byte ảnh gốc trước khi nhận tệp, tạo ảnh thu nhỏ và chịu trách nhiệm ghi, xóa, cấp đường dẫn sau khi kiểm tra quyền. Ảnh thu nhỏ và ảnh đại diện không tính vào quota. Worker chỉ đọc và phân tích tệp.
 
 **Sử dụng mô hình mã hóa tương thích.** Bộ mã hóa ảnh và văn bản dùng PE-Core-L14-336 với cùng checkpoint. Vector ảnh có 1.024 chiều và được lưu kèm tên, phiên bản mô hình. Từ khóa OCR và bộ lọc không qua bước dịch.
 
-**Triển khai demo.** Backend và Worker chạy trên máy của một thành viên. Supabase Auth, PostgreSQL và Storage nằm trên cloud. Các kết nối được mã hóa. Cần kiểm chứng các luồng xác thực và đo tài nguyên khi tải ảnh, tìm kiếm và xử lý nền chạy đồng thời. Nhà cung cấp LLM, điểm vào HTTPS và vị trí chạy mô hình truy vấn chưa được chốt.
+**Triển khai demo.** Backend và Worker chạy trên máy của một thành viên. PostgreSQL và Storage của Supabase nằm trên cloud; xác thực ứng dụng do Backend quản lý. Các kết nối được mã hóa. Cần kiểm chứng các luồng xác thực và đo tài nguyên khi tải ảnh, tìm kiếm và xử lý nền chạy đồng thời. Nhà cung cấp LLM, điểm vào HTTPS và vị trí chạy mô hình truy vấn chưa được chốt.
 
 
 ### 3.2. Sơ đồ lớp

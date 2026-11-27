@@ -46,14 +46,14 @@
 <text x="310.0" y="357.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Ứng dụng Android</tspan></text>
 <line x1="95" y1="376" x2="525" y2="376" stroke="#1f2328" stroke-width="1.1"/>
 <text x="111.0" y="404.7" font-size="21.5"><tspan fill="#1f2328">MVVM, Repository và Use Case</tspan></text>
-<text x="111.0" y="432.7" font-size="21.5"><tspan fill="#1f2328">REST client, SSE client, Auth SDK</tspan></text>
+<text x="111.0" y="432.7" font-size="21.5"><tspan fill="#1f2328">REST, SSE và Google Identity</tspan></text>
 <text x="111.0" y="460.7" font-size="21.5"><tspan fill="#1f2328">Giao diện và bộ đệm theo tài khoản</tspan></text>
 <rect x="95" y="320" width="430" height="154" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="740" y="320" width="700" height="126" rx="8" fill="#ffffff"/>
 <text x="1090.0" y="357.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">API và xác thực</tspan></text>
 <line x1="740" y1="376" x2="1440" y2="376" stroke="#1f2328" stroke-width="1.1"/>
 <text x="756.0" y="404.7" font-size="21.5"><tspan fill="#1f2328">REST API và SSE</tspan></text>
-<text x="756.0" y="432.7" font-size="21.5"><tspan fill="#1f2328">Kiểm tra phiên và quyền truy cập</tspan></text>
+<text x="756.0" y="432.7" font-size="21.5"><tspan fill="#1f2328">BackendAuthAdapter, phiên và quyền</tspan></text>
 <rect x="740" y="320" width="700" height="126" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="740" y="580" width="700" height="154" rx="8" fill="#ffffff"/>
 <text x="1090.0" y="617.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Agent và LLM Gateway</tspan></text>
@@ -70,9 +70,9 @@
 <text x="756.0" y="990.7" font-size="21.5"><tspan fill="#1f2328">Truy cập dữ liệu và adapter Storage</tspan></text>
 <rect x="740" y="850" width="700" height="154" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="1640" y="320" width="370" height="98" rx="8" fill="#ffffff"/>
-<text x="1825.0" y="357.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Supabase Auth</tspan></text>
+<text x="1825.0" y="357.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Google Identity</tspan></text>
 <line x1="1640" y1="376" x2="2010" y2="376" stroke="#1f2328" stroke-width="1.1"/>
-<text x="1656.0" y="404.7" font-size="21.5"><tspan fill="#1f2328">Danh tính và phiên đăng nhập</tspan></text>
+<text x="1656.0" y="404.7" font-size="21.5"><tspan fill="#1f2328">ID token và khóa công khai</tspan></text>
 <rect x="1640" y="320" width="370" height="98" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="1640" y="580" width="370" height="126" rx="8" fill="#ffffff"/>
 <text x="1825.0" y="617.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Nhà cung cấp LLM</tspan></text>
@@ -106,14 +106,14 @@
 <rect x="1640" y="1410" width="370" height="154" rx="8" fill="#ffffff"/>
 <text x="1825.0" y="1447.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Storage riêng tư</tspan></text>
 <line x1="1640" y1="1466" x2="2010" y2="1466" stroke="#1f2328" stroke-width="1.1"/>
-<text x="1656.0" y="1494.7" font-size="21.5"><tspan fill="#1f2328">Tệp ảnh gốc và ảnh đại diện</tspan></text>
+<text x="1656.0" y="1494.7" font-size="21.5"><tspan fill="#1f2328">Ảnh gốc, thu nhỏ và đại diện</tspan></text>
 <text x="1656.0" y="1522.7" font-size="21.5"><tspan fill="#1f2328">Backend ghi và xóa tệp</tspan></text>
 <text x="1656.0" y="1550.7" font-size="21.5"><tspan fill="#1f2328">Worker chỉ đọc tệp</tspan></text>
 <rect x="1640" y="1410" width="370" height="154" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <text x="630.0" y="345.0" font-size="19" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">HTTPS / REST</tspan></text>
 <text x="630.0" y="475.0" font-size="19" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">SSE · cập nhật</tspan></text>
-<text x="1170.0" y="180.0" font-size="19" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">HTTPS · Auth SDK</tspan></text>
-<text x="1525.0" y="350.0" font-size="19" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">Xác minh phiên</tspan></text>
+<text x="1170.0" y="180.0" font-size="19" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">HTTPS · Google SDK</tspan></text>
+<text x="1525.0" y="350.0" font-size="19" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">Khóa công khai</tspan></text>
 <text x="1015.0" y="535.0" font-size="19" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">Hội thoại</tspan></text>
 <text x="700.0" y="810.0" font-size="19" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">Thao tác trực tiếp</tspan></text>
 <text x="1115.0" y="805.0" font-size="19" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"><tspan fill="#5b636e" font-style="italic">Công cụ nghiệp vụ</tspan></text>

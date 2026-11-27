@@ -66,7 +66,7 @@
 <text x="292.5" y="1077.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">REST client, SSE client</tspan></text>
 <rect x="85" y="1040" width="415" height="56" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="85" y="1120" width="415" height="56" rx="8" fill="#ffffff"/>
-<text x="292.5" y="1157.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Auth SDK</tspan></text>
+<text x="292.5" y="1157.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Google Identity</tspan></text>
 <rect x="85" y="1120" width="415" height="56" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="570" y="490" width="440" height="56" rx="8" fill="#ffffff"/>
 <text x="790.0" y="527.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Backend</tspan></text>
@@ -75,7 +75,7 @@
 <text x="802.5" y="677.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">API REST và SSE</tspan></text>
 <rect x="595" y="640" width="415" height="56" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="595" y="720" width="415" height="56" rx="8" fill="#ffffff"/>
-<text x="802.5" y="757.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Xác thực và quyền truy cập</tspan></text>
+<text x="802.5" y="757.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Xác thực tại Backend</tspan></text>
 <rect x="595" y="720" width="415" height="56" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="595" y="800" width="415" height="56" rx="8" fill="#ffffff"/>
 <text x="802.5" y="837.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Service nghiệp vụ dùng chung</tspan></text>
@@ -135,7 +135,7 @@
 <text x="2320.0" y="527.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Dịch vụ ngoài</tspan></text>
 <rect x="2100" y="490" width="440" height="56" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="2125" y="640" width="415" height="56" rx="8" fill="#ffffff"/>
-<text x="2332.5" y="677.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Supabase Auth</tspan></text>
+<text x="2332.5" y="677.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">Google Identity</tspan></text>
 <rect x="2125" y="640" width="415" height="56" rx="8" fill="none" stroke="#1f2328" stroke-width="1.6"/>
 <rect x="2125" y="720" width="415" height="56" rx="8" fill="#ffffff"/>
 <text x="2332.5" y="757.0" font-size="25" text-anchor="middle"><tspan fill="#1f2328" font-weight="600">PostgreSQL</tspan></text>
