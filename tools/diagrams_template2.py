@@ -500,3 +500,5 @@ DIAGRAMS = {
 
 from diagrams_template2_completion import tai_khoan
 DIAGRAMS["03-so-do-lop-tai-khoan"] = tai_khoan
+from diagrams_template2_completion import thu_vien
+DIAGRAMS["03-so-do-lop-thu-vien"] = thu_vien

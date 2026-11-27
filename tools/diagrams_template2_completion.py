@@ -47,3 +47,40 @@ def tai_khoan():
           Edge(user_service, auth, 'dep', points=[(auth.cx, user_service.y), (auth.cx, auth.bottom)]))
     return finish(d, [auth, gateway, user_service, user],
                   'BackendAuthAdapter hiện thực AuthGateway; Google được xác minh bằng thư viện. AndroidSessionManager xóa phiên, cache cá nhân và ngắt SSE kể cả khi mất mạng.')
+
+def thu_vien():
+    d = Diagram('09', 'Thư viện và xử lý ảnh',
+                'U006–U015; quota theo byte, tiến độ từng tệp, worker chỉ xử lý dữ liệu tìm kiếm', height=1900)
+    upload = d.add(Box('UploadService', 60, 220, width=650, attrs=[
+        '- storageGateway', '- photoRepository, jobRepository', '- quotaService, idempotencyGuard'], methods=[
+        '+ validateFiles(ownerId, files): UploadPlan', '+ upload(ownerId, requestId, items): UploadResult',
+        '+ retryFailed(ownerId, requestId, itemIds)', '+ getResult(ownerId, requestId): UploadResult']))
+    quota = d.add(Box('StorageQuotaService', 790, 220, width=650, attrs=[
+        '- quotaRepository', '- planRepository'], methods=[
+        '+ getUsage(ownerId): StorageUsage', '+ reserve(ownerId, itemId, bytes): Reservation',
+        '+ commitReservation(ownerId, itemId, photoId)', '+ releaseReservation(ownerId, itemId)',
+        '+ releaseDeletedPhoto(ownerId, photoId)']))
+    y = max(upload.bottom, quota.bottom) + 100
+    photo = d.add(Box('PhotoService', 60, y, width=650, attrs=[
+        '- photoRepository, albumRepository', '- storageGateway, quotaService', '- idempotencyGuard'], methods=[
+        '+ list(ownerId, filter, page): PhotoPage', '+ getDetail(ownerId, photoId): PhotoDetail',
+        '+ listMemories(ownerId, localDate, page)', '+ setFavorite(ownerId, photoId, value, requestId)',
+        '+ rename(ownerId, photoId, name, requestId)', '+ delete(ownerId, photoIds, requestId): ExecutionResult']))
+    worker = d.add(Box('ImageProcessingWorker', 790, y, width=650, attrs=[
+        '- jobRepository, photoRepository', '- storageGateway', '- metadataReader, ocrEngine, imageEncoder'], methods=[
+        '+ processNext(): JobResult', '+ retryFailed(photoId, jobType): void', '+ recoverExpiredLeases(now): int']))
+    z = max(photo.bottom, worker.bottom) + 100
+    image = d.add(Box('Photo', 60, z, 'entity', width=650, attrs=[
+        '- photoId: UUID', '- ownerId: UUID', '- storageKey: String', '- storageState: StorageState',
+        '- metadataStatus, ocrStatus, embeddingStatus', '- ocrText, ocrNormalized, embedding',
+        '- modelName, modelVersion'], methods=[
+        '+ belongsTo(userId): boolean', '+ isSearchableBy(mode): boolean', '+ rename(newName): void']))
+    job = d.add(Box('ImageJob', 790, z, 'entity', width=650, attrs=[
+        '- jobId, photoId: UUID', '- jobType: ProcessingType', '- status: ProcessingStatus',
+        '- attemptCount: int', '- leaseUntil: DateTime [0..1]', '- lastError: String [0..1]'], methods=[
+        '+ claim(now, leaseUntil): boolean', '+ complete(result): void', '+ fail(reason): void']))
+    d.add(horizontal(upload, quota), vertical(photo, image), vertical(worker, job))
+    d.add(Edge(upload, job, 'dep', points=[(upload.right, upload.bottom - 30), (750, upload.bottom - 30),
+                                          (750, job.y - 40), (job.cx, job.y - 40), (job.cx, job.y)]))
+    return finish(d, [upload, quota, photo, worker, image, job],
+                  'Ảnh đã lưu xem được ngay. Chỉ tìm kiếm khi cả metadata, OCR và embedding thành công; thiếu EXIF/OCR có thể là kết quả hợp lệ.')

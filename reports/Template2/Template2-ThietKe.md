@@ -173,7 +173,7 @@ Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu c�
 | User | Tài khoản | Chủ sở hữu ảnh, album, lịch sử tìm kiếm và hội thoại. Là căn cứ giới hạn mọi truy cập dữ liệu. | U001–U005 |
 | AuthService, AuthGateway, UserService | Tài khoản | Đăng ký, xác thực, liên kết danh tính, quản lý phiên và cập nhật hồ sơ qua giao diện dịch vụ xác thực. | U001–U005 |
 | Photo | Thư viện | Ảnh, metadata và trạng thái xử lý riêng cho metadata, embedding, OCR. | U006–U010, U016 |
-| [Các lớp tải ảnh, hàng đợi xử lý, dung lượng] | Thư viện | [Bổ sung] | U006, U015 |
+| PhotoService, UploadService, ImageJob, ImageProcessingWorker, StorageQuotaService | Thư viện | Quản lý ảnh, tải từng tệp, xử lý nền và cập nhật dung lượng không lặp. | U006–U010, U015 |
 | Album, AlbumPhoto | Thư viện | Album và quan hệ ảnh–album không lặp. Xóa album hoặc gỡ ảnh không xóa ảnh gốc. | U011–U014 |
 | AlbumService | Thư viện | Tạo, đổi tên album, thêm hoặc gỡ ảnh. Dùng chung cho thao tác trực tiếp và tác nhân. | U011–U014, U018, U021–U023 |
 | SearchController | Tìm kiếm | Nhận yêu cầu tìm trực tiếp, xác thực, kiểm tra giới hạn gửi và mã yêu cầu. | U016 |
@@ -283,6 +283,12 @@ Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ
 | U003 | Quên mật khẩu, mã sai/hết hạn, đặt lại | AuthService.requestPasswordReset(), resetPassword(); AuthGateway.verifyChallenge() |
 | U004 | Đăng xuất kể cả mất mạng, xóa cache cá nhân | AndroidSessionManager.logoutLocal(); AuthService.logout() |
 | U005 | Đổi hồ sơ, ảnh đại diện, thiết lập/đổi mật khẩu | UserService.updateDisplayName(), updateAvatar(); AuthService.changePassword(); AuthGateway.setPassword() |
+| U006 | Kiểm tra tệp, trùng tên, tải một phần, xử lý nền | UploadService.validateFiles(), upload(), retryFailed(); StorageQuotaService.reserve(); ImageProcessingWorker.processNext() |
+| U007 | Phân trang, chi tiết, yêu thích, kỷ niệm | PhotoService.list(), getDetail(), listMemories(); PhotoUrlSigner.sign() |
+| U008 | Đánh dấu/bỏ yêu thích, giữ giá trị cũ khi lỗi | PhotoService.setFavorite() với trạng thái đích |
+| U009 | Kiểm tra và đổi tên hiển thị của ảnh | PhotoService.rename(); Photo.rename() |
+| U010 | Xóa sau xác nhận, tiếp tục bước lỗi, trừ quota một lần | PhotoService.delete(); StorageQuotaService.releaseDeletedPhoto(); RequestRecord |
+| U015 | Đã dùng, còn lại, giới hạn, tải/xóa đồng thời | StorageQuotaService.getUsage(), reserve(), commitReservation(), releaseDeletedPhoto() |
 | U016 | 3, 3c, 3d: xác thực, giới hạn gửi, gửi trùng | RateLimiter.check(), IdempotencyGuard.begin() |
 | U016 | 3a, 3b: thiếu điều kiện, khoảng ngày sai | SearchCriteria.validate() |
 | U016 | 4, 4c, 4d: dịch, tạo embedding, quá 32 token | SearchService.prepareQueryVector() |
@@ -311,6 +317,12 @@ Album và quan hệ ảnh–album được ghi trong cùng một giao dịch cơ
 
 AuthService điều phối các luồng U001–U005 qua AuthGateway. BackendAuthAdapter quản lý thông tin xác thực, mã xác minh và phiên trong PostgreSQL; User chỉ giữ hồ sơ nghiệp vụ. GoogleIdTokenVerifier xác minh bằng chứng Google bằng thư viện tin cậy. AndroidSessionManager xóa token, cache theo tài khoản và ngắt SSE khi đăng xuất, kể cả lúc mất mạng.
 
+#### 3.2.10. Sơ đồ lớp thư viện và xử lý ảnh
+
+![Hình 3.11. Sơ đồ lớp thư viện và xử lý ảnh](images/diagrams/03-so-do-lop-thu-vien.png){width=16cm}
+
+UploadService giữ chỗ quota trước khi lưu từng tệp, ghi thông tin ảnh và tạo việc nền sau khi lưu thành công. PhotoService dùng cùng StorageQuotaService khi xóa; worker chỉ xử lý dữ liệu tìm kiếm và không cộng/trừ dung lượng. Các hình chi tiết chỉ liệt kê thành viên chính; chữ ký và ràng buộc đầy đủ nằm ở §3.3.
+
 #### 3.2.12. Hợp đồng xác thực và cấu hình triển khai ban đầu
 
 **Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions của mục 4. Đề xuất kiến trúc ở §3.1 cần đổi phần Supabase Auth/Auth SDK thành BackendAuthAdapter và Google Identity trên Android khi leader duyệt phương án này; đây là thay đổi liên phần cụ thể, không phải một bước chờ nhóm thống nhất.
@@ -335,7 +347,7 @@ Mục này đặc tả các lớp thuộc nhóm tìm kiếm, tác nhân và albu
 
 #### 3.3.1. Lớp Photo
 
-Lớp thực thể đại diện cho một ảnh trong thư viện. Lưu metadata và trạng thái xử lý riêng cho từng hình thức tìm kiếm, để chỉ những ảnh đã xử lý thành công mới được đưa vào luồng tìm tương ứng.
+Lớp thực thể đại diện cho một ảnh trong thư viện. Trạng thái metadata, OCR và embedding được theo dõi riêng; ảnh chỉ tham gia tìm kiếm khi cả ba bước đã xử lý thành công theo U006 và §3.1. Metadata không có trong tệp vẫn có thể là kết quả xử lý thành công với giá trị rỗng; không được suy đoán ngày chụp hoặc GPS.
 
 - **Kế thừa từ:** Không.
 
@@ -355,6 +367,10 @@ Lớp thực thể đại diện cho một ảnh trong thư viện. Lưu metadat
 | 8 | location: GeoPoint | private | Có thể rỗng | Tọa độ GPS. Không suy ra từ cảnh vật. |
 | 9 | metadataStatus, embeddingStatus, ocrStatus: ProcessingStatus | private | Chờ, đang xử lý, thành công, thất bại | Trạng thái xử lý của từng phần. |
 | 10 | isFavorite: boolean | private | Mặc định false | Ảnh được đánh dấu yêu thích. |
+| 11 | storageState: StorageState | private | ACTIVE, DELETING hoặc DELETED | Ngăn ảnh đang xóa xuất hiện lại hoặc bị worker cập nhật. |
+| 12 | thumbnailKey, format: String; width, height: int | private | Kích thước > 0; thumbnailKey có thể rỗng | Thông tin hiển thị ảnh; chi tiết ánh xạ cột tại mục 4. |
+| 13 | ocrText, ocrNormalized: String; embedding: Vector | private | Có thể rỗng trước xử lý | Văn bản OCR, dạng chuẩn hóa và vector 1.024 chiều. |
+| 14 | modelName, modelVersion: String | private | Đi cùng embedding | Chỉ so khớp vector tương thích với checkpoint bộ mã hóa truy vấn. |
 
 :::
 
@@ -365,7 +381,7 @@ Lớp thực thể đại diện cho một ảnh trong thư viện. Lưu metadat
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | belongsTo(userId): boolean | public | - | Kiểm tra ảnh thuộc tài khoản. |
-| 2 | isSearchableBy(mode): boolean | public | - | Trả true khi phần dữ liệu cho hình thức tìm (nội dung, chữ, metadata) đã xử lý thành công. |
+| 2 | isSearchableBy(mode): boolean | public | - | Trả true khi ảnh đang hoạt động, metadata/OCR/embedding đều thành công và dữ liệu bắt buộc cho mode có sẵn. Thiếu GPS hoặc ngày chụp thì không đạt bộ lọc đó. |
 | 3 | rename(newName): void | public | Tên không rỗng, không trùng | Đổi tên ảnh. Không chạy lại OCR, embedding. |
 
 :::
@@ -840,6 +856,10 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | BackendAuthAdapter | Tài khoản | Hiện thực AuthGateway bằng login_credentials, email_verifications, sessions; dùng thư viện Argon2id và xác minh Google, không tự viết thuật toán mật mã. | U001–U005 |
 | GoogleIdTokenVerifier | Tài khoản | verify(idToken): xác minh chữ ký/issuer/audience/expiry theo thư viện Google, trả googleSub và email để đối chiếu; email không thay thế định danh sub. | U002, U005 |
 | LoginCredential, VerificationChallenge, Session | Tài khoản | Credential giữ userId, passwordHash tùy chọn và googleSub duy nhất; challenge giữ email/purpose, hash mã, hạn dùng, số lần thử, dữ liệu đăng ký chờ đã băm và trạng thái; session giữ userId, hash access/refresh token, hạn dùng và trạng thái thu hồi. | U001–U005 |
+| StorageGateway | Lưu trữ | put(), read(), delete(), sign(): truy cập Storage riêng tư bằng khóa tệp. Không lưu URL có thời hạn như dữ liệu bền vững. | U005–U010 |
+| StoragePlan, StorageUsage | Thư viện | Gói có planId, tên và limitBytes; kết quả dung lượng gồm usedBytes, remainingBytes, limitBytes, photoCount. | U006, U015 |
+| UploadResult, UploadItem | Thư viện | itemId ổn định, tên đã lưu, photoId, trạng thái và lý do lỗi từng tệp; phân biệt lưu tệp thành công với xử lý nền. | U006 |
+| ExecutionResult, OperationItemResult | Dùng chung | requestId, resultRef, trạng thái; từng đối tượng có targetId, trạng thái, lỗi và canRetry. Kết quả lưu bền vững để tra cứu hoặc tiếp tục phần chưa xong. | U010–U014, U018, U021–U024 |
 | PhotoUrlSigner | Dùng chung | sign(ownerId, photoId): kiểm tra quyền rồi cấp URL có thời hạn; không lưu URL. | U016, U019 |
 | SearchMatcher | Tìm kiếm | Lớp trừu tượng. match(ownerId, criteria, queryVector): chấm điểm theo mã ảnh, chỉ trên ảnh đã xử lý thành công cho luồng đó. | U016 |
 | VectorMatcher | Tìm kiếm | Kế thừa SearchMatcher. So sánh cosine giữa vector truy vấn và vector ảnh cùng checkpoint; giữ ảnh có độ tương đồng từ minVectorScore (mặc định 0,20) trở lên. | U016 |
@@ -980,6 +1000,160 @@ Giao diện không giữ trạng thái. Adapter và thư viện xác minh chạy
 :::
 
 
+
+#### 3.3.21. Lớp PhotoService
+
+Nghiệp vụ thư viện ảnh dùng chung cho giao diện và tác nhân (U007–U010, U020, U022, U024).
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | photoRepository, albumRepository | private | Not Null | Đọc, ghi ảnh và liên kết trong phạm vi ownerId. |
+| 2 | storageGateway, quotaService, idempotencyGuard | private | Not Null | Quản lý tệp, dung lượng và tiến độ thao tác có thể gửi lại. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | list(ownerId, filter, page): PhotoPage | public | Có phân trang | Danh sách thư viện hoặc yêu thích; không tải toàn bộ ảnh gốc. |
+| 2 | getDetail(ownerId, photoId): PhotoDetail | public | Kiểm tra lại chủ sở hữu | Trả tên, kích thước, ngày tải lên, ngày chụp/GPS nếu có. Thiếu metadata ghi chưa có thông tin, không thay bằng ngày tải lên. |
+| 3 | listMemories(ownerId, localDate, page): PhotoPage | public | Mốc 1, 2, 5, 10 năm | Đối chiếu cùng ngày/tháng theo UTC+7, bỏ ảnh thiếu ngày chụp; không tự dùng ngày tải lên. |
+| 4 | setFavorite(ownerId, photoId, value, requestId): Photo | public | Ảnh thuộc tài khoản | Ghi trạng thái đích thay vì lệnh đảo; gửi lại không đảo hai lần. Không đổi dung lượng. |
+| 5 | rename(ownerId, photoId, name, requestId): Photo | public | Trim, không rỗng, không trùng ảnh khác; tối đa 255 ký tự | Chỉ đổi tên hiển thị, không đổi storageKey, OCR, embedding hoặc liên kết album. |
+| 6 | delete(ownerId, photoIds, requestId): ExecutionResult | public | Đúng danh sách đã xác nhận | Đánh dấu đang xóa để chặn hiển thị và worker; xóa tệp, metadata và liên kết, cập nhật quota đúng một lần. Ghi tiến độ để tiếp tục bước còn lỗi; chỉ báo xong khi tất cả bước đã xong. |
+
+:::
+
+
+#### 3.3.22. Lớp UploadService
+
+Điều phối U006 theo từng tệp, dùng mã mục tải ổn định trong mã yêu cầu. Một tệp lỗi không làm mất các ảnh đã lưu.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | storageGateway, photoRepository, jobRepository | private | Not Null | Lưu tệp, thông tin ảnh và tạo việc xử lý nền. |
+| 2 | quotaService, idempotencyGuard | private | Not Null | Giữ chỗ dung lượng và tránh lưu lặp khi mất kết nối. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | validateFiles(ownerId, files): UploadPlan | public | Quyền truy cập tệp đã được Android cấp | Backend kiểm tra nội dung mở được, PNG/JPG/JPEG và kích thước; ảnh trùng tên được thêm (1), (2)… trước phần mở rộng, không ghi đè. |
+| 2 | upload(ownerId, requestId, items): UploadResult | public | Mỗi itemId ổn định, đầu vào không đổi khi gửi lại | Backend tạo thumbnail khi chuẩn bị tệp, lưu tệp gốc/thumbnail trong Storage riêng tư; sau khi tệp gốc lưu thành công, ghi Photo, chuyển quota giữ chỗ sang đã dùng và tạo ImageJob trong một giao dịch DB. Lỗi thumbnail cho dùng ảnh xem trước thay thế và tạo lại sau; lỗi lưu ảnh gốc/DB phải dọn tệp tạm và hoàn trả giữ chỗ. Worker phân tích chỉ đọc tệp. |
+| 3 | retryFailed(ownerId, requestId, itemIds): UploadResult | public | Chỉ các mục chưa lưu thành công | Tra kết quả trước; giữ photoId/tệp của mục đã xong, không tải lại hoặc cộng dung lượng lần nữa. |
+| 4 | getResult(ownerId, requestId): UploadResult | public | Yêu cầu thuộc tài khoản | Trả tiến độ và lỗi riêng mỗi tệp, phân biệt đã lưu với đang phân tích. |
+
+:::
+
+
+#### 3.3.23. Lớp StorageQuotaService
+
+Quản lý hạn mức theo byte của tệp ảnh gốc đã lưu cho U006, U010 và U015. Thumbnail và ảnh đại diện là dữ liệu dẫn xuất/hồ sơ, không cộng vào usedBytes của thư viện; chi phí lưu trữ thực tế có thể lớn hơn số hiển thị. Album chỉ chứa liên kết nên thêm/gỡ hoặc xóa album không đổi dung lượng.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | quotaRepository | private | Not Null | Số byte đã dùng và các giữ chỗ đang hiệu lực theo chủ sở hữu. |
+| 2 | planRepository | private | Not Null | Giới hạn gói, cấu hình riêng; không có thanh toán trực tuyến. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | getUsage(ownerId): StorageUsage | public | Phiên hợp lệ | Trả usedBytes, remainingBytes, limitBytes và số ảnh đã lưu; giữ chỗ đang tải không được báo là ảnh đã lưu. |
+| 2 | reserve(ownerId, itemId, bytes): Reservation | public | bytes > 0; used + reserved + bytes ≤ limit | Kiểm tra và giữ chỗ nguyên tử theo tài khoản; hai lượt tải đồng thời không vượt quota. |
+| 3 | commitReservation(ownerId, itemId, photoId): void | public | Tệp và bản ghi ảnh đã lưu | Chuyển giữ chỗ sang usedBytes cùng giao dịch lưu Photo, đúng một lần theo itemId. |
+| 4 | releaseReservation(ownerId, itemId), releaseDeletedPhoto(ownerId, photoId): void | public | Đã ghi nhận thất bại hoặc đã xóa tệp thành công | Hoàn trả giữ chỗ khi lỗi tải; chỉ trừ dung lượng ảnh khi đã xóa hoàn tất, không trừ lặp khi gửi lại. |
+
+:::
+
+
+#### 3.3.24. Lớp ImageJob
+
+Thực thể công việc xử lý một bước metadata, OCR hoặc embedding của một ảnh đã lưu.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | jobId, photoId: UUID; jobType: ProcessingType | private | Not Null | Loại bước; không tạo hai công việc đang hoạt động cho cùng ảnh và bước. |
+| 2 | status: ProcessingStatus; attemptCount: int | private | Not Null; attemptCount ≥ 0 | Chờ, đang xử lý, thành công hoặc thất bại. |
+| 3 | leaseUntil: DateTime; lastError: String | private | Có thể rỗng | Thời hạn giữ việc và lỗi của lần xử lý; khôi phục việc nếu worker dừng giữa chừng. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | claim(now, leaseUntil): boolean | public | Chờ hoặc lease cũ hết hạn | Nhận việc nguyên tử; hai worker không đồng thời ghi kết quả cho cùng lần xử lý. |
+| 2 | complete(result), fail(reason): void | public | Đúng lease và ảnh còn hoạt động | Ghi kết quả/trạng thái; không phục hồi ảnh đã xóa và không đổi quota. |
+
+:::
+
+
+#### 3.3.25. Lớp ImageProcessingWorker
+
+Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ; xử lý thành công không đồng nghĩa phải có EXIF, GPS hay chữ OCR.
+
+- **Kế thừa từ:** Không.
+
+**Danh sách thuộc tính**
+
+::: {.spec-table .class-attributes}
+
+| STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | jobRepository, photoRepository, storageGateway | private | Not Null | Nhận việc, đọc tệp và ghi kết quả trong quyền được cấp; không tạo/xóa tệp người dùng. |
+| 2 | metadataReader, ocrEngine, imageEncoder | private | Not Null | Pillow, PaddleOCR và PE-Core-L14-336; checkpoint tương thích bộ mã hóa truy vấn. |
+
+:::
+
+**Danh sách phương thức chính**
+
+::: {.spec-table .class-methods}
+
+| STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
+|---|---|---|---|---|
+| 1 | processNext(): JobResult | public | Có việc nhận được bằng lease | Chạy đúng jobType, ghi trạng thái phần đó; tên/phiên bản mô hình và vector 1.024 chiều đi cùng nhau. |
+| 2 | retryFailed(photoId, jobType): void | public | Ảnh còn tồn tại; chỉ bước thất bại | Không tải lại ảnh hoặc chạy lại các bước đã thành công. |
+| 3 | recoverExpiredLeases(now): int | public | Lease hết hạn | Đưa việc bị bỏ dở về trạng thái có thể nhận; kiểm tra trạng thái ảnh trước khi ghi kết quả. |
+
+:::
 
 ## 4. Thiết kế dữ liệu
 
