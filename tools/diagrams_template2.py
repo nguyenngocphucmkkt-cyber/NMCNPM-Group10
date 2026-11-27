@@ -283,7 +283,7 @@ def album():
 # ----------------------------------------------------------------------------- 05–07. Sơ đồ tuần tự
 # Số trong vòng tròn là số bước ở mục 3.2.5, 3.2.6, 3.2.7 của báo cáo.
 
-SEQ_LEGEND = ['call', 'ret', 'act', 'step', 'entity', 'value', 'ghost']
+# Chú giải mỗi hình chỉ nêu ký hiệu có trong hình đó.
 
 
 def tuan_tu_tim_anh():
@@ -324,8 +324,7 @@ def tuan_tu_tim_anh():
     s.msg('ctl', 'ctl', 'PhotoUrlSigner.sign(…) cho ảnh thu nhỏ', step=7)
     s.msg('ctl', 'ig', 'complete(ownerId, requestId, result)')
     s.msg('ctl', 'app', 'kết quả, URL ảnh, trạng thái', 'ret'); s.end('ctl')
-    s.finish()
-    legend(d, SEQ_LEGEND)
+    s.finish(legend=['call', 'ret', 'act', 'step', 'ghost'])
     return d
 
 
@@ -333,9 +332,9 @@ def tuan_tu_hoi_thoai():
     d = Diagram('06', 'Tuần tự: xử lý hội thoại và hỏi lại',
                 'Một lượt của U017, U019; mô hình ngôn ngữ chỉ trả ý định, ConversationState do mã nguồn cập nhật')
     s = Sequence(d, [('app', 'Ứng dụng Android', 'ghost'), ('ctl', 'AgentController', 'service'),
-                     ('ag', 'AgentService', 'service'), ('conv', 'Conversation', 'entity'),
-                     ('cb', 'ContextBuilder', 'service'), ('ip', 'IntentParser', 'interface'),
-                     ('st', 'ConversationState', 'value'), ('tg', 'ToolGateway', 'service'),
+                     ('ag', 'AgentService', 'service'), ('cb', 'ContextBuilder', 'service'),
+                     ('ip', 'IntentParser', 'interface'), ('st', 'ConversationState', 'value'),
+                     ('conv', 'Conversation', 'entity'), ('tg', 'ToolGateway', 'service'),
                      ('ss', 'SearchService', 'ghost')])
     s.msg('app', 'ctl', 'sendMessage(conversationId, text, requestId)'); s.act('ctl')
     s.msg('ctl', 'ctl', 'xác thực, chống lặp, giới hạn lượt mới', step=1)
@@ -367,8 +366,7 @@ def tuan_tu_hoi_thoai():
     s.msg('ag', 'conv', 'appendTurn(…, requestId): nguyên tử, kiểm tra dấu xóa', step=8)
     s.msg('ag', 'ctl', 'AgentReply', 'ret'); s.end('ag')
     s.msg('ctl', 'app', 'câu hỏi lại, kết quả, đề xuất hoặc thông báo', 'ret'); s.end('ctl')
-    s.finish()
-    legend(d, SEQ_LEGEND)
+    s.finish(legend=['call', 'ret', 'act', 'step', 'entity', 'value', 'ghost'])
     return d
 
 
@@ -378,7 +376,8 @@ def tuan_tu_tao_album():
     s = Sequence(d, [('app', 'Ứng dụng Android', 'ghost'), ('ctl', 'AgentController', 'service'),
                      ('ag', 'AgentService', 'service'), ('ps', 'ProposalService', 'service'),
                      ('cap', 'CreateAlbumProposal', 'service'), ('ig', 'IdempotencyGuard', 'service'),
-                     ('as', 'AlbumService', 'service'), ('conv', 'Conversation', 'entity')], row=38)
+                     ('as', 'AlbumService', 'service'), ('conv', 'Conversation', 'entity')],
+                 max_w=124, row=38)
     s.ref('Xử lý hội thoại và tìm ảnh: Hình 3.7, 3.8', ['app', 'conv'], pad=40)
     f = s.frame('opt', 'kết quả tìm chưa đầy đủ', ['app', 'ag'], pad=60)
     s.msg('ag', 'app', 'nêu phạm vi đã tìm, hỏi có tiếp tục', 'ret', step=1)
@@ -414,8 +413,7 @@ def tuan_tu_tao_album():
     s.msg('as', 'as', 'khóa yêu cầu, chỉ mục canRetry, giữ albumId'); s.close(f)
     s.msg('ps', 'conv', 'appendTurn(…, requestId), không lưu trùng', step=8)
     s.msg('ps', 'app', 'số ảnh đã thêm và phần còn thiếu', 'ret')
-    s.finish()
-    legend(d, SEQ_LEGEND)
+    s.finish(legend=['call', 'ret', 'step', 'entity', 'ghost'])
     return d
 
 
