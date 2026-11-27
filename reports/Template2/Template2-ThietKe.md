@@ -502,7 +502,7 @@ Ví dụ nội dung:
 |---|---|---|---|
 | 1 | Ảnh đã chọn | Lưới chọn | Đánh dấu từng ảnh, chấp nhận PNG/JPG/JPEG; báo riêng tệp không hợp lệ và phần vượt dung lượng. Kiểm tra trên màn hình là tạm tính; dùng kết quả kiểm tra và giữ chỗ dung lượng từ Backend khi tải đồng thời. |
 | 2 | Tải lên | Nút | Báo đang tải, sau đó tách ảnh thành công và ảnh lỗi. Thử lại chỉ gửi ảnh lỗi, không tải lại ảnh đã lưu. Khi đầy dung lượng, cho quản lý ảnh hoặc quay lại và giữ lựa chọn còn lại. |
-| 3 | Kết quả | Danh sách | Cho mở thư viện sau khi lưu. Ảnh đang phân tích vẫn xem được; hiển thị tiến độ/lỗi metadata, OCR và embedding, chỉ tham gia tìm kiếm khi cả ba thành công. Thiếu metadata hoặc ảnh không có chữ không đồng nghĩa xử lý lỗi. |
+| 3 | Kết quả | Danh sách | Cho mở thư viện sau khi lưu. Nếu tên trùng trong thư viện hoặc cùng lượt tải, hiển thị tên đã lưu với hậu tố trước phần mở rộng (ví dụ anh.jpg → anh (1).jpg). Giữ nguyên ảnh đã có. Ảnh đang phân tích vẫn xem được; hiển thị tiến độ/lỗi metadata, OCR và embedding, chỉ tham gia tìm kiếm khi cả ba thành công. Thiếu metadata hoặc ảnh không có chữ không đồng nghĩa xử lý lỗi. |
 
 :::
 
