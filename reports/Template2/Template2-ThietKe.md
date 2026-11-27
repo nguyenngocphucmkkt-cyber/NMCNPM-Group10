@@ -421,115 +421,208 @@ Lưu kết quả theo thứ tự để mở lại lịch sử mà không tìm l�
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | search_id | UUID | NOT NULL tham chiếu search_records.search_id | Định danh của lượt tìm kiếm. |
+| PK, FK | search_id | UUID | NOT NULL tham chiếu search_records.search_id, ON DELETE CASCADE | Định danh của lượt tìm kiếm. |
 | PK | position | INTEGER | NOT NULL, > 0 | Thứ tự ảnh trong kết quả tìm kiếm. |
 | FK | photo_id | UUID | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, ảnh cùng chủ sở hữu với lượt tìm | Ảnh trong kết quả. Khi ảnh bị xóa, giá trị chuyển thành NULL, giữ nguyên mục kết quả và thứ tự. |
+|  | photo_id_history | UUID | NOT NULL, không thay đổi; photo_id nếu có phải bằng giá trị này | Mã ảnh lúc lưu kết quả, giữ lại sau khi ảnh bị xóa. |
 
 :::
 
 #### 4.2.13. Bảng conversations
 
-Lưu cuộc hội thoại và ngữ cảnh. Theo §3.2.11, xóa hội thoại phải chặn phản hồi đến muộn, đồng thời giữ trạng thái thao tác đã xác nhận độc lập để tra cứu và tránh thực hiện lại; các cột và quan hệ cần đáp ứng quy tắc này.
+Lưu hội thoại và ngữ cảnh hiện tại. Nội dung trong `state` được đặc tả riêng, không dùng thay danh sách ảnh hiển thị trong `conversation_results`.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | conversation_id | UUID | NOT NULL | Định danh duy nhất của cuộc hội thoại. |
-| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
-|  | state | TEXT | NOT NULL, mặc định {}, nội dung JSON hợp lệ | Thông tin trợ lý cần nhớ để tiếp tục hội thoại. (Cần chốt cấu trúc JSON.) |
-| FK | latest_reply_id | UUID | tham chiếu messages.message_id, thuộc cùng hội thoại | Mã tin nhắn phản hồi mới nhất của trợ lý. |
-|  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo cuộc hội thoại. |
-|  | updated_at | TIMESTAMP | NOT NULL | Thời điểm cập nhật cuộc hội thoại gần nhất. |
+| PK | conversation_id | UUID | NOT NULL | Định danh hội thoại. |
+| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu hội thoại. |
+|  | title | VARCHAR | Tối đa 255 ký tự | Tiêu đề hiển thị trong lịch sử. |
+|  | state | JSONB | NOT NULL, mặc định {}, phải là object theo cấu trúc bên dưới | Ngữ cảnh đang dùng để hiểu yêu cầu tiếp theo. |
+|  | state_version | BIGINT | NOT NULL, mặc định 0, ≥ 0 | Tăng sau mỗi lần lưu lượt hội thoại hoặc đánh dấu xóa, tránh hai lượt ghi đè nhau. |
+| FK | latest_reply_id | UUID | tham chiếu messages.message_id, ON DELETE SET NULL, thuộc cùng hội thoại và có role = assistant | Phản hồi mới nhất. |
+|  | deleted_at | TIMESTAMP | Để NULL khi chưa xóa, nếu có không trước created_at và không đặt lại NULL | Thời điểm đánh dấu xóa hội thoại. |
+|  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo hội thoại. |
+|  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần cập nhật gần nhất. |
 
 :::
 
+**Cấu trúc state**
+
+Các khóa không có trong object mới `{}` nhận giá trị mặc định dưới đây. UUID trong JSONB được lưu dưới dạng chuỗi; thời gian dùng ISO 8601 với UTC+7.
+
+::: {.spec-table .data-table}
+
+| Trường | Kiểu và giá trị mặc định | Ràng buộc dữ liệu |
+|---|---|---|
+| current_task | string, mặc định không có | Giá trị: không có, tìm ảnh, tạo album, đổi tên, thêm ảnh, gỡ ảnh, xóa, xem thông tin. |
+| criteria | object hoặc null, mặc định null | Gồm content_text và ocr_keyword: string hoặc null; time_type: chụp hoặc tải lên, mặc định tải lên; date_from và date_to: ngày YYYY-MM-DD hoặc null; province_code: string hoặc null. Ngày bắt đầu không sau ngày kết thúc, tỉnh thuộc danh mục hỗ trợ. |
+| selected_photo_ids | array các UUID, mặc định [] | Ảnh người dùng chọn, không lặp. |
+| selected_album_id | UUID hoặc null, mặc định null | Album đang được nhắc đến. |
+| focus_photo_ids | array các UUID có thứ tự, mặc định [] | Ảnh đang được bàn tới để hiểu “ảnh thứ 3”. Giữ qua lượt hỏi lại, không thay bằng danh sách kết quả rỗng của phản hồi mới. |
+| missing_info | array các string, mặc định [] | Giá trị: mô tả, tên mới, ảnh, album, thời gian, địa điểm. Không lặp. |
+| pending_proposal_id | UUID hoặc null, mặc định null | Tối đa một đề xuất đang chờ, cùng tài khoản và hội thoại. |
+| clarification_count | integer, mặc định 0 | Từ 0 đến 2, đếm lượt hỏi lại của tác vụ hiện tại. |
+
+:::
+
+Ràng buộc chung:
+
+- Lưu tin nhắn, state, state_version, latest_reply_id và danh sách kết quả mới nhất trong cùng giao dịch. Chỉ ghi khi deleted_at còn NULL và state_version khớp giá trị đã đọc; không khớp thì tải lại trạng thái trước khi xử lý tiếp.
+- Các mã ảnh/album trong state giữ nguyên khi đối tượng bị xóa. Khi sử dụng, kiểm tra lại sự tồn tại và quyền sở hữu; không coi các mã lịch sử là quyền truy cập.
+- Khi xóa, khóa hội thoại, ghi deleted_at và tăng state_version trước khi dọn tin nhắn, state, latest_reply_id và kết quả hiển thị trong cùng giao dịch. Đề xuất chưa xác nhận được đánh dấu hết hiệu lực; yêu cầu đã xác nhận vẫn giữ độc lập. Không nhận lượt mới hoặc ghi phản hồi đến muộn, cũng không tạo lại hội thoại nếu bản ghi đã bị dọn.
+- Giữ bản ghi đánh dấu xóa khi còn tác vụ đang chạy. Khi dọn bản ghi hội thoại, chỉ xóa dữ liệu hiển thị liên quan; các liên kết từ đề xuất và yêu cầu xử lý chuyển thành NULL, không xóa tiến độ đã xác nhận.
+
 #### 4.2.14. Bảng messages
 
-Lưu tin nhắn trong từng hội thoại.
+Lưu nội dung tin nhắn và bản đề xuất đã hiển thị tại thời điểm gửi. Sửa đề xuất hiện tại không thay nội dung của tin nhắn cũ.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | message_id | UUID | NOT NULL | Định danh duy nhất của tin nhắn. |
-| FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
-|  | sequence_no | INTEGER | NOT NULL, > 0, duy nhất theo conversation_id | Thứ tự tin nhắn trong cuộc hội thoại. |
-|  | role | VARCHAR | NOT NULL<br>Giá trị: user, assistant | Vai trò của bên gửi tin nhắn. |
-|  | content | TEXT | NOT NULL | Nội dung của tin nhắn. |
+| PK | message_id | UUID | NOT NULL | Định danh tin nhắn. |
+| FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id, ON DELETE CASCADE | Hội thoại chứa tin nhắn. |
+|  | sequence_no | INTEGER | NOT NULL, > 0, duy nhất theo conversation_id | Thứ tự tin nhắn trong hội thoại. |
+|  | request_id | UUID | NOT NULL, duy nhất theo conversation_id và role | Mã yêu cầu tạo lượt. Cùng một yêu cầu có thể có một tin người dùng và một phản hồi. |
+|  | role | VARCHAR | NOT NULL<br>Giá trị: user, assistant | Người gửi tin nhắn. |
+|  | kind | VARCHAR | NOT NULL<br>Giá trị: văn bản, hỏi lại, kết quả tìm, đề xuất, kết quả thực hiện, lỗi | Loại nội dung để hiển thị. |
+|  | content | TEXT | NOT NULL | Nội dung tin nhắn. |
+| FK | proposal_id | UUID | tham chiếu action_proposals.proposal_id, ON DELETE RESTRICT | Đề xuất gắn với tin nhắn, cùng tài khoản và hội thoại khi ghi. |
+|  | proposal_version | INTEGER | > 0 khi có proposal_id | Phiên bản đã trình trong tin nhắn, không đổi theo phiên bản hiện tại. |
+|  | proposal_snapshot | JSONB | Object theo cấu trúc bên dưới khi có proposal_id, còn lại NULL | Bản nội dung đề xuất đã hiển thị, không thay đổi sau khi lưu. |
 |  | created_at | TIMESTAMP | NOT NULL | Thời điểm gửi tin nhắn. |
 
 :::
 
+`proposal_id`, `proposal_version` và `proposal_snapshot` phải cùng có giá trị hoặc cùng NULL; tin nhắn có kind = đề xuất bắt buộc có đủ ba trường. Snapshot gồm proposal_id: UUID, version: integer > 0, action_type: string, parameters: object, targets: array có thứ tự và expires_at: thời gian ISO 8601. Mỗi phần tử targets gồm target_type: photo hoặc album và target_id_history: UUID. Nội dung phải khớp đề xuất tại thời điểm ghi, không đọc payload hiện tại để dựng lại lịch sử.
+
+`request_id` được đối chiếu với yêu cầu của chủ hội thoại khi ghi, không đặt FK riêng vì mã yêu cầu chỉ duy nhất trong từng tài khoản. Chỉ mục duy nhất `(conversation_id, request_id, role)` ngăn ghi lặp tin nhắn khi gửi lại hoặc thử lưu phản hồi sau lỗi.
+
 #### 4.2.15. Bảng conversation_results
 
-Chỉ giữ danh sách ảnh của phản hồi mới nhất. Phản hồi mới không có ảnh thì danh sách này trống.
+Lưu danh sách ảnh của phản hồi mới nhất. Kết quả rỗng vẫn thay danh sách cũ bằng danh sách rỗng, không xóa `focus_photo_ids` đang dùng cho lượt hỏi lại.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
-| PK | position | INTEGER | NOT NULL, > 0 | Thứ tự ảnh trong phản hồi của trợ lý. |
-| FK | message_id | UUID | NOT NULL tham chiếu messages.message_id, là phản hồi mới nhất của cùng hội thoại | Định danh của tin nhắn. |
-| FK | photo_id | UUID | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, ảnh cùng chủ sở hữu với hội thoại | Ảnh trong kết quả. Khi ảnh bị xóa, giá trị chuyển thành NULL, giữ nguyên mục kết quả và thứ tự. |
+| PK, FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id, ON DELETE CASCADE | Hội thoại hiển thị kết quả. |
+| PK | position | INTEGER | NOT NULL, > 0 | Thứ tự ảnh trong kết quả. |
+| FK | message_id | UUID | NOT NULL tham chiếu messages.message_id, ON DELETE CASCADE, là latest_reply_id của cùng hội thoại | Phản hồi trả danh sách ảnh. |
+| FK | photo_id | UUID | tham chiếu photos.photo_id, cho phép NULL, ON DELETE SET NULL, cùng chủ sở hữu với hội thoại | Ảnh còn có thể truy cập sau khi kiểm tra quyền. |
+|  | photo_id_history | UUID | NOT NULL, không thay đổi; photo_id nếu có phải bằng giá trị này | Mã ảnh lúc lưu kết quả, giữ lại khi photo_id chuyển thành NULL. |
 
 :::
 
 #### 4.2.16. Bảng action_proposals
 
-Lưu thao tác dự kiến và phiên bản được người dùng xác nhận.
+Lưu phiên bản hiện tại của đề xuất. Bản đã hiển thị nằm trong tin nhắn; bản đã xác nhận được giữ trong đầu vào của yêu cầu xử lý.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK | proposal_id | UUID | NOT NULL | Định danh duy nhất của thao tác đề xuất. |
-| FK | conversation_id | UUID | NOT NULL tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
-|  | version | INTEGER | NOT NULL, mặc định 1, > 0 | Số phiên bản của đề xuất. |
-|  | action_type | VARCHAR | NOT NULL, tối đa 50 ký tự | Loại thao tác được đề xuất. |
-|  | payload | TEXT | NOT NULL, nội dung JSON hợp lệ | Nội dung thay đổi được đề xuất. (Cần chốt cấu trúc theo loại thao tác.) |
-|  | status | VARCHAR | NOT NULL<br>Giá trị: chờ xác nhận, hủy, hết hiệu lực, đang thực hiện, thành công, một phần, lỗi | Trạng thái của đề xuất, theo ProposalStatus ở §3.3.12; chỉ sửa hoặc hủy khi còn chờ xác nhận. |
-|  | expires_at | TIMESTAMP |  | Đề xuất chờ hết hạn sau 30 phút theo §3.2.7; hết hạn không ngắt thao tác đã bắt đầu thực hiện. |
+| PK | proposal_id | UUID | NOT NULL | Định danh đề xuất, giữ nguyên khi sửa nội dung. |
+| FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Chủ sở hữu, giữ độc lập với hội thoại. |
+| FK | conversation_id | UUID | tham chiếu conversations.conversation_id, ON DELETE SET NULL, cùng owner_id | Hội thoại khởi tạo đề xuất; có thể được dọn sau này. |
+|  | version | INTEGER | NOT NULL, mặc định 1, > 0 | Tăng khi sửa đề xuất đang chờ. |
+|  | action_type | VARCHAR | NOT NULL<br>Giá trị: tạo album từ kết quả, tạo album rỗng, đổi tên ảnh, đổi tên album, thêm ảnh vào album, gỡ ảnh khỏi album, xóa ảnh, xóa album | Loại thay đổi được đề xuất. |
+|  | payload | JSONB | NOT NULL, mặc định {}, phải là object theo cấu trúc bên dưới | Các tham số của đề xuất. Đối tượng được chọn nằm trong proposal_items. |
+|  | status | VARCHAR | NOT NULL<br>Giá trị: chờ xác nhận, hủy, hết hiệu lực, đang thực hiện, thành công, một phần, lỗi | Trạng thái hiện tại của đề xuất. |
+|  | expires_at | TIMESTAMP | NOT NULL, sau created_at | Hết hạn chờ sau 30 phút từ lần tạo/sửa gần nhất, không ngắt thao tác đã bắt đầu. |
+|  | created_at | TIMESTAMP | NOT NULL | Thời điểm tạo đề xuất. |
+|  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần cập nhật gần nhất. |
 
 :::
+
+**Cấu trúc payload**
+
+::: {.spec-table .data-table}
+
+| Loại đề xuất | Trường dữ liệu | Ràng buộc |
+|---|---|---|
+| tạo album từ kết quả | album_name: string, based_on_partial_search: boolean | Tên sau trim không trống, tối đa 255 ký tự. Cờ mặc định false. Có từ 1 đến 100 ảnh không lặp trong proposal_items của phiên bản hiện tại. |
+| tạo album rỗng | album_name: string | Tên hợp lệ, không có mục ảnh đi kèm. |
+| đổi tên ảnh hoặc album | new_name: string | Tên sau trim không trống, tối đa 255 ký tự; có đúng một đối tượng tương ứng. |
+| thêm/gỡ ảnh khỏi album | album_id: UUID | Album thuộc owner_id; các mục là ảnh được chọn, không lặp. |
+| xóa ảnh hoặc album | {} | Phạm vi nằm trong proposal_items, không thêm đối tượng ngoài danh sách đã xác nhận. |
+
+:::
+
+Ràng buộc chung:
+
+- Khóa duy nhất `(owner_id, proposal_id)` làm đích cho FK ghép từ yêu cầu xử lý. Khi conversation_id có giá trị, tài khoản phải khớp chủ hội thoại. Không xóa đề xuất còn được tin nhắn hoặc yêu cầu xử lý tham chiếu.
+- Chỉ sửa hoặc hủy khi status là chờ xác nhận và chưa có yêu cầu thực hiện. Khóa đề xuất, kiểm tra version đã đọc, rồi ghi payload, các mục của phiên bản mới, version tăng một và hạn dùng mới trong cùng giao dịch. Giữ các mục của phiên bản cũ và snapshot tin nhắn, không cập nhật chúng theo nội dung mới.
+- Một hội thoại có tối đa một đề xuất đang chờ, bảo vệ bằng chỉ mục duy nhất trên `conversation_id WHERE status = 'chờ xác nhận' AND conversation_id IS NOT NULL`. Khi thay đề xuất, khóa hội thoại, đánh dấu đề xuất đang chờ cũ hết hiệu lực rồi tạo đề xuất mới trong cùng giao dịch. Đổi tác vụ hoặc xóa hội thoại cũng làm đề xuất đang chờ hết hiệu lực. Các trạng thái đang thực hiện, thành công, một phần và lỗi đối chiếu theo yêu cầu thực hiện chính thức.
 
 #### 4.2.17. Bảng proposal_items
 
-Lưu các ảnh hoặc album nằm trong phạm vi đề xuất.
+Lưu phạm vi đối tượng theo từng phiên bản đề xuất. Tiến độ thực hiện từng mục nằm trong `processing_requests.result`, không lưu thêm một bản kết quả tại đây.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | proposal_id | UUID | NOT NULL tham chiếu action_proposals.proposal_id | Định danh của thao tác đề xuất. |
-| PK | position | INTEGER | NOT NULL, > 0 | Thứ tự đối tượng trong đề xuất. |
-|  | target_type | VARCHAR | NOT NULL<br>Giá trị: photo, album | Loại đối tượng được đề xuất thay đổi. |
-|  | target_id_history | UUID | NOT NULL | Mã ảnh hoặc album được ghi nhận trong đề xuất. |
-|  | result | TEXT | Nội dung JSON hợp lệ | Kết quả thực hiện đối với đối tượng trong đề xuất. (Cần chốt cách gắn với phiên bản đề xuất.) |
+| PK, FK | proposal_id | UUID | NOT NULL tham chiếu action_proposals.proposal_id, ON DELETE CASCADE | Đề xuất chứa mục. |
+| PK | proposal_version | INTEGER | NOT NULL, > 0 | Phiên bản chứa danh sách, giữ nguyên khi đề xuất chuyển phiên bản. |
+| PK | position | INTEGER | NOT NULL, > 0 | Thứ tự đối tượng trong phiên bản. |
+|  | target_type | VARCHAR | NOT NULL<br>Giá trị: photo, album | Loại đối tượng. |
+|  | target_id_history | UUID | NOT NULL | Mã ảnh hoặc album đã được chọn, giữ nguyên nếu đối tượng bị xóa. |
 
 :::
+
+Mỗi bộ `(proposal_id, proposal_version, target_type, target_id_history)` chỉ xuất hiện một lần. Các mục phải thuộc cùng chủ đề xuất khi được thêm; việc sử dụng lại vẫn kiểm tra quyền hiện tại. Không đặt FK vào version hiện tại của action_proposals vì cần giữ danh sách của các phiên bản trước.
 
 #### 4.2.18. Bảng processing_requests
 
-Lưu yêu cầu để tra cứu sau mất mạng và tránh thực hiện lại phần đã thành công.
+Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và tiến độ từng mục. Một phiên bản đề xuất chỉ có một yêu cầu chính thức dù nhận các request_id khác nhau.
 
 ::: {.spec-table .data-table}
 
 | Khóa | Thuộc tính | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 |---|---|---|---|---|
-| PK, FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
-| PK | request_id | UUID | NOT NULL | Mã yêu cầu do ứng dụng gửi để theo dõi kết quả. |
-| FK | conversation_id | UUID | tham chiếu conversations.conversation_id | Định danh của cuộc hội thoại. |
-| FK | proposal_id | UUID | tham chiếu action_proposals.proposal_id | Định danh của thao tác đề xuất. |
-|  | proposal_version | INTEGER | > 0 | Phiên bản đề xuất được người dùng xác nhận. |
-|  | request_type | VARCHAR | NOT NULL, tối đa 50 ký tự | Loại yêu cầu cần xử lý. |
-|  | input | TEXT | NOT NULL, nội dung JSON hợp lệ | Thông tin đầu vào của yêu cầu. |
-|  | status | VARCHAR | NOT NULL<br>Giá trị: đang xử lý, thành công, thất bại, một phần | Trạng thái xử lý yêu cầu. |
-|  | result | TEXT | Nội dung JSON hợp lệ | Kết quả đã ghi nhận của yêu cầu xử lý. |
-|  | created_at | TIMESTAMP | NOT NULL | Thời điểm tiếp nhận yêu cầu. |
+| PK, FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản gửi yêu cầu. |
+| PK | request_id | UUID | NOT NULL | Mã của yêu cầu thực hiện chính thức. |
+| FK | conversation_id | UUID | tham chiếu conversations.conversation_id, ON DELETE SET NULL, cùng owner_id | Hội thoại liên quan, để NULL sau khi dọn hội thoại. |
+| FK | proposal_id | UUID | Tham chiếu ghép cùng owner_id tới action_proposals(owner_id, proposal_id), ON DELETE RESTRICT | Đề xuất đã xác nhận; NULL với yêu cầu không qua đề xuất. |
+|  | proposal_version | INTEGER | > 0 khi có proposal_id; hai trường cùng có giá trị hoặc cùng NULL | Phiên bản đã xác nhận, không thay đổi khi tra cứu hoặc tiếp tục. |
+|  | request_type | VARCHAR | NOT NULL, tối đa 50 ký tự | Loại thao tác, khớp action_type trong input. |
+|  | input | JSONB | NOT NULL, phải là object theo cấu trúc bên dưới | Bản đầu vào đã kiểm tra, không sửa khi thử lại. |
+|  | input_hash | VARCHAR | NOT NULL, 64 ký tự | SHA-256 do Backend tính từ đầu vào đã chuẩn hóa, dùng phát hiện cùng mã nhưng khác nội dung. |
+|  | result_type | VARCHAR | Có cùng result_ref hoặc cùng NULL<br>Giá trị: search, album, message | Loại kết quả tham chiếu. |
+|  | result_ref | UUID | Để NULL khi chưa có kết quả, không đặt FK và không được xóa/đặt NULL sau khi đã ghi | Mã search_id, album_id hoặc message_id đã tạo; giữ lại dù đối tượng bị xóa. |
+|  | result | JSONB | NOT NULL, mặc định object có items = [] và error_code = null | Kết quả và tiến độ theo cấu trúc bên dưới. |
+|  | status | VARCHAR | NOT NULL<br>Giá trị: đang xử lý, thành công, thất bại, một phần | Trạng thái của lần thực hiện. |
+|  | created_at | TIMESTAMP | NOT NULL | Thời điểm nhận yêu cầu. |
+|  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần cập nhật tiến độ gần nhất. |
 
 :::
+
+**Cấu trúc input và result**
+
+::: {.spec-table .data-table}
+
+| Trường | Kiểu dữ liệu | Ràng buộc dữ liệu |
+|---|---|---|
+| input.action_type | string | Khớp request_type. |
+| input.targets | array các object có target_type: photo hoặc album, target_id_history: UUID | Có thứ tự, không lặp. Qua đề xuất thì khớp các mục của phiên bản đã xác nhận; thao tác trực tiếp giữ đúng danh sách đã gửi. Yêu cầu không có đối tượng dùng []. |
+| input.parameters | object | Các tham số của thao tác; với đề xuất, khớp payload ở đúng phiên bản đã xác nhận. Tạo album phải có album_name. |
+| input.proposal | object gồm id: UUID, version: integer > 0 hoặc null | Khớp proposal_id/proposal_version. NULL khi không có đề xuất. |
+| result.items | array các object gồm position: integer > 0, target_type: string, target_id_history: UUID, status: string, error_code: string hoặc null, can_retry: boolean | Có đúng một mục cho mỗi input.targets, giữ nguyên mã và thứ tự. status nhận: chờ xử lý, thành công, lỗi, không khả dụng. Mục thành công/không khả dụng có can_retry = false; chờ xử lý/lỗi được đánh dấu khả năng thử lại theo dữ liệu hiện tại. |
+| result.error_code | string hoặc null | Lỗi ở bước chung, như tạo album chưa thành công. Không chứa token, mật khẩu hoặc nội dung ngoài phạm vi đã duyệt. |
+
+:::
+
+Ràng buộc chung:
+
+- Khóa duy nhất có điều kiện `(owner_id, proposal_id, proposal_version) WHERE proposal_id IS NOT NULL` chống hai request_id thực hiện cùng xác nhận. Tạo bản ghi chính thức dưới khóa đề xuất; input và danh sách mục phải khớp phiên bản được khóa. Với cùng request_id, so sánh cả input_hash và input; khác nội dung thì từ chối.
+- Nếu nhận request_id khác cho cùng bộ trên, không tạo bản thực hiện thứ hai. Đối chiếu đầu vào và trả request_id chính thức cùng trạng thái, result_ref và tiến độ đã lưu. Những lần tra cứu/tiếp tục sau dùng mã chính thức được trả về. Tra bản đã có trước khi xét đề xuất còn chờ hoặc còn hạn, vì yêu cầu đã chạy vẫn phải tra cứu được.
+- Tạo album và ghi result_type = album, result_ref trong cùng giao dịch, dưới khóa yêu cầu. Mỗi lần thêm một ảnh, khóa cùng yêu cầu, kiểm tra mục chưa thành công rồi ghi liên kết album_photos và kết quả mục trong cùng giao dịch. Không xóa liên kết đã thành công chỉ vì một ảnh khác lỗi.
+- Các danh sách đã xong, có thể thử lại và không khả dụng được lấy từ result.items, không lưu thêm ba bản danh sách trùng nhau. Chỉ đánh dấu thất bại toàn bộ khi chưa có result_ref và chưa ghi nghiệp vụ; nếu đã có album hoặc mục thành công mà còn mục lỗi, chưa xử lý hoặc không khả dụng thì dùng một phần. Chỉ dùng thành công khi bước chung đã hoàn tất và mọi mục đều thành công.
+- Tiếp tục phần lỗi chỉ trên yêu cầu gốc có trạng thái một phần/thất bại, dưới khóa yêu cầu. Giữ result_ref và input, chỉ làm mục chưa thành công có can_retry = true; chuyển sang đang xử lý cùng thao tác nhận quyền tiếp tục. Gửi lại để xem trạng thái không tự chạy lại nghiệp vụ. Nếu album ở result_ref đã bị xóa hoặc phạm vi/quyền đã đổi, không tạo album thay thế; việc đổi nội dung phải được xác nhận lại.
+- Kết quả nghiệp vụ và trạng thái action_proposals được cập nhật cùng giao dịch với tiến độ. Lỗi lưu tin nhắn không làm mất yêu cầu đã thực hiện. Xóa hội thoại không xóa bản ghi này; tra cứu vẫn kiểm tra owner_id. Khi lưu phản hồi, chỉ cập nhật hội thoại còn tồn tại, chưa xóa và đúng state_version, không đưa dữ liệu đã dọn trở lại.
 
 #### 4.2.19. Bảng image_jobs
 
