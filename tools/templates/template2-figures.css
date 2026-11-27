@@ -45,3 +45,8 @@ p:has(> strong:only-child), .figure-placeholder { break-after: avoid; }
 .screen-elements th:nth-child(4), .screen-elements col:nth-child(4) { width: 51% !important; }
 #link-figma { color: #0070c0; }
 #link-figma + p { font-size: 12pt; color: #0070c0; }
+
+/* Keep the short screen metadata and element tables intact across pages. */
+@media print {
+  .screen-info, .screen-elements { break-inside: avoid; }
+}
