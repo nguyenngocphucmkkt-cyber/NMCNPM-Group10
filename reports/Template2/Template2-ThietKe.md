@@ -253,7 +253,7 @@ Ví dụ nội dung:
 
 ::: {.screen-shot}
 
-![Hình 5.2. Màn hình đăng nhập sau khi kết thúc phiên](../Template1/images/prototype/01-tai-khoan/dang-nhap.png)
+![Hình 5.2. Màn hình đăng nhập](../Template1/images/prototype/01-tai-khoan/dang-nhap.png)
 
 :::
 
@@ -273,8 +273,10 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Email và mật khẩu | Trường nhập | Cho nhập thông tin tài khoản. Nếu xác thực thất bại, hiện lỗi và cho nhập lại. |
-| 2 | Đăng nhập | Nút | Mở Thư viện khi phiên hợp lệ. Với Google, nếu email đã có tài khoản nhưng chưa liên kết, hiển thị bước chứng minh tài khoản hiện có rồi mới liên kết và đăng nhập; hủy hoặc xác minh lỗi thì giữ ở Đăng nhập. Không tự tạo thư viện thứ hai. |
-| 3 | Tạo tài khoản / Quên mật khẩu | Liên kết | Mở biểu mẫu đăng ký hoặc khôi phục tương ứng. |
+| 2 | Đăng nhập | Nút | Gửi email và mật khẩu đã nhập. Khi xác thực thành công, mở Thư viện. |
+| 3 | Tiếp tục với Google | Nút | Chọn tài khoản Google. Khi đăng nhập thành công, mở Thư viện. Nếu email đã có tài khoản nhưng chưa liên kết Google, mở hộp thoại liên kết ngay trên màn Đăng nhập. |
+| 4 | Liên kết tài khoản | Hộp thoại | Hiển thị email đã che một phần và ô nhập mật khẩu của tài khoản hiện có. Nút Liên kết gửi mật khẩu để xác minh. Nếu sai, báo lỗi và cho nhập lại. Thành công thì mở Thư viện. Nút Hủy hoặc yêu cầu hết hạn đưa người dùng về Đăng nhập, không tạo tài khoản hay thư viện mới. Liên kết Quên mật khẩu mở màn 4. |
+| 5 | Tạo tài khoản / Quên mật khẩu | Nút | Mở màn Đăng ký hoặc Khôi phục mật khẩu tương ứng. |
 
 :::
 
@@ -357,8 +359,8 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Email | Trường nhập | Nhập địa chỉ dùng để đăng nhập. |
-| 2 | Gửi mã xác thực | Nút | Chuyển sang xác minh. Sau khi nhập mật khẩu mới thành công, cho đăng nhập lại. |
+| 1 | Email | Trường nhập | Kiểm tra định dạng email trước khi gửi. Nếu sai, báo lỗi tại trường để người dùng sửa. |
+| 2 | Gửi mã xác thực | Nút | Chỉ mở Xác minh email khi gửi mã thành công. Nếu gửi lỗi hoặc mất mạng, hiển thị thông báo, giữ email đã nhập và cho gửi lại. |
 
 :::
 
@@ -386,7 +388,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Mật khẩu mới và xác nhận | Trường bảo mật | Mật khẩu mới theo quy tắc đăng ký và xác nhận phải khớp. Đổi mật khẩu đã có yêu cầu mật khẩu hiện tại. Tài khoản chỉ có Google đi qua Xác minh email để thiết lập mật khẩu lần đầu; bước này không yêu cầu mật khẩu cũ. |
-| 2 | Lưu | Nút | Hiển thị lỗi để sửa hoặc xác nhận đã lưu. Khôi phục thành công dẫn về đăng nhập. |
+| 2 | Lưu | Nút | Nếu lỗi, hiển thị lý do để sửa. Khôi phục mật khẩu thành công thì về Đăng nhập. Đổi mật khẩu thành công thì về Tài khoản, giữ phiên hiện tại và thu hồi các phiên khác. Thiết lập mật khẩu lần đầu thành công cũng về Tài khoản. |
 
 :::
 
@@ -520,7 +522,7 @@ Ví dụ nội dung:
 |---|---|
 | Màn hình | Chi tiết ảnh |
 | Mô tả | Xem ảnh và thao tác trên ảnh gốc. |
-| Truy cập từ | Chạm ảnh trong thư viện, album hoặc kết quả tìm |
+| Truy cập từ | Chạm ảnh trong Thư viện, album, kết quả tìm kiếm hoặc Hội thoại Trợ lý ảnh |
 | Use Case liên quan | U007, U008, U009, U010 |
 
 :::
@@ -701,7 +703,7 @@ Ví dụ nội dung:
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
 | 1 | Tên và ảnh bìa | Vùng xem trước | Hiện album sắp xóa và giải thích ảnh gốc vẫn nằm trong thư viện. |
-| 2 | Xóa / Giữ lại | Nút | Nếu xóa thành công, về danh sách album. Nếu hủy, trở lại album. |
+| 2 | Xóa / Giữ lại | Nút | Khi người dùng xác nhận xóa, hiện tiến độ và chặn bấm lặp. Chỉ về Danh sách album khi Backend xác nhận đã xóa xong. Nếu lỗi hoặc mất kết nối, báo thao tác chưa hoàn tất và tra lại kết quả trước khi cho thử lại. Xóa album giữ nguyên ảnh gốc và dung lượng đã dùng. Chọn Giữ lại thì trở về album. |
 
 :::
 
@@ -814,9 +816,11 @@ Ví dụ nội dung:
 
 | STT | Phần tử | Loại | Ràng buộc / Quy tắc xử lý |
 |---|---|---|---|
-| 1 | Tin nhắn và ảnh | Danh sách | Kết quả gắn với đúng cuộc trò chuyện. Khi hỏi thông tin ảnh hoặc album, nêu rõ dữ liệu thiếu. |
-| 2 | Ô nhập và gửi | Trường nhập và nút | Khi yêu cầu mơ hồ, hỏi lại để bổ sung đối tượng hoặc điều kiện; tối đa 2 lần rồi cho mở biểu mẫu điều kiện. Trong lúc hỏi lại vẫn giữ ảnh đang được nhắc đến. Nếu tìm chưa đủ, cho người dùng chọn tiếp tục với phần đã có; không tự lấy phần kết quả để tạo đề xuất. |
-| 3 | Yêu cầu thay đổi | Thẻ đề xuất | Trình tên, đối tượng và phạm vi để người dùng duyệt. Có thể mở lịch sử để tiếp tục cuộc khác. |
+| 1 | Tin nhắn và ảnh | Danh sách | Kết quả gắn với đúng cuộc trò chuyện. Chạm ảnh còn khả dụng để mở Chi tiết ảnh. Ảnh đã xóa hoặc mất quyền hiện “Ảnh không còn khả dụng” và không mở được. Khi hỏi thông tin ảnh hoặc album, nêu rõ dữ liệu thiếu. |
+| 2 | Ô nhập và gửi | Trường nhập và nút | Khi yêu cầu mơ hồ, hỏi lại để bổ sung đối tượng hoặc điều kiện và giữ ảnh đang được nhắc đến. Trong lúc chờ phản hồi, hiện “Đang xử lý” và khóa gửi lặp. Khi mất kết nối, tự kết nối lại và tra trạng thái theo mã yêu cầu, không tự gửi lại câu mới và không hiển thị phản hồi hai lần. |
+| 3 | Bổ sung điều kiện | Thẻ trong hội thoại | Sau 2 lần hỏi lại vẫn thiếu, hiển thị ngay trong cuộc trò chuyện các điều kiện đã hiểu và trường còn thiếu để người dùng bổ sung rồi gửi. Lưu kết quả trong cuộc trò chuyện, không chuyển sang màn Điều kiện tìm kiếm và không tạo lượt trong Lịch sử tìm kiếm. Nếu kết quả tìm chưa đầy đủ, chỉ dùng phần đã có để lập đề xuất khi người dùng đồng ý. |
+| 4 | Yêu cầu thay đổi | Thẻ đề xuất | Trình tên, đối tượng và phạm vi để người dùng duyệt. |
+| 5 | Lịch sử | Nút | Mở Lịch sử hội thoại để chọn và tiếp tục cuộc trò chuyện khác. |
 
 :::
 
