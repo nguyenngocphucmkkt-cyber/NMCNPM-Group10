@@ -49,7 +49,8 @@ def tong_quan_day_du():
                     ['User', 'AuthService', 'AuthGateway', 'BackendAuthAdapter', 'UserService', 'AndroidSessionManager'])
     library = group('Thư viện và xử lý ảnh', 790, 490, 650,
                     ['Photo', 'PhotoService', 'Album', 'AlbumService', 'AlbumPhoto', 'UploadService',
-                     'StorageQuotaService', 'ImageJob', 'ImageProcessingWorker', 'StorageGateway', 'ImageEncoder'])
+                     'StorageQuotaService', 'ImageJob', 'ImageProcessingWorker', 'StorageGateway', 'ImageEncoder',
+                     'ImageJobMaintenance'])
     search = group('Tìm kiếm', 60, 930, 650,
                    ['SearchController', 'SearchService', 'SearchCriteria', 'SearchMatcher', 'VectorMatcher', 'OcrMatcher',
                     'MetadataFilter', 'QueryTranslator', 'TextEncoder', 'ResultRanker', 'SearchRecord', 'SearchHistoryService'])
@@ -71,12 +72,15 @@ def tai_khoan():
         '+ loginEmail(email, password): AuthResult', '+ loginGoogle(proof): AuthResult',
         '+ linkIdentity(linkChallengeId,\npassword): AuthResult',
         '+ requestPasswordReset(email)', '+ resetPassword(id, code, password): AuthResult',
-        '+ changePassword(ownerId, proof, password)', '+ logout(session): void']))
+        '+ changePassword(ownerId, sessionId,\ncurrent, password)',
+        '+ setInitialPassword(ownerId, sessionId,\nid, code, password)',
+        '+ refreshSession(refreshToken): AuthResult', '+ logout(session): void']))
     gateway = d.add(Box('AuthGateway', 790, 220, 'interface', width=650, methods=[
-        '+ verifySession(token): AuthPrincipal', '+ beginChallenge(email, purpose)',
+        '+ verifySession(token): AuthPrincipal', '+ beginChallenge(email, purpose,\nrequestId)',
         '+ verifyChallenge(id, code): VerifiedChallenge', '+ signInEmail(): AuthResult',
         '+ verifyGoogle(): AuthResult', '+ linkIdentity(): AuthResult',
-        '+ setPassword(): AuthResult', '+ revokeSession(): AuthResult']))
+        '+ setPassword(): AuthResult', '+ revokeSession(): AuthResult',
+        '+ rotateRefreshToken(refreshToken):\nSessionTokens']))
     y = max(auth.bottom, gateway.bottom) + 120
     user_service = d.add(Box('UserService', 60, y, width=650, attrs=[
         '- userRepository', '- storageGateway', '- authService: AuthService'], methods=[
@@ -106,25 +110,27 @@ def thu_vien():
         '+ releaseDeletedPhoto(ownerId, photoId)']))
     y = max(upload.bottom, quota.bottom) + 100
     photo = d.add(Box('PhotoService', 60, y, width=650, attrs=[
-        '- photoRepository, albumRepository', '- storageGateway, quotaService', '- idempotencyGuard'], methods=[
+        '- photoRepository, albumRepository', '- jobRepository', '- storageGateway, quotaService', '- idempotencyGuard'], methods=[
         '+ list(ownerId, filter, page): PhotoPage', '+ getDetail(ownerId, photoId): PhotoDetail',
         '+ listMemories(ownerId, localDate, page)', '+ setFavorite(ownerId, photoId, value, requestId)',
-        '+ rename(ownerId, photoId, name, requestId)', '+ delete(ownerId, photoIds, requestId): ExecutionResult']))
+        '+ rename(ownerId, photoId, name, requestId)', '+ delete(ownerId, photoIds, requestId): ExecutionResult',
+        '+ resumeIncomplete(ownerId, requestId): ExecutionResult', '+ regenerateThumbnail(ownerId, photoId)']))
     worker = d.add(Box('ImageProcessingWorker', 790, y, width=650, attrs=[
         '- jobRepository, photoRepository', '- storageGateway', '- metadataReader, ocrEngine',
         '- imageEncoder: ImageEncoder'], methods=[
-        '+ processNext(): JobResult', '+ retryFailed(photoId, jobType): void', '+ recoverExpiredLeases(): int']))
+        '+ processNext(): JobResult', '+ recoverExpiredLeases(): int']))
     z = max(photo.bottom, worker.bottom) + 100
     image = d.add(Box('Photo', 60, z, 'entity', width=650, attrs=[
-        '- photoId: UUID', '- ownerId: UUID', '- storageKey: String', '- storageState: StorageState',
+        '- photoId: UUID', '- ownerId: UUID', '- storageKey: String', '- sizeBytes: long',
+        '- lifecycle: PhotoLifecycle', '- deletionRequestId: UUID [0..1]',
         '- metadataStatus, ocrStatus, embeddingStatus', '- ocrText, ocrNormalized, embedding',
         '- modelName, modelVersion'], methods=[
         '+ belongsTo(userId): boolean', '+ isSearchableBy(mode): boolean', '+ rename(newName): void']))
     job = d.add(Box('ImageJob', 790, z, 'entity', width=650, attrs=[
         '- jobId, photoId: UUID', '- jobType: ProcessingType', '- status: ProcessingStatus',
-        '- attemptCount: int', '- maxAttempts: int = 3', '- nextRunAt: DateTime [0..1]',
-        '- leaseToken: UUID [0..1]', '- leaseUntil: DateTime [0..1]',
-        '- lastError, lastErrorCode: String [0..1]', '- retryable: boolean'], methods=[
+        '- attemptCount: int {≤ 3}', '- nextAttemptAt: DateTime [0..1]',
+        '- leaseToken: UUID [0..1]', '- leaseUntil, heartbeatAt: DateTime [0..1]',
+        '- errorCode, lastError: String [0..1]', '- retryable: boolean'], methods=[
         '+ claim(): UUID [0..1]', '+ heartbeat(leaseToken): boolean',
         '+ complete(leaseToken, result): boolean', '+ fail(leaseToken, error): boolean']))
     d.add(horizontal(upload, quota), vertical(photo, image), vertical(worker, job))

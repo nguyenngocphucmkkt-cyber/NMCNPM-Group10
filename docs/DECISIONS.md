@@ -67,10 +67,15 @@ Chi tiết và lý do nằm ở Template2 §3.2–§3.3. Các mục xác thực,
 | Client dịch vụ mô hình | TextEncoder và ImageEncoder dùng ModelServiceClient tại API/Worker, gọi dịch vụ PE-Core dùng chung qua HTTP loopback | Chỉ dịch vụ mô hình giữ trọng số; lỗi MODEL_OUT_OF_MEMORY có retryable=false. |
 | LLM Gateway | QueryTranslator và LlmIntentParser dùng LlmGateway phía Backend cho dịch mô tả và hội thoại | OCR, tên địa phương và bộ lọc không bị dịch; Gateway không nhận ảnh gốc hoặc thực thi công cụ nghiệp vụ. |
 | Cấu hình | RRF k=60, cosine 0,20; tối đa 100 ảnh, trang 30; hỏi lại 2 lần; ngữ cảnh tối đa 4.000 token/10 tin; đề xuất chờ 30 phút | Cấu hình khởi đầu có lý do ở §3.2, đo và hiệu chỉnh ở Template 3. |
+| Đồng bộ lớp với §4 (PR #24) | Tên thuộc tính lớp là camelCase của cột §4. RequestRecord lưu tiến độ theo từng mục (items); Photo dùng lifecycle ACTIVE/DELETING, latitude/longitude, provinceCode; Session tách RefreshToken; conversationId của đề xuất và yêu cầu có thể rỗng sau khi dọn hội thoại | Theo đối chiếu ngày 28/11/2026, các điểm này §4 hợp lý hơn nên §3.3 sửa theo §4. |
+| Thử lại công việc nền | Tự động tối đa 3 lần/job; bước FAILED chỉ được mở lại bằng job mới qua ImageJobMaintenance do người vận hành chạy, không có API cho Android | Template1 U006 không có Use Case người dùng thử lại phân tích ảnh; giữ job cũ làm lịch sử như §4.2.20. |
+| Đề xuất tạo album rỗng danh sách | Mỗi phiên bản CreateAlbumProposal có 1–100 ảnh; thay đổi làm rỗng trả EMPTY_SELECTION, không tạo phiên bản | Đúng U018 4b và ràng buộc §4.2.16; mọi phiên bản lưu đều xác nhận được. |
+| Giới hạn gửi của hội thoại | Mỗi lượt hội thoại mới tính một yêu cầu trong hạn mức chung với U016 và giữ chỗ đang chạy; tìm nội bộ qua ToolGateway không tính thêm | Theo U017 kịch bản 2a. |
+| Phiên đăng nhập | Khôi phục mật khẩu thu hồi mọi phiên; đổi hoặc thiết lập mật khẩu lần đầu giữ phiên đang thao tác và thu hồi các phiên khác; xoay refresh token qua refreshSession() | Theo §5.2.5 và §3.2.12. |
 
 ## Còn mở
 
 - Giới hạn dung lượng của từng gói, kích thước ảnh tối đa và các ngưỡng hiệu năng được cụ thể hóa qua StoragePlan và cấu hình.
 - Các giá trị triển khai thực tế như region Supabase, Google OAuth client ID, development domain ngrok và tên miền gửi email được điền khi chuẩn bị môi trường ở Template 3.
 - Điều kiện review/merge và quy tắc bảo vệ nhánh trên GitHub.
-- Đồng bộ §4 (PR #24) với §3.2–3.3: điều kiện ảnh tham gia tìm kiếm ở §4.2.7, cột leaseToken/leaseUntil/nextRunAt của công việc nền và challenge liên kết Google (mục đích, userId, google_sub, số lần nhập sai).
+- Chờ PR #24 cập nhật §4 theo nhận xét ngày 28/11/2026: lưu old_name trong payload đề xuất đổi tên và ảnh hưởng (impact) trong payload đề xuất xóa; ghi rõ hạn 5 phút cho challenge liên kết Google; thu hồi phiên khi đổi/thiết lập mật khẩu giữ phiên hiện tại; thử lại job FAILED do người vận hành thực hiện; chốt trường filters của search_records. Các điểm lease, điều kiện ảnh tham gia tìm kiếm và challenge liên kết Google đã có trong PR #24.

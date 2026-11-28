@@ -212,7 +212,7 @@ def tac_nhan():
 def album():
     d = Diagram('04', 'Nhóm album và xác nhận thao tác',
                 'Thay đổi qua tác nhân đi qua đề xuất có phiên bản; lưu album và tiến độ để tiếp tục phần ảnh còn lỗi',
-                height=1930)
+                height=2080)
     L, M, R = 60, 558, 1061          # ba cột, khe 48
 
     ps = d.add(Box('ProposalService', L, 220, width=450, attrs=['- proposalRepository'], methods=[
@@ -222,28 +222,31 @@ def album():
         '+ cancel(ownerId, proposalId,\nexpectedVersion): void', '+ getResult(ownerId, requestId):\nExecutionResult']))
     ig = d.add(Box('IdempotencyGuard', M + 100, 240, width=240, compact=True, stereo=''))
     rr = d.add(Box('RequestRecord', R, 220, 'entity', width=379, attrs=[
-        '- requestId: UUID', '- ownerId: UUID', '- operation: OperationType', '- status: RequestStatus',
-        '- resultRef: String [0..1]', '- completedItems: List<UUID>', '- retryableItems: List<UUID>', '- unavailableItems: List<UUID>',
-        '- createdAt: DateTime', '- updatedAt: DateTime', '- inputHash: String',
-        '- proposalId: UUID [0..1]', '- proposalVersion: int [0..1]'], methods=[
-        '+ markSucceeded(resultRef): void', '+ markPartial(done, retryable,\nunavailable): void', '+ markFailed(reason): void']))
+        '- requestId: UUID', '- ownerId: UUID', '- requestType: RequestType', '- status: RequestStatus',
+        '- resultType: ResultType [0..1]', '- resultRef: UUID [0..1]', '- items: List<OperationItemResult>',
+        '- errorCode: String [0..1]', '- input: OperationInput', '- inputHash: String',
+        '- proposalId: UUID [0..1]', '- proposalVersion: int [0..1]', '- conversationId: UUID [0..1]',
+        '- createdAt, updatedAt: DateTime'], methods=[
+        '+ markSucceeded(resultType,\nresultRef): void', '+ markPartial(items): void', '+ markFailed(reason): void',
+        '+ canResume(): boolean']))
     asv = d.add(Box('AlbumService', M, ig.bottom + 90, width=455, attrs=[
         '- albumRepository', '- photoRepository'], methods=[
         '+ validateName(ownerId,\nname): NameCheck', '+ filterAvailablePhotos(ownerId,\nphotoIds): PhotoCheck',
         '+ createAlbum(ownerId, name,\nrequestId, photoIds = []): Album',
         '+ createAlbumWithPhotos(ownerId, name,\nphotoIds, requestId): ExecutionResult',
-        '+ addPhotos(ownerId, albumId, photoIds,\nrequestId): ExecutionResult']))
+        '+ addPhotos(ownerId, albumId, photoIds,\nrequestId): ExecutionResult',
+        '+ resumeIncomplete(ownerId,\nrequestId): ExecutionResult']))
 
     conv = d.add(Box('Conversation', L, ps.bottom + 70, 'ghost', sub='nhóm Tác nhân', width=230))
     ap = d.add(Box('ActionProposal', L, conv.bottom + 80, abstract=True, width=440, attrs=[
-        '# proposalId: UUID', '# conversationId: UUID', '# ownerId: UUID', '# version: int',
-        '# status: ProposalStatus', '# createdAt: DateTime', '# expiresAt: DateTime'], methods=[
+        '# proposalId: UUID', '# conversationId: UUID [0..1]', '# ownerId: UUID', '# version: int',
+        '# status: ProposalStatus', '# createdAt, updatedAt: DateTime', '# expiresAt: DateTime'], methods=[
         '+ describeChanges(): String {abstract}', '+ isConfirmable(version, now): boolean', '+ cancel(): void',
         '+ supersede(): void']))
     cap = d.add(Box('CreateAlbumProposal', L, ap.bottom + 90, width=450, attrs=[
-        '- albumName: String', '- photoIds: List<UUID> {ordered, ≤ 100}', '- basedOnPartialSearch: boolean'],
+        '- albumName: String', '- photoIds: List<UUID> {ordered, 1..100}', '- basedOnPartialSearch: boolean'],
         methods=['+ rename(newName): void', '+ addPhotos(photoIds): void', '+ removePhotos(photoIds): void',
-                 '+ isEmpty(): boolean', '+ describeChanges(): String']))
+                 '+ wouldBeEmpty(changes): boolean', '+ describeChanges(): String']))
 
     album_box = d.add(Box('Album', M, asv.bottom + 110, 'entity', width=390, attrs=[
         '- albumId: UUID', '- ownerId: UUID', '- name: String {unique / ownerId}',
@@ -251,8 +254,9 @@ def album():
         '+ belongsTo(userId): boolean', '+ addPhotos(photoIds): AddResult', '+ removePhotos(photoIds): void',
         '+ rename(newName): void']))
     photo = d.add(Box('Photo', 1440 - 418, max(rr.bottom, asv.bottom) + 60, 'entity', width=418, attrs=[
-        '- photoId: UUID', '- ownerId: UUID', '- name: String', '- fileSize: long', '- storageKey: String {unique}',
-        '- uploadedAt: DateTime', '- takenAt: DateTime [0..1]', '- location: GeoPoint [0..1]',
+        '- photoId: UUID', '- ownerId: UUID', '- name: String', '- sizeBytes: long', '- storageKey: String {unique}',
+        '- uploadedAt: DateTime', '- capturedAt: DateTime [0..1]', '- latitude, longitude: double [0..1]',
+        '- provinceCode: String [0..1]', '- lifecycle: PhotoLifecycle',
         '- metadataStatus: ProcessingStatus', '- embeddingStatus: ProcessingStatus',
         '- ocrStatus: ProcessingStatus', '- isFavorite: boolean = false'], methods=[
         '+ belongsTo(userId): boolean', '+ isSearchableBy(mode): boolean', '+ rename(newName): void']))
@@ -260,7 +264,7 @@ def album():
     link = d.add(Box('AlbumPhoto', x_link - 125, max(album_box.bottom, photo.bottom) + 90, 'entity', width=250,
                      attrs=['- albumId: UUID', '- photoId: UUID', '- addedAt: DateTime']))
     status = d.add(Box('ProposalStatus', 1440 - 220, link.y, 'enum', width=220, values=[
-        'PENDING', 'CANCELLED', 'SUPERSEDED', 'EXECUTING', 'EXECUTED', 'PARTIAL', 'FAILED']))
+        'PENDING', 'CANCELLED', 'SUPERSEDED', 'EXECUTING', 'SUCCEEDED', 'PARTIAL', 'FAILED']))
 
     # Quan hệ
     d.add(hline(ps, ig, y=ig.cy, **lab('mã yêu cầu', (ps.right + ig.x) / 2, ig.cy - 12, 'middle')))
@@ -304,8 +308,8 @@ def tuan_tu_tim_anh():
     s.msg('ig', 'ctl', 'mã mới hoặc kết quả cũ', 'ret')
     f = s.frame('break', 'mã cũ, cùng đầu vào', ['app', 'ctl'], pad=60)
     s.msg('ctl', 'app', 'trả trạng thái cũ, không tính lượt mới', 'ret'); s.close(f)
-    s.msg('ctl', 'rl', 'check(ownerId) cho lượt mới')
-    s.msg('rl', 'ctl', 'cho phép', 'ret')
+    s.msg('ctl', 'rl', 'acquire(ownerId) cho lượt mới')
+    s.msg('rl', 'ctl', 'Permit', 'ret')
     f = s.frame('break', 'vượt giới hạn', ['app', 'ctl'], pad=60)
     s.msg('ctl', 'app', 'HTTP 429, thời gian chờ', 'ret'); s.close(f)
     s.msg('ctl', 'ctl', 'criteria.validate()', step=2)
@@ -328,6 +332,7 @@ def tuan_tu_tim_anh():
     s.msg('svc', 'ctl', 'SearchResult', 'ret'); s.end('svc')
     s.msg('ctl', 'ctl', 'PhotoUrlSigner.sign(…) cho ảnh thu nhỏ', step=7)
     s.msg('ctl', 'ig', 'complete(ownerId, requestId, result)')
+    s.msg('ctl', 'rl', 'release(permit)')
     s.msg('ctl', 'app', 'kết quả, URL ảnh, trạng thái', 'ret'); s.end('ctl')
     s.finish(legend=['call', 'ret', 'act', 'step', 'ghost'])
     return d
@@ -342,12 +347,14 @@ def tuan_tu_hoi_thoai():
                      ('conv', 'Conversation', 'entity'), ('tg', 'ToolGateway', 'service'),
                      ('ss', 'SearchService', 'ghost')])
     s.msg('app', 'ctl', 'sendMessage(conversationId, text, requestId)'); s.act('ctl')
-    s.msg('ctl', 'ctl', 'xác thực, chống lặp, giới hạn lượt mới', step=1)
+    s.msg('ctl', 'ctl', 'xác thực, chống lặp, RateLimiter.acquire() cho lượt mới', step=1)
     s.msg('ctl', 'ag', 'handleMessage(ownerId, conversationId, text, requestId)'); s.act('ag')
     s.msg('ag', 'conv', 'nạp và belongsTo(ownerId)', step=2)
     s.msg('conv', 'ag', 'Conversation, state', 'ret')
-    f = s.frame('break', 'không tải được trạng thái', ['ctl', 'ag'], pad=70)
-    s.msg('ag', 'ctl', 'báo lỗi, giữ câu mới', 'ret'); s.close(f)
+    f = s.frame('break', 'không tải được trạng thái', ['app', 'ag'], pad=70)
+    s.msg('ag', 'ctl', 'báo lỗi, giữ câu mới', 'ret')
+    s.msg('ctl', 'ctl', 'release()')
+    s.msg('ctl', 'app', 'lỗi tải hội thoại, giữ câu mới', 'ret'); s.close(f)
     s.msg('ag', 'cb', 'build(state, text, recentMessages)', step=3)
     s.msg('cb', 'ag', 'AgentContext ≤ 4.000 token', 'ret')
     s.msg('ag', 'ip', 'parse(context)', step=4)
@@ -362,7 +369,7 @@ def tuan_tu_hoi_thoai():
     s.msg('ag', 'ag', 'soạn thông báo giới hạn', step=7)
     s.branch(f, 'đủ thông tin, tác vụ chỉ đọc')
     s.msg('ag', 'tg', 'invoke(search, ownerId, args)')
-    s.msg('tg', 'ss', 'search(ownerId, criteria, AGENT)')
+    s.msg('tg', 'ss', 'search(ownerId, criteria, AGENT), dùng permit của lượt')
     s.msg('ss', 'tg', 'SearchResult (Hình 3.7)', 'ret')
     s.msg('tg', 'ag', 'ToolResult', 'ret')
     s.branch(f, 'tác vụ thay đổi dữ liệu')
@@ -370,6 +377,7 @@ def tuan_tu_hoi_thoai():
     s.close(f)
     s.msg('ag', 'conv', 'appendTurn(…, requestId): nguyên tử, kiểm tra dấu xóa', step=8)
     s.msg('ag', 'ctl', 'AgentReply', 'ret'); s.end('ag')
+    s.msg('ctl', 'ctl', 'RateLimiter.release(permit)')
     s.msg('ctl', 'app', 'câu hỏi lại, kết quả, đề xuất hoặc thông báo', 'ret'); s.end('ctl')
     s.finish(legend=['call', 'ret', 'act', 'step', 'entity', 'value', 'ghost'])
     return d

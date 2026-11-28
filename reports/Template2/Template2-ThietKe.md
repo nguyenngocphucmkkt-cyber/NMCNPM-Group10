@@ -276,7 +276,7 @@ Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu c�
 | User | Tài khoản | Chủ sở hữu ảnh, album, lịch sử tìm kiếm và hội thoại. Là căn cứ giới hạn mọi truy cập dữ liệu. | U001–U005 |
 | AuthService, AuthGateway, UserService | Tài khoản | Đăng ký, xác thực, liên kết danh tính, quản lý phiên và cập nhật hồ sơ qua giao diện dịch vụ xác thực. | U001–U005 |
 | Photo | Thư viện | Ảnh, metadata và trạng thái xử lý riêng cho metadata, embedding, OCR. | U006–U010, U016 |
-| PhotoService, UploadService, ImageJob, ImageProcessingWorker, StorageQuotaService | Thư viện | Quản lý ảnh, tải từng tệp, xử lý nền và cập nhật dung lượng không lặp. | U006–U010, U015 |
+| PhotoService, UploadService, ImageJob, ImageProcessingWorker, ImageEncoder, StorageQuotaService | Thư viện | Quản lý ảnh, tải từng tệp, xử lý nền và cập nhật dung lượng không lặp. ImageEncoder gửi ảnh đến dịch vụ mô hình dùng chung. | U006–U010, U015 |
 | Album, AlbumPhoto | Thư viện | Album và quan hệ ảnh–album không lặp. Xóa album hoặc gỡ ảnh không xóa ảnh gốc. | U011–U014 |
 | AlbumService | Thư viện | Tạo, đổi tên album, thêm hoặc gỡ ảnh. Dùng chung cho thao tác trực tiếp và tác nhân. | U011–U014, U018, U021–U023 |
 | SearchController | Tìm kiếm | Nhận yêu cầu tìm trực tiếp, xác thực, kiểm tra giới hạn gửi và mã yêu cầu. | U016 |
@@ -294,7 +294,7 @@ Mỗi khung là một nhóm lớp theo chức năng. Lớp tiếp nhận yêu c�
 | ProposalService | Tác nhân | Tạo, sửa, hủy, xác nhận và thực thi đề xuất. | U018, U021–U024 |
 | RequestRecord | Dùng chung | Trạng thái của từng mã yêu cầu; chống thực hiện lặp và ghi lại phần không thực hiện được. | U016–U019 |
 | RateLimiter, IdempotencyGuard, PhotoUrlSigner | Dùng chung | Giới hạn gửi, xử lý gửi trùng, cấp URL ảnh có thời hạn sau khi kiểm tra quyền. | U016–U019 |
-| LlmGateway, ModelServiceClient, ImageEncoder | Tích hợp phía máy chủ | Gateway dùng chung cho hội thoại/dịch mô tả; client gọi dịch vụ mã hóa dùng chung cho ảnh/văn bản. Không nạp trọng số trong API hoặc Worker. | U006, U016–U024 |
+| LlmGateway, ModelServiceClient | Dùng chung | Gateway dùng chung cho hội thoại/dịch mô tả; client gọi dịch vụ mã hóa dùng chung cho ảnh/văn bản. Chạy phía máy chủ, không nạp trọng số trong API hoặc Worker. | U006, U016–U024 |
 
 :::
 
@@ -322,7 +322,7 @@ Các hình 3.7 đến 3.9 dùng đúng tên lớp và phương thức của sơ 
 
 ![Hình 3.7. Sơ đồ tuần tự tìm ảnh](images/diagrams/03-tuan-tu-tim-anh.png){width=16cm}
 
-1. SearchController xác thực tài khoản rồi gọi IdempotencyGuard theo (ownerId, requestId, đầu vào). Mã cũ có cùng đầu vào trả trạng thái/kết quả đã lưu, không tính là lượt tìm mới; cùng mã nhưng đầu vào khác bị từ chối. Chỉ lượt mới mới qua RateLimiter: tối đa 10 yêu cầu tìm mới/phút/tài khoản và một lượt đang chạy, dùng chung cho tìm trực tiếp và tìm qua tác nhân.
+1. SearchController xác thực tài khoản rồi gọi IdempotencyGuard theo (ownerId, requestId, đầu vào). Mã cũ có cùng đầu vào trả trạng thái/kết quả đã lưu, không tính là lượt tìm mới; cùng mã nhưng đầu vào khác bị từ chối. Chỉ lượt mới mới qua RateLimiter.acquire(): tối đa 10 yêu cầu mới/phút/tài khoản và một yêu cầu đang chạy, dùng chung cho tìm trực tiếp và lượt hội thoại với tác nhân (§3.2.6 bước 1). Chỗ đang chạy được trả bằng release() ở mọi nhánh kết thúc.
 2. SearchCriteria kiểm tra có ít nhất một điều kiện và khoảng ngày hợp lệ.
 3. SearchService chọn các luồng cần chạy. Chỉ khi có mô tả nội dung mới dịch qua QueryTranslator → LlmGateway, rồi dùng TextEncoder → ModelServiceClient để đếm token bằng tokenizer của bộ mã hóa và tạo vector. Quá 32 token thì báo yêu cầu rút gọn, không tự cắt nội dung. Từ khóa chữ trong ảnh, địa phương và bộ lọc được giữ nguyên, không gửi sang luồng dịch.
 4. MetadataFilter giới hạn tập ảnh theo thời gian và địa điểm. VectorMatcher và OcrMatcher chấm điểm trong tập đó, chỉ trên ảnh của tài khoản đã hoàn tất cả metadata, OCR và embedding. Ảnh đang xóa bị loại; metadata thiếu không được thay bằng giá trị đoán.
@@ -338,7 +338,7 @@ Luồng nội dung chỉ giữ ảnh có độ tương đồng từ 0,20 trở l
 
 ![Hình 3.8. Sơ đồ tuần tự xử lý hội thoại và hỏi lại](images/diagrams/03-tuan-tu-hoi-thoai.png){width=16cm}
 
-1. AgentController xác thực tài khoản, kiểm tra mã yêu cầu và cùng đầu vào trước khi tính giới hạn gửi cho lượt mới, rồi gọi AgentService. Lượt gọi tìm qua tác nhân dùng chung giới hạn tìm kiếm với U016.
+1. AgentController xác thực tài khoản, kiểm tra mã yêu cầu và cùng đầu vào trước khi tính giới hạn gửi cho lượt mới, rồi gọi AgentService. Theo U017 kịch bản 2a, mỗi lượt hội thoại mới (handleMessage hoặc submitConditions) là một yêu cầu mới trong cùng hạn mức với U016: RateLimiter.acquire() tính một lượt trong cửa sổ 10 yêu cầu/phút và giữ chỗ "một yêu cầu đang chạy" đến khi lượt kết thúc. Lời gọi tìm nội bộ qua ToolGateway chạy dưới chỗ đã giữ đó, không tính thêm lượt và không ghi lịch sử tìm trực tiếp. Gửi lại cùng mã yêu cầu chỉ tra kết quả, không tính lượt.
 2. AgentService nạp Conversation và kiểm tra quyền sở hữu. Không tải được trạng thái thì báo lỗi và giữ câu mới, không xử lý như hội thoại mới.
 3. ContextBuilder ghép trạng thái, câu mới và các lượt gần nhất trong giới hạn token.
 4. LlmIntentParser hiện thực IntentParser, gửi ngữ cảnh qua LlmGateway và kiểm tra cấu trúc ParsedIntent gồm loại tác vụ và phần điều kiện người dùng vừa nêu. Lỗi dịch vụ hoặc kết quả sai cấu trúc phải được báo, không coi là ý định hợp lệ. AgentService ánh xạ tham chiếu vào đối tượng trong cùng hội thoại theo quy tắc bên dưới.
@@ -361,7 +361,7 @@ ContextBuilder giới hạn ngữ cảnh ở 4.000 token, gồm trạng thái, c
 
 1. Hội thoại được xử lý như §3.2.6 và tìm ảnh theo §3.2.5. Không có ảnh thì chưa lập đề xuất. Kết quả tìm lỗi hoặc chưa đầy đủ phải nêu phạm vi và chỉ tiếp tục nếu người dùng đồng ý.
 2. ProposalService lập CreateAlbumProposal, giữ tên, danh sách ảnh có thứ tự và phiên bản 1. Đề xuất đang chờ trước đó hết hiệu lực. Sửa cùng đề xuất giữ mã và tăng phiên bản; tin nhắn cũ giữ bản nội dung đã trình.
-3. Người dùng sửa tên, thêm/bỏ ảnh hoặc hủy. Ảnh thêm được chọn từ thư viện U013 hoặc tìm thêm trong cùng hội thoại. Mỗi lần sửa phải kiểm tra chủ sở hữu và expectedVersion, rồi tăng phiên bản và đặt lại hạn. Bỏ hết ảnh thì chọn thêm hoặc trình lại đề xuất tạo album rỗng U021; không tự tạo rỗng theo xác nhận cũ.
+3. Người dùng sửa tên, thêm/bỏ ảnh hoặc hủy. Ảnh thêm được chọn từ thư viện U013 hoặc tìm thêm trong cùng hội thoại. Mỗi lần sửa phải kiểm tra chủ sở hữu và expectedVersion, rồi tăng phiên bản và đặt lại hạn. Mỗi phiên bản đã lưu luôn có 1–100 ảnh nên luôn xác nhận được. Thay đổi làm danh sách rỗng không tạo phiên bản mới: ProposalService trả EMPTY_SELECTION, giữ phiên bản hiện tại và để người dùng chọn thêm ảnh hoặc chuyển sang đề xuất tạo album rỗng U021 (U018 kịch bản 4b). Không tự tạo album rỗng theo xác nhận cũ.
 4. Ứng dụng gửi proposalId, version và requestId. ProposalService kiểm tra chủ sở hữu, cùng đầu vào và bản thực hiện đã có trước khi kiểm tra trạng thái chờ. Vì vậy gửi lại sau mất mạng vẫn đọc được kết quả của đề xuất đã thực hiện. Một (ownerId, proposalId, version) chỉ có một yêu cầu thực hiện chính thức, kể cả khi thiết bị gửi hai requestId khác nhau.
 5. Với xác nhận mới, kiểm tra đề xuất đang chờ, đúng phiên bản, còn hạn; khóa bản đề xuất để việc sửa/hủy đồng thời không thay nội dung đã xác nhận. Kiểm tra lại tên, quyền và ảnh. Nếu phải đổi tên/phạm vi, lưu phiên bản mới và yêu cầu người dùng duyệt lại, chưa tạo album.
 6. AlbumService ghi album đúng một lần cùng resultRef trong RequestRecord. Sau đó thêm từng ảnh đã duyệt; mỗi liên kết và kết quả mục được ghi nguyên tử, cặp (albumId, photoId) không lặp. Các mục thành công được giữ lại khi một mục khác lỗi. Nếu còn mục chưa xong, trạng thái là PARTIAL và kết quả chỉ rõ ảnh đã thêm, ảnh lỗi có thể thử lại và ảnh không còn khả dụng. Tạo album thất bại trước khi có resultRef thì không báo album đã tạo.
@@ -381,44 +381,44 @@ U011 trực tiếp tạo album cùng các ảnh đã chọn trong một giao d�
 | Use Case | Bước hoặc kịch bản | Lớp và phương thức xử lý |
 |---|---|---|
 | U001 | Đăng ký, gửi lại mã, xác minh, khởi tạo thư viện | AuthService.register(), verifyRegistration(); AuthGateway.beginChallenge(), verifyChallenge() |
-| U002 | Đăng nhập email/Google, liên kết tài khoản | AuthService.loginEmail(), loginGoogle(), linkIdentity(); AuthGateway.verifySession() |
+| U002 | Đăng nhập email/Google, liên kết tài khoản, duy trì phiên | AuthService.loginEmail(), loginGoogle(), linkIdentity(), refreshSession(); AuthGateway.verifySession(), rotateRefreshToken() |
 | U003 | Quên mật khẩu, mã sai/hết hạn, đặt lại | AuthService.requestPasswordReset(), resetPassword(); AuthGateway.verifyChallenge() |
 | U004 | Đăng xuất kể cả mất mạng, xóa cache cá nhân | AndroidSessionManager.logoutLocal(); AuthService.logout() |
-| U005 | Đổi hồ sơ, ảnh đại diện, thiết lập/đổi mật khẩu | UserService.updateDisplayName(), updateAvatar(); AuthService.changePassword(); AuthGateway.setPassword() |
-| U006 | Kiểm tra tệp, trùng tên, tải một phần, xử lý nền | UploadService.validateFiles(), upload(), retryFailed(); StorageQuotaService.reserve(); ImageProcessingWorker.processNext() |
+| U005 | Đổi hồ sơ, ảnh đại diện, thiết lập/đổi mật khẩu | UserService.updateDisplayName(), updateAvatar(); AuthService.changePassword(), setInitialPassword(); AuthGateway.setPassword() |
+| U006 | Kiểm tra tệp, trùng tên, tải một phần, xử lý nền, ảnh thu nhỏ | UploadService.validateFiles(), upload(), retryFailed(); StorageQuotaService.reserve(); ImageProcessingWorker.processNext(); PhotoService.regenerateThumbnail() |
 | U007 | Phân trang, chi tiết, yêu thích, kỷ niệm | PhotoService.list(), getDetail(), listMemories(); PhotoUrlSigner.sign() |
 | U008 | Đánh dấu/bỏ yêu thích, giữ giá trị cũ khi lỗi | PhotoService.setFavorite() với trạng thái đích |
 | U009 | Kiểm tra và đổi tên hiển thị của ảnh | PhotoService.rename(); Photo.rename() |
-| U010 | Xóa sau xác nhận, tiếp tục bước lỗi, trừ quota một lần | PhotoService.delete(); StorageQuotaService.releaseDeletedPhoto(); RequestRecord |
+| U010 | Xóa sau xác nhận, tiếp tục bước lỗi, trừ quota một lần | PhotoService.delete(), resumeIncomplete(); StorageQuotaService.releaseDeletedPhoto(); RequestRecord |
 | U011 | Tạo rỗng hoặc cùng ảnh đã chọn, hủy, gửi lại | AlbumService.createAlbum(); IdempotencyGuard |
 | U012 | Danh sách, mở album, đổi tên | AlbumService.list(), get(), rename() |
-| U013 | Thêm/gỡ, ảnh trùng, hoàn thành một phần | AlbumService.addPhotos(), removePhotos(); RequestRecord |
-| U014 | Xóa album và liên kết, giữ ảnh gốc | AlbumService.delete(); IdempotencyGuard |
+| U013 | Thêm/gỡ, ảnh trùng, hoàn thành một phần, thử lại phần lỗi | AlbumService.addPhotos(), removePhotos(), resumeIncomplete(); RequestRecord |
+| U014 | Xóa album và liên kết, giữ ảnh gốc, tiếp tục phần lỗi | AlbumService.delete(), resumeIncomplete(); IdempotencyGuard |
 | U015 | Đã dùng, còn lại, giới hạn, tải/xóa đồng thời | StorageQuotaService.getUsage(), reserve(), commitReservation(), releaseDeletedPhoto() |
-| U016 | 3, 3c, 3d: xác thực, giới hạn gửi, gửi trùng | RateLimiter.check(), IdempotencyGuard.begin() |
+| U016 | 3, 3c, 3d: xác thực, giới hạn gửi, gửi trùng | RateLimiter.acquire(), release(); IdempotencyGuard.begin() |
 | U016 | 3a, 3b: thiếu điều kiện, khoảng ngày sai | SearchCriteria.validate() |
 | U016 | 4, 4c, 4d: dịch, tạo embedding, quá 32 token | SearchService.prepareQueryVector() |
 | U016 | 4a, 4b: còn ảnh chưa xử lý, một nguồn lỗi | SearchResult.status = PARTIAL |
 | U016 | 5, 5a: xếp hạng, không có ảnh phù hợp | ResultRanker.rank(), SearchResult.status = EMPTY |
 | U016 | 6, 6c, 1a, 1b: lưu, xem, xóa lịch sử | SearchHistoryService.save(), list(), delete(); SearchRecord.toRetryCriteria() |
-| U017 | 2, 2b: quyền truy cập hội thoại | AgentService.handleMessage(), Conversation.belongsTo() |
+| U017 | 2, 2a, 2b: giới hạn gửi, gửi trùng, quyền truy cập hội thoại | AgentController với RateLimiter.acquire() và IdempotencyGuard.begin(); AgentService.handleMessage(), Conversation.belongsTo() |
 | U017 | 3, 3d, 6: phân tích, ngữ cảnh dài, yêu cầu nối tiếp | ContextBuilder.build(), IntentParser.parse(), ConversationState.applyIntent() |
 | U017 | 3a, 3b: thiếu thông tin, tham chiếu chưa rõ, bổ sung trên giao diện | AgentService.resolveReferences(), submitConditions(); ConversationState.needsClarification(), applyConditions() |
 | U017 | 3e: ngoài phạm vi hỗ trợ | ParsedIntent.outOfScope |
 | U017 | 4, 4a, 4b: tìm kiếm qua tác nhân | ToolGateway.invoke(), SearchService.search(origin = AGENT) |
 | U017 | 5, 5a: lưu hội thoại | Conversation.appendTurn() theo mã yêu cầu |
 | U018 | 2, 3, 2b, 2c: tìm ảnh và lập đề xuất | ProposalService.createAlbumProposal() |
-| U018 | 4, 4a, 4b: sửa, hủy, bỏ hết ảnh | CreateAlbumProposal.rename(), addPhotos(), removePhotos(), isEmpty(); ProposalService.cancel() |
+| U018 | 4, 4a, 4b: sửa, hủy, bỏ hết ảnh | ProposalService.editProposal() (trả EMPTY_SELECTION khi danh sách sẽ rỗng), cancel(); CreateAlbumProposal.rename(), addPhotos(), removePhotos(), wouldBeEmpty() |
 | U018 | 5, 5a: kiểm tra lại trước khi thực hiện | ProposalService.confirm(), AlbumService.validateName(), filterAvailablePhotos() |
 | U018 | 6, 6a, 6b: tạo album, thêm một phần, mất mạng | AlbumService.createAlbumWithPhotos(), RequestRecord.markPartial(), ProposalService.getResult(), retryIncomplete(); dùng lại albumId đã lưu |
 | U019 | 2, 3, 3c: danh sách, mở hội thoại, ảnh không còn | ConversationService.list(), open(); Conversation.loadMessages(); PhotoUrlSigner.sign() |
 | U019 | 4, 5a: tiếp tục hội thoại, xác nhận cũ | ConversationState, ActionProposal.isConfirmable() |
 | U019 | 3d, 3e: xóa hội thoại | ConversationService.delete() |
 | U020 | Đọc metadata hiện tại; phân biệt thiếu, đã xóa, lỗi | ToolGateway.invoke(); PhotoService.getDetail(); AlbumService.get() |
-| U021 | Tạo album rỗng sau xác nhận, gửi lại | CreateEmptyAlbumProposal; ProposalService.confirm(); AlbumService.createAlbum() |
-| U022 | Hỏi tên/đối tượng còn thiếu, tên cũ đã đổi, xác nhận lại | RenameProposal; ProposalService.confirm(); PhotoService.rename(), AlbumService.rename() |
-| U023 | Phạm vi thay đổi, không có ảnh cần cập nhật, tiếp tục phần lỗi | AlbumPhotosProposal; AlbumService.addPhotos(), removePhotos(); ProposalService.retryIncomplete() |
-| U024 | Phạm vi xóa, hậu quả, đã xóa, lỗi một phần | DeleteProposal; PhotoService.delete(), AlbumService.delete(); ProposalService.retryIncomplete() |
+| U021 | Tạo album rỗng sau xác nhận, gửi lại, thử lại khi chưa tạo | CreateEmptyAlbumProposal; ProposalService.confirm(), retryIncomplete(); AlbumService.createAlbum(), resumeIncomplete(); RequestRecord.canResume() |
+| U022 | Hỏi tên/đối tượng còn thiếu, tên cũ đã đổi, xác nhận lại, thử lại sau lỗi | RenameProposal; ProposalService.confirm(), retryIncomplete(); PhotoService.rename(), resumeIncomplete(); AlbumService.rename(), resumeIncomplete() |
+| U023 | Phạm vi thay đổi, không có ảnh cần cập nhật, tiếp tục phần lỗi | AlbumPhotosProposal; AlbumService.addPhotos(), removePhotos(); ProposalService.retryIncomplete() → AlbumService.resumeIncomplete() |
+| U024 | Phạm vi xóa, hậu quả, đã xóa, lỗi một phần | DeleteProposal; PhotoService.delete(), AlbumService.delete(); ProposalService.retryIncomplete() → PhotoService.resumeIncomplete() hoặc AlbumService.resumeIncomplete() |
 
 :::
 
@@ -434,15 +434,17 @@ AuthService điều phối các luồng U001–U005 qua AuthGateway. BackendAuth
 
 UploadService giữ chỗ quota trước khi lưu từng tệp, ghi thông tin ảnh và tạo việc nền sau khi lưu thành công. PhotoService dùng cùng StorageQuotaService khi xóa; worker chỉ xử lý dữ liệu tìm kiếm và không cộng/trừ dung lượng. Các hình chi tiết chỉ liệt kê thành viên chính; chữ ký và ràng buộc đầy đủ nằm ở §3.3.
 
+Ảnh thu nhỏ do Backend tạo. Nếu lỗi khi tải lên, ảnh gốc vẫn được lưu với thumbnailKey rỗng và Android hiển thị ô thay thế. Khi danh sách hoặc chi tiết gặp ảnh thiếu thumbnail, PhotoService.regenerateThumbnail() tạo lại trong thread pool có giới hạn, không chặn REST/SSE và không đổi quota. Khi đánh dấu xóa ảnh, PhotoService chuyển các ImageJob còn hoạt động sang FAILED với PHOTO_DELETING, retryable=false trong cùng giao dịch. Thử lại một bước phân tích đã FAILED là thao tác vận hành phía máy chủ qua ImageJobMaintenance, vì Template1 không có Use Case cho người dùng tự thử lại phân tích ảnh (U006 chỉ cho thử lại phần tải lên).
+
 #### 3.2.11. Lưu trạng thái và phối hợp khi có lỗi
 
 Mỗi API nghiệp vụ lấy ownerId từ phiên đã xác minh, không lấy quyền từ trường người dùng gửi. Kiểm tra chủ sở hữu áp dụng cả tra cứu trạng thái, sửa/hủy đề xuất, cấp URL và các mục của kết quả. Đối tượng lồng nhau phải thuộc cùng tài khoản và hội thoại.
 
 RequestRecord được lưu theo khóa (ownerId, requestId), giữ đầu vào đã xác nhận, kết quả và tiến độ. Ghi nghiệp vụ và tiến độ trong cùng giao dịch cho từng đơn vị công việc; khóa duy nhất theo (ownerId, proposalId, proposalVersion) chống hai requestId thực thi cùng xác nhận. Sửa đề xuất cần expectedVersion và chỉ áp dụng khi còn PENDING; xác nhận cũ trả yêu cầu đang có, không sinh tác vụ mới.
 
-Lỗi trước khi ghi nghiệp vụ được ghi vào yêu cầu và giải phóng lượt tìm đang chạy; mọi nhánh kết thúc, lỗi hoặc hết thời gian phải giải phóng đúng slot đã nhận. Người dùng thử lại rõ ràng mới cho yêu cầu FAILED/PARTIAL chuyển về đang thực hiện dưới khóa yêu cầu gốc. Nếu chưa có albumId thì kiểm tra lại và tạo một lần; nếu đã có thì tiếp tục album đó. Quyền và phạm vi hiện tại không còn khớp nội dung đã duyệt phải được trình lại, không tự sửa đầu vào khi retry.
+Lỗi trước khi ghi nghiệp vụ được ghi vào yêu cầu và giải phóng lượt tìm đang chạy; mọi nhánh kết thúc, lỗi hoặc hết thời gian phải giải phóng đúng slot đã nhận. Người dùng thử lại rõ ràng mới cho yêu cầu FAILED/PARTIAL chuyển về đang thực hiện dưới khóa yêu cầu gốc, với điều kiện RequestRecord.canResume(): còn mục canRetry hoặc lỗi bước chung tạm thời, kể cả thao tác không có mục như U021. Nếu chưa có albumId thì kiểm tra lại và tạo một lần; nếu đã có thì tiếp tục album đó. Quyền và phạm vi hiện tại không còn khớp nội dung đã duyệt phải được trình lại, không tự sửa đầu vào khi retry.
 
-Tệp ảnh nằm ngoài PostgreSQL nên tải/xóa không thể coi là một giao dịch DB bao trùm Storage. UploadService dùng giữ chỗ quota, tệp tạm và bước dọn khi lỗi. PhotoService giữ trạng thái xóa và tiến độ cho đến khi xóa tệp, metadata/liên kết và quota hoàn tất. Worker nhận việc bằng leaseToken mới cho mỗi lần claim; heartbeat và ghi kết quả phải đối chiếu token hiện tại, lease còn hạn và ảnh còn ACTIVE trong cùng giao dịch cập nhật (§3.3.24). Các trạng thái/giữ chỗ này cần được ánh xạ trong mục 4 thay vì chỉ tồn tại trong bộ nhớ.
+Tệp ảnh nằm ngoài PostgreSQL nên tải/xóa không thể coi là một giao dịch DB bao trùm Storage. UploadService dùng giữ chỗ quota, tệp tạm và bước dọn khi lỗi. PhotoService giữ lifecycle = DELETING, deletionRequestId và deleteProgress cho đến khi xóa tệp, metadata/liên kết và quota hoàn tất; khi xong, bản ghi ảnh bị xóa hẳn nên không có trạng thái DELETED lưu lại. Worker nhận việc bằng leaseToken mới cho mỗi lần claim; heartbeat và ghi kết quả phải đối chiếu token hiện tại, lease còn hạn và ảnh còn ACTIVE trong cùng giao dịch cập nhật (§3.3.24). Các trạng thái/giữ chỗ này cần được ánh xạ trong mục 4 thay vì chỉ tồn tại trong bộ nhớ.
 
 Lưu lượt hội thoại phải giữ đồng thời tin nhắn, stateVersion và kết quả mới nhất. Xóa hội thoại ghi dấu xóa trước, dọn nội dung theo đúng các mã đã xác nhận và từ chối phản hồi đến muộn. RequestRecord được giữ theo chính sách lưu vết để không thực hiện lại nghiệp vụ đã xong; liên kết hội thoại đã dọn có thể rỗng. Snapshot của tin nhắn giữ phiên bản/nội dung đề xuất cũ, còn ảnh chỉ được mở bằng URL mới sau kiểm tra quyền hiện tại.
 
@@ -450,17 +452,17 @@ Các cấu hình ban đầu gồm RRF k = 60, ngưỡng tương đồng 0,20, t�
 
 #### 3.2.12. Hợp đồng xác thực và cấu hình triển khai ban đầu
 
-**Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions của mục 4. BackendAuthAdapter là thành phần xác thực trong Backend. Android chỉ thu thập bằng chứng đăng nhập Google và gọi API Backend; không có hai nguồn quản lý mật khẩu hoặc phiên song song.
+**Phương án xác thực.** Backend quản lý tài khoản, challenge và phiên, dùng Supabase PostgreSQL/Storage cho lưu trữ. Lý do là U002 bắt buộc xác thực tài khoản hiện có trước khi liên kết Google, trong khi Supabase Auth tự liên kết các danh tính cùng email. Cách này giữ nguyên hành vi Template1 và dùng bộ bảng login_credentials, email_verifications, sessions, session_refresh_tokens của mục 4. BackendAuthAdapter là thành phần xác thực trong Backend. Android chỉ thu thập bằng chứng đăng nhập Google và gọi API Backend; không có hai nguồn quản lý mật khẩu hoặc phiên song song.
 
-GoogleIdTokenVerifier dùng thư viện Google để kiểm tra chữ ký, issuer, audience đã cấu hình và expiry. Tra tài khoản bằng google_sub: đã liên kết thì dùng đúng userId; chưa liên kết và email đã có thì trả LINK_REQUIRED kèm linkChallengeId và email đã che một phần, chưa cấp phiên mới. Challenge liên kết giữ userId của tài khoản hiện có và google_sub đã xác minh, hạn 5 phút, tối đa 5 lần nhập sai. Bằng chứng tài khoản hiện có là mật khẩu của tài khoản đó (tài khoản tạo bằng email nên luôn có mật khẩu). Chỉ linkIdentity(linkChallengeId, password) đúng mật khẩu mới ghi google_sub duy nhất trong một giao dịch rồi cấp phiên. Hủy, hết hạn hoặc chứng minh thất bại giữ nguyên tài khoản và thư viện; quên mật khẩu thì khôi phục theo U003 rồi đăng nhập Google lại. Email chưa có chỉ tạo hồ sơ sau khi bằng chứng Google hợp lệ; không dùng email do Android tự khai.
+GoogleIdTokenVerifier dùng thư viện Google để kiểm tra chữ ký, issuer, audience đã cấu hình và expiry. Tra tài khoản bằng google_sub: đã liên kết thì dùng đúng userId; chưa liên kết và email đã có thì trả LINK_REQUIRED kèm linkChallengeId và email đã che một phần, chưa cấp phiên mới. Challenge liên kết giữ userId của tài khoản hiện có và google_sub đã xác minh, hết hạn sau 5 phút và không muộn hơn hạn của Google ID token đã kiểm tra, tối đa 5 lần nhập sai. Bằng chứng tài khoản hiện có là mật khẩu của tài khoản đó (tài khoản tạo bằng email nên luôn có mật khẩu). Chỉ linkIdentity(linkChallengeId, password) đúng mật khẩu mới ghi google_sub duy nhất trong một giao dịch rồi cấp phiên. Hủy, hết hạn hoặc chứng minh thất bại giữ nguyên tài khoản và thư viện; quên mật khẩu thì khôi phục theo U003 rồi đăng nhập Google lại. Email chưa có chỉ tạo hồ sơ sau khi bằng chứng Google hợp lệ; không dùng email do Android tự khai.
 
 Mật khẩu được băm bằng thư viện Argon2id với salt do thư viện tạo; cấu hình khởi đầu m = 19.456 KiB, t = 2, p = 1 và đo lại trên máy demo. Mã email gồm sáu chữ số sinh ngẫu nhiên an toàn, lưu HMAC/hash kèm bí mật máy chủ, hết hạn sau năm phút, tối đa năm lần nhập sai/challenge; gửi lại cách ít nhất 60 giây và vô hiệu mã trước. Challenge gắn email, mục đích và yêu cầu; dùng mã và đổi mật khẩu phải được ghi nguyên tử. Các con số này là cấu hình thiết kế ban đầu, không phải kết quả kiểm thử.
 
-Backend cấp access token dạng opaque ngẫu nhiên tối thiểu 256 bit, hạn 15 phút, và refresh token hạn bảy ngày được xoay khi dùng; chỉ hash token được lưu trong Session. Kiểm tra mỗi API theo phiên còn hạn/chưa thu hồi và userId, không tự tin trường ownerId trong payload. Đăng xuất online thu hồi phiên; offline xóa token/cache và ngắt SSE ngay trên Android. Đổi/khôi phục mật khẩu thu hồi các phiên còn lại; phiên cũ không truy cập được bằng token đã thu hồi.
+Backend cấp access token dạng opaque ngẫu nhiên tối thiểu 256 bit, hạn 15 phút, và refresh token hạn bảy ngày được xoay khi dùng; chỉ hash token được lưu. Session giữ hash access token và hạn phiên; mỗi refresh token đã cấp là một RefreshToken riêng. AuthService.refreshSession() đổi refresh token chưa dùng lấy cặp token mới trong một giao dịch; hạn bảy ngày tính từ lúc tạo phiên, không kéo dài khi xoay. Gửi lại refresh token đã dùng làm phiên bị thu hồi. Kiểm tra mỗi API theo phiên còn hạn/chưa thu hồi và userId, không tự tin trường ownerId trong payload. Đăng xuất online thu hồi phiên; offline xóa token/cache và ngắt SSE ngay trên Android. Khôi phục mật khẩu thu hồi mọi phiên của tài khoản. Đổi hoặc thiết lập mật khẩu lần đầu giữ phiên đang thao tác và thu hồi các phiên khác (§5.2.5); token đã thu hồi không truy cập được.
 
 **Các lựa chọn đã đề xuất để triển khai.** Tên album trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự; quota tính ảnh gốc, không tính thumbnail/avatar. Backend tạo thumbnail và giữ chỗ quota, Worker chỉ phân tích tệp. Worker giữ lease 120 giây, heartbeat mỗi 30 giây; thời gian lấy từ DB. Mỗi lần nhận việc có leaseToken mới; heartbeat, complete và fail từ token cũ hoặc lease đã hết hạn đều bị từ chối (§3.3.24).
 
-Theo §3.1.4, mỗi bước xử lý nền được chạy tối đa ba lần tính cả lần đầu trong một đợt tự động. Sau lần lỗi tạm thời thứ nhất, chờ 5 giây; sau lần thứ hai, chờ 15 giây tính từ thời điểm ghi lỗi. ImageJob lưu nextRunAt, mã lỗi và retryable; claim() chỉ nhận việc đã đến hạn và chưa hết số lần chạy. Lỗi tệp hỏng, thiếu quyền hoặc MODEL_OUT_OF_MEMORY không tự thử lại; thiếu VRAM luôn có retryable=false. Hết số lần hoặc lỗi không được tự thử lại thì ghi FAILED; chỉ yêu cầu thử lại rõ ràng sau khi xử lý nguyên nhân mới mở đợt mới, không chạy lại bước đã thành công.
+Theo §3.1.4, mỗi bước xử lý nền được chạy tối đa ba lần tính cả lần đầu trong một đợt tự động. Sau lần lỗi tạm thời thứ nhất, chờ 5 giây; sau lần thứ hai, chờ 15 giây tính từ thời điểm ghi lỗi. ImageJob lưu nextAttemptAt, errorCode và retryable; claim() chỉ nhận việc đã đến hạn và chưa hết số lần chạy. Lỗi tệp hỏng, thiếu quyền hoặc MODEL_OUT_OF_MEMORY không tự thử lại; thiếu VRAM luôn có retryable=false. Hết số lần hoặc lỗi không được tự thử lại thì ghi FAILED. Sau khi xử lý nguyên nhân, người vận hành dùng ImageJobMaintenance.requeueFailed() để tạo job mới cho đúng bước lỗi với attemptCount = 0; job FAILED cũ được giữ làm lịch sử, không chạy lại bước đã thành công.
 
 Giới hạn tìm kiếm, hỏi lại, ngữ cảnh và thời hạn đề xuất được nêu đủ ở §3.2.11. ContextBuilder lấy tối đa 4.000 token nhưng luôn chừa ít nhất 512 token cho phản hồi và không vượt cửa sổ mô hình; ưu tiên trạng thái và câu mới, không cắt mất điều kiện nghiệp vụ. Giới hạn gói và kích thước tệp được đọc từ StoragePlan/cấu hình, không viết cứng vào các lớp.
 
@@ -480,7 +482,7 @@ Các lời gọi dịch vụ dùng client bất đồng bộ hoặc thread pool 
 
 Mục này đặc tả các lớp của tài khoản, thư viện ảnh, tìm kiếm và tác nhân. Các lớp hỗ trợ có trách nhiệm hẹp được mô tả gộp ở mục 3.3.16; thuộc tính và phương thức chính của các nhóm bổ sung nằm ở mục 3.3.17–3.3.29.
 
-<!-- Thứ tự: lớp thực thể trước, lớp dịch vụ sau, theo từng nhóm. Kiểu dữ liệu ghi sau dấu hai chấm. -->
+<!-- Thứ tự: 3.3.1–3.3.16 là ba nhóm trọng tâm (tìm kiếm, tác nhân, album và xác nhận), 3.3.17–3.3.29 là các nhóm bổ sung (tài khoản, thư viện và xử lý ảnh, các lớp con còn lại của ActionProposal). Trong mỗi nhóm, lớp thực thể trước, lớp dịch vụ sau. Tên thuộc tính là dạng camelCase của cột tương ứng ở mục 4. Kiểu dữ liệu ghi sau dấu hai chấm. -->
 
 #### 3.3.1. Lớp Photo
 
@@ -496,15 +498,15 @@ Lớp thực thể đại diện cho một ảnh trong thư viện. Trạng thá
 |---|---|---|---|---|
 | 1 | photoId: UUID | private | Khóa, Not Null | Mã ảnh. |
 | 2 | ownerId: UUID | private | Not Null, tham chiếu User | Tài khoản sở hữu ảnh. |
-| 3 | name: String | private | Not Null, không rỗng | Tên ảnh hiển thị. |
-| 4 | fileSize: long | private | > 0 | Kích thước tệp (byte), dùng tính dung lượng. |
+| 3 | name: String | private | Not Null, 1–255 ký tự sau trim, Unique trong tài khoản, phân biệt hoa/thường | Tên ảnh hiển thị. |
+| 4 | sizeBytes: long | private | > 0 | Kích thước tệp ảnh gốc (byte), dùng tính dung lượng. |
 | 5 | storageKey: String | private | Not Null, Unique | Vị trí tệp trong kho ảnh. Không lưu URL có thời hạn. |
 | 6 | uploadedAt: DateTime | private | Not Null | Thời điểm tải lên. |
-| 7 | takenAt: DateTime | private | Có thể rỗng | Thời gian chụp từ metadata. Không thay bằng thời điểm tải lên. |
-| 8 | location: GeoPoint | private | Có thể rỗng | Tọa độ GPS. Không suy ra từ cảnh vật. |
+| 7 | capturedAt: DateTime | private | Có thể rỗng | Thời gian chụp từ metadata. Không thay bằng thời điểm tải lên. |
+| 8 | latitude, longitude: double; provinceCode: String | private | Có thể rỗng; tọa độ có hoặc thiếu cùng nhau; provinceCode thuộc danh mục | Tọa độ GPS và tỉnh/thành do PostGIS đối chiếu, dùng cho MetadataFilter. Không suy ra từ cảnh vật. |
 | 9 | metadataStatus, embeddingStatus, ocrStatus: ProcessingStatus | private | Chờ, đang xử lý, thành công, thất bại | Trạng thái xử lý của từng phần. |
 | 10 | isFavorite: boolean | private | Mặc định false | Ảnh được đánh dấu yêu thích. |
-| 11 | storageState: StorageState | private | ACTIVE, DELETING hoặc DELETED | Ngăn ảnh đang xóa xuất hiện lại hoặc bị worker cập nhật. |
+| 11 | lifecycle: PhotoLifecycle; deletionRequestId: UUID; deleteProgress: DeleteProgress | private | ACTIVE hoặc DELETING; hai trường xóa chỉ có giá trị khi DELETING | Ngăn ảnh đang xóa xuất hiện lại hoặc bị worker cập nhật; giữ yêu cầu xóa và tiến độ xóa tệp gốc/thumbnail. Xóa xong thì bản ghi bị xóa hẳn. |
 | 12 | thumbnailKey, format: String; width, height: int | private | Kích thước > 0; thumbnailKey có thể rỗng | Thông tin hiển thị ảnh; chi tiết ánh xạ cột tại mục 4. |
 | 13 | ocrText, ocrNormalized: String; embedding: Vector | private | Có thể rỗng trước xử lý | Văn bản OCR, dạng chuẩn hóa và vector 1.024 chiều. |
 | 14 | modelName, modelVersion: String | private | Đi cùng embedding | Chỉ so khớp vector tương thích với checkpoint bộ mã hóa truy vấn. |
@@ -519,7 +521,7 @@ Lớp thực thể đại diện cho một ảnh trong thư viện. Trạng thá
 |---|---|---|---|---|
 | 1 | belongsTo(userId): boolean | public | - | Kiểm tra ảnh thuộc tài khoản. |
 | 2 | isSearchableBy(mode): boolean | public | - | Trả true khi ảnh đang hoạt động, metadata/OCR/embedding đều thành công và dữ liệu bắt buộc cho mode có sẵn. Thiếu GPS hoặc ngày chụp thì không đạt bộ lọc đó. |
-| 3 | rename(newName): void | public | Tên không rỗng, không trùng | Đổi tên ảnh. Không chạy lại OCR, embedding. |
+| 3 | rename(newName): void | public | Tên hợp lệ theo thuộc tính name | Đổi tên ảnh. Không chạy lại OCR, embedding. |
 
 :::
 
@@ -591,7 +593,7 @@ Lớp dịch vụ xử lý nghiệp vụ album. Thao tác trực tiếp trên gi
 | 7 | rename(ownerId, albumId, name, requestId): Album | public | Tên hợp lệ, không trùng album khác | Chỉ đổi tên, giữ ảnh và dung lượng; lỗi giữ tên cũ. |
 | 8 | removePhotos(ownerId, albumId, photoIds, requestId): ExecutionResult | public | Phạm vi đã xác nhận | Gỡ liên kết, giữ tệp và album khác; ghi kết quả từng mục, không xử lý lại phần đã xong. |
 | 9 | delete(ownerId, albumIds, requestId): ExecutionResult | public | Đúng các album đã xác nhận | Xóa album cùng liên kết trong giao dịch cho từng album, giữ toàn bộ tệp ảnh và quota. |
-| 10 | resumeIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu gốc còn phần có thể thử lại | Khóa tiến độ; có resultRef thì dùng album đã lưu và chỉ thêm/gỡ mục chưa xong. Nếu lần trước chưa ghi album, kiểm tra lại đầu vào đã xác nhận rồi mới tạo; không đổi nội dung được duyệt. |
+| 10 | resumeIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu gốc thuộc tài khoản và RequestRecord.canResume() là true | Dùng cho nút Thử lại của thao tác trực tiếp (U013, U014) và được ProposalService.retryIncomplete() gọi cho U018, U021, U022 (album), U023, U024 (album). Khóa yêu cầu gốc; có resultRef thì dùng album đã lưu và chỉ thêm/gỡ/xóa mục chưa xong. Nếu lần trước lỗi ở bước chung trước khi ghi album (kể cả U021 không có mục ảnh), kiểm tra lại tên, quyền và đầu vào đã xác nhận rồi tạo đúng một lần. Với đổi tên album: album đã xóa thì mục không khả dụng và kết thúc; tên hiện tại bằng newName đã xác nhận thì ghi thành công; bằng oldName đã xác nhận thì đổi; khác cả hai thì trả cần xác nhận lại (U022 kịch bản 4b). Tên mới bị trùng hoặc không còn hợp lệ cũng trả cần xác nhận lại; không đổi nội dung được duyệt. |
 
 :::
 
@@ -747,8 +749,9 @@ Lớp thực thể lưu một tin nhắn của người dùng hoặc phản hồ
 | 4 | kind: MessageKind | private | Not Null | Văn bản, câu hỏi lại, kết quả tìm, đề xuất, kết quả thực hiện hoặc lỗi. |
 | 5 | content: String | private | Not Null | Nội dung tin nhắn. |
 | 6 | requestId: UUID | private | Not Null; Unique cùng conversationId và role | Mỗi yêu cầu có một tin người dùng và một phản hồi, không áp UNIQUE riêng requestId cho cả hai. |
-| 7 | proposalId: UUID; proposalVersion: int; proposalSnapshot: ProposalView | private | Có thể rỗng, cùng hội thoại | Mã, phiên bản và bản nội dung đã trình; sửa đề xuất không làm tin nhắn cũ hiển thị nội dung mới. |
-| 8 | createdAt: DateTime | private | Not Null | Thời điểm tạo. |
+| 7 | sequenceNo: int | private | > 0, Unique trong hội thoại | Thứ tự tin nhắn để tải theo trang và dựng ngữ cảnh gần nhất. |
+| 8 | proposalId: UUID; proposalVersion: int; proposalSnapshot: ProposalView | private | Có thể rỗng, cùng hội thoại | Mã, phiên bản và bản nội dung đã trình; sửa đề xuất không làm tin nhắn cũ hiển thị nội dung mới. |
+| 9 | createdAt: DateTime | private | Not Null | Thời điểm tạo. |
 
 :::
 
@@ -780,7 +783,7 @@ Lớp giá trị lưu những gì tác nhân đã hiểu trong hội thoại. Nh
 | 4 | selectedAlbumId: UUID | private | Có thể rỗng | Album đang được nhắc tới. |
 | 5 | missingInfo: List\<MissingField\> | private | Có thể rỗng | Thông tin còn thiếu, cần hỏi lại. |
 | 6 | pendingProposalId: UUID | private | Có thể rỗng; tối đa một | Đề xuất đang chờ xác nhận. |
-| 7 | clarificationCount: int | private | Từ 0 đến 2 | Số lần đã hỏi lại cho tác vụ hiện tại. Khi đạt 2, AgentService trả thẻ bổ sung điều kiện thay cho câu hỏi lại. Đặt lại 0 khi người dùng gửi thẻ hoặc đổi tác vụ. |
+| 7 | clarificationCount: int | private | Từ 0 đến 2 | Số lần đã hỏi lại cho tác vụ hiện tại. Khi đã hỏi lại 2 lần (giá trị bằng 2) mà lượt trả lời tiếp theo vẫn thiếu thông tin, AgentService trả thẻ bổ sung điều kiện thay cho câu hỏi lại thứ ba. Đặt lại 0 khi người dùng gửi thẻ hoặc đổi tác vụ. |
 | 8 | focusPhotoIds: List\<UUID\> | private | Có thứ tự, có thể rỗng | Danh sách ảnh đang được bàn tới, dùng để hiểu tham chiếu như “ảnh thứ 3”. Giữ nguyên qua các lượt hỏi lại (mục 3.2.6). |
 
 :::
@@ -857,7 +860,7 @@ Không có (giao diện).
 
 Lớp trừu tượng cho mọi đề xuất thay đổi dữ liệu qua tác nhân. Xác nhận gắn với đúng mã và phiên bản đề xuất, nên sửa đề xuất hoặc mở lại hội thoại cũ không làm xác nhận cũ có hiệu lực.
 
-- **Kế thừa từ:** Không. Lớp con: CreateAlbumProposal và các đề xuất cho U022–U024.
+- **Kế thừa từ:** Không. Lớp con: CreateAlbumProposal (U018), CreateEmptyAlbumProposal (U021), RenameProposal (U022), AlbumPhotosProposal (U023) và DeleteProposal (U024).
 
 **Danh sách thuộc tính**
 
@@ -866,11 +869,11 @@ Lớp trừu tượng cho mọi đề xuất thay đổi dữ liệu qua tác nh
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | proposalId: UUID | protected | Khóa, Not Null | Mã đề xuất. |
-| 2 | conversationId: UUID | protected | Not Null | Hội thoại tạo ra đề xuất. |
+| 2 | conversationId: UUID | protected | Not Null khi tạo; chuyển rỗng khi hội thoại đã xóa được dọn | Hội thoại tạo ra đề xuất. Đề xuất và yêu cầu đã xác nhận vẫn tra cứu được sau khi dọn hội thoại (§3.2.11). |
 | 3 | ownerId: UUID | protected | Not Null | Tài khoản sở hữu. |
 | 4 | version: int | protected | ≥ 1, tăng sau mỗi lần sửa | Phiên bản người dùng đang xem. Mỗi lần sửa cũng đặt lại thời hạn. |
-| 5 | status: ProposalStatus | protected | Not Null | Đang chờ, đã hủy, hết hiệu lực, đang thực hiện, đã thực hiện, một phần, thất bại. |
-| 6 | createdAt: DateTime | protected | Not Null | Thời điểm tạo. |
+| 5 | status: ProposalStatus | protected | Not Null | Chờ xác nhận, đã hủy, hết hiệu lực, đang thực hiện, thành công, một phần, lỗi. Sau xác nhận, trạng thái khớp yêu cầu thực hiện chính thức. |
+| 6 | createdAt, updatedAt: DateTime | protected | Not Null; updatedAt không trước createdAt | Thời điểm tạo và lần sửa/chuyển trạng thái gần nhất. |
 | 7 | expiresAt: DateTime | protected | 30 phút sau lần tạo hoặc sửa gần nhất | Sau thời điểm này không xác nhận được (mục 3.2.7). |
 
 :::
@@ -901,7 +904,7 @@ Lớp trừu tượng cho mọi đề xuất thay đổi dữ liệu qua tác nh
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | albumName: String | private | Not Null, đã bỏ khoảng trắng đầu cuối | Tên album dự kiến. |
-| 2 | photoIds: List\<UUID\> | private | Có thứ tự, không lặp, tối đa 100 | Ảnh dự kiến thêm vào album. |
+| 2 | photoIds: List\<UUID\> | private | Có thứ tự, không lặp, từ 1 đến 100 ở mọi phiên bản đã lưu | Ảnh dự kiến thêm vào album. Danh sách rỗng không được lưu thành phiên bản (U018 kịch bản 4b). |
 | 3 | basedOnPartialSearch: boolean | private | Mặc định false | Đề xuất được lập từ kết quả tìm chưa đầy đủ (U018 kịch bản 2b). |
 
 :::
@@ -913,8 +916,8 @@ Lớp trừu tượng cho mọi đề xuất thay đổi dữ liệu qua tác nh
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | rename(newName): void | public | Đang chờ | Đổi tên dự kiến, tăng phiên bản. |
-| 2 | addPhotos(photoIds), removePhotos(photoIds): void | public | Đang chờ; tổng số ảnh không quá 100 | Thêm ảnh từ bộ chọn thư viện hoặc từ kết quả tìm thêm, hoặc bỏ ảnh; loại ảnh trùng và tăng phiên bản. |
-| 3 | isEmpty(): boolean | public | - | Danh sách ảnh rỗng thì cho chọn thêm ảnh hoặc chuyển U021. |
+| 2 | addPhotos(photoIds), removePhotos(photoIds): void | public | Đang chờ; sau thay đổi còn 1–100 ảnh | Thêm ảnh từ bộ chọn thư viện hoặc từ kết quả tìm thêm, hoặc bỏ ảnh; loại ảnh trùng và tăng phiên bản. |
+| 3 | wouldBeEmpty(changes): boolean | public | - | Kiểm tra trước khi sửa. Nếu bỏ hết ảnh, ProposalService trả EMPTY_SELECTION, giữ phiên bản hiện tại và cho chọn thêm ảnh hoặc chuyển U021. |
 | 4 | describeChanges(): String | public | - | Tên album, số ảnh và danh sách ảnh sẽ thêm. |
 
 :::
@@ -945,11 +948,11 @@ Lớp dịch vụ quản lý vòng đời đề xuất: tạo, sửa, hủy, xá
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | createAlbumProposal(conversation, name, photoIds): CreateAlbumProposal | public | Hội thoại thuộc tài khoản | Tạo đề xuất phiên bản 1; đề xuất đang chờ trước đó hết hiệu lực. |
-| 2 | editProposal(ownerId, proposalId, expectedVersion, changes): ActionProposal | public | Đề xuất đang chờ | Kiểm tra chủ sở hữu và expectedVersion trước khi sửa; chỉ thay bản đang chờ. Ghi thay đổi, tăng phiên bản và hạn dùng nguyên tử; cập nhật đồng thời sai phiên bản bị từ chối. |
+| 2 | editProposal(ownerId, proposalId, expectedVersion, changes): ActionProposal | public | Đề xuất đang chờ | Kiểm tra chủ sở hữu và expectedVersion trước khi sửa; chỉ thay bản đang chờ. Ghi thay đổi, tăng phiên bản và hạn dùng nguyên tử; cập nhật đồng thời sai phiên bản bị từ chối. Thay đổi làm CreateAlbumProposal rỗng trả EMPTY_SELECTION, không lưu phiên bản mới. |
 | 3 | confirm(ownerId, proposalId, version, requestId): ExecutionResult | public | Xác nhận mới cần isConfirmable(); gửi lại được đọc kết quả cũ | Tra yêu cầu cũ trước, đối chiếu đầu vào và khóa duy nhất theo chủ sở hữu/đề xuất/phiên bản. Chỉ xác nhận mới mới kiểm tra isConfirmable(), khóa phiên bản và thực thi đúng service. Thay nội dung phải duyệt lại; gửi trùng trả yêu cầu chính thức. |
 | 4 | cancel(ownerId, proposalId, expectedVersion): void | public | Đúng chủ, phiên bản và đang chờ | Hủy nguyên tử; không hủy lại một tác vụ đã thực hiện. |
 | 5 | getResult(ownerId, requestId): ExecutionResult | public | Yêu cầu thuộc tài khoản | Kiểm tra quyền yêu cầu rồi trả trạng thái/kết quả đã lưu, không thực hiện lại. Chỉ trả dữ liệu của ownerId đang đăng nhập. |
-| 6 | retryIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu gốc thuộc tài khoản, còn mục có thể thử lại | Dùng nội dung đã xác nhận và resultRef, khóa lần tiếp tục, chỉ thực hiện mục chưa xong; không tạo album mới. |
+| 6 | retryIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu gốc thuộc tài khoản và RequestRecord.canResume() là true | Dùng nội dung đã xác nhận và resultRef. Đổi tên ảnh và xóa ảnh chuyển cho PhotoService.resumeIncomplete(); tạo album, đổi tên album, thêm/gỡ ảnh và xóa album chuyển cho AlbumService.resumeIncomplete(). Chỉ thực hiện phần chưa xong, không tạo album thứ hai. |
 | 7 | createProposal(ownerId, conversationId, kind, payload): ActionProposal | public | Đã xác định đúng đối tượng và tác động | Lập CreateEmptyAlbumProposal, RenameProposal, AlbumPhotosProposal hoặc DeleteProposal; chỉ trả đề xuất để duyệt, chưa ghi nghiệp vụ. |
 
 :::
@@ -968,13 +971,14 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 |---|---|---|---|---|
 | 1 | requestId: UUID | private | Cùng ownerId tạo khóa, Not Null | Mã yêu cầu giữ nguyên khi gửi lại; không coi mã của tài khoản khác là cùng yêu cầu. |
 | 2 | ownerId: UUID | private | Not Null | Tài khoản gửi yêu cầu. |
-| 3 | operation: OperationType | private | Not Null | Tìm ảnh, gửi tin nhắn, tạo album, thêm ảnh... |
+| 3 | requestType: RequestType | private | Not Null | Tìm ảnh, gửi tin nhắn, tải ảnh, tạo album, thêm ảnh..., khớp loại thao tác trong input. |
 | 4 | status: RequestStatus | private | Not Null | Đang xử lý, thành công, thất bại hoặc một phần. |
-| 5 | resultRef: String | private | Có thể rỗng | Mã kết quả: search_id, album_id hoặc message_id. |
-| 6 | completedItems, retryableItems, unavailableItems: List\<UUID\> | private | Ba tập không giao nhau | Đã xong, lỗi có thể thử lại và không còn khả dụng; mọi mục giữ nguyên định danh đã xác nhận. |
+| 5 | resultType: ResultType; resultRef: UUID | private | Cùng có giá trị hoặc cùng rỗng; đã ghi thì không đổi | Loại và mã kết quả: search_id, album_id hoặc message_id; giữ lại dù đối tượng bị xóa. |
+| 6 | items: List\<OperationItemResult\>; errorCode: String | private | Đúng một mục cho mỗi đối tượng trong input, giữ thứ tự; errorCode có thể rỗng | Tiến độ từng mục gồm targetId, trạng thái (chờ, thành công, lỗi, không khả dụng), mã lỗi và canRetry; errorCode ghi lỗi ở bước chung như tạo album. |
 | 7 | createdAt, updatedAt: DateTime | private | Not Null | Thời điểm tạo và cập nhật. |
-| 8 | inputSnapshot: OperationInput; inputHash: String | private | Not Null; không chứa bí mật xác thực | Loại thao tác, đối tượng, nội dung đã xác nhận; dùng phát hiện cùng mã nhưng đầu vào khác. |
+| 8 | input: OperationInput; inputHash: String | private | Not Null; không chứa bí mật xác thực | Loại thao tác, đối tượng có thứ tự và tham số đã xác nhận; inputHash dùng phát hiện cùng mã nhưng đầu vào khác. |
 | 9 | proposalId: UUID; proposalVersion: int | private | Có thể rỗng; duy nhất khi cùng ownerId, proposalId và version | Một phiên bản xác nhận không được thực hiện lại bằng requestId mới. |
+| 10 | conversationId: UUID | private | Có thể rỗng; chuyển rỗng khi hội thoại được dọn | Hội thoại liên quan; yêu cầu vẫn tra cứu được sau khi xóa hội thoại. |
 
 :::
 
@@ -984,9 +988,10 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | markSucceeded(resultRef): void | public | Đang xử lý | Ghi thành công và mã kết quả. |
-| 2 | markPartial(done, retryable, unavailable): void | public | Đang xử lý | Ghi tiến độ và lỗi từng mục; chỉ retryable được tiếp tục, không mất resultRef hoặc completedItems. |
-| 3 | markFailed(reason): void | public | Đang xử lý | Ghi lỗi và tiến độ thực tế. Chỉ dùng FAILED toàn bộ khi chưa ghi nghiệp vụ; nếu đã có album hoặc mục thành công thì dùng PARTIAL. Gửi lại để tra cứu không tự chạy lại; tiếp tục qua retryIncomplete(). |
+| 1 | markSucceeded(resultType, resultRef): void | public | Đang xử lý; mọi mục thành công | Ghi thành công và mã kết quả. |
+| 2 | markPartial(items): void | public | Đang xử lý | Ghi tiến độ và lỗi từng mục; chỉ mục canRetry được tiếp tục, không mất resultRef hoặc các mục đã thành công. |
+| 3 | markFailed(reason): void | public | Đang xử lý | Ghi lỗi và tiến độ thực tế. Chỉ dùng FAILED toàn bộ khi chưa ghi nghiệp vụ; nếu đã có album hoặc mục thành công thì dùng PARTIAL. Lỗi ở bước chung ghi vào errorCode. Gửi lại để tra cứu không tự chạy lại; tiếp tục qua retryIncomplete(). |
+| 4 | canResume(): boolean | public | - | True khi trạng thái là FAILED hoặc PARTIAL và có phần còn làm được: còn mục canRetry, hoặc chưa có resultRef do lỗi bước chung tạm thời (errorCode không phải lỗi cần xác nhận lại như tên trùng, mất quyền). Nhờ vậy thao tác không có mục như U021 vẫn thử lại được bằng cùng yêu cầu. |
 
 :::
 
@@ -999,7 +1004,7 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | Lớp | Nhóm | Trách nhiệm và phương thức chính | Use Case liên quan |
 |---|---|---|---|
 | SearchController, AgentController | Tìm kiếm, Tác nhân | Nhận yêu cầu, xác thực, chống lặp theo chủ sở hữu rồi giới hạn lượt mới trước khi chuyển cho lớp dịch vụ. | U016–U024 |
-| RateLimiter | Dùng chung | check(ownerId): chỉ đếm yêu cầu mới sau chống lặp; tối đa 10 lượt tìm mới/phút và một lượt đang chạy/tài khoản, dùng chung tìm trực tiếp và tác nhân. Giá trị là cấu hình. | U016–U018 |
+| RateLimiter | Dùng chung | acquire(ownerId): Permit và release(permit): chỉ đếm yêu cầu mới sau chống lặp; tối đa 10 yêu cầu mới/phút và một yêu cầu đang chạy/tài khoản, dùng chung tìm trực tiếp và lượt hội thoại. Tìm nội bộ qua ToolGateway dùng permit của lượt hội thoại, không tính thêm. Mọi nhánh kết thúc, lỗi hoặc hết thời gian đều release. Giá trị là cấu hình. | U016–U019 |
 | IdempotencyGuard | Dùng chung | begin(ownerId, requestId, input): nhận quyền xử lý nguyên tử; cùng mã/cùng đầu vào trả trạng thái, khác đầu vào bị từ chối. Khóa thêm theo proposalId/version và ghi tiến độ cùng nghiệp vụ để tránh hai xác nhận đồng thời. | U006, U010–U014, U016–U024 |
 | AndroidSessionManager | Android | logoutLocal(): xóa token và cache theo tài khoản, dừng SSE, hủy yêu cầu hiển thị; hoạt động khi mất mạng. Đổi tài khoản không dùng cache của tài khoản cũ. | U002, U004 |
 | SearchViewModel | Android | Giữ activeRequestId, điều kiện và trạng thái tải/lỗi; phản hồi cũ không ghi đè lượt mới. Lỗi lưu lịch sử giữ kết quả và chỉ thử lưu lại, không tìm lại. | U016 |
@@ -1010,7 +1015,7 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | ExecutionResult, OperationItemResult | Dùng chung | requestId, resultRef, trạng thái; từng đối tượng có targetId, trạng thái, lỗi và canRetry. Kết quả lưu bền vững để tra cứu hoặc tiếp tục phần chưa xong. | U010–U014, U018, U021–U024 |
 | BackendAuthAdapter | Tài khoản | Hiện thực AuthGateway bằng login_credentials, email_verifications, sessions; dùng thư viện Argon2id và xác minh Google, không tự viết thuật toán mật mã. | U001–U005 |
 | GoogleIdTokenVerifier | Tài khoản | verify(idToken): xác minh chữ ký/issuer/audience/expiry theo thư viện Google, trả googleSub và email để đối chiếu; email không thay thế định danh sub. | U002, U005 |
-| LoginCredential, VerificationChallenge, Session | Tài khoản | Credential giữ userId, passwordHash tùy chọn và googleSub duy nhất; challenge giữ email/purpose, hash mã, hạn dùng, số lần thử, dữ liệu đăng ký chờ đã băm và trạng thái; session giữ userId, hash access/refresh token, hạn dùng và trạng thái thu hồi. | U001–U005 |
+| LoginCredential, VerificationChallenge, Session, RefreshToken | Tài khoản | Credential giữ userId, passwordHash tùy chọn và googleSub duy nhất. Challenge giữ email/purpose, requestId, HMAC mã, hạn dùng, số lần thử, lần gửi gần nhất, dữ liệu chờ theo purpose (đăng ký: tên và passwordHash; liên kết Google: googleSub đã xác minh) và trạng thái vô hiệu. Session giữ userId, hash access token, hạn access token, hạn phiên và trạng thái thu hồi. RefreshToken giữ sessionId, hash token, hạn dùng và usedAt để phát hiện dùng lại. | U001–U005 |
 | PhotoUrlSigner | Dùng chung | sign(ownerId, photoId): kiểm tra quyền rồi cấp URL có thời hạn; không lưu URL. | U016, U019 |
 | SearchMatcher | Tìm kiếm | Lớp trừu tượng. match(ownerId, criteria, queryVector): chấm điểm theo mã ảnh, chỉ trên ảnh đã xử lý thành công cho luồng đó. | U016 |
 | VectorMatcher | Tìm kiếm | Kế thừa SearchMatcher. So sánh cosine giữa vector truy vấn và vector ảnh cùng checkpoint; giữ ảnh có độ tương đồng từ minVectorScore (mặc định 0,20) trở lên. | U016 |
@@ -1019,7 +1024,7 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | QueryTranslator | Tìm kiếm | Giữ llmGateway: LlmGateway. translate(text): dịch riêng mô tả sang tiếng Anh qua translateDescription(); bỏ qua nếu đã là tiếng Anh. Không dịch OCR/địa phương/bộ lọc, không nạp mô hình dịch cục bộ. | U016 |
 | TextEncoder | Tìm kiếm | Giữ modelClient: ModelServiceClient. countTokens(text) gọi countTextTokens(); encode(text) gọi encodeText() và trả vector 1.024 chiều sau kiểm tra tên/phiên bản. Không nạp trọng số trong API. | U016 |
 | ImageEncoder | Thư viện | Giữ modelClient: ModelServiceClient. encode(imageBytes): EncodingResult gọi encodeImage() của cùng dịch vụ với TextEncoder; Worker chỉ đọc và gửi byte ảnh, không nạp PE-Core. | U006 |
-| ModelServiceClient | Dùng chung phía máy chủ | Giữ serviceUrl và timeout từ cấu hình; countTextTokens(text): int, encodeText(text): EncodingResult, encodeImage(imageBytes): EncodingResult. Gọi HTTP loopback đến dịch vụ mô hình dùng chung, kiểm tra phản hồi và trả ProcessingError khi lỗi; không tự suy luận tại API/Worker. | U006, U016–U018 |
+| ModelServiceClient | Dùng chung | Giữ serviceUrl và timeout từ cấu hình; countTextTokens(text): int, encodeText(text): EncodingResult, encodeImage(imageBytes): EncodingResult. Gọi HTTP loopback đến dịch vụ mô hình dùng chung, kiểm tra phản hồi và trả ProcessingError khi lỗi; không tự suy luận tại API/Worker. | U006, U016–U018 |
 | EncodingResult, ProcessingError | Giá trị tích hợp | EncodingResult gồm vector 1.024 chiều, modelName và modelVersion. ProcessingError gồm code, reason và retryable; lỗi MODEL_OUT_OF_MEMORY, tệp hỏng hoặc thiếu quyền không tự thử lại. Không dùng kết quả sai cấu trúc/checkpoint. | U006, U016–U018 |
 | ResultRanker | Tìm kiếm | rank(lists, criteria): gộp các danh sách bằng Reciprocal Rank Fusion (k = 60) và giữ tối đa 100 ảnh; chỉ lọc thì xếp mới đến cũ (mục 3.2.5). | U016 |
 | SearchResult | Tìm kiếm | Kết quả một lượt: trạng thái, danh sách ảnh và điểm, số ảnh chưa xử lý, nguồn bị lỗi. Phân biệt không có ảnh với lỗi. | U016–U018 |
@@ -1028,9 +1033,10 @@ Lớp thực thể lưu trạng thái của từng mã yêu cầu do ứng dụn
 | ConversationService | Tác nhân | list(ownerId), open(ownerId, conversationId), delete(ownerId, conversationIds): xem, mở và xóa hội thoại sau xác nhận. Chụp danh sách conversationId được xác nhận, đánh dấu xóa trước để phản hồi đến muộn không khôi phục cuộc; hủy đề xuất còn chờ và dọn tin nhắn/trạng thái/kết quả. Tác vụ ghi đã xác nhận có thể hoàn tất nhưng không ghi lại cuộc đã xóa. Giữ RequestRecord đủ để tra kết quả/chống lặp; không xóa ảnh hoặc album. | U019 |
 | ParsedIntent | Tác nhân | Kết quả của IntentParser: loại tác vụ, điều kiện thay đổi, tham chiếu, thông tin thiếu, cờ ngoài phạm vi. | U017–U024 |
 | LlmIntentParser | Tác nhân | Giữ llmGateway: LlmGateway; hiện thực parse(context) qua parseIntent(), kiểm tra kết quả để tạo ParsedIntent. Không tự gọi SDK nhà cung cấp hoặc thực thi công cụ. | U017–U024 |
-| LlmGateway | Dùng chung phía máy chủ | parseIntent(context): ParsedIntent, translateDescription(text): String. Quản lý lời gọi HTTPS đến nhà cung cấp LLM cho hai tác vụ, timeout và kiểm tra cấu trúc phản hồi. Dùng OPENAI_API_KEY, LLM_MODEL, TRANSLATION_MODEL và cấu hình reasoning phía Backend; lỗi không trở thành ý định hoặc bản dịch hợp lệ. Không nhận ảnh gốc, thông tin xác thực hay quyền thực thi nghiệp vụ. | U016–U024 |
+| LlmGateway | Dùng chung | parseIntent(context): ParsedIntent, translateDescription(text): String. Quản lý lời gọi HTTPS đến nhà cung cấp LLM cho hai tác vụ, timeout và kiểm tra cấu trúc phản hồi. Dùng OPENAI_API_KEY, LLM_MODEL, TRANSLATION_MODEL và cấu hình reasoning phía Backend; lỗi không trở thành ý định hoặc bản dịch hợp lệ. Không nhận ảnh gốc, thông tin xác thực hay quyền thực thi nghiệp vụ. | U016–U024 |
 | ToolGateway | Tác nhân | invoke(tool, ownerId, args): chỉ gọi chức năng trong danh sách cấp phép (allowedTools), luôn dùng tài khoản hiện tại, không truy cập trực tiếp cơ sở dữ liệu. | U017–U024 |
 | AlbumPhoto | Thư viện | Quan hệ ảnh–album: albumId, photoId, addedAt; cặp (albumId, photoId) không lặp. | U013, U018, U023 |
+| ImageJobMaintenance | Thư viện (vận hành) | requeueFailed(photoId, jobType): ImageJob. Lệnh phía máy chủ do người vận hành chạy sau khi xử lý nguyên nhân lỗi (ví dụ thiếu VRAM); không có API cho Android. Dưới khóa ảnh rồi job, kiểm tra ảnh ACTIVE và bước đang FAILED, tạo job mới với attemptCount = 0, nextAttemptAt = giờ DB và đưa trạng thái bước về chờ trong cùng giao dịch. Giữ job cũ làm lịch sử và kết quả các bước đã thành công. | U006 |
 | CreateEmptyAlbumProposal, RenameProposal, AlbumPhotosProposal, DeleteProposal | Tác nhân | Kế thừa ActionProposal; phạm vi, dữ liệu trước thay đổi và phiên bản xác nhận được đặc tả tại §3.3.26–§3.3.29. | U021–U024 |
 
 :::
@@ -1048,7 +1054,7 @@ Thực thể hồ sơ ứng dụng và chủ sở hữu dữ liệu (U001–U005
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | userId: UUID | private | Khóa, Not Null | Mã chủ sở hữu thống nhất cho mọi cách đăng nhập đã liên kết; AuthPrincipal.userId ánh xạ trực tiếp vào mã này, không có authSubject riêng. |
-| 2 | email, displayName: String | private | Not Null | Email duy nhất; tên bỏ khoảng trắng đầu cuối, không rỗng. Email không được đổi qua cập nhật hồ sơ. |
+| 2 | email, displayName: String | private | Not Null; email tối đa 254 ký tự; displayName 1–100 ký tự sau trim | Email duy nhất; tên bỏ khoảng trắng đầu cuối, không rỗng. Email không được đổi qua cập nhật hồ sơ. |
 | 3 | avatarKey: String | private | Có thể rỗng | Khóa tệp ảnh đại diện riêng tư; không lưu URL có thời hạn. |
 | 4 | planId: UUID; usedBytes: long | private | Not Null; usedBytes ≥ 0 | Gói dung lượng và số byte của ảnh đã lưu hoàn tất. |
 
@@ -1095,10 +1101,11 @@ Thực thể hồ sơ ứng dụng và chủ sở hữu dữ liệu (U001–U005
 | 3 | loginEmail(email, password): AuthResult | public | Dữ liệu hợp lệ | Lỗi chung Email hoặc mật khẩu không đúng; không ghi bí mật vào log. |
 | 4 | loginGoogle(identityProof): AuthResult | public | Bằng chứng Google được xác minh qua AuthGateway | Danh tính đã liên kết dùng cùng userId. Email trùng chưa liên kết trả LINK_REQUIRED kèm linkChallengeId và email đã che một phần, chưa cấp phiên; không tự gộp chỉ theo email. |
 | 5 | linkIdentity(linkChallengeId, password): AuthResult | public | Challenge liên kết còn hạn, chưa dùng và chưa quá 5 lần nhập sai | Kiểm tra mật khẩu của tài khoản hiện có. Đúng thì ghi google_sub cho userId của challenge trong một giao dịch, đánh dấu challenge đã dùng rồi cấp phiên. Sai thì tăng số lần thử. Hủy hoặc hết hạn không tạo hồ sơ, thư viện hoặc phiên mới. |
-| 6 | requestPasswordReset(email), resetPassword(challengeId, code, newPassword): AuthResult | public | Tài khoản có mật khẩu; mã đúng mục đích, một lần | Chỉ thay mật khẩu sau xác minh và kiểm tra hợp lệ; lỗi giữ mật khẩu cũ. Thiết lập mật khẩu cho tài khoản Google dùng challenge riêng của U005. |
-| 7 | changePassword(ownerId, currentProof, newPassword): AuthResult | public | Xác thực lại; mật khẩu mới hợp lệ | Cập nhật password_hash trong login_credentials; không thay mật khẩu Google. |
+| 6 | requestPasswordReset(email), resetPassword(challengeId, code, newPassword): AuthResult | public | Tài khoản có mật khẩu; mã đúng mục đích, một lần | Chỉ thay mật khẩu sau xác minh và kiểm tra hợp lệ; lỗi giữ mật khẩu cũ. Thành công thì thu hồi mọi phiên của tài khoản trong cùng giao dịch. Thiết lập mật khẩu cho tài khoản Google dùng challenge riêng của U005. |
+| 7 | changePassword(ownerId, sessionId, currentPassword, newPassword): AuthResult | public | Phiên hiện tại hợp lệ; mật khẩu hiện tại đúng; mật khẩu mới hợp lệ | Cập nhật password_hash trong login_credentials, giữ sessionId đang thao tác và thu hồi các phiên khác trong cùng giao dịch (§5.2.5); không thay mật khẩu Google. |
 | 8 | logout(session): void | public | Phiên hiện tại | Thu hồi phiên ứng dụng trong sessions; AndroidSessionManager luôn xóa phiên và dữ liệu cá nhân trên thiết bị kể cả khi mất mạng. |
-| 9 | setInitialPassword(ownerId, challengeId, code, newPassword): AuthResult | public | Chủ tài khoản Google đã đăng nhập; mã thiết lập gửi đúng email của tài khoản | Xác minh mã và mật khẩu mới trước khi gọi AuthGateway.setPassword(); chỉ thêm phương thức mật khẩu vào cùng tài khoản. |
+| 9 | setInitialPassword(ownerId, sessionId, challengeId, code, newPassword): AuthResult | public | Chủ tài khoản Google đã đăng nhập; mã thiết lập gửi đúng email của tài khoản | Xác minh mã và mật khẩu mới trước khi gọi AuthGateway.setPassword(); chỉ thêm phương thức mật khẩu vào cùng tài khoản, giữ phiên đang thao tác và thu hồi các phiên khác. |
+| 10 | refreshSession(refreshToken): AuthResult | public | Refresh token chưa dùng, chưa hết hạn; phiên chưa thu hồi | Gọi AuthGateway.rotateRefreshToken(): đánh dấu token cũ đã dùng, cấp refresh token và access token mới trong một giao dịch, giữ sessionId và hạn phiên. Token đã dùng bị gửi lại thì thu hồi phiên và trả lỗi phiên kết thúc. |
 
 :::
 
@@ -1118,9 +1125,10 @@ Giao diện không giữ trạng thái. Adapter và thư viện xác minh chạy
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | verifySession(bearerToken): AuthPrincipal | public | Token phiên còn hiệu lực, chưa thu hồi | Băm bearer token, tìm phiên hợp lệ và trả AuthPrincipal gồm userId/sessionId; kiểm tra quyền bằng userId. |
-| 2 | beginChallenge(email, purpose), verifyChallenge(id, code): VerifiedChallenge | public | Mã gắn email, mục đích và yêu cầu | Phân biệt đăng ký, khôi phục, thiết lập mật khẩu và liên kết Google; mã cũ vô hiệu khi gửi mã mới. Challenge liên kết Google không gửi mã email, chỉ giữ userId, google_sub và số lần nhập sai mật khẩu. |
+| 2 | beginChallenge(email, purpose, requestId), verifyChallenge(id, code): VerifiedChallenge | public | Mã gắn email, mục đích và requestId; gửi lại giữ requestId | Phân biệt đăng ký, khôi phục, thiết lập mật khẩu và liên kết Google; mã cũ vô hiệu khi gửi mã mới. Challenge liên kết Google không gửi mã email, chỉ giữ userId, google_sub và số lần nhập sai mật khẩu. |
 | 3 | signInEmail(), verifyGoogle(), linkIdentity(): AuthResult | public | Theo hợp đồng AuthService | Backend đối chiếu password_hash; Google được xác minh bằng thư viện, tra google_sub trước rồi mới xét email; bước liên kết kiểm tra mật khẩu của tài khoản hiện có theo challenge liên kết. |
-| 4 | setPassword(), revokeSession(): AuthResult | public | Bằng chứng phù hợp thao tác | Cập nhật hash mật khẩu hoặc thu hồi phiên nguyên tử; token phiên chỉ lưu dạng hash. Không lưu raw token vào RequestRecord. |
+| 4 | setPassword(), revokeSession(): AuthResult | public | Bằng chứng phù hợp thao tác | Cập nhật hash mật khẩu hoặc thu hồi phiên nguyên tử; setPassword() nhận phiên cần giữ (nếu có) và thu hồi các phiên còn lại cùng giao dịch. Token phiên chỉ lưu dạng hash. Không lưu raw token vào RequestRecord. |
+| 5 | rotateRefreshToken(refreshToken): SessionTokens | public | Khóa phiên và token cũ; kiểm tra hạn, thu hồi và usedAt | Ghi usedAt, tạo RefreshToken mới và thay hash access token trong một giao dịch; chỉ trả token mới sau khi lưu thành công. Hai yêu cầu dùng cùng token không cùng thành công. |
 
 :::
 
@@ -1167,7 +1175,7 @@ Nghiệp vụ thư viện ảnh dùng chung cho giao diện và tác nhân (U007
 
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | photoRepository, albumRepository | private | Not Null | Đọc, ghi ảnh và liên kết trong phạm vi ownerId. |
+| 1 | photoRepository, albumRepository, jobRepository | private | Not Null | Đọc, ghi ảnh, liên kết và công việc nền trong phạm vi ownerId. |
 | 2 | storageGateway, quotaService, idempotencyGuard | private | Not Null | Quản lý tệp, dung lượng và tiến độ thao tác có thể gửi lại. |
 
 :::
@@ -1183,10 +1191,20 @@ Nghiệp vụ thư viện ảnh dùng chung cho giao diện và tác nhân (U007
 | 3 | listMemories(ownerId, localDate, page): PhotoPage | public | Mốc 1, 2, 5, 10 năm | Đối chiếu cùng ngày/tháng theo UTC+7, bỏ ảnh thiếu ngày chụp; không tự dùng ngày tải lên. |
 | 4 | setFavorite(ownerId, photoId, value, requestId): Photo | public | Ảnh thuộc tài khoản | Ghi trạng thái đích thay vì lệnh đảo; gửi lại không đảo hai lần. Không đổi dung lượng. |
 | 5 | rename(ownerId, photoId, name, requestId): Photo | public | Trim, không rỗng, không trùng ảnh khác; tối đa 255 ký tự | Chỉ đổi tên hiển thị, không đổi storageKey, OCR, embedding hoặc liên kết album. |
-| 6 | delete(ownerId, photoIds, requestId): ExecutionResult | public | Đúng danh sách đã xác nhận | Đánh dấu đang xóa để chặn hiển thị và worker; xóa tệp, metadata và liên kết, cập nhật quota đúng một lần. Ghi tiến độ để tiếp tục bước còn lỗi; chỉ báo xong khi tất cả bước đã xong. |
+| 6 | delete(ownerId, photoIds, requestId): ExecutionResult | public | Đúng danh sách đã xác nhận | Trong một giao dịch: đặt lifecycle = DELETING, deletionRequestId, deleteProgress và chuyển các ImageJob còn hoạt động sang FAILED với PHOTO_DELETING, retryable=false. Sau đó xóa tệp gốc/thumbnail, rồi xóa bản ghi ảnh, liên kết và trừ quota đúng một lần. Ghi tiến độ để tiếp tục bước còn lỗi; chỉ báo xong khi tất cả bước đã xong. |
+| 7 | resumeIncomplete(ownerId, requestId): ExecutionResult | public | Yêu cầu xóa hoặc đổi tên ảnh thuộc tài khoản và RequestRecord.canResume() là true | Dùng cho nút thử lại của U010 và được ProposalService.retryIncomplete() gọi cho U022 (ảnh), U024 (ảnh). Khóa yêu cầu gốc. Với xóa: xử lý cả ảnh còn ACTIVE do bước đánh dấu xóa bị lỗi và ảnh đã DELETING theo quy tắc bên dưới; không trừ quota lặp. Với đổi tên: ảnh đã xóa thì mục không khả dụng và kết thúc; tên hiện tại bằng newName đã xác nhận thì ghi thành công; bằng oldName đã xác nhận thì đổi; khác cả hai, tên mới bị trùng hoặc không hợp lệ thì trả cần xác nhận lại (U022 kịch bản 4b). |
+| 8 | regenerateThumbnail(ownerId, photoId): void | public | Ảnh ACTIVE, thumbnailKey rỗng | Tạo lại ảnh thu nhỏ từ ảnh gốc trong thread pool có giới hạn. Chỉ ghi thumbnailKey khi ảnh còn ACTIVE và thumbnailKey vẫn rỗng; nếu không ghi được thì xóa tệp vừa tạo. Không đổi quota; lỗi giữ ô thay thế để lần mở sau thử lại. |
 
 :::
 
+
+**Tiếp tục yêu cầu xóa ảnh.** Dùng đúng requestId và đầu vào đã xác nhận; chỉ xử lý phần chưa thành công. Khóa yêu cầu rồi ảnh, và job nếu cần, theo cùng thứ tự với delete(). Đọc lại quyền, trạng thái ảnh và phạm vi/tác động đã xác nhận trước khi ghi:
+
+- Ảnh còn ACTIVE, chưa gắn yêu cầu xóa: nếu quyền và phạm vi vẫn hợp lệ, thực hiện lại giao dịch đánh dấu xóa của delete(): đặt DELETING, deletionRequestId là yêu cầu gốc, khởi tạo deleteProgress và dừng các job còn hoạt động. Ghi trạng thái yêu cầu đang xử lý cùng giao dịch. Nếu giao dịch lỗi, giữ nguyên ảnh và ghi lỗi tạm thời để vẫn thử lại được.
+- Ảnh đã DELETING bởi chính yêu cầu này: dùng lại deleteProgress, không khởi tạo lại hoặc chạy lại bước đã thành công. Nếu ảnh thuộc yêu cầu xóa khác, báo đang được xóa bởi yêu cầu khác, không thay deletionRequestId hoặc tiếp quản tiến độ.
+- Ảnh không còn tồn tại: ghi mục đã xóa/không khả dụng, không trừ quota lần nữa. Nếu quyền hoặc phạm vi/tác động đã thay đổi, trả cần xác nhận lại, không tự đổi đầu vào hoặc xóa theo nội dung cũ.
+
+Sau khi giao dịch đánh dấu xóa đã hoàn tất, tiếp tục dọn tệp và hoàn tất dữ liệu/quota như delete(); không giữ khóa DB trong lúc gọi Storage. Kết quả từng mục và tiến độ được ghi nguyên tử với bước nghiệp vụ tương ứng; giữ nguyên các mục đã thành công.
 
 #### 3.3.22. Lớp UploadService
 
@@ -1212,7 +1230,7 @@ Nghiệp vụ thư viện ảnh dùng chung cho giao diện và tác nhân (U007
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | validateFiles(ownerId, files): UploadPlan | public | Quyền truy cập tệp đã được Android cấp | Backend kiểm tra nội dung mở được, PNG/JPG/JPEG và kích thước; ảnh trùng tên được thêm (1), (2)… trước phần mở rộng, không ghi đè. |
-| 2 | upload(ownerId, requestId, items): UploadResult | public | Mỗi itemId ổn định, đầu vào không đổi khi gửi lại | Backend tạo thumbnail khi chuẩn bị tệp, lưu tệp gốc/thumbnail trong Storage riêng tư; sau khi tệp gốc lưu thành công, ghi Photo, chuyển quota giữ chỗ sang đã dùng và tạo ImageJob trong một giao dịch DB. Lỗi thumbnail cho dùng ảnh xem trước thay thế và tạo lại sau; lỗi lưu ảnh gốc/DB phải dọn tệp tạm và hoàn trả giữ chỗ. Worker phân tích chỉ đọc tệp. |
+| 2 | upload(ownerId, requestId, items): UploadResult | public | Mỗi itemId ổn định, đầu vào không đổi khi gửi lại | Backend tạo thumbnail khi chuẩn bị tệp, lưu tệp gốc/thumbnail trong Storage riêng tư; sau khi tệp gốc lưu thành công, ghi Photo, chuyển quota giữ chỗ sang đã dùng và tạo ImageJob trong một giao dịch DB. Lỗi thumbnail không làm hỏng việc lưu ảnh: thumbnailKey để rỗng, Android hiển thị ô thay thế và PhotoService.regenerateThumbnail() tạo lại sau; lỗi lưu ảnh gốc/DB phải dọn tệp tạm và hoàn trả giữ chỗ. Worker phân tích chỉ đọc tệp. |
 | 3 | retryFailed(ownerId, requestId, itemIds): UploadResult | public | Chỉ các mục chưa lưu thành công | Tra kết quả trước; giữ photoId/tệp của mục đã xong, không tải lại hoặc cộng dung lượng lần nữa. |
 | 4 | getResult(ownerId, requestId): UploadResult | public | Yêu cầu thuộc tài khoản | Trả tiến độ và lỗi riêng mỗi tệp, phân biệt đã lưu với đang phân tích. |
 
@@ -1263,12 +1281,12 @@ Thực thể công việc xử lý một bước metadata, OCR hoặc embedding 
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | jobId, photoId: UUID; jobType: ProcessingType | private | Not Null | Loại bước; không tạo hai công việc đang hoạt động cho cùng ảnh và bước. |
-| 2 | status: ProcessingStatus; attemptCount: int | private | Not Null; 0 ≤ attemptCount ≤ maxAttempts | Chờ, đang xử lý, thành công hoặc thất bại. attemptCount đếm số lần claim trong đợt hiện tại, gồm lần đầu. |
-| 3 | leaseToken: UUID; leaseUntil: DateTime | private | Có giá trị khi đang xử lý; rỗng khi không giữ lease | Token mới cho mỗi lần nhận việc, lưu bền vững cùng hạn lease theo đồng hồ DB; không tái sử dụng token cũ. |
-| 4 | lastError: String | private | Có thể rỗng | Lỗi của lần xử lý được chấp nhận gần nhất; worker mất lease không được ghi đè. |
-| 5 | maxAttempts: int | private | Mặc định 3 | Tổng số lần chạy của một đợt tự động; không phải ba lần thử lại sau lần đầu. |
-| 6 | nextRunAt: DateTime | private | Có giá trị khi chờ; rỗng khi đang chạy hoặc kết thúc | Mốc nhận việc tiếp theo theo giờ DB; ban đầu là thời điểm tạo việc. |
-| 7 | lastErrorCode: String; retryable: boolean | private | Mã có thể rỗng; retryable mặc định false | Mã lỗi và phân loại của lần lỗi gần nhất. Thiếu VRAM dùng MODEL_OUT_OF_MEMORY với retryable=false. |
+| 2 | status: ProcessingStatus; attemptCount: int | private | Not Null; 0 ≤ attemptCount ≤ MAX_JOB_ATTEMPTS (3) | Chờ, đang xử lý, thành công hoặc thất bại. attemptCount đếm số lần claim của job này, gồm lần đầu. MAX_JOB_ATTEMPTS là cấu hình chung, không lưu riêng từng job. |
+| 3 | leaseToken: UUID; leaseUntil, heartbeatAt: DateTime | private | Có giá trị khi đang xử lý; rỗng khi không giữ lease; leaseUntil = heartbeatAt + 120 giây | Token mới cho mỗi lần nhận việc, lưu bền vững cùng lần heartbeat gần nhất và hạn lease theo đồng hồ DB; không tái sử dụng token cũ. |
+| 4 | lastError: String | private | Có thể rỗng | Mô tả lỗi của lần xử lý được chấp nhận gần nhất; worker mất lease không được ghi đè. |
+| 5 | nextAttemptAt: DateTime | private | Có giá trị khi chờ; rỗng khi đang chạy hoặc kết thúc | Mốc sớm nhất được nhận việc theo giờ DB, gồm cả thời gian chờ thử lại; ban đầu là thời điểm tạo việc. |
+| 6 | errorCode: String; retryable: boolean | private | Mã có thể rỗng; retryable mặc định false | Mã lỗi và phân loại của lần lỗi gần nhất. Thiếu VRAM dùng MODEL_OUT_OF_MEMORY với retryable=false; ảnh bị xóa dùng PHOTO_DELETING với retryable=false. |
+| 7 | createdAt, updatedAt: DateTime | private | Not Null | Thời điểm tạo và lần đổi trạng thái gần nhất. |
 
 :::
 
@@ -1278,18 +1296,18 @@ Thực thể công việc xử lý một bước metadata, OCR hoặc embedding 
 
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
-| 1 | claim(): UUID [0..1] | public | Ảnh ACTIVE; job chờ; nextRunAt ≤ giờ DB; attemptCount < maxAttempts | Nhận việc nguyên tử: sinh/lưu token mới, tăng attemptCount, xóa nextRunAt, đặt đang xử lý và leaseUntil = giờ DB + 120 giây. Trả token; không nhận được thì trả rỗng. Job hết lease phải qua recoverExpiredLeases() trước. |
-| 2 | heartbeat(leaseToken): boolean | public | Token khớp DB; job đang xử lý; leaseUntil > giờ DB; ảnh ACTIVE | Gia hạn đến giờ DB + 120 giây mà không đổi token. Không thỏa điều kiện thì trả false, không gia hạn hoặc hồi sinh lease cũ. |
-| 3 | complete(leaseToken, result): boolean | public | Cùng điều kiện với heartbeat; kết quả hợp lệ, embedding đúng checkpoint | Ghi dữ liệu metadata/OCR/embedding và trạng thái bước tương ứng cùng trạng thái job thành công trong một giao dịch; xóa token/hạn lease và nextRunAt. Không đổi quota. |
-| 4 | fail(leaseToken, error): boolean | public | Cùng điều kiện với heartbeat; error là ProcessingError | Ghi code/reason/retryable, xóa token/hạn lease. Lỗi tạm còn lượt thì chuyển job/bước về chờ, đặt nextRunAt sau 5 hoặc 15 giây; còn lại ghi FAILED và xóa nextRunAt. Token sai hoặc lease hết hạn trả false, không ghi gì. |
+| 1 | claim(): UUID [0..1] | public | Ảnh ACTIVE; job chờ; nextAttemptAt ≤ giờ DB; attemptCount < MAX_JOB_ATTEMPTS | Nhận việc nguyên tử: sinh/lưu token mới, tăng attemptCount, xóa nextAttemptAt, đặt đang xử lý, heartbeatAt = giờ DB và leaseUntil = heartbeatAt + 120 giây. Trả token; không nhận được thì trả rỗng. Job hết lease phải qua recoverExpiredLeases() trước. |
+| 2 | heartbeat(leaseToken): boolean | public | Token khớp DB; job đang xử lý; leaseUntil > giờ DB; ảnh ACTIVE | Ghi heartbeatAt = giờ DB và gia hạn leaseUntil đến heartbeatAt + 120 giây mà không đổi token. Không thỏa điều kiện thì trả false, không gia hạn hoặc hồi sinh lease cũ. |
+| 3 | complete(leaseToken, result): boolean | public | Cùng điều kiện với heartbeat; kết quả hợp lệ, embedding đúng checkpoint | Ghi dữ liệu metadata/OCR/embedding và trạng thái bước tương ứng cùng trạng thái job thành công trong một giao dịch; xóa token/hạn lease và nextAttemptAt. Không đổi quota. |
+| 4 | fail(leaseToken, error): boolean | public | Cùng điều kiện với heartbeat; error là ProcessingError | Ghi code/reason/retryable, xóa token/hạn lease. Lỗi tạm còn lượt thì chuyển job/bước về chờ, đặt nextAttemptAt sau 5 hoặc 15 giây và giữ attemptCount; còn lại ghi FAILED và xóa nextAttemptAt. Token sai hoặc lease hết hạn trả false, không ghi gì. |
 
 :::
 
 **Kiểm tra lần nhận việc.** Worker giữ token do claim() trả về cho đến hết lần xử lý và truyền token đó vào mọi heartbeat/complete/fail. Mỗi thao tác cập nhật chạy trong giao dịch ngắn: khóa ảnh rồi job theo cùng thứ tự với luồng xóa, đọc giờ DB sau khi lấy khóa, kiểm tra token/trạng thái/hạn lease và ảnh ACTIVE trước khi ghi. Điều kiện không thỏa thì trả false, không ghi bất kỳ dữ liệu xử lý nào; complete() chỉ trả true sau khi cả dữ liệu ảnh và trạng thái job đã commit. Không kiểm tra lease ở một giao dịch rồi ghi kết quả ở giao dịch khác, và không giữ khóa trong lúc chạy OCR/mô hình.
 
-**Trả kết quả muộn.** A nhận job với token t1 rồi hết lease; hệ thống khôi phục và B nhận lại với token t2 sau thời điểm cho chạy lại. complete(t1, result), fail(t1, error) và heartbeat(t1) đều trả false kể cả khi lease của B còn hạn; dữ liệu, trạng thái và lỗi của B được giữ nguyên. Lease hết hạn nhưng chưa có B cũng không cho A gia hạn hoặc ghi kết quả. Khôi phục/thử lại phải vô hiệu token cũ; lần claim tiếp theo luôn cấp token mới. Kịch bản kiểm tra còn gồm: B hoàn tất rồi A báo lỗi, hai claim đồng thời, và ảnh chuyển sang DELETING trước khi worker ghi; chỉ lần nhận việc hiện tại trên ảnh ACTIVE mới được cập nhật.
+**Trả kết quả muộn.** A nhận job với token t1 rồi hết lease; hệ thống khôi phục và B nhận lại với token t2 sau thời điểm cho chạy lại. complete(t1, result), fail(t1, error) và heartbeat(t1) đều trả false kể cả khi lease của B còn hạn; dữ liệu, trạng thái và lỗi của B được giữ nguyên. Lease hết hạn nhưng chưa có B cũng không cho A gia hạn hoặc ghi kết quả. Khôi phục phải vô hiệu token cũ; lần claim tiếp theo luôn cấp token mới. Thử lại do người vận hành tạo job mới (ImageJobMaintenance), không mở lại job cũ. Kịch bản kiểm tra còn gồm: B hoàn tất rồi A báo lỗi, hai claim đồng thời, và ảnh chuyển sang DELETING trước khi worker ghi; chỉ lần nhận việc hiện tại trên ảnh ACTIVE mới được cập nhật.
 
-**Lịch thử lại.** Lần chạy thứ nhất có attemptCount=1; lỗi tạm thời với retryable=true đặt nextRunAt = giờ DB + 5 giây. Lỗi tương tự ở lần thứ hai đặt mốc +15 giây. Lần thứ ba lỗi thì kết thúc FAILED dù lỗi tạm thời. Lỗi tệp hỏng, thiếu quyền và MODEL_OUT_OF_MEMORY luôn dừng tự động ngay, không có nextRunAt. Chỉ bước đang lỗi thay đổi trạng thái, không xóa dữ liệu bước đã thành công. Khôi phục lease hết hạn cũng dùng cùng ngân sách số lần và lịch chờ; không đưa job đã hết lượt trở lại hàng đợi vô hạn.
+**Lịch thử lại.** Lần chạy thứ nhất có attemptCount=1; lỗi tạm thời với retryable=true đặt nextAttemptAt = giờ DB + 5 giây. Lỗi tương tự ở lần thứ hai đặt mốc +15 giây. Lần thứ ba lỗi thì kết thúc FAILED dù lỗi tạm thời. Lỗi tệp hỏng, thiếu quyền và MODEL_OUT_OF_MEMORY luôn dừng tự động ngay, không có nextAttemptAt. Chỉ bước đang lỗi thay đổi trạng thái, không xóa dữ liệu bước đã thành công. Khôi phục lease hết hạn cũng dùng cùng ngân sách số lần và lịch chờ; không đưa job đã hết lượt trở lại hàng đợi vô hạn.
 
 
 #### 3.3.25. Lớp ImageProcessingWorker
@@ -1317,10 +1335,11 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 | STT | Phương thức | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | processNext(): JobResult | public | claim() trả leaseToken | Giữ token; heartbeat mỗi 30 giây và truyền cùng token vào complete/fail. Đọc metadata/OCR trên CPU; embedding qua ImageEncoder. Chuyển lỗi dịch vụ thành ProcessingError; thiếu VRAM không tự thử lại. Mất lease thì bỏ kết quả, không ghi trực tiếp qua photoRepository. |
-| 2 | retryFailed(photoId, jobType): void | public | Yêu cầu thử lại rõ ràng; ảnh ACTIVE; bước FAILED; đã kiểm tra/xử lý nguyên nhân | Mở đợt mới dưới khóa: đặt attemptCount=0, nextRunAt=giờ DB, xóa token/hạn lease cũ và đưa bước lỗi về chờ. Không tự gọi sau lỗi thiếu VRAM, không chạy lại bước đã thành công. |
-| 3 | recoverExpiredLeases(): int | public | Job đang xử lý có leaseUntil ≤ giờ DB | Dưới khóa ảnh/job, kiểm tra lại thời hạn và ảnh ACTIVE, vô hiệu token cũ, ghi lỗi WORKER_LEASE_EXPIRED. Áp dụng lịch 5/15 giây nếu còn lượt, hết lượt thì FAILED. Không sửa job đã hoàn tất/nhận lại/gia hạn trước khi lấy khóa. |
+| 2 | recoverExpiredLeases(): int | public | Job đang xử lý có leaseUntil ≤ giờ DB | Dưới khóa ảnh/job, kiểm tra lại thời hạn và ảnh ACTIVE, vô hiệu token cũ, ghi lỗi WORKER_LEASE_EXPIRED. Áp dụng lịch 5/15 giây nếu còn lượt, hết lượt thì FAILED. Không sửa job đã hoàn tất/nhận lại/gia hạn trước khi lấy khóa. |
 
 :::
+
+Worker không có thao tác thử lại theo yêu cầu: bước FAILED chỉ được mở lại bằng ImageJobMaintenance.requeueFailed() (§3.3.16) sau khi người vận hành xử lý nguyên nhân.
 
 
 #### 3.3.26. Lớp CreateEmptyAlbumProposal
@@ -1364,7 +1383,7 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | targetType: TargetType; targetId: UUID | private | PHOTO hoặc ALBUM; thuộc tài khoản | Đối tượng được xác định theo mã, không chỉ theo tên. |
-| 2 | oldName, newName: String | private | Not Null | Tên cũ đã trình và tên mới đã chuẩn hóa. |
+| 2 | oldName, newName: String | private | Not Null; lưu trong tham số của từng phiên bản | Tên cũ đã trình và tên mới đã chuẩn hóa. Cả hai đi vào đầu vào đã xác nhận để kiểm tra U022 kịch bản 4b và ràng buộc "áp dụng đúng tên cũ, tên mới". |
 
 :::
 
@@ -1424,7 +1443,7 @@ Worker Python xử lý ảnh nền. Metadata thiếu là kết quả hợp lệ;
 | STT | Thuộc tính | Phạm vi | Ràng buộc | Mô tả |
 |---|---|---|---|---|
 | 1 | targetType: TargetType; targetIds: List<UUID> | private | PHOTO hoặc ALBUM; không lặp | Các mã đối tượng đã được hiển thị. |
-| 2 | impactSnapshot: DeleteImpact | private | Not Null | Tên/ảnh xem trước và tác động: xóa ảnh mất tệp và liên kết; xóa album giữ ảnh gốc. |
+| 2 | impactSnapshot: DeleteImpact | private | Not Null; lưu trong tham số của từng phiên bản | Với từng đối tượng: tên đã hiển thị, số ảnh của album hoặc số album chứa ảnh, và hậu quả (xóa ảnh mất tệp và liên kết; xóa album giữ ảnh gốc). Dùng để phát hiện "phạm vi đã thay đổi" của U024 kịch bản 5a trước khi xóa. |
 
 :::
 

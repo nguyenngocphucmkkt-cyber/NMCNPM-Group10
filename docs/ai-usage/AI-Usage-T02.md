@@ -69,9 +69,5 @@
 | T02-20261127-009 | 27/11/2026 23:11:08 | `reports/Template2/Template2-ThietKe.md`<br>`docs/DECISIONS.md` | Ngọc Phúc | Ghi bù việc dùng AI hỗ trợ đồng bộ thời hạn phiên và mã email với hợp đồng xác thực ở mục 3.2.12. |
 | T02-20261127-010<br>T02-20261127-011 | 27/11/2026 23:11:08<br>27/11/2026 23:11:08 | `reports/Template2/`<br>`docs/DECISIONS.md`<br>`docs/ai-usage/AI-Usage-T02.md` | Ngọc Phúc | Hỗ trợ hoàn thiện tài liệu thiết kế Template2 theo review cuối của trưởng nhóm. |
 | T02-20261128-001 | 28/11/2026 00:22:10 | `reports/Template2/`<br>`tools/templates/template2-figures.css`<br>`docs/ai-usage/AI-Usage-T02.md` | Thanh Huy | Hỗ trợ tích hợp phần giao diện với nhánh dev, hòa giải nhật ký và quy tắc trình bày, dựng lại báo cáo chung. |
-
-Các bản ghi bổ sung được đối chiếu ngày 26/11/2026 với nhật ký cục bộ và thời điểm gửi yêu cầu trong phiên (UTC+7). Ba bản ghi của Thanh Huy ngày 23/11 được cấp ID 004–006 do ID 001–003 trên nhánh dev đã thuộc về Đông Quân.
-
-Khi tích hợp vào dev, các ID trùng của Thanh Huy được đổi như sau: T02-20261123-004 → T02-20261123-007, T02-20261123-005 → T02-20261123-008, T02-20261123-006 → T02-20261123-009, T02-20261127-007 → T02-20261127-012. Thời điểm và nội dung bản ghi được giữ nguyên.
-
-Khi tích hợp nhánh thiết kế lớp của Đông Quân vào dev, các ID trùng được đổi như sau: T02-20261123-004 → T02-20261123-010, T02-20261123-005 → T02-20261123-011, T02-20261123-006 → T02-20261123-012, T02-20261123-007 → T02-20261123-013. Thời điểm và nội dung bản ghi được giữ nguyên.
+| T02-20261128-002 | 28/11/2026 03:36:18 | `reports/Template2/`<br>`tools/diagrams_template2.py`<br>`tools/diagrams_template2_completion.py`<br>`docs/DECISIONS.md` | Đông Quân | Hỗ trợ đối chiếu thiết kế lớp với phần dữ liệu PR #24, đồng bộ và bổ sung thiết kế lớp. |
+| T02-20261128-003 | 28/11/2026 04:39:27 | `reports/Template2/`<br>`tools/diagrams_template2.py` | Đông Quân | Hỗ trợ đánh giá nhận xét review về luồng thử lại của thiết kế lớp và sửa đặc tả, sơ đồ theo các điểm hợp lý. |
