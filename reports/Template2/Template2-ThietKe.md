@@ -299,7 +299,10 @@ Lưu thông tin và thời hạn của từng phiên đăng nhập. Refresh toke
 
 **Ràng buộc chung**
 
-- Khi đổi, khôi phục hoặc thiết lập mật khẩu, ghi `password_hash`, vô hiệu các lượt xác minh còn lại và thu hồi các phiên cũ trong cùng giao dịch. Cấp phiên cũng khóa cùng bản ghi users để tránh tạo phiên bằng thông tin đăng nhập vừa bị thay thế.
+- Đổi hoặc thiết lập mật khẩu: giữ phiên hiện tại còn hiệu lực của đúng tài khoản, thu hồi các phiên khác.
+- Khôi phục mật khẩu: thu hồi toàn bộ phiên của tài khoản.
+- Ghi `password_hash`, vô hiệu các lượt xác minh còn lại và cập nhật `is_revoked`, `revoked_at` cho các phiên cần thu hồi trong cùng giao dịch. Kiểm tra lại phiên được giữ khi thực hiện giao dịch này.
+- Cấp phiên cũng khóa cùng bản ghi users để tránh tạo phiên bằng thông tin đăng nhập vừa bị thay thế.
 
 #### 4.2.6. Bảng session_refresh_tokens
 
@@ -423,11 +426,19 @@ Lưu tối đa 10 lượt tìm trực tiếp gần nhất mỗi tài khoản. Kh
 | FK | owner_id | UUID | NOT NULL tham chiếu users.user_id | Tài khoản sở hữu dữ liệu. |
 |  | query_text | TEXT |  | Mô tả nội dung ảnh cần tìm. |
 |  | ocr_keyword | TEXT |  | Từ khóa cần tìm trong văn bản của ảnh. |
-|  | filters | TEXT | NOT NULL, mặc định {}, nội dung JSON hợp lệ | Các điều kiện lọc theo thời gian và địa điểm. (Tạm dùng JSON, cần chốt các trường.) |
+|  | filters | JSONB | NOT NULL, mặc định {}, phải là object theo cấu trúc bên dưới | Bộ lọc thời gian và địa điểm đã dùng cho lượt tìm. |
 |  | status | VARCHAR | NOT NULL<br>Giá trị: hoàn tất, một phần, rỗng, lỗi | Trạng thái của lượt tìm kiếm. |
 |  | created_at | TIMESTAMP | NOT NULL | Thời điểm thực hiện tìm kiếm. |
 
 :::
+
+`filters` thống nhất với SearchCriteria và `state.criteria` ở mục 4.2.13, gồm:
+
+- `time_type`: chụp hoặc tải lên, mặc định tải lên.
+- `date_from`, `date_to`: ngày YYYY-MM-DD hoặc null. Khi có đủ hai mốc, ngày bắt đầu không sau ngày kết thúc.
+- `province_code`: mã tỉnh/thành trong danh mục hỗ trợ hoặc null.
+
+Trường ngày và địa điểm không có trong object nhận giá trị null. Khoảng ngày tính theo UTC+7, giữ nguyên khi mở lịch sử hoặc tìm lại.
 
 #### 4.2.12. Bảng search_results
 
@@ -487,7 +498,7 @@ Các khóa không có trong object mới `{}` nhận giá trị mặc định d�
 
 - Tin nhắn, `state`, `state_version`, `latest_reply_id` và conversation_results phải được ghi cùng giao dịch. Điều kiện ghi là `deleted_at` còn NULL và `state_version` khớp bản đã đọc. Nếu khác phiên bản, phải đọc lại trạng thái trước khi cập nhật.
 - Mã ảnh và album trong `state` không bị xóa theo đối tượng gốc. Các mã này lưu ngữ cảnh, không thay thế việc kiểm tra quyền khi truy cập.
-- Xóa hội thoại phải khóa bản ghi, ghi `deleted_at` và tăng `state_version` cùng giao dịch với việc dọn nội dung và vô hiệu đề xuất chưa xác nhận. Hội thoại đã đánh dấu xóa không nhận lượt mới hoặc phản hồi muộn.
+- Xóa hội thoại phải khóa bản ghi, ghi `deleted_at` và tăng `state_version` cùng giao dịch với việc dọn nội dung và vô hiệu đề xuất chưa xác nhận. Dọn cả `processing_requests.result.turn` của các yêu cầu thuộc hội thoại, giữ nguyên kết quả và tiến độ nghiệp vụ. Hội thoại đã đánh dấu xóa không nhận lượt mới hoặc phản hồi muộn.
 - Giữ bản ghi đánh dấu xóa khi còn tác vụ đang chạy. Khi dọn bản ghi, các liên kết từ action_proposals và processing_requests chuyển NULL. Yêu cầu đã xác nhận và tiến độ vẫn được giữ, không tạo lại hội thoại đã xóa.
 
 #### 4.2.14. Bảng messages
@@ -512,7 +523,7 @@ Lưu nội dung tin nhắn và bản đề xuất đã hiển thị tại thời
 
 :::
 
-`proposal_id`, `proposal_version` và `proposal_snapshot` phải cùng có giá trị hoặc cùng NULL; tin nhắn có kind = đề xuất bắt buộc có đủ ba trường. Snapshot gồm proposal_id: UUID, version: integer > 0, action_type: string, parameters: object, targets: array có thứ tự và expires_at: thời gian ISO 8601. Mỗi phần tử targets gồm target_type: photo hoặc album và target_id_history: UUID. Nội dung phải khớp đề xuất tại thời điểm ghi, không đọc payload hiện tại để dựng lại lịch sử.
+`proposal_id`, `proposal_version` và `proposal_snapshot` phải cùng có giá trị hoặc cùng NULL; tin nhắn có kind = đề xuất bắt buộc có đủ ba trường. Snapshot gồm proposal_id: UUID, version: integer > 0, action_type: string, parameters: object, targets: array có thứ tự và expires_at: thời gian ISO 8601. Mỗi phần tử targets gồm target_type: photo hoặc album và target_id_history: UUID. `parameters` sao chép toàn bộ payload của phiên bản đã trình, gồm tên cũ hoặc tác động xóa nếu có. Nội dung phải khớp đề xuất tại thời điểm ghi, không đọc payload hiện tại để dựng lại lịch sử.
 
 `request_id` được đối chiếu với yêu cầu của chủ hội thoại khi ghi, không đặt FK riêng vì mã yêu cầu chỉ duy nhất trong từng tài khoản. Chỉ mục duy nhất `(conversation_id, request_id, role)` ngăn ghi lặp tin nhắn khi gửi lại hoặc thử lưu phản hồi sau lỗi.
 
@@ -561,15 +572,18 @@ Lưu phiên bản hiện tại của đề xuất. Bản đã hiển thị nằm
 |---|---|---|
 | tạo album từ kết quả | album_name: string, based_on_partial_search: boolean | Tên sau trim không trống, tối đa 255 ký tự. Cờ mặc định false. Có từ 1 đến 100 ảnh không lặp trong proposal_items của phiên bản hiện tại. |
 | tạo album rỗng | album_name: string | Tên hợp lệ, không có mục ảnh đi kèm. |
-| đổi tên ảnh hoặc album | new_name: string | Tên sau trim không trống, tối đa 255 ký tự; có đúng một đối tượng tương ứng. |
+| đổi tên ảnh hoặc album | old_name: string, new_name: string | old_name là tên đã trình, tối đa 255 ký tự. new_name sau trim không trống, tối đa 255 ký tự. Có đúng một đối tượng tương ứng. |
 | thêm/gỡ ảnh khỏi album | album_id: UUID | Album thuộc owner_id; các mục là ảnh được chọn, không lặp. |
-| xóa ảnh hoặc album | {} | Phạm vi nằm trong proposal_items, không thêm đối tượng ngoài danh sách đã xác nhận. |
+| xóa ảnh hoặc album | impact_snapshot: object gồm targets: array và effect: string | targets giữ tên và ảnh xem trước của từng đối tượng đã trình, khớp mã và thứ tự trong proposal_items.<br>Giá trị effect: xóa ảnh gốc và các liên kết, xóa album và giữ ảnh gốc. |
 
 :::
+
+Mỗi mục trong `impact_snapshot.targets` gồm `target_type`: photo hoặc album, `target_id_history`: UUID, `name`: string tối đa 255 ký tự và `preview_photo_id_history`: UUID hoặc null. Mã ảnh xem trước là mã lịch sử, không lưu URL có thời hạn. Với ảnh, mã xem trước nếu có là chính ảnh đó. Với album, ảnh xem trước nếu có phải thuộc album tại thời điểm trình. Tác động xóa phải khớp loại đối tượng. Xóa album vẫn gỡ các liên kết trong album nhưng giữ tệp ảnh gốc.
 
 **Ràng buộc chung**
 
 - Khóa duy nhất `(owner_id, proposal_id)` dùng cho FK ghép từ processing_requests. Đề xuất phải cùng chủ sở hữu với hội thoại và không được xóa khi còn tin nhắn hoặc yêu cầu xử lý tham chiếu.
+- Trước khi thực hiện đổi tên hoặc xóa, đối chiếu đối tượng hiện tại với tên cũ, phạm vi và tác động đã trình. Nếu thay đổi ảnh hưởng nội dung đã duyệt, trình lại đề xuất để xác nhận; đối tượng đã xóa không được thay bằng đối tượng khác.
 - Chỉ sửa hoặc hủy đề xuất đang chờ xác nhận, chưa có yêu cầu thực hiện. Khi sửa, khóa đề xuất và kiểm tra phiên bản đã đọc. Ghi `payload`, các mục mới, `version` tăng một và `expires_at` cùng giao dịch. Giữ nguyên các mục và snapshot của phiên bản cũ.
 - Chỉ mục duy nhất trên `conversation_id WHERE status = 'chờ xác nhận' AND conversation_id IS NOT NULL` giới hạn một đề xuất chờ cho mỗi hội thoại. Đề xuất cũ hết hiệu lực cùng giao dịch tạo đề xuất thay thế, đổi tác vụ hoặc xóa hội thoại, dưới khóa hội thoại. Trạng thái sau xác nhận phải khớp yêu cầu xử lý chính thức.
 
@@ -609,7 +623,7 @@ Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và ti
 |  | input_hash | VARCHAR | NOT NULL, 64 ký tự | SHA-256 do Backend tính từ đầu vào đã chuẩn hóa, dùng phát hiện cùng mã nhưng khác nội dung. |
 |  | result_type | VARCHAR | Có cùng result_ref hoặc cùng NULL<br>Giá trị: search, album, message | Loại kết quả tham chiếu. |
 |  | result_ref | UUID | Để NULL khi chưa có kết quả, không đặt FK và không được xóa/đặt NULL sau khi đã ghi | Mã search_id, album_id hoặc message_id đã tạo; giữ lại dù đối tượng bị xóa. |
-|  | result | JSONB | NOT NULL, mặc định object có items = [] và error_code = null | Kết quả và tiến độ theo cấu trúc bên dưới; mục tải ảnh đối chiếu upload_items bằng owner_id và item_id. |
+|  | result | JSONB | NOT NULL, mặc định object có items = [], error_code = null và turn = null | Kết quả, tiến độ và dữ liệu lượt hội thoại theo cấu trúc bên dưới. Mục tải ảnh đối chiếu upload_items bằng owner_id và item_id. |
 |  | status | VARCHAR | NOT NULL<br>Giá trị: đang xử lý, thành công, thất bại, một phần | Trạng thái của lần thực hiện. |
 |  | created_at | TIMESTAMP | NOT NULL | Thời điểm nhận yêu cầu. |
 |  | updated_at | TIMESTAMP | NOT NULL, không trước created_at | Lần cập nhật tiến độ gần nhất. |
@@ -624,10 +638,15 @@ Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và ti
 |---|---|---|
 | input.action_type | string | Khớp request_type. |
 | input.targets | array các object có target_type: photo, album hoặc upload, target_id_history: UUID | Có thứ tự, không lặp. Qua đề xuất thì khớp các mục của phiên bản đã xác nhận; thao tác trực tiếp giữ đúng danh sách đã gửi. Với tải ảnh, target_type = upload và mã là item_id. Yêu cầu không có đối tượng dùng []. |
-| input.parameters | object | Các tham số của thao tác; với đề xuất, khớp payload ở đúng phiên bản đã xác nhận. Tạo album phải có album_name. Tải ảnh có files: array các object gồm item_id: UUID, name: string tối đa 255 ký tự và size_bytes: integer > 0, khớp input.targets và upload_items.expected_bytes. |
+| input.parameters | object | Các tham số của thao tác; với đề xuất, sao chép toàn bộ payload ở đúng phiên bản đã xác nhận, gồm tên cũ hoặc tác động xóa nếu có. Tạo album phải có album_name. Tải ảnh có files: array các object gồm item_id: UUID, name: string tối đa 255 ký tự và size_bytes: integer > 0, khớp input.targets và upload_items.expected_bytes. |
 | input.proposal | object gồm id: UUID, version: integer > 0 hoặc null | Khớp proposal_id/proposal_version. NULL khi không có đề xuất. |
 | result.items | array các object gồm position: integer > 0, target_type: string, target_id_history: UUID, status: string, error_code: string hoặc null, can_retry: boolean | Có đúng một mục cho mỗi input.targets, giữ nguyên mã và thứ tự. status nhận: chờ xử lý, thành công, lỗi, không khả dụng. target_type khớp input.targets, gồm upload khi tải ảnh. Mục thành công/không khả dụng có can_retry = false; chờ xử lý/lỗi được đánh dấu khả năng thử lại theo dữ liệu hiện tại. |
 | result.error_code | string hoặc null | Lỗi ở bước chung, như tạo album chưa thành công. Không chứa token, mật khẩu hoặc nội dung ngoài phạm vi đã duyệt. |
+| result.turn | object hoặc null, mặc định null | Lượt hội thoại đã xử lý, giữ lại để thử lưu nếu ghi tin nhắn thất bại. NULL với yêu cầu không tạo lượt hội thoại hoặc sau khi nội dung được dọn. |
+| result.turn.conversation_id, result.turn.expected_state_version | UUID và integer ≥ 0 | Hội thoại và phiên bản trạng thái đã dùng để xử lý lượt, khớp conversation_id của yêu cầu khi lưu. |
+| result.turn.user_message | object gồm message_id: UUID, content: string và created_at: thời gian ISO 8601 với UTC+7 | Tin người dùng của lượt; mã và nội dung giữ nguyên khi thử lưu lại. |
+| result.turn.assistant_message | object gồm message_id: UUID, kind: string, content: string, proposal_snapshot: object hoặc null và created_at: thời gian ISO 8601 với UTC+7 | Phản hồi đã tạo. kind và proposal_snapshot theo mục 4.2.14; proposal_id và proposal_version lấy từ snapshot nếu có. Không dựng lại phản hồi từ đề xuất hiện tại. |
+| result.turn.state, result.turn.photo_ids | object và array UUID có thứ tự, không lặp | Trạng thái sau lượt theo mục 4.2.13 và mã ảnh lịch sử của danh sách phản hồi. Danh sách này có thể rỗng, độc lập với focus_photo_ids. Không lưu URL. |
 
 :::
 
@@ -639,6 +658,8 @@ Lưu yêu cầu thực hiện chính thức, đầu vào đã xác nhận và ti
 - `result.items` là nơi lưu tiến độ từng mục, không lưu thêm các danh sách kết quả trùng nhau. Chỉ ghi thất bại toàn bộ khi chưa có `result_ref` và chưa ghi dữ liệu nghiệp vụ. Đã có album hoặc mục thành công nhưng còn phần chưa xong thì ghi một phần. Chỉ ghi thành công khi bước chung và mọi mục đều hoàn tất.
 - Chỉ tiếp tục yêu cầu đang thất bại hoặc một phần. Khóa yêu cầu gốc, giữ `input`, `result_ref` và các mục đã thành công. Nhận xử lý phần còn lại có `can_retry = true` và chuyển yêu cầu sang đang xử lý trong cùng giao dịch. Tra cứu không tự chạy lại. Album đã xóa hoặc phạm vi, quyền truy cập đã đổi phải được xác nhận lại, không tự tạo album thay thế.
 - Kết quả nghiệp vụ, tiến độ và trạng thái action_proposals phải được ghi cùng giao dịch. Dữ liệu này không phụ thuộc việc lưu phản hồi hội thoại. Điều kiện ghi hoặc dọn hội thoại áp dụng theo mục 4.2.13.
+- Ghi `result.turn` bền vững trước khi lưu lượt hội thoại, dưới khóa hội thoại và khi `deleted_at` còn NULL, `state_version` khớp `expected_state_version`. Đề xuất mới nếu có phải được ghi cùng bản phản hồi này. Nếu lưu tin nhắn thất bại, giữ bản đã ghi để chỉ thử lưu lại, không gọi lại mô hình hoặc thực hiện lại nghiệp vụ.
+- Khi thử lưu lượt, dùng lại mã tin nhắn và ghi cặp tin nhắn, trạng thái, kết quả ảnh cùng giao dịch theo mục 4.2.13. Lượt đã lưu theo cùng `request_id` chỉ trả kết quả cũ, không ghi lại. Nếu chưa lưu, hội thoại phải còn tồn tại, chưa đánh dấu xóa và đúng phiên bản đã dùng để xử lý lượt. Ảnh đã xóa giữ mã lịch sử và có `photo_id = NULL` trong conversation_results. Chỉ ghi `result_ref` trỏ tin nhắn khi tin nhắn được lưu thành công. Nếu đã có mã album hoặc lượt tìm thì giữ nguyên mã đó.
 
 #### 4.2.19. Bảng upload_items
 
@@ -687,7 +708,7 @@ Lưu một công việc phân tích metadata, OCR hoặc embedding. Lease là th
 | FK | photo_id | UUID | NOT NULL tham chiếu photos.photo_id, ON DELETE CASCADE | Ảnh được phân tích. |
 |  | job_type | VARCHAR | NOT NULL<br>Giá trị: metadata, ocr, embedding | Bước xử lý. |
 |  | status | VARCHAR | NOT NULL, mặc định chờ xử lý<br>Giá trị: chờ xử lý, đang xử lý, thành công, thất bại | Trạng thái của công việc. |
-|  | attempt_count | INTEGER | NOT NULL, mặc định 0, từ 0 đến 3 | Số lần nhận việc của job này, gồm lần đầu và các lần thử lại tự động. |
+|  | attempt_count | INTEGER | NOT NULL, mặc định 0, từ 0 đến 3 | Số lần nhận việc trong đợt tự động hiện tại, gồm lần đầu và các lần thử lại. |
 |  | lease_token | UUID | Bắt buộc khi đang xử lý, các trạng thái còn lại để NULL | Mã mới được cấp mỗi lần nhận việc. |
 |  | lease_until | TIMESTAMP | Bắt buộc khi đang xử lý, bằng heartbeat_at cộng 120 giây; các trạng thái còn lại để NULL | Thời điểm hết quyền giữ việc. |
 |  | heartbeat_at | TIMESTAMP | Bắt buộc khi đang xử lý | Lần Worker xác nhận còn hoạt động gần nhất, cập nhật mỗi 30 giây. |
@@ -706,8 +727,8 @@ Lưu một công việc phân tích metadata, OCR hoặc embedding. Lease là th
 - Các thao tác nhận việc, gia hạn, ghi kết quả và xóa ảnh khóa photos trước image_jobs. Thời gian kiểm tra hoặc gia hạn lease lấy từ DB sau khi khóa. Mỗi lần nhận việc tăng `attempt_count`, cấp `lease_token` mới, ghi `heartbeat_at`, `lease_until` và đặt `next_attempt_at = NULL` cùng giao dịch. Chỉ nhận khi ảnh đang hoạt động, job đang chờ, đã tới `next_attempt_at` và chưa đủ số lần thử.
 - Gia hạn, ghi kết quả hoặc ghi lỗi phải kiểm tra trong cùng giao dịch rằng token khớp, job đang xử lý, lease chưa hết hạn và ảnh đang hoạt động. Không thỏa điều kiện thì không ghi gì, kể cả khi chưa có Worker khác nhận lại. Kết quả hoặc lỗi được ghi cùng dữ liệu ảnh và trạng thái bước, trạng thái job tương ứng.
 - Job mới có `next_attempt_at = created_at`. Lỗi tạm thời có `retryable = true` thì chuyển về chờ và ghi `next_attempt_at` theo lịch tại mục 3.1.4, giữ nguyên `attempt_count`. Nếu `retryable = false` hoặc đã đủ số lần thử, chuyển thất bại và đặt `next_attempt_at = NULL`. Kết thúc lần xử lý phải xóa `lease_token` và `lease_until`.
-- Khôi phục lease hết hạn phải khóa và kiểm tra lại job đang xử lý, hạn lease và ảnh còn hoạt động. Không thay đổi job đã hoàn tất hoặc đã được gia hạn hoặc nhận lại. Lượt hết hạn áp dụng quy tắc thử lại ở trên, không đặt lại số lần thử.
-- Người dùng yêu cầu thử lại sau khi kiểm tra nguyên nhân thì tạo job mới cho bước thất bại với `attempt_count = 0`. Ghi job mới và trạng thái chờ của bước tương ứng trong photos cùng giao dịch. Giữ nguyên kết quả các bước đã thành công và dung lượng ảnh.
+- Khôi phục lease hết hạn phải khóa và kiểm tra lại job đang xử lý, hạn lease và ảnh còn hoạt động. Không thay đổi job đã hoàn tất hoặc đã được gia hạn hoặc nhận lại. Ghi `error_code = WORKER_LEASE_EXPIRED`, `retryable = true` và xóa token, hạn lease cũ. Áp dụng quy tắc thử lại ở trên, không đặt lại số lần thử.
+- Khi người dùng yêu cầu thử lại sau khi đã kiểm tra và xử lý nguyên nhân, dùng lại job thất bại hiện có trên ảnh đang hoạt động. Giữ `job_id`, đặt `attempt_count = 0`, `next_attempt_at = giờ DB`, `lease_token = NULL` và `lease_until = NULL`. Chuyển job và bước tương ứng trong photos về chờ xử lý trong cùng giao dịch. Giữ nguyên kết quả các bước đã thành công và dung lượng ảnh.
 
 #### 4.2.21. Dữ liệu lưu ngoài cơ sở dữ liệu
 
