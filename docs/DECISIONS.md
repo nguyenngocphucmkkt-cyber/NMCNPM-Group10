@@ -1,6 +1,6 @@
 # Quyết định dự án
 
-Ghi nhận những gì nhóm đã chốt và những vấn đề còn mở. Chỉ chuyển một mục sang "Đã chốt" khi cả nhóm đã thống nhất, kèm nguồn (báo cáo, biên bản họp hoặc Pull Request).
+Leader Đông Quân quyết định cuối cùng và duyệt nội dung đề xuất. Agent chuẩn bị phương án đầy đủ cùng lý do, tác động và cách kiểm tra; ý kiến thành viên là đầu vào review, không phải điều kiện biểu quyết. Chỉ ghi một đề xuất là đã được duyệt khi có xác nhận thực tế của leader.
 
 ## Đã chốt
 
@@ -14,6 +14,12 @@ Ghi nhận những gì nhóm đã chốt và những vấn đề còn mở. Ch�
 | Tác nhân | Chỉ gọi chức năng Backend được cấp phép; thao tác thay đổi dữ liệu phải được người dùng xác nhận | Template1 mục 2.2, 2.4 |
 | Gói dung lượng | Chỉ dùng để giới hạn dung lượng, không làm thanh toán | Template1 mục 2.2 |
 | Ngoài phạm vi | Chỉnh sửa nội dung ảnh (cắt, ghép, bộ lọc) | Template1 mục 2.2 |
+| Lưu trữ và cơ sở dữ liệu | Supabase Storage lưu tệp ảnh, Backend cấp URL có thời hạn. Supabase PostgreSQL lưu tài khoản, metadata, OCR, album, lịch sử tìm kiếm và hội thoại; pgvector lưu embedding, PostGIS lọc theo tỉnh/thành | Template1 mục 3.2.1 |
+| Xử lý ảnh và tìm kiếm | PE-Core-L14-336 tạo vector ảnh và vector truy vấn 1.024 chiều; PaddleOCR nhận dạng chữ tiếng Việt, tiếng Anh; Pillow đọc EXIF. Template1 chọn opus-mt-vi-en cho dịch mô tả; phương án triển khai Template2 chuyển dịch mô tả qua LlmGateway như ghi bên dưới | Template1 mục 3.2.1; Template2 §3.2.13 đối chiếu phương án §3.1 ở PR #22 |
+| Chỉ mục vector | Không dùng dịch vụ chỉ mục vector riêng; tìm bằng pgvector trong PostgreSQL | Template1 mục 3.2.1 |
+| Xử lý nền | Hàng đợi việc trong PostgreSQL; worker Python xử lý nền, bản demo chạy trên máy một thành viên | Template1 mục 3.2.1 |
+| Đăng nhập | Email và mật khẩu hoặc tài khoản Google; Backend xác minh ID token của Google | Template1 mục 3.2.1, 4.2.2 |
+| Ngưỡng ban đầu | Mô tả tìm kiếm tối đa 32 token sau dịch; 10 yêu cầu tìm mới/phút/tài khoản, tối đa một lượt tìm đang chạy; giữ 10 lượt tìm trực tiếp gần nhất. Các mức được cấu hình lại sau kiểm thử | Template1 mục 3.2.1, 4.2.16 |
 | Quản lý công việc | Jira cho công việc; Git cho mã nguồn và báo cáo | Yêu cầu môn học |
 | Báo cáo | Soạn bằng Markdown, dựng HTML/PDF bằng `tools/build_report.py` | `tools/README.md` |
 | Hạn nộp | 00:00 sáng Chủ nhật, 2 tuần một lần (UTC+7) | Xác nhận của nhóm ngày 23/11/2026 |
@@ -45,8 +51,31 @@ Các lựa chọn thiết kế dưới đây được đồng bộ với review 
 - Worker giữ lease 120 giây và gửi heartbeat mỗi 30 giây, dùng thời gian từ PostgreSQL. Lease hết hạn hoặc leaseToken cũ không được dùng để heartbeat, complete hoặc fail.
 - Mỗi bước xử lý nền chạy tối đa 3 lần tính cả lần đầu trong một đợt tự động. Hai lần thử lại cách lần lỗi trước lần lượt 5 giây và 15 giây. Chỉ chạy lại bước thất bại. Lỗi tệp hỏng, thiếu quyền hoặc `MODEL_OUT_OF_MEMORY` không tự thử lại. Thiếu VRAM luôn có `retryable=false`.
 
+## Đã chốt cho thiết kế lớp
+
+Chi tiết và lý do nằm ở Template2 §3.2–§3.3. Các mục xác thực, lease và thử lại công việc nền đã ghi ở phần trên.
+
+| Nội dung | Quyết định | Lý do và tác động |
+|---|---|---|
+| Quyền quyết định và review | Đông Quân review toàn bộ và quyết định cuối cùng | Theo chỉ đạo ngày 27/11/2026; không chờ nhóm biểu quyết hoặc review vòng tròn. |
+| Liên kết Google | Email Google trùng tài khoản chưa liên kết thì trả LINK_REQUIRED kèm linkChallengeId; AuthService.linkIdentity(linkChallengeId, password) kiểm tra mật khẩu tài khoản hiện có rồi mới ghi google_sub và cấp phiên. Challenge hạn 5 phút, tối đa 5 lần sai | Đúng U002 luồng 2.5a; màn Đăng nhập §5.2.1 có hộp thoại liên kết tương ứng. |
+| Bổ sung điều kiện sau 2 lần hỏi lại | AgentService trả thẻ bổ sung điều kiện trong hội thoại; Android gửi qua submitConditions(), ConversationState.applyConditions() gộp và đặt lại số lần hỏi lại | Kết quả lưu trong hội thoại, không tạo lịch sử tìm trực tiếp (Template1 U016); khớp §5.2.20. |
+| U018 và retry | Một albumId và một yêu cầu chính thức cho mỗi phiên bản xác nhận; lưu tiến độ từng ảnh và tiếp tục phần lỗi trên album cũ | Đúng U018-6a/6b; giao dịch album cùng resultRef, giao dịch riêng cho liên kết và tiến độ từng mục. |
+| Tên album | Trim đầu/cuối, phân biệt hoa/thường, tối đa 255 ký tự, duy nhất trong tài khoản | Theo hợp đồng dữ liệu hiện tại, không thêm cột normalizedName riêng. |
+| Ảnh tham gia tìm kiếm | Metadata, OCR và embedding đều thành công; dữ liệu thiếu hợp lệ vẫn có thể xử lý thành công | Theo U006 và đặc tả màn hình. |
+| Quota và thumbnail | Quota theo byte ảnh gốc; Backend giữ chỗ và tạo thumbnail; Worker chỉ phân tích | Thumbnail và ảnh đại diện không tính vào hạn mức tài khoản. |
+| Client dịch vụ mô hình | TextEncoder và ImageEncoder dùng ModelServiceClient tại API/Worker, gọi dịch vụ PE-Core dùng chung qua HTTP loopback | Chỉ dịch vụ mô hình giữ trọng số; lỗi MODEL_OUT_OF_MEMORY có retryable=false. |
+| LLM Gateway | QueryTranslator và LlmIntentParser dùng LlmGateway phía Backend cho dịch mô tả và hội thoại | OCR, tên địa phương và bộ lọc không bị dịch; Gateway không nhận ảnh gốc hoặc thực thi công cụ nghiệp vụ. |
+| Cấu hình | RRF k=60, cosine 0,20; tối đa 100 ảnh, trang 30; hỏi lại 2 lần; ngữ cảnh tối đa 4.000 token/10 tin; đề xuất chờ 30 phút | Cấu hình khởi đầu có lý do ở §3.2, đo và hiệu chỉnh ở Template 3. |
+| Đồng bộ lớp với §4 (PR #24) | Tên thuộc tính lớp là camelCase của cột §4. RequestRecord lưu tiến độ theo từng mục (items); Photo dùng lifecycle ACTIVE/DELETING, latitude/longitude, provinceCode; Session tách RefreshToken; conversationId của đề xuất và yêu cầu có thể rỗng sau khi dọn hội thoại | Theo đối chiếu ngày 28/11/2026, các điểm này §4 hợp lý hơn nên §3.3 sửa theo §4. |
+| Thử lại công việc nền | Tự động tối đa 3 lần/job; bước FAILED chỉ được mở lại bằng job mới qua ImageJobMaintenance do người vận hành chạy, không có API cho Android | Template1 U006 không có Use Case người dùng thử lại phân tích ảnh; giữ job cũ làm lịch sử như §4.2.20. |
+| Đề xuất tạo album rỗng danh sách | Mỗi phiên bản CreateAlbumProposal có 1–100 ảnh; thay đổi làm rỗng trả EMPTY_SELECTION, không tạo phiên bản | Đúng U018 4b và ràng buộc §4.2.16; mọi phiên bản lưu đều xác nhận được. |
+| Giới hạn gửi của hội thoại | Mỗi lượt hội thoại mới tính một yêu cầu trong hạn mức chung với U016 và giữ chỗ đang chạy; tìm nội bộ qua ToolGateway không tính thêm | Theo U017 kịch bản 2a. |
+| Phiên đăng nhập | Khôi phục mật khẩu thu hồi mọi phiên; đổi hoặc thiết lập mật khẩu lần đầu giữ phiên đang thao tác và thu hồi các phiên khác; xoay refresh token qua refreshSession() | Theo §5.2.5 và §3.2.12. |
+
 ## Còn mở
 
 - Giới hạn dung lượng của từng gói, kích thước ảnh tối đa và các ngưỡng hiệu năng được cụ thể hóa qua StoragePlan và cấu hình.
 - Các giá trị triển khai thực tế như region Supabase, Google OAuth client ID, development domain ngrok và tên miền gửi email được điền khi chuẩn bị môi trường ở Template 3.
 - Điều kiện review/merge và quy tắc bảo vệ nhánh trên GitHub.
+- Chờ PR #24 cập nhật §4 theo nhận xét ngày 28/11/2026: lưu old_name trong payload đề xuất đổi tên và ảnh hưởng (impact) trong payload đề xuất xóa; ghi rõ hạn 5 phút cho challenge liên kết Google; thu hồi phiên khi đổi/thiết lập mật khẩu giữ phiên hiện tại; thử lại job FAILED do người vận hành thực hiện; chốt trường filters của search_records. Các điểm lease, điều kiện ảnh tham gia tìm kiếm và challenge liên kết Google đã có trong PR #24.

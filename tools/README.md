@@ -81,9 +81,42 @@ GitHub hiển thị các dấu `:::` như chữ thường; bố cục để nộ
 | `.spec-table .class-attributes`, `.class-methods` | Đặc tả lớp |
 | `.spec-table .data-table` | Đặc tả bảng dữ liệu |
 | `.spec-table .screen-list`, `.screen-info`, `.screen-elements` | Danh sách và đặc tả màn hình |
+| `.spec-table .class-list` | Danh sách lớp, nhóm, trách nhiệm (mục 3.2.1, 3.3.16) |
+| `.spec-table .trace-table` | Đối chiếu Use Case với lớp, phương thức (mục 3.2.8) |
 | `.figure-placeholder` | Khung giữ chỗ cho hình chưa có; xóa khi chèn hình thật |
 
 - Sơ đồ lưu trong `reports/Template2/images/diagrams/` dạng PNG và SVG cùng tên, ví dụ `03-so-do-lop.png`
   và `03-so-do-lop.svg`. Markdown trỏ tới PNG; HTML/PDF tự dùng SVG.
 - Ảnh màn hình lưu trong `reports/Template2/images/screens/<nhóm>/`, chèn trong khối `::: {.screen-shot}`.
+
+#### Sơ đồ lớp sinh bằng mã
+
+Hình 3.3–3.6 (`03-so-do-lop-*`) và sơ đồ tuần tự 3.7–3.9 (`03-tuan-tu-*`) được dựng từ mã, không vẽ tay:
+
+| File | Vai trò |
+|---|---|
+| `tools/diagrams_template2.py` | Nội dung từng sơ đồ: lớp, thuộc tính, phương thức, toạ độ, đường nối. Sửa ở đây. |
+| `tools/diagrams_template2_completion.py` | Tổng quan đầy đủ và các sơ đồ bổ sung tài khoản, thư viện, tích hợp mô hình (Hình 3.10–3.12); cùng bộ dựng xuất toàn bộ mười hình. |
+| `tools/diagram_kit.py` | Bộ dựng: hộp lớp UML, khung nhóm, đường nối vuông góc, đầu mũi tên, chú giải, nhúng font. |
+| `tools/build_diagrams.py` | Xuất SVG và PNG (2×) vào `reports/Template2/images/diagrams/`. |
+| `tools/fonts/inter/` | Font Inter (giấy phép OFL, đã cắt gọn còn Latin và tiếng Việt) để đo chữ và nhúng vào SVG. |
+
+```powershell
+python -m pip install fonttools          # cùng playwright đã cài ở trên
+python tools/build_diagrams.py           # dựng tất cả sơ đồ
+python tools/build_diagrams.py --only 03-so-do-lop-tim-kiem --no-png   # một sơ đồ, chỉ SVG
+python -m unittest discover -s tools -p "test_*.py"                  # kiểm tra font nhúng của nhãn tuần tự
+python tools/build_report.py --template 2                              # dựng lại báo cáo sau đó
+```
+
+- Lệnh dựng in cảnh báo khi hộp chồng nhau, ra ngoài khung hoặc đường nối cắt qua hộp khác. Sửa toạ độ
+  đến khi không còn cảnh báo, rồi mở PNG để kiểm tra nhãn chữ.
+- Tên lớp, thuộc tính, phương thức phải khớp mục 3.3 của báo cáo. Đổi một bên thì đổi cả bên kia.
+- Sơ đồ tuần tự dùng lớp `Sequence`: khai báo đường đời, rồi gọi theo thứ tự thời gian `msg(a, b, nhãn, 'call' hoặc 'ret', step=n)`,
+  `act()`/`end()` cho thanh kích hoạt, `frame('alt'|'opt'|'loop'|'break', điều kiện, [các đường đời])`, `branch()`, `close()`,
+  `ref()`, cuối cùng `finish(legend=[...])` với các ký hiệu có trong hình. Bố cục tự tính khi `finish()`: khoảng cách cột
+  giãn theo độ dài nhãn, nhãn tự ngắt dòng khi thiếu chỗ và có nền trắng che đường đời, khung tự ôm nội dung.
+  Nhãn bị ngắt nhiều dòng thường do hai đường đời có nhãn dài đứng sát nhau: đổi thứ tự đường đời trước khi sửa chữ.
+  `row=` giảm khoảng cách dòng, `max_w=` đổi độ rộng tối đa của hộp tên khi hình quá cao.
+- Hình rộng 1500 đơn vị, hiển thị 16 cm, nên cao tối đa khoảng 2100 để vừa một trang A4 cùng chú thích.
 - Mỗi mục h2 bắt đầu ở trang mới.
