@@ -1,6 +1,6 @@
 # Bối cảnh dự án
 
-Tài liệu tóm tắt bối cảnh để thành viên và AI Agent nắm nhanh dự án. Nội dung chi tiết nằm trong các báo cáo; khi có khác biệt, báo cáo mới nhất đã được nhóm review là căn cứ.
+Tài liệu tóm tắt bối cảnh để thành viên và AI Agent nắm nhanh dự án. Nội dung chi tiết nằm trong các báo cáo; khi có khác biệt, báo cáo mới nhất đã được leader Đông Quân duyệt là căn cứ. Agent chuẩn bị đề xuất hoàn chỉnh để leader đánh giá; không chờ biểu quyết của các thành viên.
 
 ## 1. Thông tin môn học
 
@@ -30,9 +30,9 @@ Theo [Template0](../reports/Template0/Template0-ProjectProposal.md) và Template
 - **Ứng dụng Android:** giao diện, kiểm tra dữ liệu đầu vào cơ bản; không giữ khóa bí mật.
 - **Backend:** API theo nhóm chức năng, xác thực, phân quyền và quy tắc nghiệp vụ.
 - **Tác nhân thông minh:** diễn giải yêu cầu và chỉ gọi các chức năng Backend được cấp phép, không truy cập trực tiếp cơ sở dữ liệu hay kho ảnh.
-- **Lưu trữ:** kho lưu trữ đối tượng cho tệp ảnh và cơ sở dữ liệu cho tài khoản, siêu dữ liệu, album; có thể thêm chỉ mục vector cho tìm kiếm ngữ nghĩa.
+- **Lưu trữ:** kho lưu trữ đối tượng cho tệp ảnh và cơ sở dữ liệu cho tài khoản, siêu dữ liệu, album; vector tìm kiếm ngữ nghĩa lưu ngay trong cơ sở dữ liệu (pgvector).
 
-Công nghệ cụ thể của từng thành phần chưa được chốt (xem [DECISIONS.md](DECISIONS.md)).
+Template1 đã chốt công nghệ cho lưu trữ, cơ sở dữ liệu, xử lý ảnh và tìm kiếm (Supabase, PostgreSQL với pgvector và PostGIS, PE-Core-L14-336, PaddleOCR). Template1 chọn opus-mt-vi-en để dịch; phương án triển khai Template2 ở PR #22 dùng LlmGateway cho cả hội thoại và dịch mô tả, được ánh xạ vào lớp tại §3.2.13. API và Worker dùng ModelServiceClient gọi dịch vụ PE-Core riêng, không nạp trọng số tại từng tiến trình. Các lựa chọn triển khai và model vẫn cần kiểm chứng; chi tiết xem [DECISIONS.md](DECISIONS.md).
 
 ## 4. Yêu cầu môn học
 
