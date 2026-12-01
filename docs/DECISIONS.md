@@ -74,6 +74,16 @@ Chi tiết và lý do nằm ở Template2 §3.2–§3.3. Các mục xác thực,
 | Giới hạn gửi của hội thoại | Mỗi lượt hội thoại mới tính một yêu cầu trong hạn mức chung với U016 và giữ chỗ đang chạy; tìm nội bộ qua ToolGateway không tính thêm | Theo U017 kịch bản 2a. |
 | Phiên đăng nhập | Khôi phục mật khẩu thu hồi mọi phiên; đổi hoặc thiết lập mật khẩu lần đầu giữ phiên đang thao tác và thu hồi các phiên khác; xoay refresh token qua refreshSession() | Theo §5.2.5 và §3.2.12. |
 
+## Đã chốt cho Template3
+
+Chi tiết ở [TEMPLATE3-HANDOFF.md](TEMPLATE3-HANDOFF.md).
+
+| Nội dung | Quyết định | Lý do và tác động |
+|---|---|---|
+| Phân công cài đặt và kiểm thử | Cương: tài khoản và nền Backend. Phúc: thư viện ảnh, upload, worker xử lý nền và máy demo. Huy: tìm kiếm, dịch vụ embedding, Android shell, E2E và dựng báo cáo. Quân: album, tác nhân, review và duyệt cuối | Đông Quân chốt ngày 02/12/2026, thay phân công Template0 §5.1 cho giai đoạn cài đặt. Mỗi việc có đúng một chủ để bốn người làm song song, giao nhau qua hợp đồng và fixture. |
+| Cấu trúc repository | Monorepo: `android/`, `services/{backend,worker,model}/`, `contracts/`, `db/`, `demo/`, `scripts/`, `tests/` cùng các thư mục tài liệu hiện có | Một bộ hợp đồng, một bộ dữ liệu thử và một SHA để diễn tập; README mỗi thư mục ghi chủ sở hữu. |
+| Tài liệu môn học trong repo | Mẫu Template và bài tham khảo khóa trước lưu ở `docs/course/`; tài liệu cá nhân, script đóng gói nộp bài và bản nháp không đưa vào repo | Cả nhóm dùng chung một bản để đối chiếu tiêu chí; repository để chế độ riêng tư. |
+
 ## Còn mở
 
 - Giới hạn dung lượng của từng gói, kích thước ảnh tối đa và các ngưỡng hiệu năng được cụ thể hóa qua StoragePlan và cấu hình.

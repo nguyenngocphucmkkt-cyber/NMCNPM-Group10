@@ -26,3 +26,33 @@ secrets/
 
 # Python bytecode from running tools/
 __pycache__/
+
+# Python environments and caches (services/*)
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Android build output and local configuration
+.gradle/
+android/**/build/
+android/.idea/
+android/local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+
+# Model weights and caches (services/model)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+services/model/checkpoints/
+services/model/.cache/
+
+# Private demo data kept only on the demo machine
+demo/private/

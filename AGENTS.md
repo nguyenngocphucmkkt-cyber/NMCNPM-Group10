@@ -16,7 +16,8 @@
 - [README.md](README.md): tổng quan và cấu trúc repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md): quy ước Git, đóng góp và review.
 - [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) và [docs/DECISIONS.md](docs/DECISIONS.md): bối cảnh và các quyết định của nhóm.
-- Báo cáo, bản mẫu và các file trực tiếp liên quan đến yêu cầu.
+- [docs/TEMPLATE3-HANDOFF.md](docs/TEMPLATE3-HANDOFF.md) và README của thư mục đang sửa khi làm mã nguồn hoặc kiểm thử Template3: phân công, hợp đồng, chủ sở hữu file.
+- Báo cáo, [mẫu Template của môn](docs/course/README.md) và các file trực tiếp liên quan đến yêu cầu.
 
 `AGENTS.md` tại gốc repository là nguồn hướng dẫn làm việc duy nhất. Quy ước ghi log phải thống nhất giữa file này, chỉ mục và mẫu nhật ký; không duy trì bản hướng dẫn trùng lặp.
 

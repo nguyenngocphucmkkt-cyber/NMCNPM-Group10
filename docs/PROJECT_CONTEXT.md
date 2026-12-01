@@ -5,7 +5,8 @@ Tài liệu tóm tắt bối cảnh để thành viên và AI Agent nắm nhanh 
 ## 1. Thông tin môn học
 
 - Môn học: Nhập môn Công nghệ phần mềm – Nhóm 10.
-- Giai đoạn hiện tại: **Template2 – Thiết kế**.
+- Giai đoạn hiện tại: **Template3 – Kiểm thử và demo**. Phân công và kế hoạch ở [TEMPLATE3-HANDOFF.md](TEMPLATE3-HANDOFF.md).
+- Mẫu Template của môn và bài tham khảo khóa trước: [course/](course/README.md).
 - Tên đề tài: **Hệ thống lưu trữ hình ảnh tích hợp tác nhân thông minh phục vụ truy vấn dữ liệu**.
 
 ## 2. Bài toán và phạm vi
