@@ -1,0 +1,5 @@
+{
+  "code": "RATE_LIMITED",
+  "message": "Đã đạt hạn mức chung tìm kiếm/hội thoại.",
+  "retryable": true
+}

@@ -1,0 +1,15 @@
+{
+  "proposalId": "00000000-0000-4000-8000-000000000007",
+  "conversationId": "00000000-0000-4000-8000-000000000006",
+  "version": 2,
+  "actionType": "CREATE_ALBUM",
+  "albumName": "Biển mùa hè",
+  "photoIds": [
+    "00000000-0000-4000-8000-000000000002"
+  ],
+  "basedOnPartialSearch": false,
+  "status": "PENDING",
+  "createdAt": "2026-12-02T02:30:00+07:00",
+  "updatedAt": "2026-12-02T02:30:00+07:00",
+  "expiresAt": "2026-12-02T03:00:00+07:00"
+}

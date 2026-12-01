@@ -1,0 +1,7 @@
+# Ví dụ Album v1
+
+Mỗi endpoint có file `.success.json` và `.error.json` chứa body phản hồi thuần JSON; endpoint ghi dữ liệu có thêm `.request.json`. Response schema được khai báo trong `contracts/openapi/albums.yaml`. Ví dụ độc lập, không phải kết quả chạy thật.
+
+`createAlbum` dùng requestId `00000000-0000-4000-8000-000000000013`. Album A1 là `...000005`, ảnh P là `...000002`. Không dùng lại mã yêu cầu upload R1 (`...000003`) để tạo album trực tiếp. Xác nhận qua tác nhân dùng R2 (`...000004`) và album A1 trong bộ ví dụ assistant.
+
+`listAlbums` và `getAlbum` trả trang tối đa 30 mục; owner lấy từ phiên, không nhận trong body. `photoIds` cần được mở/cấp URL qua API ảnh theo quyền hiện tại.

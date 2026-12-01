@@ -1,0 +1,5 @@
+{
+  "code": "IDEMPOTENCY_CONFLICT",
+  "message": "requestId đã dùng với đầu vào khác.",
+  "retryable": false
+}

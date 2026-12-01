@@ -1,0 +1,5 @@
+{
+  "code": "NOT_RESUMABLE",
+  "message": "Yêu cầu không có phần được phép thử lại.",
+  "retryable": false
+}

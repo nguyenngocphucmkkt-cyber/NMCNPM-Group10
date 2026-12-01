@@ -1,0 +1,17 @@
+{
+  "conversationId": "00000000-0000-4000-8000-000000000006",
+  "title": "Ảnh biển",
+  "stateVersion": 0,
+  "state": {
+    "currentTask": "NONE",
+    "criteria": null,
+    "selectedPhotoIds": [],
+    "selectedAlbumId": null,
+    "focusPhotoIds": [],
+    "missingInfo": [],
+    "pendingProposalId": null,
+    "clarificationCount": 0
+  },
+  "createdAt": "2026-12-02T02:30:00+07:00",
+  "updatedAt": "2026-12-02T02:30:00+07:00"
+}
