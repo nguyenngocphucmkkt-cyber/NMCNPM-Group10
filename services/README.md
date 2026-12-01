@@ -30,6 +30,6 @@ backend/
 ## Quy ước chung
 
 - Mỗi service có `.venv/` riêng nằm ngoài Git; khóa phiên bản phụ thuộc sau khi smoke test trên Windows.
-- Đọc cấu hình từ biến môi trường hoặc `.env` ở máy chạy; tên biến khai báo trong `.env.example` ở gốc repo.
+- Đọc cấu hình từ biến môi trường hoặc `.env` ở máy chạy; tên biến khai báo trong [`.env.example`](../.env.example) ở gốc repo. File chia nhóm theo chủ module; thêm hoặc đổi biến thì sửa đúng nhóm của mình trong cùng PR với mã đọc biến đó.
 - Chạy test trong thư mục service: `python -m pytest tests`.
 - Không commit checkpoint, trọng số, cache mô hình hay log chứa dữ liệu người dùng.
