@@ -6,7 +6,7 @@
 |---|---|---|
 | T00 | Template0 – Project Proposal | [AI-Usage-T00.md](AI-Usage-T00.md) |
 | T01 | Template1 – Phân tích yêu cầu | [AI-Usage-T01.md](AI-Usage-T01.md) |
-| T02 | Template2 – Thiết kế | Chưa có bản ghi; tạo `AI-Usage-T02.md` khi phát sinh |
+| T02 | Template2 – Thiết kế | [AI-Usage-T02.md](AI-Usage-T02.md) |
 | T03 | Template3 – Kiểm thử và demo | Chưa có bản ghi; tạo `AI-Usage-T03.md` khi phát sinh |
 
 - [AI-Usage-T0x.md](AI-Usage-T0x.md): mẫu để tạo nhật ký mới; thay `x` bằng số Template, không ghi log vào file mẫu.

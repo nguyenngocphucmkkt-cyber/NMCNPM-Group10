@@ -64,3 +64,9 @@
 | T01-20261114-006 | 14/11/2026 15:36:54 | `reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`tools/render_template1.py`<br>`tools/README.md`<br>Nguồn tham khảo local ngoài repository: `../PDF-render-team/` | Đông Quân | Hỗ trợ tham khảo bộ render Template0 để bổ sung trang bìa, mục lục cho Template1 và kiểm tra khả năng render Markdown khác, giữ nguyên thiết kế bảng hiện có. |
 | T01-20261114-007<br>T01-20261114-008 | 14/11/2026 16:00:26<br>14/11/2026 16:00:50 | `reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf`<br>`tools/render_template1.py`<br>`tools/README.md`<br>`.gitignore`<br>`docs/ai-usage/AI-Usage-T01.md` | Đông Quân | Hỗ trợ kiểm tra và push bản báo cáo cùng công cụ render lên dev theo đính chính của người dùng; yêu cầu ban đầu nhắc main đã được dừng trước khi commit hoặc push. |
 | T01-20261114-009 | 14/11/2026 19:52:44 | `reports/Template1/images/usecase/`<br>[https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht](https://www.figma.com/design/wB7utfxWa1BQgDnc7TbQht)<br>`reports/Template1/Template1-PhanTich.md`<br>`reports/Template1/Template1-PhanTich.html`<br>`reports/Template1/Template1-PhanTich.pdf` | Thanh Huy | Hỗ trợ tích hợp sơ đồ, ảnh giao diện và liên kết Figma vào Template 1, đồng bộ Markdown, HTML, PDF và kiểm tra bố cục. |
+
+## W06 – 23/11/2026 đến 29/11/2026
+
+| ID prompt | Timestamp (UTC+7) | Đường dẫn file liên quan | Thành viên | Mục đích sử dụng AI |
+|---|---|---|---|---|
+| T01-20261123-001 | 23/11/2026 20:50:32 | `reports/Template2/Template2-ThietKe.md`<br>`docs/ai-usage/AI-Usage-T01.md` | Chưa xác định (git: Nguyen Ngoc Phuc) | Hỗ trợ cập nhật nhánh dev để chuẩn bị đồng bộ phần 2, 3.1 và xuất PDF (công việc chung). Đã cập nhật nhánh; chờ người dùng gửi file nội dung. |
