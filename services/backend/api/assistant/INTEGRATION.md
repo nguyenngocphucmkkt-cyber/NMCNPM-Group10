@@ -1,0 +1,80 @@
+# Bàn giao Album và Tác nhân
+
+Nguồn: Template2 §3.2.3–3.2.7, §3.2.11, §3.2.13, §3.3, §4.2.9–10 và §4.2.13–18. Hợp đồng tại `contracts/openapi/albums.yaml` và `assistant.yaml` là tài liệu OpenAPI 3.1, dùng JSON hợp lệ trong YAML. Các tên schema và chữ ký dưới đây là đề xuất để các owner ráp, chưa phải adapter thật đã tích hợp.
+
+## Cương: nền Backend và schema chung
+
+- Cung cấp `common.yaml#/components/schemas/Error`: object bắt buộc `code: string`, `message: string`, `retryable: boolean`; không lồng trong trường `detail`. HTTP 401/404/409/422/429/503 đều dùng schema này.
+- Cung cấp `common.yaml#/components/schemas/RequestStatus`: enum `RUNNING`, `SUCCEEDED`, `PARTIAL`, `FAILED`. Hai hợp đồng chỉ tham chiếu hai schema chung này; `ExecutionResult` hiện thuộc assistant. Khi ghép root, giữ base URL `/v1` đúng một lần.
+- `CurrentUser` lấy `owner_id: UUID` từ phiên đã xác minh; dependency xác thực từ chối phiên hết hiệu lực. Body không nhận `ownerId`.
+- `RequestStore.begin(owner_id, request_id, operation_input, transaction) -> RequestRecord`: khóa `(owner_id, request_id)`, SHA-256 đầu vào chuẩn hóa, cùng mã khác input trả `IDEMPOTENCY_CONFLICT`/409. Ghi và đọc kết quả bền vững; chia sẻ giữa tất cả module.
+- `RequestStore.get(owner_id, request_id, transaction)`, `save(record, transaction)`; `find_proposal(owner_id, proposal_id, version, transaction)` trả yêu cầu chính thức. Unique `(owner_id, proposal_id, proposal_version)` khi proposal khác NULL. Mã mới cho cùng phiên bản trả mã chính thức gốc; cần giữ mapping để mã thay thế không thể dùng cho đầu vào khác.
+- `UnitOfWork.transaction() -> ContextManager[Transaction]` và khóa request, proposal, conversation trên cùng connection. Album + resultRef cùng transaction; mỗi liên kết + tiến độ mục + trạng thái proposal cùng transaction. Không dùng store in-memory trong bản demo nhiều tiến trình hoặc sau restart.
+- `RateLimiter.acquire(owner_id) -> Permit`, `release(permit)`: hạn mức chung U016/U017, 10 lượt mới/phút và 1 đang chạy. acquire sau idempotency, release mọi nhánh. Permit của hội thoại được truyền tới SearchPort và không acquire lần hai. HTTP 429 cần `Retry-After` do bộ ráp bổ sung.
+- Đăng ký các `create_router(deps)` khi module có implementation. `GET /v1/requests/{requestId}` và SSE là của Cương, không được định nghĩa trùng trong router assistant; dùng `ExecutionResult` của hợp đồng để tra tiến độ U018.
+- `POST /v1/assistant/requests/{requestId}/retry` do Quân xử lý nghiệp vụ; body requestId phải khớp path và chỉ tiếp tục yêu cầu gốc đã xác nhận. Không tự retry khi GET hoặc gửi lại confirm.
+
+## Phúc: đọc ảnh và quyền
+
+- `PhotoReadPort.require_available(owner_id: UUID, photo_ids: Sequence[UUID], transaction) -> None`: kiểm tra toàn bộ ảnh còn tồn tại, ACTIVE và thuộc owner dưới cùng transaction/khóa bảo vệ với xóa. Không đòi metadata/OCR/embedding thành công khi thêm album. ID không khả dụng trả lỗi chung, không tiết lộ chủ khác.
+- `PhotoReadPort.available_ids(owner_id, photo_ids, transaction) -> set[UUID]`: cho đọc lịch sử, tách ảnh không còn khả dụng; cấp URL mới qua `PhotoUrlSigner.sign(owner_id, photo_id)`, không lưu URL vào state/snapshot.
+- Không thay quota hoặc nhân bản tệp khi tạo/xóa album hoặc thêm/gỡ liên kết.
+- Ảnh mất quyền/tồn tại trước confirm phải yêu cầu duyệt lại phạm vi; mất ảnh sau khi bắt đầu ghi tiến độ là mục `UNAVAILABLE`, `canRetry=false`. Lỗi I/O tạm thời là `FAILED`, `canRetry=true`.
+
+## Huy: tìm kiếm và ngữ cảnh
+
+- `SearchPort.search(owner_id, criteria, *, origin="AGENT", permit) -> SearchResult`: không lưu `search_records`, không tính lượt lần hai; giữ thứ tự ID, tối đa 100; status `COMPLETE/PARTIAL/EMPTY/FAILED`, phạm vi thiếu và lỗi nguồn. Chỉ dùng kết quả PARTIAL cho đề xuất sau khi có đồng ý rõ.
+- `criteria` trên dây là `contentText,ocrKeyword,timeType,dateFrom,dateTo,provinceCode`; patch chỉ thay khóa được gửi; null xóa điều kiện. Date validation và tỉnh dùng cùng quy tắc U016. `timeType` mặc định `UPLOADED`.
+- `TokenCounter.count(text: str) -> int`: tokenizer tương ứng LLM để giới hạn 4.000 token context, tổng state/câu mới/tối đa 10 tin gần nhất. Không dùng tokenizer PE-Core 32 token cho giới hạn context LLM.
+- Hợp đồng CriteriaPatch được ghi cục bộ để module độc lập; trước khóa v1 cần đối chiếu schema của Huy. Không dịch OCR, tên tỉnh hoặc ngày.
+- Android: Huy cung cấp Gradle shell và dependency/navigation trước khi Quân thêm package feature. Không tạo Gradle hoặc sửa core từ nhánh này.
+
+## Migration 007: FK liên miền Cương cần ghép
+
+Migration 004/006 đã chạy test trên PostgreSQL 17 (schema test ngẫu nhiên) ngày 02/12/2026; chưa áp lên DB demo. Danh sách dưới đây dành cho migration 007:
+
+- `albums.owner_id -> users.user_id`; `album_photos.photo_id -> photos.photo_id ON DELETE CASCADE`; kiểm tra ảnh/album cùng chủ bằng ràng buộc hoặc trigger dùng schema ảnh chính thức. T2 không có owner_id trên album_photos, không tự thêm cột.
+- `conversations.owner_id` và `action_proposals.owner_id -> users.user_id`.
+- `conversation_results.photo_id -> photos.photo_id ON DELETE SET NULL`, cùng owner với hội thoại; giữ `photo_id_history` bất biến và bằng photo_id khi khác NULL.
+- `processing_requests.conversation_id -> conversations.conversation_id ON DELETE SET NULL`, cùng owner; `(owner_id,proposal_id) -> action_proposals(owner_id,proposal_id) ON DELETE RESTRICT`. Unique phiên bản xác nhận trên processing_requests như §4.2.18.
+- Request input/result JSONB, `result_ref` bất biến và transaction với album/tiến độ do Cương ráp theo §4.2.18. Không tự tạo bảng processing_requests trong migration của Quân.
+
+## Quy ước endpoint và các điểm cần review
+
+- T2 mô tả nghiệp vụ, chưa chốt HTTP route. `getConversation`, requestId cho sửa/hủy và route retry riêng là chi tiết đề xuất phục vụ mất mạng; không thay quy tắc T2. Các trường chọn trên giao diện và đồng ý dùng kết quả một phần được gửi kèm lượt chat.
+- Thẻ sau hai lần hỏi dùng kind `CLARIFICATION` và trường `conditionCard` trên AgentReply, giữ nhóm loại tin nhắn hỏi lại theo §4.2.14. `ProposalSnapshot` chứa `proposalId,version,actionType,parameters,targets,expiresAt` theo cấu trúc T2, tách khỏi DTO đề xuất hiện tại.
+- Tên có thể trim về rỗng: schema kiểm tra có ký tự khác khoảng trắng, service vẫn phải trim/kiểm tra Unicode và giới hạn 255 sau trim. Mở tài nguyên ngoài owner luôn 404.
+- Fixture dùng UUID cố định I/P/R1/R2/A1 khác nhau; handoff chỉ định ký hiệu, không cho giá trị UUID cụ thể. Các ví dụ chọn bộ `00000000-0000-4000-8000-000000000001` đến `...000015` để bàn giao chung; từng lượt dùng requestId riêng, không tái dùng R1 upload cho thao tác khác. Bảng mã ở README thư mục ví dụ assistant.
+- Trạng thái triển khai: hợp đồng/ví dụ, migration 004/006, fixture/đặc tả 10 ca, module Album trực tiếp và LlmGateway đã chạy pytest ngày 02/12/2026 (130 đạt trên PostgreSQL 17, 1 test LLM thật bỏ qua). Album có router/service, repository memory/PostgreSQL; LLM có adapter Responses và cố định, chưa gọi API thật. Chưa ráp adapter thật của các owner khác. Hội thoại, ToolGateway và ProposalService chưa triển khai.
+
+## Chi tiết ráp migration 004/006
+
+- Runner của Cương cung cấp giao dịch toàn migration. 006 cần hàm `albums_valid_name` của 004. Không chạy migration thử trên DB demo; test trong `tests/albums/test_migrations.py` tạo schema ngẫu nhiên riêng trên TEST_DATABASE_URL rồi dọn chính schema đó.
+- Cột thời gian hiện dùng `timestamptz` để giữ đúng thời điểm và trả ISO 8601 có múi giờ; T2 ghi kiểu tổng quát TIMESTAMP. Khi ráp cần thống nhất với driver chung và chuyển JSONB state/snapshot sang UTC+7 như T2; không phụ thuộc timezone mặc định của DB.
+- Tên album lưu sau trim bằng đúng tập Unicode whitespace của Python `str.strip()`, `COLLATE "C"` bảo đảm unique phân biệt hoa/thường và dấu. Không thêm normalized_name/updated_at/owner_id trên album_photos.
+- Enum DB dùng mã tiếng Anh; payload/state/snapshot DB dùng snake_case theo T2, API dùng camelCase. Các mã action dự kiến: CREATE_ALBUM, CREATE_EMPTY_ALBUM, RENAME_PHOTO, RENAME_ALBUM, ADD_PHOTOS, REMOVE_PHOTOS, DELETE_PHOTO, DELETE_ALBUM. Chưa công bố thêm endpoint cho luồng bổ sung.
+- Constraint trigger nội bộ trì hoãn đến cuối giao dịch để cho ghi cặp tin/state/latest_reply/results và proposal/items cùng UoW. Service vẫn phải khóa/CAS, kiểm tra quyền hiện tại, expire 30 phút, supported province, đồng bộ trạng thái proposal với request, và vô hiệu đề xuất cũ khi đổi tác vụ/xóa hội thoại.
+- Khi sửa đề xuất: tăng version đúng một, chèn các mục của version mới; không UPDATE/DELETE mục lịch sử. Khi ghi message proposal: chèn items trước message snapshot; snapshot DB dùng proposal_id/version/action_type/parameters/targets/expires_at. Lưu bù lượt cũ phải đối chiếu snapshot với result.turn bền vững, không dựng lại payload từ phiên bản hiện tại.
+- Trước dọn message mới nhất của hội thoại còn bản ghi, cập nhật latest_reply_id=NULL cùng state_version tăng trong UoW xóa. Dấu deleted_at không được đặt lại NULL. Message/state/results không nhận phản hồi đến muộn; đó vẫn là điều kiện service phải thực thi.
+- 007 bổ sung kiểm tra proposal_items target cùng owner khi thêm, JSON state reference cùng owner/hội thoại, quyền conversation_results khi ghi và tính bất biến result_ref/input của processing_requests; 006 không đọc bảng của owner khác.
+- Đã soạn thêm test PostgreSQL cho snapshot sau sửa/lưu bù, giữ mục phiên bản cũ, rollback sửa rỗng, dọn hội thoại/cascade và cập nhật latest_reply cùng danh sách kết quả. Các test này đạt trên PostgreSQL 17 ngày 02/12/2026. Provenance snapshot cũ từ result.turn, khóa confirm đồng thời và trạng thái/resultRef chính thức vẫn cần kiểm ở service/RequestStore, không được suy ra từ các test migration này.
+
+## Port Album trực tiếp đã soạn trong giai đoạn 3
+
+Các chữ ký thực tế ở `api/albums/ports.py`, chưa phải adapter các owner đã cung cấp:
+
+- Cương tiêm `CurrentUser(owner_id: UUID)` bằng dependency xác minh phiên; `AlbumDependencies(service, current_user)` và `create_router(deps)` trả APIRouter với prefix `/albums`. Composition root gắn prefix `/v1` một lần. Không sửa `api/main.py` trong nhánh Quân.
+- `UnitOfWork.transaction(*, read_only=False)` trả context manager connection; `savepoint(transaction)` cho rollback toàn bộ album/liên kết trực tiếp nhưng giữ reservation/lỗi của request ngoài savepoint. PostgreSQL write READ COMMITTED, read REPEATABLE READ/READ ONLY. Factory của PostgresUnitOfWork phải trả connection mới/idle; có thể dùng pool context. Không cung cấp connection đang có giao dịch ngoài để tránh SET TRANSACTION sai thời điểm.
+- `RequestStore.begin(owner_id, request_id, operation_input, transaction) -> RequestRecord` giữ khóa kể cả key chưa tồn tại. Input theo T2 gồm action_type/targets/parameters/proposal, SHA-256 từ JSON UTF-8 sort_keys, ensure_ascii=false, separators không khoảng trắng. So cả input lẫn hash; trùng ID khác input trả IDEMPOTENCY_CONFLICT/409; bản incomplete đã commit phải trả REQUEST_IN_PROGRESS/409, không cấp quyền thực hiện lại.
+- `RequestRecord` là DTO gồm owner_id/request_id/fingerprint/operation_input/result/http_status. `save(record, transaction)` ghi response thành công/lỗi bất biến. Adapter của Cương ánh xạ vào processing_requests.input/input_hash/result/status/result_ref theo T2; **không cần thêm cột http_status**. Lỗi lưu request phải rollback album và liên kết. Lỗi nghiệp vụ được lưu sau rollback savepoint và được phát lại khi gửi cùng mã. Retry rõ ràng cho FAILED/PARTIAL là luồng riêng, POST tạo không tự chạy lại.
+- PhotoReadPort vẫn nhận cùng connection và bảo vệ ảnh với xóa đến commit; ảnh ACTIVE được chọn dù xử lý metadata/OCR/vector chưa xong. Không có adapter thật của Phúc trong nhánh này. Repository PostgreSQL chỉ quản lý bảng 004, không thay kiểm quyền ảnh bằng FK chưa có.
+- Test module có app riêng và fake phiên/ảnh/request/UoW; ca concurrency memory chỉ kiểm điều phối trong một tiến trình. Test PostgreSQL repository/rollback/savepoint/paging dùng schema ngẫu nhiên, skip nếu thiếu DSN; chưa kiểm được request guard thật hoặc race/restart nhiều tiến trình.
+
+Tên có NUL bị từ chối 422 trước khi ghi vì PostgreSQL text không biểu diễn NUL; quy tắc trim/độ dài/phân biệt hoa và dấu giữ nguyên. Không thêm chuẩn hóa tên hay cột dữ liệu mới.
+
+## LlmGateway đã soạn trong giai đoạn 4
+
+- `api/integrations/llm/models.py`: interface đúng hai phương thức parseIntent/translateDescription; IntentContext chỉ chứa state và văn bản, không nhận ảnh/URL/credentials. ParsedIntent là DTO nội bộ gồm task, criteriaChanges, references, missingInfo, outOfScope, albumName. Danh sách criteriaChanges giữ khác biệt giữa khóa không thay đổi và xóa bằng null; AgentService chưa được viết để gộp/resolve/validate catalog.
+- `gateway.py`: OpenAIResponsesGateway đọc đủ bảy biến cấu hình; dùng SDK Responses đang cài, text.format JSON Schema strict, store=false, timeout cấu hình, max_retries=0, không tools. Chỉ nhận kết quả completed, không refusal/tool call, JSON không trùng khóa, đúng schema/kiểu/giá trị. Lỗi được che nội dung provider và không trở thành ý định/bản dịch hợp lệ. Model mặc định vẫn gpt-6-luna/none theo quyết định, chưa gọi thật để kiểm quyền.
+- Gateway đồng bộ phải chạy trong thread pool có giới hạn (hoặc route `def`), không chặn event loop. ContextBuilder 4.000 token/10 tin, 512 token phản hồi và tokenizer tương ứng LLM vẫn thuộc giai đoạn 5. Huy cung cấp TokenCounter; Cương đóng client lúc shutdown qua close().
+- Test transport giả, HTTP mock SDK, invalid/refusal/timeout/provider errors/config và adapter cố định đã soạn. Test live đòi cả OPENAI_API_KEY và RUN_LLM_LIVE_TESTS=1; phiên đêm không bật cờ, không gọi mạng thật. Chưa có kết quả runtime hoặc bằng chứng chất lượng.
