@@ -12,6 +12,10 @@ from api.assistant.memory import AssistantMemoryUnitOfWork, MemoryAssistantReque
 from api.assistant.ports import SearchResult
 from api.assistant.service import AgentService
 from api.assistant.tools import ToolGateway
+from api.albums.memory import MemoryAlbumRepository
+from api.albums.service import AlbumService
+from api.assistant.memory import MemoryProposalRepository
+from api.assistant.proposal_service import ProposalService
 from api.integrations.llm.models import ParsedIntent
 
 
@@ -95,10 +99,16 @@ def rig():
     parser, photos, limiter, search = Parser(), Photos(), Limiter(), Search()
     service = AgentService(repo, requests, uow, parser, ContextBuilder(Counter()), ToolGateway(search),
                            limiter, photos, Validator(), clock=lambda: datetime(2026, 12, 2, tzinfo=timezone.utc))
+    album_repo = MemoryAlbumRepository()
+    albums = AlbumService(album_repo, photos, requests, uow, clock=service.clock)
+    proposals = ProposalService(MemoryProposalRepository(), repo, requests, uow, albums, photos,
+                                service.tools, clock=service.clock)
+    service.proposals = proposals
     created = service.create_conversation(OWNER_A, uuid4())
     from uuid import UUID
     return SimpleNamespace(uow=uow, requests=requests, repo=repo, parser=parser, photos=photos,
                            limiter=limiter, search=search, service=service,
+                           proposals=proposals, albums=albums, album_repo=album_repo,
                            conversation=UUID(created["conversationId"]))
 
 

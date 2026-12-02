@@ -3,7 +3,7 @@ from typing import Callable
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
 
 from api.albums.ports import CurrentUser
 from api.albums.router import AlbumRoute
@@ -44,6 +44,25 @@ class ConditionsInput(Input):
     acceptPartialResults: StrictBool = False
 
 
+class ConfirmInput(Input):
+    version: StrictInt = Field(ge=1)
+
+
+class CancelInput(Input):
+    expectedVersion: StrictInt = Field(ge=1)
+
+
+class EditInput(CancelInput):
+    albumName: StrictStr | None = Field(None, min_length=1, pattern=r"\S")
+    photoIds: list[UUID] | None = Field(None, max_length=100)
+
+    @model_validator(mode="after")
+    def has_change(self):
+        if self.albumName is None and self.photoIds is None:
+            raise ValueError("No change supplied")
+        return self
+
+
 @dataclass(frozen=True)
 class AssistantDependencies:
     service: AgentService
@@ -71,5 +90,33 @@ def create_router(deps: AssistantDependencies) -> APIRouter:
     def conditions(conversationId: UUID, body: ConditionsInput, user: CurrentUser = Depends(deps.current_user)):
         options = body.model_dump(exclude_unset=True, exclude={"requestId"})
         return deps.service.submit_conditions(user.owner_id, conversationId, options, body.requestId)
+
+    proposals = deps.service.proposals
+    if proposals is None:
+        return router
+
+    @router.get("/proposals/{proposalId}", operation_id="getProposal")
+    def proposal(proposalId: UUID, user: CurrentUser = Depends(deps.current_user)):
+        return proposals.get(user.owner_id, proposalId)
+
+    @router.patch("/proposals/{proposalId}", operation_id="editProposal")
+    def edit(proposalId: UUID, body: EditInput, user: CurrentUser = Depends(deps.current_user)):
+        return proposals.edit(user.owner_id, proposalId, body.expectedVersion, body.requestId,
+                              album_name=body.albumName, photo_ids=body.photoIds)
+
+    @router.post("/proposals/{proposalId}/cancel", operation_id="cancelProposal")
+    def cancel(proposalId: UUID, body: CancelInput, user: CurrentUser = Depends(deps.current_user)):
+        return proposals.cancel(user.owner_id, proposalId, body.expectedVersion, body.requestId)
+
+    @router.post("/proposals/{proposalId}/confirm", operation_id="confirmProposal")
+    def confirm(proposalId: UUID, body: ConfirmInput, user: CurrentUser = Depends(deps.current_user)):
+        return proposals.confirm(user.owner_id, proposalId, body.version, body.requestId)
+
+    @router.post("/assistant/requests/{requestId}/retry", operation_id="retryProposalExecution")
+    def retry(requestId: UUID, body: Input, user: CurrentUser = Depends(deps.current_user)):
+        from .domain import AssistantError
+        if requestId != body.requestId:
+            raise AssistantError("IDEMPOTENCY_CONFLICT", "Phải dùng mã yêu cầu gốc.", 409)
+        return proposals.retry_incomplete(user.owner_id, requestId)
 
     return router

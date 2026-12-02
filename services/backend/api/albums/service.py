@@ -79,6 +79,25 @@ class AlbumService:
             return {"items": [row.as_dict() for row in rows[:PAGE_SIZE]], "page": page,
                     "pageSize": PAGE_SIZE, "hasMore": len(rows) > PAGE_SIZE}
 
+    def validate_proposal_name(self, owner_id, name, transaction):
+        name = normalize_name(name)
+        validate_name(name)
+        if self.repository.name_exists(owner_id, name, transaction):
+            raise AlbumError("ALBUM_NAME_EXISTS", "Tên album đã tồn tại.", 409)
+        return name
+
+    def start_confirmed_album(self, owner_id, name, transaction):
+        """Caller persists resultRef in this same unit transaction (U018)."""
+        name = self.validate_proposal_name(owner_id, name, transaction)
+        album = Album(self.new_id(), owner_id, name, self.clock())
+        self.repository.insert(album, transaction)
+        return album.album_id
+
+    def add_confirmed_photo(self, owner_id, album_id, photo_id, transaction):
+        """Caller persists item progress in this same unit transaction."""
+        self.photos.require_available(owner_id, [photo_id], transaction)
+        self.repository.add_photo(owner_id, album_id, photo_id, self.clock(), transaction)
+
     def get(self, owner_id: UUID, album_id: UUID, page: int = 1) -> dict:
         self._validate_page(page)
         with self.uow.transaction(read_only=True) as transaction:

@@ -81,7 +81,8 @@ class AgentService:
             c = require_conversation(self.conversations, owner_id, conversation_id, tx, lock=True)
             # Recover earlier unsaved turns before allowing a subsequent request.
             for previous in self.requests.pending_turns(owner_id, conversation_id, tx):
-                self._append(owner_id, conversation_id, previous.result["turn"], tx)
+                if not any(m["requestId"] == str(previous.request_id) for m in c.messages):
+                    self._append(owner_id, conversation_id, previous.result["turn"], tx)
             c = require_conversation(self.conversations, owner_id, conversation_id, tx, lock=True)
             if record.result is not None:
                 return self._visible(owner_id, record.result["turn"]["response"], tx)
@@ -138,6 +139,7 @@ class AgentService:
                 content = "Tôi chỉ hỗ trợ tìm và quản lý ảnh, album của bạn."
             else:
                 if intent.task is not None and intent.task != state.currentTask:
+                    referenced = (state.selectedPhotoIds or state.focusPhotoIds) if intent.references else []
                     if self.proposals:
                         self.proposals.supersede(c.owner_id, c.conversation_id, tx)
                     state.currentTask = intent.task
@@ -146,6 +148,8 @@ class AgentService:
                     state.focusPhotoIds = []
                     state.selectedPhotoIds = []
                     state.selectedAlbumId = None
+                    if intent.task == "CREATE_ALBUM":
+                        state.focusPhotoIds = list(referenced)
                 criteria = state.criteria.model_dump() if state.criteria else CriteriaContext().model_dump()
                 criteria.update(changes)
                 field_errors = self._criteria_errors(criteria)
@@ -154,6 +158,8 @@ class AgentService:
                 self._selections(c.owner_id, state, options, tx)
                 missing = list(intent.missingInfo)
                 self._resolve(state, intent, missing)
+                if state.currentTask == "CREATE_ALBUM" and not intent.albumName and not state.pendingProposalId:
+                    missing.append("NEW_NAME")
                 if state.currentTask in {"SEARCH", "CREATE_ALBUM"} and not self._has_criteria(criteria):
                     if not (state.currentTask == "CREATE_ALBUM" and (state.selectedPhotoIds or state.focusPhotoIds)):
                         missing.append("DESCRIPTION")

@@ -18,6 +18,13 @@ permit của lượt chat, origin AGENT, không ghi lịch sử tìm trực ti�
 tiến trình, không thay adapter PostgreSQL/RequestStore bền vững của Cương.
 Các port và yêu cầu ráp được ghi tại [INTEGRATION.md](INTEGRATION.md).
 
+`ProposalService` thực hiện U018 qua AlbumService: khóa proposal/version xuyên
+các giao dịch, ghi album cùng resultRef rồi từng liên kết cùng tiến độ. Xác nhận
+gửi lại không chạy phần lỗi; retry rõ ràng giữ albumId và chỉ xử lý canRetry.
+Sửa đề xuất tăng version/hạn dùng và giữ items/snapshot cũ. Mất ảnh trước confirm
+yêu cầu duyệt lại; mất sau bắt đầu trả UNAVAILABLE. Mọi adapter của RequestStore
+phải dùng chung khóa và bảo toàn các invariant tại `ports.py`.
+
 Chạy từ `services/backend` (không cần `api/main.py`):
 
 ```powershell
