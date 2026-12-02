@@ -78,3 +78,11 @@ Tên có NUL bị từ chối 422 trước khi ghi vì PostgreSQL text không bi
 - `gateway.py`: OpenAIResponsesGateway đọc đủ bảy biến cấu hình; dùng SDK Responses đang cài, text.format JSON Schema strict, store=false, timeout cấu hình, max_retries=0, không tools. Chỉ nhận kết quả completed, không refusal/tool call, JSON không trùng khóa, đúng schema/kiểu/giá trị. Lỗi được che nội dung provider và không trở thành ý định/bản dịch hợp lệ. Model mặc định vẫn gpt-6-luna/none theo quyết định, chưa gọi thật để kiểm quyền.
 - Gateway đồng bộ phải chạy trong thread pool có giới hạn (hoặc route `def`), không chặn event loop. ContextBuilder 4.000 token/10 tin, 512 token phản hồi và tokenizer tương ứng LLM vẫn thuộc giai đoạn 5. Huy cung cấp TokenCounter; Cương đóng client lúc shutdown qua close().
 - Test transport giả, HTTP mock SDK, invalid/refusal/timeout/provider errors/config và adapter cố định đã soạn. Test live đòi cả OPENAI_API_KEY và RUN_LLM_LIVE_TESTS=1; phiên đêm không bật cờ, không gọi mạng thật. Chưa có kết quả runtime hoặc bằng chứng chất lượng.
+
+## Giai ?o?n 5: port h?i tho?i ?? tri?n khai
+
+- `ports.py` c?ng b? IntentParser, TokenCounter, CriteriaValidator (Huy), SearchPort (Huy), RateLimiter (Huy/C??ng), PhotoAccessPort (Ph?c), ConversationRepository v? AssistantRequestStore (C??ng). Ch? k? th?c t? l? h?p ??ng ?? xu?t; ch?a c? adapter th?t ???c c?c owner b?n giao.
+- `AssistantRequestStore.get/pending_turns` ??c snapshot l??t theo owner/conversation trong c?ng transaction, th? t? x? l? g?c. `pending_turns` c? th? tr? c? l??t ?? l?u; append ph?i idempotent theo requestId. L?u b? tr??c l??t m?i d??i kh?a h?i tho?i; kh?ng t?nh quota ho?c g?i l?i c?ng c?.
+- Th? t? kh?a: request r?i conversation; thao t?c ?? xu?t sau ?? l?y kh?a proposal. T?t c? adapter ph?i th?ng nh?t th? t? ?? tr?nh deadlock. Memory UoW hi?n kh?a to?n b? ch? cho test m?t ti?n tr?nh.
+- AgentService kh?ng t? ghi l?ch s? t?m tr?c ti?p. SearchPort nh?n origin=AGENT v? permit ?? acquire; adapter c?a Huy kh?ng acquire th?m. C?c l?i c?ng c? d? ki?n ph?i chuy?n th?nh AssistantError ?? tr? ph?n h?i c? ki?m so?t.
+- Tr?ng th?i DTO/tin nh?n camelCase ???c adapter persistence ?nh x? sang snake_case v? c?u tr?c result.turn c?a T2. Ch?a c? ConversationRepository PostgreSQL trong giai ?o?n n?y; ch?a nghi?m thu restart/nhi?u ti?n tr?nh ho?c DB end-to-end.
