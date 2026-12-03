@@ -1,0 +1,5 @@
+{
+  "code": "INVALID_IMAGE",
+  "message": "Chỉ nhận ảnh JPEG hoặc PNG.",
+  "retryable": false
+}

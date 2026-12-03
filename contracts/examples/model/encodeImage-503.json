@@ -1,0 +1,5 @@
+{
+  "code": "MODEL_OUT_OF_MEMORY",
+  "message": "Không đủ VRAM cho yêu cầu này.",
+  "retryable": false
+}
