@@ -29,7 +29,7 @@ data class SearchAttempt(val fields: Conditions, val partial: Boolean = false, v
 data class Hit(val id: String, val position: Int, val available: Boolean)
 data class SearchPage(val id: String, val hits: List<Hit>, val next: Int?, val partial: Boolean, val total: Int)
 data class HistoryItem(val id: String, val label: String)
-class ApiFailure(val code: String, val retryable: Boolean, message: String): IOException(message)
+class ApiFailure(val code: String, message: String): IOException(message)
 interface SearchApi {
     @POST("searches")
     suspend fun search(@Header("Authorization") token: String, @Body input: RequestBody): Response<ResponseBody>
@@ -43,7 +43,7 @@ class SearchRepository(token: String, private val api: SearchApi = Network.api.c
     private fun read(response: Response<ResponseBody>): String {
         if (!response.isSuccessful) {
             val error = response.errorBody()?.use { runCatching { JSONObject(it.string()) }.getOrNull() }
-            throw ApiFailure(error?.optString("code").orEmpty(), error?.optBoolean("retryable") == true, error?.optString("message")?.takeIf { it.isNotBlank() }
+            throw ApiFailure(error?.optString("code").orEmpty(), error?.optString("message")?.takeIf { it.isNotBlank() }
                 ?: "Không đọc được dữ liệu (HTTP "+response.code()+").")
         }
         return response.body()?.use { it.string() } ?: throw IOException("Phản hồi trống.")

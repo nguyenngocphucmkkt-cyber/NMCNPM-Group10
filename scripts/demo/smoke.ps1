@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('test','live')][string]$Profile,
+    [Parameter(Mandatory)][Alias('Profile')][ValidateSet('test','live')][string]$DemoProfile,
     [Parameter(Mandatory)][string]$BaseUrl,
     [Parameter(Mandatory)][string]$Image,
     [Parameter(Mandatory)][string]$Ocr,
@@ -8,5 +8,5 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $scriptFile = Join-Path $PSScriptRoot '../../tests/e2e/smoke.py'
-& $Python $scriptFile --profile $Profile --base $BaseUrl --image $Image --ocr $Ocr
+& $Python $scriptFile --profile $DemoProfile --base $BaseUrl --image $Image --ocr $Ocr
 exit $LASTEXITCODE

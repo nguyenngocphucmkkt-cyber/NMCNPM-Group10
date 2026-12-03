@@ -1,6 +1,8 @@
 """Start with python -m uvicorn server:app --host 127.0.0.1 --port 8002."""
 
 import asyncio
+import ipaddress
+import os
 import io
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
@@ -84,3 +86,11 @@ def create_app(factory=Encoder):
 
 
 app = create_app()
+
+if __name__ == "__main__":
+    import uvicorn
+
+    host = os.getenv("MODEL_SERVICE_HOST", "127.0.0.1")
+    if host != "localhost" and not ipaddress.ip_address(host).is_loopback:
+        raise SystemExit("Dịch vụ mô hình chỉ lắng nghe trên loopback.")
+    uvicorn.run(app, host=host, port=int(os.getenv("MODEL_SERVICE_PORT", 8002)))

@@ -2,6 +2,17 @@ from uuid import uuid4
 import psycopg
 import pytest
 from .test_search import send
+
+
+def test_duplicate_failed_request_is_not_charged_again(api):
+    http, svc = api
+    rid = uuid4()
+    for _ in range(2):
+        assert send(http, {"contentText": "quá dài"}, rid).json()["code"] == "QUERY_TOO_LONG"
+    assert len(next(iter(svc.budget.starts.values()))) == 1
+    assert send(http, {"ocrKeyword": "Đà Nẵng"}, rid).json()["code"] == "REQUEST_CONFLICT"
+
+
 from .sandbox import photo
 
 

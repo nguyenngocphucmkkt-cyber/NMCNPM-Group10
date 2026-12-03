@@ -37,7 +37,7 @@ class SearchViewModel : ViewModel() {
             catch(e: ApiFailure) {
                 consent=e.code=="PARTIAL_CONSENT_REQUIRED"
                 error=e.message.orEmpty()
-                if (!consent && !e.retryable) pending=null
+                if (!consent && e.code!="RATE_LIMITED") pending=null
             }
             catch(e: IOException) { error="Mất kết nối. Hãy thử lại." }
             catch(e: JSONException) { error="Máy chủ trả dữ liệu không hợp lệ." }

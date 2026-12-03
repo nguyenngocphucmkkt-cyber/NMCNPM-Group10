@@ -53,13 +53,22 @@ class FixtureRequests:
             if row:
                 if row[0] != payload:
                     raise Failure("REQUEST_CONFLICT", "Mã yêu cầu đã dùng cho đầu vào khác.", 409)
-                return row[1]
-            result = execute(db)
-            db.execute(
-                "INSERT INTO fixture_requests VALUES (%s,%s,%s,%s)",
-                (owner, request_id, Jsonb(payload), Jsonb(result)),
-            )
-            return result
+                outcome = row[1]
+            else:
+                try:
+                    with db.transaction():
+                        outcome = {"result": execute(db)}
+                except Failure as exc:
+                    if exc.status == 429:
+                        raise  # This attempt was refused before acquiring a turn.
+                    outcome = {"error": [exc.code, str(exc), exc.status, exc.retryable]}
+                db.execute(
+                    "INSERT INTO fixture_requests VALUES (%s,%s,%s,%s)",
+                    (owner, request_id, Jsonb(payload), Jsonb(outcome)),
+                )
+        if "error" in outcome:
+            raise Failure(*outcome["error"])
+        return outcome["result"]
 
 
 @contextmanager
