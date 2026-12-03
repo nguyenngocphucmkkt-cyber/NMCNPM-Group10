@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "group10-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn==0.55.0",
+  "psycopg[binary,pool]==3.3.9",
+  "psycopg-pool==3.3.3",
+  "argon2-cffi==25.1.0",
+  "pydantic-settings==2.16.3",
+  "httpx==0.29.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest==9.2.0",
+  "PyYAML==6.0.4",
+  "jsonschema==4.26.0",
+  "openapi-spec-validator==0.9.0",
+  "ruff==0.17.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires an isolated PostgreSQL database with vector and PostGIS"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

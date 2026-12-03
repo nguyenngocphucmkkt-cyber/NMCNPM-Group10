@@ -1,0 +1,5 @@
+{
+  "code": "REFRESH_TOKEN_REUSED",
+  "message": "Phiên đăng nhập đã bị thu hồi.",
+  "retryable": false
+}

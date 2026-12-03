@@ -1,0 +1,412 @@
+openapi: 3.1.0
+info:
+  title: Group10 Auth API
+  version: 1.0.0
+  description: Đề xuất v1 cho email login/refresh/logout/me và hợp đồng Google/liên kết tài khoản. Hai
+    API Google mới có đặc tả, chưa có handler; chờ Quân review trước khi khóa.
+servers:
+- url: /v1
+security:
+- bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags:
+      - auth
+      operationId: loginEmail
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/TokenResponse
+              examples:
+                example:
+                  externalValue: ../examples/auth/login.success.json
+        '401':
+          description: Sai thông tin đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                example:
+                  externalValue: ../examples/auth/login.error.json
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/LoginInput
+            examples:
+              example:
+                externalValue: ../examples/auth/loginEmail.input.json
+      description: Email trim và chuyển về chữ thường. Luồng hiện tại dùng tài khoản demo đã seed. Token
+        chỉ trả trong phản hồi cấp phiên, DB lưu hash; không dùng replay requestId để cấp lại token.
+  /auth/refresh:
+    post:
+      tags:
+      - auth
+      operationId: refreshSession
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/TokenResponse
+              examples:
+                example:
+                  externalValue: ../examples/auth/refresh.success.json
+        '401':
+          description: Phiên hết hiệu lực hoặc refresh token đã được dùng.
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                invalidSession:
+                  externalValue: ../examples/auth/unauthorized.error.json
+                reused:
+                  externalValue: ../examples/auth/refresh-reused.error.json
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RefreshInput
+            examples:
+              example:
+                externalValue: ../examples/auth/refreshSession.input.json
+      description: Xoay refresh token nguyên tử trong phiên có hạn cố định 7 ngày. Access token cũ hết
+        hiệu lực ngay. Gửi lại token đã dùng thu hồi cả phiên với REFRESH_TOKEN_REUSED; không replay token
+        thô bằng requestId.
+  /auth/logout:
+    post:
+      tags:
+      - auth
+      operationId: logoutSession
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/LogoutResponse
+              examples:
+                example:
+                  externalValue: ../examples/auth/logout.success.json
+        '401':
+          $ref: ./common.yaml#/components/responses/Unauthorized
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+  /me:
+    get:
+      tags:
+      - auth
+      operationId: getMe
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/MeResponse
+              examples:
+                example:
+                  externalValue: ../examples/auth/me.success.json
+        '401':
+          $ref: ./common.yaml#/components/responses/Unauthorized
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+  /auth/google:
+    post:
+      tags:
+      - auth
+      operationId: loginGoogle
+      x-implementation-status: planned
+      security: []
+      summary: Đăng nhập bằng Google
+      description: Android gửi Google ID token qua HTTPS. Backend dùng thư viện Google xác minh chữ ký,
+        issuer, audience đã cấu hình và hạn dùng, đồng thời yêu cầu email_verified=true. Sau đó tra tài
+        khoản theo sub đã xác minh. Danh tính đã
+        liên kết được đăng nhập vào đúng tài khoản hiện có. Nếu sub chưa liên kết và email chưa có tài
+        khoản, tạo hồ sơ cùng thông tin Google rồi cấp phiên của ứng dụng. Email và tên lấy từ claim đã
+        xác minh, không nhận ownerId, email hoặc Google sub do client tự khai. Nếu email đã có nhưng danh
+        tính chưa liên kết, trả 409 LINK_REQUIRED với email che một phần, linkChallengeId và expiresAt;
+        chưa gắn google_sub, tạo thêm tài khoản hoặc cấp phiên. Challenge được ràng buộc với tài khoản
+        hiện có, Google sub/email đã xác minh và mục đích liên kết; hạn tối đa 5 phút và không vượt hạn
+        ID token. Token Google, mật khẩu và token phiên thô không được lưu trong processing_requests hoặc
+        log. Không replay requestId cho thao tác cấp token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginInput'
+            examples:
+              example:
+                externalValue: ../examples/auth/google.input.json
+      responses:
+        '200':
+          description: Cấp phiên của ứng dụng sau khi xác minh Google.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              examples:
+                success:
+                  externalValue: ../examples/auth/login.success.json
+        '401':
+          description: Google ID token không hợp lệ hoặc thiếu thông tin cần thiết để đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                invalidGoogleToken:
+                  externalValue: ../examples/auth/google.error.json
+        '409':
+          description: Cần chứng minh quyền sở hữu tài khoản hiện có; chưa cấp phiên.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkRequiredResponse'
+              examples:
+                linkRequired:
+                  externalValue: ../examples/auth/google.link-required.json
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+  /auth/google/link:
+    post:
+      tags:
+      - auth
+      operationId: linkGoogleIdentity
+      x-implementation-status: planned
+      security: []
+      summary: Liên kết Google với tài khoản đã có
+      description: Ứng dụng giữ linkChallengeId từ phản hồi LINK_REQUIRED; người dùng nhập mật khẩu của
+        tài khoản ứng dụng hiện có. Backend khóa tài khoản và challenge, kiểm tra mục đích, tài khoản/email
+        gắn với challenge, hiệu lực, số lần sai và thời hạn bằng chứng Google. Mật khẩu được đối chiếu
+        với password_hash hiện tại; không nhận email, ownerId hoặc Google sub thay thế từ client. Mỗi
+        lần nhập sai tăng failed_attempts và phải lưu lại dù trả 401; không gia hạn challenge. Đủ 5 lần
+        thì vô hiệu challenge, dọn dữ liệu chờ và trả LINK_ATTEMPTS_EXCEEDED. Challenge đã dùng, bị hủy
+        hoặc sai mục đích trả LINK_CHALLENGE_INVALID; hết hạn trả LINK_CHALLENGE_EXPIRED. Khi thành công,
+        ghi google_sub duy nhất, tiêu thụ challenge và cấp phiên cho chính tài khoản đó trong cùng giao
+        dịch, chỉ trả token sau commit. Nếu lưu thất bại thì không để lại liên kết hoặc phiên dở dang;
+        challenge chưa tiêu thụ vẫn dùng được nếu còn hạn. Liên kết đồng thời phải được kiểm tra lại để
+        không dùng challenge hai lần hoặc gắn một Google sub cho hai tài khoản. Nếu danh tính đã thuộc
+        tài khoản khác thì trả GOOGLE_IDENTITY_IN_USE. Người dùng hủy hộp thoại không gửi thao tác liên
+        kết; tài khoản giữ nguyên và chưa được cấp phiên từ lượt Google này.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLinkInput'
+            examples:
+              example:
+                externalValue: ../examples/auth/google-link.input.json
+      responses:
+        '200':
+          description: Liên kết vào tài khoản hiện có và cấp phiên ứng dụng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              examples:
+                success:
+                  externalValue: ../examples/auth/login.success.json
+        '401':
+          description: Mật khẩu không đúng; lưu số lần sai, chưa liên kết hoặc cấp phiên.
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                invalidPassword:
+                  externalValue: ../examples/auth/google-link.error.json
+        '409':
+          description: Challenge không còn dùng được hoặc danh tính đã được liên kết với tài khoản khác.
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                expired:
+                  externalValue: ../examples/auth/google-link.expired.json
+                invalid:
+                  externalValue: ../examples/auth/google-link.invalid.json
+                attemptsExceeded:
+                  externalValue: ../examples/auth/google-link.blocked.json
+                identityInUse:
+                  externalValue: ../examples/auth/google-link.conflict.json
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+components:
+  schemas:
+    LoginInput:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          writeOnly: true
+      required:
+      - email
+      - password
+    RefreshInput:
+      type: object
+      additionalProperties: false
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+          maxLength: 512
+          writeOnly: true
+      required:
+      - refreshToken
+    TokenResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        accessToken:
+          type: string
+          minLength: 43
+        refreshToken:
+          type: string
+          minLength: 43
+        tokenType:
+          type: string
+          const: Bearer
+        accessExpiresAt:
+          type: string
+          format: date-time
+        refreshExpiresAt:
+          type: string
+          format: date-time
+      required:
+      - sessionId
+      - accessToken
+      - refreshToken
+      - tokenType
+      - accessExpiresAt
+      - refreshExpiresAt
+    MeResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+          maxLength: 100
+        hasPassword:
+          type: boolean
+        googleLinked:
+          type: boolean
+      required:
+      - userId
+      - email
+      - displayName
+      - hasPassword
+      - googleLinked
+    LogoutResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        loggedOut:
+          type: boolean
+          const: true
+      required:
+      - loggedOut
+    GoogleLoginInput:
+      type: object
+      additionalProperties: false
+      required:
+      - idToken
+      properties:
+        idToken:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: Google ID token do Android lấy từ Google Identity; không phải access token của
+            ứng dụng.
+    GoogleLinkInput:
+      type: object
+      additionalProperties: false
+      required:
+      - linkChallengeId
+      - password
+      properties:
+        linkChallengeId:
+          type: string
+          format: uuid
+          description: Mã challenge Backend đã trả trong phản hồi LINK_REQUIRED.
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          writeOnly: true
+          description: Mật khẩu tài khoản ứng dụng hiện có.
+    LinkRequiredResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - retryable
+      - linkChallengeId
+      - maskedEmail
+      - expiresAt
+      properties:
+        code:
+          type: string
+          const: LINK_REQUIRED
+        message:
+          type: string
+        retryable:
+          type: boolean
+          const: false
+        linkChallengeId:
+          type: string
+          format: uuid
+        maskedEmail:
+          type: string
+          description: Email che một phần để hiển thị hộp thoại xác nhận.
+        expiresAt:
+          type: string
+          format: date-time
+          description: Hạn challenge theo ISO 8601 với UTC+7, tối đa 5 phút và không vượt hạn Google ID
+            token.
+  securitySchemes:
+    bearerAuth:
+      $ref: ./common.yaml#/components/securitySchemes/bearerAuth

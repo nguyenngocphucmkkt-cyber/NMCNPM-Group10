@@ -1,0 +1,5 @@
+{
+  "code": "LINK_CHALLENGE_INVALID",
+  "message": "Yêu cầu liên kết không còn hiệu lực.",
+  "retryable": false
+}

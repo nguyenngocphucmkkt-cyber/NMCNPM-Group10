@@ -1,0 +1,8 @@
+{
+  "code": "LINK_REQUIRED",
+  "message": "Email này đã có tài khoản. Nhập mật khẩu để liên kết Google.",
+  "retryable": false,
+  "linkChallengeId": "00000000-0000-4000-8000-000000000401",
+  "maskedEmail": "d***@example.com",
+  "expiresAt": "2026-12-03T20:35:00+07:00"
+}

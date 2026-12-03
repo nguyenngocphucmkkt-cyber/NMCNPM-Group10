@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Group10 Photos API
+  version: 1.0.0
+  description: Đề xuất v1 phần tài khoản và nền Backend, chờ Quân review. Các miền khác được owner bổ
+    sung bằng PR riêng.
+servers:
+- url: /v1
+security:
+- bearerAuth: []
+paths:
+  /auth/login:
+    $ref: ./auth.yaml#/paths/~1auth~1login
+  /auth/refresh:
+    $ref: ./auth.yaml#/paths/~1auth~1refresh
+  /auth/logout:
+    $ref: ./auth.yaml#/paths/~1auth~1logout
+  /me:
+    $ref: ./auth.yaml#/paths/~1me
+  /requests/{requestId}:
+    $ref: ./common.yaml#/paths/RequestStatus
+  /requests/{requestId}/events:
+    $ref: ./common.yaml#/paths/RequestEvents
+  /health/live:
+    $ref: ./common.yaml#/paths/HealthLive
+  /health/ready:
+    $ref: ./common.yaml#/paths/HealthReady
+  /auth/google:
+    $ref: ./auth.yaml#/paths/~1auth~1google
+  /auth/google/link:
+    $ref: ./auth.yaml#/paths/~1auth~1google~1link
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: ./common.yaml#/components/securitySchemes/bearerAuth
