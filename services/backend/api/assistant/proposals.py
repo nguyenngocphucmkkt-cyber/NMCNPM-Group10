@@ -10,7 +10,8 @@ from .domain import AssistantError
 def selection(photo_ids, *, allow_empty=False):
     ids = tuple(UUID(str(value)) for value in photo_ids)
     if not ids and not allow_empty:
-        raise AssistantError("EMPTY_SELECTION", "Chọn thêm ảnh hoặc tạo đề xuất album rỗng mới.", 409)
+        # assistant.yaml editProposal: EMPTY_SELECTION là 400, giữ phiên bản đang chờ.
+        raise AssistantError("EMPTY_SELECTION", "Chọn thêm ảnh hoặc tạo đề xuất album rỗng mới.", 400)
     if len(ids) > 100 or len(ids) != len(set(ids)):
         raise AssistantError("INVALID_PHOTO_SELECTION", "Cần tối đa 100 ảnh không lặp.", 422)
     return ids

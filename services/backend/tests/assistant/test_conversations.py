@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -199,3 +199,110 @@ def test_router_is_independent_and_rejects_body_owner(client, rig):
     response = client.post(base+"/messages", json={"requestId": str(uuid4()), "text": "abc"})
     assert response.status_code == 200
     assert response.json()["reply"]["sequenceNo"] == 2
+
+
+# --- Hồi quy review U017 (thẻ điều kiện, focus, lựa chọn, permit) ---
+
+def show_card(rig, missing=("DESCRIPTION",)):
+    for _ in range(3):
+        reply = send(rig, intent(missing=list(missing)))
+    assert reply["conditionCard"] is not None
+    return reply
+
+
+def test_conditions_not_expected_is_409_without_permit_or_turn(rig, client):
+    stored = dict(rig.uow.state.requests)
+    with pytest.raises(AlbumError) as error:
+        rig.service.submit_conditions(OWNER_A, rig.conversation, {"criteria": {"ocrKeyword": "x"}}, uuid4())
+    assert error.value.code == "CONDITIONS_NOT_EXPECTED" and error.value.status == 409
+    assert not rig.limiter.acquisitions and rig.uow.state.requests == stored
+    assert not rig.uow.state.conversations[rig.conversation].messages
+    response = client.post(f"/v1/conversations/{rig.conversation}/conditions",
+                           json={"requestId": str(uuid4()), "criteria": {"ocrKeyword": "x"}})
+    assert response.status_code == 409 and response.json()["code"] == "CONDITIONS_NOT_EXPECTED"
+    assert not rig.limiter.acquisitions
+
+
+def test_conditions_rejected_until_card_actually_shown(rig):
+    for _ in range(2):
+        reply = send(rig, intent(missing=["DESCRIPTION"]))
+    assert reply["state"]["clarificationCount"] == 2 and reply["conditionCard"] is None
+    acquired = len(rig.limiter.acquisitions)
+    with pytest.raises(AlbumError) as error:
+        rig.service.submit_conditions(OWNER_A, rig.conversation, {"criteria": {"ocrKeyword": "x"}}, uuid4())
+    assert error.value.code == "CONDITIONS_NOT_EXPECTED"
+    assert len(rig.limiter.acquisitions) == acquired
+    send(rig, intent(task=None, missing=["DESCRIPTION"]))
+    reply = rig.service.submit_conditions(OWNER_A, rig.conversation, {"criteria": {"ocrKeyword": "x"}}, uuid4())
+    assert reply["reply"]["kind"] == "SEARCH_RESULT"
+    # Thẻ đã dùng xong: không nhận thêm điều kiện khi chưa hiện thẻ mới.
+    with pytest.raises(AlbumError) as error:
+        rig.service.submit_conditions(OWNER_A, rig.conversation, {"criteria": {"ocrKeyword": "y"}}, uuid4())
+    assert error.value.code == "CONDITIONS_NOT_EXPECTED"
+
+
+def test_conditions_only_accept_fields_of_current_task(rig):
+    show_card(rig)
+    reply = rig.service.submit_conditions(OWNER_A, rig.conversation,
+        {"albumName": "Không thuộc tìm ảnh", "selectedPhotoIds": [PHOTO_A]}, uuid4())
+    assert reply["conditionCard"]["fieldErrors"].keys() == {"albumName", "selectedPhotoIds"}
+    assert reply["state"]["selectedPhotoIds"] == [] and not rig.search.calls
+    reply = rig.service.submit_conditions(OWNER_A, rig.conversation, {"criteria": {"ocrKeyword": "vé"}}, uuid4())
+    assert reply["reply"]["kind"] == "SEARCH_RESULT"
+
+
+def test_out_of_range_position_keeps_focus_and_selection(rig):
+    send(rig, intent(changes={"contentText": "biển"}))
+    reply = send(rig, intent(task=None, references=[{"kind": "PHOTO_POSITION", "position": 5, "name": None}]))
+    assert reply["reply"]["kind"] == "CLARIFICATION" and "PHOTOS" in reply["state"]["missingInfo"]
+    assert reply["state"]["focusPhotoIds"] == [str(PHOTO_A), str(PHOTO_A2)]
+    reply = send(rig, intent(task=None, references=[{"kind": "PHOTO_POSITION", "position": 2, "name": None}]))
+    assert reply["state"]["selectedPhotoIds"] == [str(PHOTO_A2)] and reply["state"]["missingInfo"] == []
+
+
+def test_failed_search_keeps_previous_focus(rig):
+    send(rig, intent(changes={"contentText": "biển"}))
+    rig.search.result = SearchResult("FAILED")
+    reply = send(rig, intent(task=None, changes={"provinceCode": "79"}))
+    assert reply["searchStatus"] == "FAILED" and reply["reply"]["kind"] == "ERROR"
+    assert reply["state"]["focusPhotoIds"] == [str(PHOTO_A), str(PHOTO_A2)]
+    assert rig.uow.state.conversations[rig.conversation].focus_search_status == "COMPLETE"
+
+
+def test_empty_search_keeps_previous_focus(rig):
+    # T2 §4.2.13: focus_photo_ids không thay bằng danh sách kết quả rỗng của phản hồi mới.
+    send(rig, intent(changes={"contentText": "biển"}))
+    rig.search.result = SearchResult("EMPTY")
+    reply = send(rig, intent(task=None, changes={"provinceCode": "79"}))
+    assert reply["searchStatus"] == "EMPTY" and reply["reply"]["kind"] == "SEARCH_RESULT"
+    assert reply["state"]["focusPhotoIds"] == [str(PHOTO_A), str(PHOTO_A2)]
+    assert rig.uow.state.conversations[rig.conversation].focus_search_status == "COMPLETE"
+
+
+def test_invalid_selected_photos_rejected_before_llm_and_permit(rig, client):
+    for photos, status in (([PHOTO_A, PHOTO_A], 422), ([PHOTO_B], 404)):
+        with pytest.raises(AlbumError) as error:
+            send(rig, intent(), selectedPhotoIds=photos)
+        assert error.value.status == status
+        rig.parser.values.clear()
+    response = client.post(f"/v1/conversations/{rig.conversation}/messages",
+                           json={"requestId": str(uuid4()), "text": "abc", "selectedPhotoIds": [str(PHOTO_B)]})
+    assert response.status_code == 404
+    assert not rig.parser.contexts and not rig.limiter.acquisitions
+    assert not rig.uow.state.conversations[rig.conversation].messages
+
+
+def test_selected_album_must_be_owned_before_it_satisfies_album(rig):
+    other = rig.albums.create_album(OWNER_B, "Của B", uuid4())["album"]["albumId"]
+    with pytest.raises(AlbumError) as error:
+        send(rig, intent(task="GET_INFO"), selectedAlbumId=UUID(other))
+    assert error.value.status == 404 and not rig.limiter.acquisitions
+    rig.parser.values.clear()
+    album = UUID(rig.albums.create_album(OWNER_A, "Của A", uuid4())["album"]["albumId"])
+    reference = [{"kind": "ALBUM_NAME", "position": None, "name": "Của A"}]
+    reply = send(rig, intent(task="GET_INFO", references=reference), selectedAlbumId=album)
+    assert "ALBUM" not in reply["state"]["missingInfo"]
+    del rig.uow.state.albums[album]  # album bị xóa: mã trong state không còn thỏa ALBUM
+    reply = send(rig, intent(task=None, references=reference))
+    assert reply["state"]["selectedAlbumId"] == str(album)
+    assert reply["reply"]["kind"] == "CLARIFICATION" and reply["state"]["missingInfo"] == ["ALBUM"]

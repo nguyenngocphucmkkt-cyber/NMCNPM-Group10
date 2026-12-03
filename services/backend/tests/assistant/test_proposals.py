@@ -173,7 +173,8 @@ def test_photo_gone_after_album_commit_reports_unavailable(rig, monkeypatch):
     assert result["items"][1]["status"] == "UNAVAILABLE" and not result["items"][1]["canRetry"]
     with pytest.raises(AssistantError) as error:
         rig.proposals.retry_incomplete(OWNER_A, UUID(result["requestId"]))
-    assert error.value.code == "REQUEST_NOT_RETRYABLE"
+    # Mã theo contracts/examples/assistant/retryProposalExecution.error.json.
+    assert error.value.code == "NOT_RESUMABLE" and error.value.status == 409
 
 
 def test_global_temporary_create_failure_retry_and_no_false_result_ref(rig, monkeypatch):
@@ -269,7 +270,8 @@ def test_router_confirm_and_old_version_error(client, rig):
     p = prepare(rig)
     base = f"/v1/proposals/{p}"
     response = client.patch(base, json={"requestId": str(uuid4()), "expectedVersion": 1, "photoIds": []})
-    assert response.status_code == 409 and response.json()["code"] == "EMPTY_SELECTION"
+    # assistant.yaml editProposal: EMPTY_SELECTION nằm dưới 400, không phải 409.
+    assert response.status_code == 400 and response.json()["code"] == "EMPTY_SELECTION"
     response = client.post(base+"/confirm", json={"requestId": str(uuid4()), "version": 1})
     assert response.status_code == 200 and response.json()["status"] == "SUCCEEDED"
     response = client.post(base+"/cancel", json={"requestId": str(uuid4()), "expectedVersion": 1})
@@ -303,3 +305,174 @@ def test_task_switch_invalidates_pending_proposal(rig):
     with pytest.raises(AssistantError) as error:
         confirm(rig, p)
     assert error.value.code == "PROPOSAL_NOT_PENDING"
+
+
+# --- Hồi quy review U018 (đơn vị thực thi, hết hạn, phát lại, alias) ---
+
+def flaky_once(rig, photo=PHOTO_A2):
+    add, failed = rig.albums.add_confirmed_photo, []
+    def once(owner, album, current, tx):
+        if current == photo and not failed:
+            failed.append(True)
+            raise AssistantError("TRANSIENT_IO", "Lỗi thử nghiệm.", 503, True)
+        add(owner, album, current, tx)
+    return once
+
+
+def test_failed_turn_after_task_switch_keeps_pending_proposal(rig):
+    p = prepare(rig)
+    rig.search.result = SearchResult("COMPLETE", (PHOTO_B,))  # ảnh của B: lượt lỗi sau khi đổi tác vụ
+    rig.parser.values.append(intent(task="SEARCH", changes={"ocrKeyword": "vé"}))
+    reply = rig.service.handle_message(OWNER_A, rig.conversation, "tìm vé", uuid4())
+    assert reply["reply"]["kind"] == "ERROR"
+    assert reply["state"]["pendingProposalId"] == str(p) and reply["state"]["currentTask"] == "CREATE_ALBUM"
+    assert rig.proposals.get(OWNER_A, p)["status"] == "PENDING"
+    assert confirm(rig, p)["status"] == "SUCCEEDED"
+
+
+def test_expired_pending_proposal_is_replaced_not_wedged(rig):
+    p = prepare(rig)
+    later = rig.proposals.clock() + timedelta(minutes=31)
+    rig.proposals.clock = rig.service.clock = lambda: later
+    rig.parser.values.append(intent(task=None, name="Mới"))
+    reply = rig.service.handle_message(OWNER_A, rig.conversation, "đặt tên Mới", uuid4())
+    assert reply["reply"]["kind"] == "PROPOSAL", reply["reply"]["content"]
+    q = UUID(reply["proposal"]["proposalId"])
+    assert q != p and reply["proposal"]["version"] == 1 and reply["state"]["pendingProposalId"] == str(q)
+    assert rig.uow.state.proposals[p].status == "EXPIRED"
+    with pytest.raises(AssistantError) as error:
+        confirm(rig, p)
+    assert error.value.code == "PROPOSAL_NOT_PENDING"
+    assert confirm(rig, q)["status"] == "SUCCEEDED"
+
+
+def test_partial_consent_uses_persisted_focus_status_not_pending_turns(rig, monkeypatch):
+    monkeypatch.setattr(rig.requests, "pending_turns", lambda *args: [])
+    rig.search.result = SearchResult("PARTIAL", (PHOTO_A,), ("OCR",))
+    rig.parser.values.append(intent(changes={"contentText": "biển"}))
+    rig.service.handle_message(OWNER_A, rig.conversation, "Tìm biển", uuid4())
+    rig.parser.values.append(intent(task=None, missing=["TIME"]))
+    rig.service.handle_message(OWNER_A, rig.conversation, "còn gì nữa", uuid4())
+    assert rig.uow.state.conversations[rig.conversation].focus_search_status == "PARTIAL"
+    value = intent(task="CREATE_ALBUM", name="Biển", references=[
+        {"kind": "FOCUS_PHOTOS", "position": None, "name": None}])
+    rig.parser.values.append(value)
+    reply = rig.service.handle_message(OWNER_A, rig.conversation, "Tạo album", uuid4())
+    assert reply["reply"]["content"].startswith("PARTIAL_RESULTS_CONSENT_REQUIRED")
+    rig.parser.values.append(value)
+    reply = rig.service.handle_message(OWNER_A, rig.conversation, "Đồng ý", uuid4(), acceptPartialResults=True)
+    assert reply["proposal"]["basedOnPartialSearch"] is True
+
+
+def test_proposal_reply_resets_clarification_count(rig):
+    rig.parser.values.append(intent(task="CREATE_ALBUM", changes={"contentText": "biển"}))
+    reply = rig.service.handle_message(OWNER_A, rig.conversation, "Tạo album", uuid4())
+    assert reply["state"]["clarificationCount"] == 1 and reply["state"]["missingInfo"] == ["NEW_NAME"]
+    rig.parser.values.append(intent(task=None, name="Biển"))
+    reply = rig.service.handle_message(OWNER_A, rig.conversation, "Tên Biển", uuid4())
+    assert reply["reply"]["kind"] == "PROPOSAL" and reply["state"]["clarificationCount"] == 0
+
+
+def test_final_unit_failure_records_retryable_partial_then_retry_completes(rig, monkeypatch):
+    p, update, failed = prepare(rig), rig.requests.update_execution, []
+    def fail_final_once(record, tx):
+        if record.result["execution"]["status"] != "RUNNING" and not failed:
+            failed.append(True)
+            raise AssistantError("PROGRESS_IO", "Lỗi thử nghiệm.", 503, True)
+        update(record, tx)
+    monkeypatch.setattr(rig.requests, "update_execution", fail_final_once)
+    request = uuid4()
+    result = confirm(rig, p, request_id=request)
+    assert result["status"] == "PARTIAL" and result["error"]["retryable"]
+    assert rig.proposals.get(OWNER_A, p)["status"] == "PARTIAL"
+    assert confirm(rig, p, request_id=request) == result
+    retried = rig.proposals.retry_incomplete(OWNER_A, request)
+    assert retried["status"] == "SUCCEEDED" and retried["resultRef"] == result["resultRef"]
+    assert len(rig.uow.state.albums) == 1 and len(rig.uow.state.links) == 2
+    assert rig.proposals.get(OWNER_A, p)["status"] == "SUCCEEDED"
+    assert rig.service.get(OWNER_A, rig.conversation)["messages"][-1]["kind"] == "EXECUTION_RESULT"
+
+
+def test_unrecordable_unit_failure_leaves_stale_running_that_retry_resumes(rig, monkeypatch):
+    p, update, broken = prepare(rig), rig.requests.update_execution, [True]
+    def flaky(record, tx):
+        execution = record.result["execution"]
+        if broken[0] and any(item["status"] != "PENDING" for item in execution["items"]):
+            raise AssistantError("PROGRESS_IO", "Lỗi thử nghiệm.", 503, True)
+        update(record, tx)
+    monkeypatch.setattr(rig.requests, "update_execution", flaky)
+    request = uuid4()
+    with pytest.raises(AssistantError) as error:
+        confirm(rig, p, request_id=request)
+    assert error.value.code == "EXECUTION_INTERRUPTED" and error.value.retryable
+    stale = confirm(rig, p, request_id=request)
+    assert stale["status"] == "RUNNING" and stale["resultRef"] and not rig.uow.state.links
+    assert confirm(rig, p) == stale  # mã thứ hai vẫn về yêu cầu chính thức
+    broken[0] = False
+    result = rig.proposals.retry_incomplete(OWNER_A, request)
+    assert result["status"] == "SUCCEEDED" and result["resultRef"] == stale["resultRef"]
+    assert len(rig.uow.state.albums) == 1 and len(rig.uow.state.links) == 2
+
+
+def test_unexpected_album_unit_exception_is_failed_retryable(rig, monkeypatch):
+    p, start = prepare(rig), rig.albums.start_confirmed_album
+    monkeypatch.setattr(rig.albums, "start_confirmed_album",
+                        lambda *args: (_ for _ in ()).throw(RuntimeError("bug")))
+    result = confirm(rig, p)
+    assert result["status"] == "FAILED" and result["resultRef"] is None
+    assert result["error"]["code"] == "EXECUTION_INTERRUPTED" and result["error"]["retryable"]
+    monkeypatch.setattr(rig.albums, "start_confirmed_album", start)
+    assert rig.proposals.retry_incomplete(OWNER_A, UUID(result["requestId"]))["status"] == "SUCCEEDED"
+    assert len(rig.uow.state.albums) == 1
+
+
+def test_review_required_confirm_replays_same_answer(rig):
+    p = prepare(rig)
+    del rig.photos.owners[PHOTO_A2]
+    request = uuid4()
+    for _ in range(2):
+        with pytest.raises(AssistantError) as error:
+            confirm(rig, p, request_id=request)
+        assert error.value.code == "PROPOSAL_REVIEW_REQUIRED" and error.value.status == 409
+    assert rig.proposals.get(OWNER_A, p)["version"] == 2 and not rig.uow.state.albums
+    with pytest.raises(AssistantError) as error:
+        confirm(rig, p, version=2, request_id=request)
+    assert error.value.code == "IDEMPOTENCY_CONFLICT"
+    assert confirm(rig, p, 2)["status"] == "SUCCEEDED"
+
+
+def test_empty_selection_at_confirm_is_400_and_replayed(client, rig):
+    p = prepare(rig)
+    rig.photos.owners.clear()
+    body = {"requestId": str(uuid4()), "version": 1}
+    for _ in range(2):
+        response = client.post(f"/v1/proposals/{p}/confirm", json=body)
+        assert response.status_code == 400 and response.json()["code"] == "EMPTY_SELECTION"
+    assert not rig.uow.state.albums and rig.proposals.get(OWNER_A, p)["version"] == 1
+
+
+def test_retry_after_success_returns_stored_result(rig, monkeypatch):
+    p = prepare(rig)
+    monkeypatch.setattr(rig.albums, "add_confirmed_photo", flaky_once(rig))
+    request = uuid4()
+    assert confirm(rig, p, request_id=request)["status"] == "PARTIAL"
+    first = rig.proposals.retry_incomplete(OWNER_A, request)
+    assert first["status"] == "SUCCEEDED"
+    assert rig.proposals.retry_incomplete(OWNER_A, request) == first
+    assert len(rig.uow.state.links) == 2
+
+
+def test_alias_request_resolves_to_official_in_result_and_retry(rig, monkeypatch):
+    p = prepare(rig)
+    monkeypatch.setattr(rig.albums, "add_confirmed_photo", flaky_once(rig))
+    official, alias = uuid4(), uuid4()
+    partial = confirm(rig, p, request_id=official)
+    assert confirm(rig, p, request_id=alias) == partial and partial["requestId"] == str(official)
+    assert rig.proposals.get_result(OWNER_A, alias) == rig.proposals.get_result(OWNER_A, official)
+    result = rig.proposals.retry_incomplete(OWNER_A, alias)
+    assert result["requestId"] == str(official) and result["status"] == "SUCCEEDED"
+    assert rig.proposals.get_result(OWNER_A, alias) == result
+    assert len(rig.uow.state.albums) == 1 and len(rig.uow.state.official_requests) == 1
+    with pytest.raises(AssistantError) as error:
+        rig.proposals.get_result(OWNER_B, alias)
+    assert error.value.status == 404

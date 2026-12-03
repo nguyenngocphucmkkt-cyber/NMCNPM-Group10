@@ -11,6 +11,19 @@ from .domain import AssistantError, Conversation, wire_state
 
 LOCAL_TZ = timezone(timedelta(hours=7))
 
+# Trường thẻ bổ sung nhận theo tác vụ hiện tại (T2 §3.3.9 applyConditions);
+# acceptPartialResults là đồng ý của người dùng, không phải điều kiện.
+CONDITION_FIELDS = {
+    "NONE": {"criteria"}, "SEARCH": {"criteria"},
+    "CREATE_ALBUM": {"criteria", "albumName", "selectedPhotoIds"},
+    "CREATE_EMPTY_ALBUM": {"albumName"},
+    "RENAME": {"albumName", "selectedPhotoIds", "selectedAlbumId"},
+    "ADD_PHOTOS": {"criteria", "selectedPhotoIds", "selectedAlbumId"},
+    "REMOVE_PHOTOS": {"selectedPhotoIds", "selectedAlbumId"},
+    "DELETE": {"selectedPhotoIds", "selectedAlbumId"},
+    "GET_INFO": {"selectedPhotoIds", "selectedAlbumId"},
+}
+
 
 def now_local():
     return datetime.now(LOCAL_TZ)
@@ -86,6 +99,11 @@ class AgentService:
             c = require_conversation(self.conversations, owner_id, conversation_id, tx, lock=True)
             if record.result is not None:
                 return self._visible(owner_id, record.result["turn"]["response"], tx)
+            # Lỗi đầu vào theo hợp đồng trả HTTP trước khi tính lượt: không trừ permit,
+            # không gọi LLM và không lưu lượt (giao dịch rollback cả phần giữ requestId).
+            if conditions and not c.awaiting_conditions:
+                raise AssistantError("CONDITIONS_NOT_EXPECTED", "Hội thoại chưa chờ thẻ bổ sung điều kiện.", 409)
+            self._check_selections(owner_id, options, tx)
             permit = self.rate_limiter.acquire(owner_id)
             try:
                 turn = self._process(c, text, request_id, options, conditions, permit, tx)
@@ -118,90 +136,116 @@ class AgentService:
 
     def _process(self, c, text, request_id, options, conditions, permit, tx):
         state = c.state.model_copy(deep=True)
+        focus_status, awaiting = c.focus_search_status, False
         card, proposal, photos, search_status = None, None, [], None
         kind, content = "TEXT", "Yêu cầu nằm ngoài các chức năng đã được cấp phép."
         try:
-            if conditions:
-                if state.clarificationCount != 2:
-                    raise AssistantError("CONDITIONS_NOT_EXPECTED", "Hội thoại chưa chờ thẻ điều kiện.", 409)
-                state.clarificationCount = 0
-                changes = options.get("criteria") or {}
-                intent = ParsedIntent(task=None, criteriaChanges=[], references=[],
-                                      missingInfo=state.missingInfo, outOfScope=False,
-                                      albumName=options.get("albumName"))
-            else:
-                intent = self.parser.parse(self.context_builder.build(state, text, c.messages))
-                if not isinstance(intent, ParsedIntent):
-                    raise LlmError("LLM_INVALID_RESPONSE", "Ý định không hợp lệ.")
-                changes = {change.field: change.value for change in intent.criteriaChanges}
-            if intent.outOfScope:
-                # No tool call and no changes interpreted as a business task.
-                content = "Tôi chỉ hỗ trợ tìm và quản lý ảnh, album của bạn."
-            else:
-                if intent.task is not None and intent.task != state.currentTask:
-                    referenced = (state.selectedPhotoIds or state.focusPhotoIds) if intent.references else []
-                    if self.proposals:
-                        self.proposals.supersede(c.owner_id, c.conversation_id, tx)
-                    state.currentTask = intent.task
-                    state.pendingProposalId = None
+            # Savepoint: lượt lỗi không để lại ghi nào (vô hiệu/hết hạn đề xuất...);
+            # state và đề xuất giữ đúng bản đã commit, chỉ lưu cặp tin báo lỗi.
+            with self.uow.savepoint(tx):
+                rejected = {}
+                if conditions:
+                    allowed = CONDITION_FIELDS.get(state.currentTask, set()) | {"acceptPartialResults"}
+                    rejected = {key: "Trường không thuộc tác vụ hiện tại." for key in options if key not in allowed}
+                    options = {key: value for key, value in options.items() if key in allowed}
                     state.clarificationCount = 0
-                    state.focusPhotoIds = []
-                    state.selectedPhotoIds = []
-                    state.selectedAlbumId = None
-                    if intent.task == "CREATE_ALBUM":
-                        state.focusPhotoIds = list(referenced)
-                criteria = state.criteria.model_dump() if state.criteria else CriteriaContext().model_dump()
-                criteria.update(changes)
-                field_errors = self._criteria_errors(criteria)
-                if not field_errors:
-                    state.criteria = CriteriaContext.model_validate(criteria)
-                self._selections(c.owner_id, state, options, tx)
-                missing = list(intent.missingInfo)
-                self._resolve(state, intent, missing)
-                if state.currentTask == "CREATE_ALBUM" and not intent.albumName and not state.pendingProposalId:
-                    missing.append("NEW_NAME")
-                if state.currentTask in {"SEARCH", "CREATE_ALBUM"} and not self._has_criteria(criteria):
-                    if not (state.currentTask == "CREATE_ALBUM" and (state.selectedPhotoIds or state.focusPhotoIds)):
-                        missing.append("DESCRIPTION")
-                if state.currentTask == "NONE":
-                    missing.append("DESCRIPTION")
-                missing = self._remaining(state, intent, missing, criteria)
-                state.missingInfo = list(dict.fromkeys(missing))
-                if field_errors or state.missingInfo:
-                    kind = "CLARIFICATION"
-                    if conditions or state.clarificationCount >= 2:
-                        state.clarificationCount = 2
-                        card = {"criteria": criteria, "missingInfo": state.missingInfo,
-                                "fieldErrors": field_errors}
-                        content = "Bổ sung điều kiện trên thẻ để tiếp tục."
-                    else:
-                        state.clarificationCount += 1
-                        content = "Cần bổ sung: " + ", ".join(state.missingInfo) + ". Điều kiện đã giữ: " + json.dumps(criteria, ensure_ascii=False)
-                elif state.currentTask == "SEARCH":
-                    result = self.tools.invoke("search", c.owner_id, {"criteria": criteria}, permit=permit)
-                    photos = list(result.photo_ids)
-                    self.photos.require_available(c.owner_id, photos, tx)
-                    state.focusPhotoIds = photos
-                    state.clarificationCount = 0
-                    search_status = result.status
-                    kind = "SEARCH_RESULT" if result.status != "FAILED" else "ERROR"
-                    content = {"COMPLETE": f"Tìm thấy {len(photos)} ảnh.", "EMPTY": "Không có ảnh phù hợp.",
-                               "PARTIAL": "Kết quả chưa đầy đủ: " + ", ".join(result.incomplete_sources),
-                               "FAILED": "Tìm kiếm thất bại; chưa có kết quả hợp lệ."}[result.status]
-                elif self.proposals and state.currentTask in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM", "ADD_PHOTOS", "REMOVE_PHOTOS"}:
-                    proposal, photos = self.proposals.prepare(c.owner_id, c, state, intent,
-                                                             options.get("acceptPartialResults", False), permit, tx)
-                    state.pendingProposalId = UUID(proposal["proposalId"])
-                    state.focusPhotoIds = list(photos)
-                    kind, content = "PROPOSAL", "Kiểm tra đề xuất và xác nhận trước khi thực hiện."
+                    changes = options.get("criteria") or {}
+                    intent = ParsedIntent(task=None, criteriaChanges=[], references=[],
+                                          missingInfo=state.missingInfo, outOfScope=False,
+                                          albumName=options.get("albumName"))
                 else:
-                    kind, content = "ERROR", "Chức năng này chưa được nối qua cổng nghiệp vụ."
-        except LlmError as error:
-            state = c.state.model_copy(deep=True)
-            kind, content = "ERROR", f"{error.code}: {error.message}"
-        except AssistantError as error:
+                    intent = self.parser.parse(self.context_builder.build(state, text, c.messages))
+                    if not isinstance(intent, ParsedIntent):
+                        raise LlmError("LLM_INVALID_RESPONSE", "Ý định không hợp lệ.")
+                    changes = {change.field: change.value for change in intent.criteriaChanges}
+                if intent.outOfScope:
+                    # No tool call and no changes interpreted as a business task.
+                    content = "Tôi chỉ hỗ trợ tìm và quản lý ảnh, album của bạn."
+                else:
+                    if intent.task is not None and intent.task != state.currentTask:
+                        from_selection = bool(state.selectedPhotoIds)
+                        referenced = (state.selectedPhotoIds or state.focusPhotoIds) if intent.references else []
+                        if self.proposals:
+                            self.proposals.supersede(c.owner_id, c.conversation_id, tx)
+                        state.currentTask = intent.task
+                        state.pendingProposalId = None
+                        state.clarificationCount = 0
+                        state.focusPhotoIds = []
+                        state.selectedPhotoIds = []
+                        state.selectedAlbumId = None
+                        focus_status = None
+                        if intent.task == "CREATE_ALBUM":
+                            state.focusPhotoIds = list(referenced)
+                            if referenced and not from_selection:
+                                focus_status = c.focus_search_status
+                    if state.pendingProposalId is not None and (
+                            self.proposals is None
+                            or self.proposals.current_pending(c.owner_id, state.pendingProposalId, tx) is None):
+                        # Đề xuất đã hết hạn/không còn chờ không giữ tác vụ; lượt sau lập đề xuất mới.
+                        state.pendingProposalId = None
+                    criteria = state.criteria.model_dump() if state.criteria else CriteriaContext().model_dump()
+                    criteria.update(changes)
+                    field_errors = self._criteria_errors(criteria)
+                    if not field_errors:
+                        state.criteria = CriteriaContext.model_validate(criteria)
+                    field_errors.update(rejected)
+                    self._selections(state, options)
+                    album_ok = (state.selectedAlbumId is not None
+                                and self._album_owned(c.owner_id, state.selectedAlbumId, tx))
+                    missing = list(intent.missingInfo)
+                    unresolved = self._resolve(state, intent, missing, album_ok)
+                    if state.currentTask == "CREATE_ALBUM" and not intent.albumName and not state.pendingProposalId:
+                        missing.append("NEW_NAME")
+                    if state.currentTask in {"SEARCH", "CREATE_ALBUM"} and not self._has_criteria(criteria):
+                        if not (state.currentTask == "CREATE_ALBUM" and (state.selectedPhotoIds or state.focusPhotoIds)):
+                            missing.append("DESCRIPTION")
+                    if state.currentTask == "NONE":
+                        missing.append("DESCRIPTION")
+                    missing = self._remaining(state, intent, missing, criteria, album_ok) + unresolved
+                    state.missingInfo = list(dict.fromkeys(missing))
+                    if field_errors or state.missingInfo:
+                        kind = "CLARIFICATION"
+                        if conditions or state.clarificationCount >= 2:
+                            state.clarificationCount = 2
+                            card = {"criteria": criteria, "missingInfo": state.missingInfo,
+                                    "fieldErrors": field_errors}
+                            awaiting = True
+                            content = "Bổ sung điều kiện trên thẻ để tiếp tục."
+                        else:
+                            state.clarificationCount += 1
+                            content = "Cần bổ sung: " + ", ".join(state.missingInfo) + ". Điều kiện đã giữ: " + json.dumps(criteria, ensure_ascii=False)
+                    elif state.currentTask == "SEARCH":
+                        result = self.tools.invoke("search", c.owner_id, {"criteria": criteria}, permit=permit)
+                        photos = list(result.photo_ids)
+                        self.photos.require_available(c.owner_id, photos, tx)
+                        state.clarificationCount = 0
+                        search_status = result.status
+                        if result.status not in {"FAILED", "EMPTY"} and photos:
+                            # focus chỉ đổi khi có kết quả tìm mới (T2 §3.2.6); FAILED giữ danh sách cũ và
+                            # không thay bằng danh sách kết quả rỗng (T2 §4.2.13, focus_photo_ids).
+                            state.focusPhotoIds = photos
+                            focus_status = result.status
+                        kind = "SEARCH_RESULT" if result.status != "FAILED" else "ERROR"
+                        content = {"COMPLETE": f"Tìm thấy {len(photos)} ảnh.", "EMPTY": "Không có ảnh phù hợp.",
+                                   "PARTIAL": "Kết quả chưa đầy đủ: " + ", ".join(result.incomplete_sources),
+                                   "FAILED": "Tìm kiếm thất bại; chưa có kết quả hợp lệ."}[result.status]
+                    elif self.proposals and state.currentTask in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM", "ADD_PHOTOS", "REMOVE_PHOTOS"}:
+                        proposal, photos = self.proposals.prepare(
+                            c.owner_id, c, state, intent, options.get("acceptPartialResults", False), permit, tx,
+                            focus_status=focus_status)
+                        state.pendingProposalId = UUID(proposal["proposalId"])
+                        state.focusPhotoIds = list(photos)
+                        state.clarificationCount = 0
+                        # focus giờ là ảnh của đề xuất; giữ dấu kết quả một phần của nó.
+                        focus_status = "PARTIAL" if proposal["basedOnPartialSearch"] else None
+                        kind, content = "PROPOSAL", "Kiểm tra đề xuất và xác nhận trước khi thực hiện."
+                    else:
+                        kind, content = "ERROR", "Chức năng này chưa được nối qua cổng nghiệp vụ."
+        except (LlmError, AssistantError) as error:
             # A failed interpretation/tool does not erase the last committed state.
             state = c.state.model_copy(deep=True)
+            focus_status, awaiting = c.focus_search_status, c.awaiting_conditions
+            card, proposal, photos, search_status = None, None, [], None
             kind, content = "ERROR", f"{error.code}: {error.message}"
         now = self.clock().isoformat()
         sequence = len(c.messages) + 1
@@ -222,39 +266,65 @@ class AgentService:
                     "stateVersion": c.state_version+1, "reply": reply, "state": wire_state(state),
                     "photoIds": [str(p) for p in photos], "unavailablePhotoIds": [],
                     "proposal": proposal, "conditionCard": card, "searchStatus": search_status}
+        # "internal" chỉ nằm trong snapshot lượt (result.turn), không trả ra API.
         return {"conversationId": str(c.conversation_id), "expectedStateVersion": c.state_version,
-                "userMessage": user, "response": response}
+                "userMessage": user, "response": response,
+                "internal": {"focusSearchStatus": focus_status, "awaitingConditions": awaiting}}
 
-    def _selections(self, owner, state, options, tx):
+    def _check_selections(self, owner, options, tx):
+        """Kiểm tra lựa chọn trên giao diện trước khi acquire permit/gọi LLM.
+
+        Lặp hoặc quá 100 ảnh là 422 (uniqueItems/maxItems); ảnh hoặc album không
+        thuộc owner là 404 như các tài nguyên cá nhân khác.
+        """
         if "selectedPhotoIds" in options:
-            ids = [UUID(str(p)) for p in options["selectedPhotoIds"]]
+            try:
+                ids = [UUID(str(p)) for p in options["selectedPhotoIds"]]
+            except ValueError:
+                raise AssistantError("INVALID_PHOTO_SELECTION", "Danh sách ảnh không hợp lệ.", 422) from None
             if len(ids) != len(set(ids)) or len(ids) > 100:
                 raise AssistantError("INVALID_PHOTO_SELECTION", "Danh sách ảnh không hợp lệ.", 422)
             self.photos.require_available(owner, ids, tx)
-            state.selectedPhotoIds = ids
+        if options.get("selectedAlbumId") is not None:
+            try:
+                album_id = UUID(str(options["selectedAlbumId"]))
+            except ValueError:
+                raise AssistantError("INVALID_INPUT", "Mã album không hợp lệ.", 422) from None
+            if not self._album_owned(owner, album_id, tx):
+                raise AssistantError("ALBUM_NOT_FOUND", "Không tìm thấy album.", 404)
+
+    def _album_owned(self, owner, album_id, tx):
+        # Không có cổng album thì không xác minh được quyền, nên không coi là đã chọn.
+        return self.proposals is not None and self.proposals.album_available(owner, album_id, tx)
+
+    @staticmethod
+    def _selections(state, options):
+        # Đã được _check_selections kiểm tra quyền/lặp trong cùng giao dịch.
+        if "selectedPhotoIds" in options:
+            state.selectedPhotoIds = [UUID(str(p)) for p in options["selectedPhotoIds"]]
         if "selectedAlbumId" in options:
-            # Album reference is checked by ProposalPort before any write proposal.
             value = options["selectedAlbumId"]
             state.selectedAlbumId = UUID(str(value)) if value is not None else None
 
     @staticmethod
-    def _resolve(state, intent, missing):
+    def _resolve(state, intent, missing, album_ok):
+        """Ánh xạ tham chiếu; trả các trường phải hỏi lại dù state đã có giá trị."""
         candidates = state.selectedPhotoIds or state.focusPhotoIds
-        selected = []
+        selected, unresolved = [], []
         for reference in intent.references:
             if reference.kind == "PHOTO_POSITION":
                 if reference.position > len(candidates):
-                    missing.append("PHOTOS")
-                    state.selectedPhotoIds = []
-                    state.focusPhotoIds = []
+                    # Hỏi lại kèm danh sách hiện có; focus/lựa chọn chỉ đổi theo T2 §3.2.6.
+                    unresolved.append("PHOTOS")
                 else:
                     selected.append(candidates[reference.position-1])
-            elif reference.kind == "ALBUM_NAME" and state.selectedAlbumId is None:
+            elif reference.kind == "ALBUM_NAME" and not album_ok:
                 missing.append("ALBUM")
             elif reference.kind in {"FOCUS_PHOTOS", "SELECTED_PHOTOS"} and not candidates:
                 missing.append("PHOTOS")
         if selected:
             state.selectedPhotoIds = list(dict.fromkeys(selected))
+        return unresolved
 
     @staticmethod
     def _has_criteria(criteria):
@@ -262,12 +332,12 @@ class AgentService:
                    for k in ("contentText", "ocrKeyword", "dateFrom", "dateTo", "provinceCode"))
 
     @staticmethod
-    def _remaining(state, intent, missing, criteria):
+    def _remaining(state, intent, missing, criteria, album_ok):
         satisfied = {"DESCRIPTION": AgentService._has_criteria(criteria),
                      "TIME": bool(criteria.get("dateFrom") or criteria.get("dateTo")),
                      "LOCATION": bool(criteria.get("provinceCode")), "NEW_NAME": bool(intent.albumName),
                      "PHOTOS": bool(state.selectedPhotoIds or state.focusPhotoIds),
-                     "ALBUM": state.selectedAlbumId is not None}
+                     "ALBUM": album_ok}
         return [key for key in missing if not satisfied[key]]
 
     def _criteria_errors(self, criteria):

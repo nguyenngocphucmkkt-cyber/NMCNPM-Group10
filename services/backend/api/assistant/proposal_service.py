@@ -12,6 +12,14 @@ from .proposals import CreateAlbumProposal, selection
 from .service import now_local, require_conversation
 
 
+def interrupted(error):
+    """Lỗi tạm thời ghi vào tiến độ khi một đơn vị thực thi dừng ngoài dự kiến."""
+    if isinstance(error, AssistantError) and error.retryable:
+        return error
+    return AssistantError("EXECUTION_INTERRUPTED",
+                          "Thực hiện bị gián đoạn; thử lại phần chưa xong bằng mã yêu cầu gốc.", 503, True)
+
+
 class ProposalService:
     def __init__(self, repository, conversations, requests, uow, albums, photos, tools,
                  *, clock=now_local, new_id=uuid4, ttl_minutes=30):
@@ -35,15 +43,33 @@ class ProposalService:
                 value["status"] = "EXPIRED"
             return value
 
+    def album_available(self, owner, album_id, tx):
+        """Album còn tồn tại và thuộc owner (dùng trước khi coi selectedAlbumId là đã chọn)."""
+        return self.albums.repository.get(owner, album_id, tx) is not None
+
+    def current_pending(self, owner, proposal_id, tx):
+        """Đề xuất còn PENDING và còn hạn, ngược lại None; bản quá hạn được ghi EXPIRED."""
+        if proposal_id is None:
+            return None
+        p = self.repository.get(owner, proposal_id, tx, lock=True)
+        if p is None or p.status != "PENDING":
+            return None
+        if self.clock() >= p.expires_at:
+            p.status, p.updated_at = "EXPIRED", self.clock()
+            self.repository.put(p, tx)
+            return None
+        return p
+
     def supersede(self, owner, conversation_id, tx):
         for p in self.repository.pending(owner, conversation_id, tx):
             p.status, p.updated_at = "EXPIRED", self.clock()
             self.repository.put(p, tx)
 
-    def prepare(self, owner, conversation, state, intent, accept_partial, permit, tx):
+    def prepare(self, owner, conversation, state, intent, accept_partial, permit, tx, *, focus_status=None):
         if state.currentTask != "CREATE_ALBUM":
             raise AssistantError("ACTION_NOT_SUPPORTED", "Loại đề xuất chưa được nối.", 422)
-        previous = self.repository.get(owner, state.pendingProposalId, tx, lock=True) if state.pendingProposalId else None
+        # Đề xuất hết hạn/không còn chờ được coi như không có: lập đề xuất mới.
+        previous = self.current_pending(owner, state.pendingProposalId, tx)
         name = intent.albumName or (previous.album_name if previous else None)
         if not name:
             raise AssistantError("ALBUM_NAME_REQUIRED", "Cần tên album trước khi lập đề xuất.", 422)
@@ -56,19 +82,13 @@ class ProposalService:
                 raise AssistantError("SEARCH_FAILED", "Chưa có kết quả tìm hợp lệ.", 503, True)
             ids, partial = result.photo_ids, result.status == "PARTIAL"
         elif not previous and not state.selectedPhotoIds:
-            # A PARTIAL search remains partial across intervening clarification turns.
-            turns = self.requests.pending_turns(owner, conversation.conversation_id, tx)
-            for record in reversed(turns):
-                response = record.result["turn"]["response"]
-                if response["searchStatus"] is not None:
-                    partial = response["searchStatus"] == "PARTIAL"
-                    break
+            # Trạng thái tìm của focus được lưu bền trên hội thoại, giữ qua các lượt hỏi lại.
+            partial = focus_status == "PARTIAL"
         if partial and not accept_partial:
             raise AssistantError("PARTIAL_RESULTS_CONSENT_REQUIRED", "Cần đồng ý dùng kết quả chưa đầy đủ.", 409)
         ids = selection(ids)
         self.photos.require_available(owner, ids, tx)
         if previous:
-            previous.check_pending(previous.version, self.clock())
             previous.edit(name, ids, self.clock(), self.ttl)
             p = previous
         else:
@@ -94,6 +114,7 @@ class ProposalService:
         if not clear:
             c.state.focusPhotoIds = list(p.photo_ids)
             c.state.selectedPhotoIds = []
+            c.focus_search_status = "PARTIAL" if p.based_on_partial_search else None
         c.updated_at = self.clock()
         self.conversations.update_state(c, tx)
 
@@ -140,7 +161,7 @@ class ProposalService:
     def _match_confirm(record, proposal_id, version):
         operation = record.operation_input
         p = operation.get("proposal")
-        if operation["action_type"] == "CONFIRM_ALIAS":
+        if operation["action_type"] in {"CONFIRM_ALIAS", "CONFIRM_REVIEW"}:
             p = operation["parameters"]["confirmedProposal"]
         if p != {"id": str(proposal_id), "version": version}:
             raise AssistantError("IDEMPOTENCY_CONFLICT", "requestId đã dùng cho đầu vào khác.", 409)
@@ -153,8 +174,12 @@ class ProposalService:
                 existing = self.requests.get(owner, request_id, tx)
                 if existing:
                     self._match_confirm(existing, proposal_id, version)
-                    official_id = UUID(existing.result["officialRequestId"]) if existing.operation_input["action_type"] == "CONFIRM_ALIAS" else request_id
-                    return self._read_result(owner, official_id, tx)
+                    stored = (existing.result or {}).get("error")
+                    if stored:
+                        # Phát lại đúng câu trả lời "cần duyệt lại" đã trả cho requestId này.
+                        raise AssistantError(stored["code"], stored["message"], existing.http_status,
+                                             stored["retryable"])
+                    return self._read_result(owner, request_id, tx)
                 p = self._get(owner, proposal_id, tx)
                 official = self.requests.find_proposal(owner, proposal_id, version, tx)
                 if official:
@@ -176,8 +201,17 @@ class ProposalService:
                         p.edit(p.album_name, remaining, self.clock(), self.ttl)
                         self.repository.put(p, tx)
                         self._sync_state(p, tx)
-                    review_error = AssistantError("PROPOSAL_REVIEW_REQUIRED" if remaining else "EMPTY_SELECTION",
-                                                  "Ảnh không còn khả dụng; hãy duyệt lại phạm vi.", 409)
+                        review_error = AssistantError("PROPOSAL_REVIEW_REQUIRED",
+                                                      "Ảnh không còn khả dụng; hãy duyệt lại phạm vi.", 409)
+                    else:
+                        review_error = AssistantError("EMPTY_SELECTION",
+                                                      "Ảnh không còn khả dụng; hãy chọn lại ảnh.", 400)
+                    # Lưu câu trả lời theo requestId (không chiếm khóa proposal/version chính thức).
+                    review_input = {"action_type": "CONFIRM_REVIEW", "targets": [], "proposal": None,
+                                    "parameters": {"confirmedProposal": {"id": str(proposal_id), "version": version}}}
+                    record = self.requests.begin(owner, request_id, review_input, tx)
+                    self.requests.save(replace(record, result={"error": review_error.as_dict()},
+                                               http_status=review_error.status), tx)
                 else:
                     record = self.requests.begin(owner, request_id, p.operation(), tx)
                     execution = {"requestId": str(request_id), "status": "RUNNING", "resultRef": None,
@@ -195,6 +229,9 @@ class ProposalService:
 
     def _record(self, owner, request_id, tx):
         record = self.requests.get(owner, request_id, tx)
+        if record and record.operation_input.get("action_type") == "CONFIRM_ALIAS" and record.result:
+            # Mã xác nhận thứ hai luôn phân giải về yêu cầu chính thức (INTEGRATION.md, handoff §4).
+            record = self.requests.get(owner, UUID(record.result["officialRequestId"]), tx)
         if not record or not record.result or "execution" not in record.result:
             raise AssistantError("REQUEST_NOT_FOUND", "Không tìm thấy yêu cầu thực hiện.", 404)
         return record
@@ -211,21 +248,26 @@ class ProposalService:
     def retry_incomplete(self, owner, request_id):
         with self.uow.transaction(read_only=True) as tx:
             original = self._record(owner, request_id, tx)
-            p_ref = original.operation_input["proposal"]
+            official_id, p_ref = original.request_id, original.operation_input["proposal"]
         with self.requests.proposal_lock(owner, UUID(p_ref["id"]), p_ref["version"]):
             with self.uow.transaction() as tx:
-                record = self._record(owner, request_id, tx)
+                record = self._record(owner, official_id, tx)
                 result = record.result["execution"]
+                if result["status"] == "SUCCEEDED":
+                    # Gửi lại retry sau khi đã xong: trả kết quả đã lưu, không chạy lại.
+                    return self._read_result(owner, official_id, tx)
                 can_retry = any(item["canRetry"] for item in result["items"]) or bool(
                     result["error"] and result["error"]["retryable"])
-                if result["status"] not in {"PARTIAL", "FAILED"} or not can_retry:
-                    raise AssistantError("REQUEST_NOT_RETRYABLE", "Không có phần lỗi có thể thử lại.", 409)
-                if result["resultRef"] and self.albums.repository.get(owner, UUID(result["resultRef"]), tx) is None:
+                # Đang giữ khóa execution nên RUNNING còn lại là lần chạy đã dừng giữa chừng.
+                stale = result["status"] == "RUNNING"
+                if not stale and (result["status"] not in {"PARTIAL", "FAILED"} or not can_retry):
+                    raise AssistantError("NOT_RESUMABLE", "Yêu cầu không có phần được phép thử lại.", 409)
+                if result["resultRef"] and not self.album_available(owner, UUID(result["resultRef"]), tx):
                     raise AssistantError("CONFIRMED_SCOPE_CHANGED", "Album kết quả không còn khả dụng; cần duyệt lại.", 409)
                 result["status"], result["error"] = "RUNNING", None
                 self._persist(record, tx)
-            self._execute(owner, request_id)
-            return self.get_result(owner, request_id)
+            self._execute(owner, official_id)
+            return self.get_result(owner, official_id)
 
     def _persist(self, record, tx):
         self.requests.update_execution(record, tx)
@@ -234,60 +276,116 @@ class ProposalService:
         p.status, p.updated_at = record.result["execution"]["status"], self.clock()
         self.repository.put(p, tx)
 
+    def _unit(self, work, on_error):
+        """Một đơn vị thực thi trong một giao dịch.
+
+        Lỗi bất kỳ thoát ra (kể cả khi ghi tiến độ lỗi) được ghi lại bằng giao dịch mới
+        với lỗi tạm thời, để yêu cầu không kẹt RUNNING. Nếu cả bước ghi này lỗi, bản
+        RUNNING còn lại được retry tiếp tục sau khi khóa execution được nhả.
+        """
+        try:
+            with self.uow.transaction() as tx:
+                return work(tx)
+        except Exception as error:
+            failure = interrupted(error)
+        try:
+            with self.uow.transaction() as tx:
+                return on_error(tx, failure)
+        except Exception:
+            raise interrupted(None) from None
+
     def _execute(self, owner, request_id):
         # The caller owns the proposal execution lock until the final result commit.
-        with self.uow.transaction() as tx:
-            record = self._record(owner, request_id, tx)
-            result = record.result["execution"]
-            if result["resultRef"] is None:
-                try:
-                    with self.uow.savepoint(tx):
-                        album_id = self.albums.start_confirmed_album(owner, record.operation_input["parameters"]["album_name"], tx)
-                        result["resultRef"] = str(album_id)
-                        self._persist(record, tx)
-                except (AssistantError, psycopg.Error) as error:
-                    if isinstance(error, psycopg.Error):
-                        error = AssistantError("ALBUM_STORAGE_ERROR", "Không thể ghi album.", 503, True)
-                    # Savepoint rolled back both album and its resultRef/progress write.
-                    record = self._record(owner, request_id, tx)
-                    record.result["execution"]["status"] = "FAILED"
-                    record.result["execution"]["error"] = error.as_dict()
-                    if not error.retryable:
-                        for item in record.result["execution"]["items"]:
-                            item["canRetry"] = False
-                    self._buffer_result_turn(record, tx)
-                    self._persist(record, tx)
-                    self._append_result(record, tx)
-                    return
+        started = self._unit(lambda tx: self._start_album(owner, request_id, tx),
+                             lambda tx, error: self._album_failed(owner, request_id, tx, error))
+        if not started:
+            return
         with self.uow.transaction(read_only=True) as tx:
             count = len(self._record(owner, request_id, tx).result["execution"]["items"])
         for index in range(count):
-            with self.uow.transaction() as tx:
-                record = self._record(owner, request_id, tx)
-                result = record.result["execution"]
-                item = result["items"][index]
-                if not item["canRetry"]:
-                    continue
-                try:
-                    with self.uow.savepoint(tx):
-                        self.albums.add_confirmed_photo(owner, UUID(result["resultRef"]), UUID(item["targetId"]), tx)
-                        item.update(status="SUCCEEDED", error=None, canRetry=False)
-                        self._persist(record, tx)
-                except (AssistantError, psycopg.Error) as error:
-                    if isinstance(error, psycopg.Error):
-                        error = AssistantError("ALBUM_STORAGE_ERROR", "Không thể ghi liên kết ảnh.", 503, True)
-                    record = self._record(owner, request_id, tx)
-                    item = record.result["execution"]["items"][index]
-                    item.update(status="UNAVAILABLE" if error.code == "PHOTO_UNAVAILABLE" else "FAILED",
-                                error=error.as_dict(), canRetry=error.retryable)
-                    self._persist(record, tx)
-        with self.uow.transaction() as tx:
-            record = self._record(owner, request_id, tx)
-            result = record.result["execution"]
-            result["status"] = "SUCCEEDED" if all(i["status"] == "SUCCEEDED" for i in result["items"]) else "PARTIAL"
-            self._buffer_result_turn(record, tx)
-            self._persist(record, tx)
-            self._append_result(record, tx)
+            self._unit(lambda tx: self._add_item(owner, request_id, index, tx),
+                       lambda tx, error: self._item_failed(owner, request_id, index, tx, error))
+        self._unit(lambda tx: self._finish(owner, request_id, tx),
+                   lambda tx, error: self._finish_failed(owner, request_id, tx, error))
+
+    def _start_album(self, owner, request_id, tx):
+        record = self._record(owner, request_id, tx)
+        result = record.result["execution"]
+        if result["resultRef"] is not None:
+            return True
+        try:
+            with self.uow.savepoint(tx):
+                album_id = self.albums.start_confirmed_album(owner, record.operation_input["parameters"]["album_name"], tx)
+                result["resultRef"] = str(album_id)
+                self._persist(record, tx)
+            return True
+        except (AssistantError, psycopg.Error) as error:
+            if isinstance(error, psycopg.Error):
+                error = AssistantError("ALBUM_STORAGE_ERROR", "Không thể ghi album.", 503, True)
+            # Savepoint rolled back both album and its resultRef/progress write.
+            return self._album_failed(owner, request_id, tx, error)
+
+    def _album_failed(self, owner, request_id, tx, error):
+        record = self._record(owner, request_id, tx)
+        execution = record.result["execution"]
+        if execution["resultRef"] is not None:
+            return True  # Album đã commit ở lần trước; tiếp tục các mục.
+        execution["status"], execution["error"] = "FAILED", error.as_dict()
+        if not error.retryable:
+            for item in execution["items"]:
+                item["canRetry"] = False
+        self._conclude(record, tx)
+        return False
+
+    def _add_item(self, owner, request_id, index, tx):
+        record = self._record(owner, request_id, tx)
+        result = record.result["execution"]
+        item = result["items"][index]
+        if not item["canRetry"]:
+            return
+        try:
+            with self.uow.savepoint(tx):
+                self.albums.add_confirmed_photo(owner, UUID(result["resultRef"]), UUID(item["targetId"]), tx)
+                item.update(status="SUCCEEDED", error=None, canRetry=False)
+                self._persist(record, tx)
+        except (AssistantError, psycopg.Error) as error:
+            if isinstance(error, psycopg.Error):
+                error = AssistantError("ALBUM_STORAGE_ERROR", "Không thể ghi liên kết ảnh.", 503, True)
+            self._item_failed(owner, request_id, index, tx, error)
+
+    def _item_failed(self, owner, request_id, index, tx, error):
+        record = self._record(owner, request_id, tx)
+        item = record.result["execution"]["items"][index]
+        if item["status"] in {"SUCCEEDED", "UNAVAILABLE"}:
+            return  # Mục đã hoàn tất là bất biến.
+        item.update(status="UNAVAILABLE" if error.code == "PHOTO_UNAVAILABLE" else "FAILED",
+                    error=error.as_dict(), canRetry=error.retryable)
+        self._persist(record, tx)
+
+    def _finish(self, owner, request_id, tx):
+        record = self._record(owner, request_id, tx)
+        result = record.result["execution"]
+        result["status"] = "SUCCEEDED" if all(i["status"] == "SUCCEEDED" for i in result["items"]) else "PARTIAL"
+        self._conclude(record, tx)
+
+    def _finish_failed(self, owner, request_id, tx, error):
+        # Chưa ghi được kết quả cuối: album đã có nên báo PARTIAL kèm lỗi tạm thời;
+        # retry chỉ hoàn tất phần còn lại trên cùng resultRef, không tạo album mới.
+        record = self._record(owner, request_id, tx)
+        result = record.result["execution"]
+        result["status"], result["error"] = "PARTIAL", error.as_dict()
+        self._persist(record, tx)
+
+    def _conclude(self, record, tx):
+        """Ghi trạng thái cuối; lỗi lưu hội thoại không làm hỏng tiến độ nghiệp vụ."""
+        turn = record.result.get("turn")
+        try:
+            with self.uow.savepoint(tx):
+                self._buffer_result_turn(record, tx)
+        except (AssistantError, psycopg.Error):
+            record.result["turn"] = turn
+        self._persist(record, tx)
+        self._append_result(record, tx)
 
     def _buffer_result_turn(self, record, tx):
         # Keep an earlier response immutable on retry; live progress is read via request status.
@@ -315,18 +413,19 @@ class ProposalService:
                     "reply": reply, "state": wire_state(state), "photoIds": [], "unavailablePhotoIds": [],
                     "proposal": None, "conditionCard": None, "searchStatus": None}
         record.result["turn"] = {"conversationId": str(c.conversation_id), "expectedStateVersion": c.state_version,
-                                 "userMessage": user, "response": response}
+                                 "userMessage": user, "response": response,
+                                 "internal": {"focusSearchStatus": c.focus_search_status,
+                                              "awaitingConditions": False}}
 
     def _append_result(self, record, tx):
         turn = record.result.get("turn")
         if not turn:
             return
         conversation_id = UUID(turn["conversationId"])
-        if self.conversations.get(record.owner_id, conversation_id, tx, lock=True) is None:
-            return
         try:
             with self.uow.savepoint(tx):
-                self.conversations.append_turn(record.owner_id, conversation_id, turn, tx)
-        except AssistantError as error:
-            if not error.retryable:
-                raise
+                if self.conversations.get(record.owner_id, conversation_id, tx, lock=True) is not None:
+                    self.conversations.append_turn(record.owner_id, conversation_id, turn, tx)
+        except (AssistantError, psycopg.Error):
+            # Lượt đã nằm trong result.turn; lượt sau lưu bù, không chạy lại nghiệp vụ.
+            return

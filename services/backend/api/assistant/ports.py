@@ -54,7 +54,10 @@ class ConversationRepository(Protocol):
     def append_turn(self, owner_id, conversation_id, turn, transaction) -> None: ...
 
     def update_state(self, conversation: Conversation, transaction) -> None:
-        """CAS state_version; preserve message snapshots and displayed results."""
+        """CAS state_version; preserve message snapshots and displayed results.
+
+        Lưu cả trường nội bộ focus_search_status/awaiting_conditions cùng state.
+        """
         ...
 
 
@@ -67,8 +70,14 @@ class AssistantRequestStore(RequestStore, Protocol):
 
 class ProposalPort(Protocol):
     def supersede(self, owner_id, conversation_id, transaction) -> None: ...
+    def current_pending(self, owner_id, proposal_id, transaction):
+        """Đề xuất PENDING còn hạn hoặc None; bản quá hạn được ghi EXPIRED cùng giao dịch."""
+        ...
+    def album_available(self, owner_id, album_id, transaction) -> bool: ...
     def prepare(self, owner_id, conversation, state, intent, accept_partial,
-                permit, transaction) -> tuple[dict, list[UUID]]: ...
+                permit, transaction, *, focus_status=None) -> tuple[dict, list[UUID]]:
+        """focus_status: trạng thái tìm đã tạo focusPhotoIds (Conversation.focus_search_status)."""
+        ...
 
 
 class ProposalRepository(Protocol):
