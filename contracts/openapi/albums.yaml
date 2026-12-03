@@ -322,6 +322,400 @@
             }
           }
         ]
+      },
+      "patch": {
+        "operationId": "renameAlbum",
+        "summary": "Đổi tên album U012",
+        "description": "Luồng 2 của U012. Trim tên, kiểm tra 1–255 ký tự, không chứa NUL, phân biệt hoa/thường và dấu, duy nhất theo owner như createAlbum; đổi về chính tên hiện tại là thành công. Chỉ đổi tên: ảnh, liên kết, album khác và dung lượng giữ nguyên; lỗi giữ tên đã lưu. Album của tài khoản khác trả 404.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId trả kết quả đã lưu, không đổi tên lần nữa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenameAlbumResult"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/albums/renameAlbum.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Album không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tên album đã tồn tại trong tài khoản, requestId khác đầu vào hoặc yêu cầu cùng mã đang xử lý.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/albums/renameAlbum.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameAlbumInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteAlbum",
+        "summary": "Xóa album U014",
+        "description": "Xóa album và mọi liên kết ảnh–album trong một giao dịch; ảnh gốc, trạng thái ảnh, album khác và dung lượng giữ nguyên. Album của tài khoản khác hoặc đã xóa trả 404. Gửi lại cùng requestId sau khi đã xóa trả lại kết quả thành công đã lưu.",
+        "responses": {
+          "200": {
+            "description": "Đã xóa album; gửi lại cùng requestId trả kết quả đã lưu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteAlbumResult"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/albums/deleteAlbum.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Album không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/albums/deleteAlbum.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId đã dùng cho đầu vào khác hoặc yêu cầu cùng mã đang xử lý.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAlbumInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/albums/{albumId}/photos": {
+      "post": {
+        "operationId": "addAlbumPhotos",
+        "summary": "Thêm ảnh vào album U013",
+        "description": "Luồng 1 của U013. Cần 1 ảnh trở lên, không lặp. Mọi ảnh được kiểm qua PhotoReadPort (ACTIVE, đúng owner) trong cùng giao dịch; một ảnh không khả dụng làm từ chối toàn bộ, không ghi liên kết nào. Ảnh đã có trong album được bỏ qua và giữ addedAt cũ. Ảnh chưa phân tích xong vẫn được thêm. Một ảnh có thể thuộc nhiều album; tệp gốc và dung lượng giữ nguyên.",
+        "responses": {
+          "200": {
+            "description": "Thành công; addedPhotoIds và skippedPhotoIds giữ thứ tự đầu vào.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddAlbumPhotosResult"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/albums/addAlbumPhotos.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Album hoặc ảnh không khả dụng (đã xóa, đang xóa, không tồn tại hoặc thuộc tài khoản khác).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/albums/addAlbumPhotos.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId đã dùng cho đầu vào khác hoặc yêu cầu cùng mã đang xử lý.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlbumPhotosInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeAlbumPhotos",
+        "summary": "Gỡ ảnh khỏi album U013",
+        "description": "Luồng 2 của U013. Cần 1 ảnh trở lên, không lặp. Chỉ xóa liên kết trong album đã chọn; ảnh gốc, album khác và dung lượng giữ nguyên. Ảnh không có trong album được bỏ qua.",
+        "responses": {
+          "200": {
+            "description": "Thành công; removedPhotoIds và skippedPhotoIds giữ thứ tự đầu vào.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveAlbumPhotosResult"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/albums/removeAlbumPhotos.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Album không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId đã dùng cho đầu vào khác hoặc yêu cầu cùng mã đang xử lý.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/albums/removeAlbumPhotos.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlbumPhotosInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     }
   },
@@ -502,6 +896,171 @@
           "requestId": {
             "type": "string",
             "format": "uuid"
+          },
+          "album": {
+            "$ref": "#/components/schemas/AlbumDetail"
+          }
+        }
+      },
+      "RenameAlbumInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "name"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Cùng quy tắc với CreateAlbumInput.name: trim rồi kiểm tra 1–255 ký tự, phân biệt hoa/thường, duy nhất theo owner."
+          }
+        }
+      },
+      "DeleteAlbumInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AlbumPhotosInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "photoIds"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Thứ tự được giữ trong hash chống lặp; rỗng hoặc lặp trả INVALID_PHOTO_SELECTION/422."
+          }
+        }
+      },
+      "RenameAlbumResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "album"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "album": {
+            "$ref": "#/components/schemas/AlbumDetail"
+          }
+        }
+      },
+      "DeleteAlbumResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "albumId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "albumId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AddAlbumPhotosResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "addedPhotoIds",
+          "skippedPhotoIds",
+          "album"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "addedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "description": "Ảnh vừa được liên kết."
+          },
+          "skippedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "description": "Ảnh đã có trong album từ trước."
+          },
+          "album": {
+            "$ref": "#/components/schemas/AlbumDetail"
+          }
+        }
+      },
+      "RemoveAlbumPhotosResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "removedPhotoIds",
+          "skippedPhotoIds",
+          "album"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "removedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "description": "Liên kết vừa được gỡ."
+          },
+          "skippedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "description": "Ảnh không có trong album."
           },
           "album": {
             "$ref": "#/components/schemas/AlbumDetail"

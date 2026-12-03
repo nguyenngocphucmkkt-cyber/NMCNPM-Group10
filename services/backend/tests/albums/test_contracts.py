@@ -16,7 +16,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[4]
 DOCUMENTS = [ROOT / "contracts/openapi" / f"{domain}.yaml" for domain in ("albums", "assistant")]
 EXPECTED_OPERATIONS = {
-    "createAlbum", "listAlbums", "getAlbum", "createConversation",
+    "createAlbum", "listAlbums", "getAlbum", "renameAlbum", "deleteAlbum",
+    "addAlbumPhotos", "removeAlbumPhotos", "createConversation",
     "getConversation", "sendMessage", "submitConditions", "getProposal",
     "editProposal", "cancelProposal", "confirmProposal", "retryProposalExecution",
 }

@@ -70,7 +70,36 @@ class AlbumRepository(Protocol):
     def insert(self, album: Album, transaction: Transaction) -> None: ...
 
     def add_photo(self, owner_id: UUID, album_id: UUID, photo_id: UUID,
-                  added_at: datetime, transaction: Transaction) -> None: ...
+                  added_at: datetime, transaction: Transaction) -> bool:
+        """Trả True nếu tạo liên kết mới, False nếu ảnh đã có trong album (giữ addedAt cũ).
+
+        Album không thuộc owner raise ALBUM_NOT_FOUND/404.
+        """
+        ...
+
+    def lock_album(self, owner_id: UUID, album_id: UUID, transaction: Transaction) -> bool:
+        """Khóa album của owner tới commit để thêm/gỡ ảnh không chạy xen với xóa album.
+
+        Trả False khi album không tồn tại, đã bị xóa hoặc thuộc owner khác.
+        """
+        ...
+
+    def rename(self, owner_id: UUID, album_id: UUID, name: str, transaction: Transaction) -> bool:
+        """Chỉ đổi tên; trả False nếu không thấy album của owner.
+
+        Tên trùng album khác của owner raise ALBUM_NAME_EXISTS/409, kể cả khi
+        hai yêu cầu chạy đồng thời (ràng buộc duy nhất là căn cứ cuối).
+        """
+        ...
+
+    def delete(self, owner_id: UUID, album_id: UUID, transaction: Transaction) -> bool:
+        """Xóa album và mọi liên kết album_photos; không chạm ảnh gốc hay dung lượng."""
+        ...
+
+    def remove_photo(self, owner_id: UUID, album_id: UUID, photo_id: UUID,
+                     transaction: Transaction) -> bool:
+        """Gỡ đúng một liên kết; trả False nếu ảnh không có trong album của owner."""
+        ...
 
     def get(self, owner_id: UUID, album_id: UUID,
             transaction: Transaction) -> AlbumSummary | None: ...

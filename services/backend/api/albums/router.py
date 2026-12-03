@@ -49,6 +49,28 @@ class CreateAlbumInput(BaseModel):
     photoIds: list[UUID] = Field(default_factory=list)
 
 
+class RenameAlbumInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    requestId: UUID
+    name: StrictStr
+
+
+class DeleteAlbumInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    requestId: UUID
+
+
+class AlbumPhotosInput(BaseModel):
+    """Danh sách rỗng/lặp do service trả INVALID_PHOTO_SELECTION và lưu theo requestId."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    requestId: UUID
+    photoIds: list[UUID]
+
+
 @dataclass(frozen=True)
 class AlbumDependencies:
     service: AlbumService
@@ -70,5 +92,25 @@ def create_router(deps: AlbumDependencies) -> APIRouter:
     def get_album(albumId: UUID, page: int = Query(1, ge=1),
                   user: CurrentUser = Depends(deps.current_user)):
         return deps.service.get(user.owner_id, albumId, page)
+
+    @router.patch("/{albumId}", operation_id="renameAlbum")
+    def rename_album(albumId: UUID, body: RenameAlbumInput,
+                     user: CurrentUser = Depends(deps.current_user)):
+        return deps.service.rename_album(user.owner_id, albumId, body.name, body.requestId)
+
+    @router.delete("/{albumId}", operation_id="deleteAlbum")
+    def delete_album(albumId: UUID, body: DeleteAlbumInput,
+                     user: CurrentUser = Depends(deps.current_user)):
+        return deps.service.delete_album(user.owner_id, albumId, body.requestId)
+
+    @router.post("/{albumId}/photos", operation_id="addAlbumPhotos")
+    def add_album_photos(albumId: UUID, body: AlbumPhotosInput,
+                         user: CurrentUser = Depends(deps.current_user)):
+        return deps.service.add_photos(user.owner_id, albumId, body.photoIds, body.requestId)
+
+    @router.delete("/{albumId}/photos", operation_id="removeAlbumPhotos")
+    def remove_album_photos(albumId: UUID, body: AlbumPhotosInput,
+                            user: CurrentUser = Depends(deps.current_user)):
+        return deps.service.remove_photos(user.owner_id, albumId, body.photoIds, body.requestId)
 
     return router

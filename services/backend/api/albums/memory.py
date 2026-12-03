@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from threading import Lock
 from uuid import UUID
 
@@ -78,7 +78,41 @@ class MemoryAlbumRepository:
     def add_photo(self, owner_id, album_id, photo_id, added_at, transaction):
         if self.get(owner_id, album_id, transaction) is None:
             raise AlbumError("ALBUM_NOT_FOUND", "Không tìm thấy album.", 404)
-        transaction.links.setdefault((album_id, photo_id), AlbumPhoto(album_id, photo_id, added_at))
+        if (album_id, photo_id) in transaction.links:
+            return False
+        transaction.links[(album_id, photo_id)] = AlbumPhoto(album_id, photo_id, added_at)
+        return True
+
+    def _owned(self, owner_id, album_id, transaction):
+        album = transaction.albums.get(album_id)
+        return album if album is not None and album.belongs_to(owner_id) else None
+
+    def lock_album(self, owner_id, album_id, transaction):
+        # MemoryUnitOfWork đã tuần tự hóa cả giao dịch bằng một khóa.
+        return self._owned(owner_id, album_id, transaction) is not None
+
+    def rename(self, owner_id, album_id, name, transaction):
+        album = self._owned(owner_id, album_id, transaction)
+        if album is None:
+            return False
+        if any(other.album_id != album_id and other.owner_id == owner_id and other.name == name
+               for other in transaction.albums.values()):
+            raise AlbumError("ALBUM_NAME_EXISTS", "Tên album đã tồn tại.", 409)
+        transaction.albums[album_id] = replace(album, name=name)
+        return True
+
+    def delete(self, owner_id, album_id, transaction):
+        if self._owned(owner_id, album_id, transaction) is None:
+            return False
+        del transaction.albums[album_id]
+        for key in [key for key in transaction.links if key[0] == album_id]:
+            del transaction.links[key]
+        return True
+
+    def remove_photo(self, owner_id, album_id, photo_id, transaction):
+        if self._owned(owner_id, album_id, transaction) is None:
+            return False
+        return transaction.links.pop((album_id, photo_id), None) is not None
 
     def _photos(self, album_id, transaction):
         return sorted((p for p in transaction.links.values() if p.album_id == album_id),

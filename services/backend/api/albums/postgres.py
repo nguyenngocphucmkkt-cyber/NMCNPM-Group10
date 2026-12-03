@@ -65,6 +65,36 @@ class PostgresAlbumRepository:
                      (photo_id, added_at, owner_id, album_id))
         if not rows and self.get(owner_id, album_id, transaction) is None:
             raise AlbumError("ALBUM_NOT_FOUND", "Không tìm thấy album.", 404)
+        return bool(rows)
+
+    def lock_album(self, owner_id, album_id, transaction):
+        # Xung đột với DELETE album: thêm/gỡ chờ xóa commit rồi thấy album không còn,
+        # thay vì lỗi FK ở giữa lô; không chặn đọc và không đụng bảng ảnh.
+        return bool(_rows(transaction, "SELECT 1 FROM albums WHERE owner_id=%s AND album_id=%s "
+                                       "FOR NO KEY UPDATE", (owner_id, album_id)))
+
+    def rename(self, owner_id, album_id, name, transaction):
+        try:
+            rows = _rows(transaction, "UPDATE albums SET name=%s WHERE owner_id=%s AND album_id=%s "
+                                      "RETURNING album_id", (name, owner_id, album_id))
+        except psycopg.errors.UniqueViolation as error:
+            # Hai lần đổi tên đồng thời: lần commit sau gặp ràng buộc và bị từ chối.
+            if error.diag.constraint_name == "albums_owner_name_unique":
+                raise AlbumError("ALBUM_NAME_EXISTS", "Tên album đã tồn tại.", 409) from None
+            raise
+        return bool(rows)
+
+    def delete(self, owner_id, album_id, transaction):
+        # album_photos có ON DELETE CASCADE; ảnh gốc và quota thuộc bảng của Phúc, không bị chạm.
+        return bool(_rows(transaction, "DELETE FROM albums WHERE owner_id=%s AND album_id=%s "
+                                       "RETURNING album_id", (owner_id, album_id)))
+
+    def remove_photo(self, owner_id, album_id, photo_id, transaction):
+        return bool(_rows(transaction,
+                          "DELETE FROM album_photos p USING albums a "
+                          "WHERE p.album_id=a.album_id AND a.owner_id=%s AND a.album_id=%s "
+                          "AND p.photo_id=%s RETURNING p.photo_id",
+                          (owner_id, album_id, photo_id)))
 
     _summary = (
         "SELECT a.album_id,a.owner_id,a.name,a.created_at,"

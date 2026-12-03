@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 from typing import Callable, Sequence
 from uuid import UUID, uuid4
 
-from .domain import Album, AlbumError, normalize_name, request_fingerprint, validate_name
+from .domain import (Album, AlbumError, normalize_name, request_fingerprint, validate_name,
+                     validate_photo_selection)
 from .ports import AlbumRepository, PhotoReadPort, RequestStore, UnitOfWork
 
 
@@ -25,11 +26,87 @@ class AlbumService:
 
     def create_album(self, owner_id: UUID, name: str, request_id: UUID,
                      photo_ids: Sequence[UUID] = ()) -> dict:
-        name = normalize_name(name)
+        name = _input_name(name)
         ids = tuple(photo_ids)
         operation = {"action_type": "CREATE_ALBUM", "parameters": {"album_name": name},
-                     "targets": [{"target_type": "photo", "target_id_history": str(photo_id)}
-                                 for photo_id in ids], "proposal": None}
+                     "targets": _photo_targets(ids), "proposal": None}
+        return self._execute(owner_id, request_id, operation, 201,
+                             lambda transaction: self._create(owner_id, name, request_id, ids, transaction))
+
+    def rename_album(self, owner_id: UUID, album_id: UUID, name: str, request_id: UUID) -> dict:
+        """U012 luồng 2: cùng quy tắc tên như U011; chỉ đổi tên, giữ ảnh và liên kết."""
+        name = _input_name(name)
+        operation = {"action_type": "RENAME_ALBUM", "parameters": {"new_name": name},
+                     "targets": _album_targets(album_id), "proposal": None}
+
+        def rename(transaction):
+            validate_name(name)
+            if not self.repository.rename(owner_id, album_id, name, transaction):
+                raise _album_not_found()
+            return {"requestId": str(request_id),
+                    "album": self._get(owner_id, album_id, 1, transaction)}
+
+        return self._execute(owner_id, request_id, operation, 200, rename)
+
+    def delete_album(self, owner_id: UUID, album_id: UUID, request_id: UUID) -> dict:
+        """U014: xóa album và liên kết; ảnh gốc, album khác và dung lượng giữ nguyên."""
+        operation = {"action_type": "DELETE_ALBUM", "parameters": {},
+                     "targets": _album_targets(album_id), "proposal": None}
+
+        def delete(transaction):
+            if not self.repository.delete(owner_id, album_id, transaction):
+                raise _album_not_found()
+            return {"requestId": str(request_id), "albumId": str(album_id)}
+
+        return self._execute(owner_id, request_id, operation, 200, delete)
+
+    def add_photos(self, owner_id: UUID, album_id: UUID, photo_ids: Sequence[UUID],
+                   request_id: UUID) -> dict:
+        """U013 luồng 1: mọi ảnh phải khả dụng, nếu không thì từ chối toàn bộ; ảnh đã có được bỏ qua."""
+        ids = tuple(photo_ids)
+        operation = {"action_type": "ADD_PHOTOS", "parameters": {"album_id": str(album_id)},
+                     "targets": _photo_targets(ids), "proposal": None}
+
+        def add(transaction):
+            validate_photo_selection(ids, allow_empty=False)
+            if not self.repository.lock_album(owner_id, album_id, transaction):
+                raise _album_not_found()
+            self.photos.require_available(owner_id, ids, transaction)
+            now = self._now()
+            added, skipped = [], []
+            for photo_id in ids:
+                linked = self.repository.add_photo(owner_id, album_id, photo_id, now, transaction)
+                (added if linked else skipped).append(str(photo_id))
+            return {"requestId": str(request_id), "addedPhotoIds": added, "skippedPhotoIds": skipped,
+                    "album": self._get(owner_id, album_id, 1, transaction)}
+
+        return self._execute(owner_id, request_id, operation, 200, add)
+
+    def remove_photos(self, owner_id: UUID, album_id: UUID, photo_ids: Sequence[UUID],
+                      request_id: UUID) -> dict:
+        """U013 luồng 2: chỉ gỡ liên kết; ảnh không có trong album được bỏ qua."""
+        ids = tuple(photo_ids)
+        operation = {"action_type": "REMOVE_PHOTOS", "parameters": {"album_id": str(album_id)},
+                     "targets": _photo_targets(ids), "proposal": None}
+
+        def remove(transaction):
+            validate_photo_selection(ids, allow_empty=False)
+            if not self.repository.lock_album(owner_id, album_id, transaction):
+                raise _album_not_found()
+            removed, skipped = [], []
+            for photo_id in ids:
+                unlinked = self.repository.remove_photo(owner_id, album_id, photo_id, transaction)
+                (removed if unlinked else skipped).append(str(photo_id))
+            return {"requestId": str(request_id), "removedPhotoIds": removed,
+                    "skippedPhotoIds": skipped, "album": self._get(owner_id, album_id, 1, transaction)}
+
+        return self._execute(owner_id, request_id, operation, 200, remove)
+
+    def _execute(self, owner_id, request_id, operation, success_status, work):
+        """Chạy work trong savepoint dưới khóa (owner, requestId) rồi lưu kết quả hoặc lỗi.
+
+        Gửi lại cùng đầu vào trả snapshot đã lưu, không thực hiện lại; khác đầu vào trả 409.
+        """
         fingerprint = request_fingerprint(operation)
         failure = None
         with self.uow.transaction() as transaction:
@@ -38,33 +115,37 @@ class AlbumService:
                 raise AlbumError("IDEMPOTENCY_CONFLICT", "requestId đã dùng cho đầu vào khác.", 409)
             if record.result is not None:
                 result = deepcopy(record.result)
-                if record.http_status != 201:
+                if record.http_status != success_status:
                     failure = AlbumError(result["code"], result["message"],
                                          record.http_status, result["retryable"])
             else:
                 try:
                     with self.uow.savepoint(transaction):
-                        result = self._create(owner_id, name, request_id, ids, transaction)
+                        result = work(transaction)
                 except AlbumError as error:
                     failure = error
                     result = error.as_dict()
                 self.requests.save(replace(record, result=result,
-                                           http_status=failure.status if failure else 201), transaction)
+                                           http_status=failure.status if failure else success_status),
+                                   transaction)
         # Raising inside the transaction would roll back the durable error record.
         if failure:
             raise failure
         return deepcopy(result)
 
-    def _create(self, owner_id, name, request_id, ids, transaction):
-        validate_name(name)
-        if len(ids) != len(set(ids)):
-            raise AlbumError("INVALID_PHOTO_SELECTION", "Danh sách ảnh bị lặp.", 422)
-        if self.repository.name_exists(owner_id, name, transaction):
-            raise AlbumError("ALBUM_NAME_EXISTS", "Tên album đã tồn tại.", 409)
-        self.photos.require_available(owner_id, ids, transaction)
+    def _now(self):
         now = self.clock()
         if now.tzinfo is None or now.utcoffset() is None:
             raise ValueError("Album clock must return a timezone-aware datetime")
+        return now
+
+    def _create(self, owner_id, name, request_id, ids, transaction):
+        validate_name(name)
+        validate_photo_selection(ids, allow_empty=True)
+        if self.repository.name_exists(owner_id, name, transaction):
+            raise AlbumError("ALBUM_NAME_EXISTS", "Tên album đã tồn tại.", 409)
+        self.photos.require_available(owner_id, ids, transaction)
+        now = self._now()
         album = Album(self.new_id(), owner_id, name, now)
         self.repository.insert(album, transaction)
         for photo_id in ids:
@@ -106,7 +187,7 @@ class AlbumService:
     def _get(self, owner_id, album_id, page, transaction):
         summary = self.repository.get(owner_id, album_id, transaction)
         if summary is None:
-            raise AlbumError("ALBUM_NOT_FOUND", "Không tìm thấy album.", 404)
+            raise _album_not_found()
         ids = self.repository.photo_ids(owner_id, album_id, (page - 1) * PAGE_SIZE,
                                        PAGE_SIZE + 1, transaction)
         return {**summary.as_dict(), "photoIds": [str(photo_id) for photo_id in ids[:PAGE_SIZE]],
@@ -117,3 +198,25 @@ class AlbumService:
         if type(page) is not int or page < 1:
             raise AlbumError("INVALID_INPUT", "Trang phải là số nguyên dương.", 422)
 
+
+def _input_name(name):
+    name = normalize_name(name)
+    if "\x00" in name:
+        # PostgreSQL text/jsonb không lưu được NUL nên không thể ghi đầu vào vào RequestStore.
+        # Lỗi chỉ phụ thuộc đầu vào nên từ chối trước khi giữ requestId vẫn cho cùng kết quả.
+        validate_name(name)
+    return name
+
+
+def _album_not_found():
+    # Album của owner khác và album không tồn tại trả cùng một lỗi 404.
+    return AlbumError("ALBUM_NOT_FOUND", "Không tìm thấy album.", 404)
+
+
+def _photo_targets(photo_ids):
+    # Giữ thứ tự ảnh đầu vào trong hash theo T2 §4.2.18.
+    return [{"target_type": "photo", "target_id_history": str(photo_id)} for photo_id in photo_ids]
+
+
+def _album_targets(album_id):
+    return [{"target_type": "album", "target_id_history": str(album_id)}]

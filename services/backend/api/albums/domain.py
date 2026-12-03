@@ -31,6 +31,14 @@ def validate_name(name: str) -> None:
         raise AlbumError("INVALID_ALBUM_NAME", "Tên album phải có 1–255 ký tự sau trim.", 422)
 
 
+def validate_photo_selection(photo_ids, *, allow_empty: bool) -> None:
+    """Danh sách ảnh không lặp; thêm/gỡ ảnh (U013) cần ít nhất một ảnh."""
+    if len(photo_ids) != len(set(photo_ids)):
+        raise AlbumError("INVALID_PHOTO_SELECTION", "Danh sách ảnh bị lặp.", 422)
+    if not photo_ids and not allow_empty:
+        raise AlbumError("INVALID_PHOTO_SELECTION", "Cần chọn ít nhất một ảnh.", 422)
+
+
 @dataclass(frozen=True)
 class Album:
     album_id: UUID
