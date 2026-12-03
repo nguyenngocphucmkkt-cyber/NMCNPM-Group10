@@ -18,6 +18,12 @@ permit của lượt chat, origin AGENT, không ghi lịch sử tìm trực ti�
 tiến trình, không thay adapter PostgreSQL/RequestStore bền vững của Cương.
 Các port và yêu cầu ráp được ghi tại [INTEGRATION.md](INTEGRATION.md).
 
+`postgres.py` cung cấp `PostgresConversationRepository` và `PostgresProposalRepository`
+trên bảng migration 006 (conversations, messages, conversation_results, action_proposals,
+proposal_items), dùng chung connection của `PostgresUnitOfWork`. Hội thoại và đề xuất vì
+vậy còn nguyên sau khi khởi động lại; RequestStore bền vững (processing_requests) vẫn chờ
+adapter của Cương.
+
 `ProposalService` thực hiện U018 qua AlbumService: khóa proposal/version xuyên
 các giao dịch, ghi album cùng resultRef rồi từng liên kết cùng tiến độ. Xác nhận
 gửi lại không chạy phần lỗi; retry rõ ràng giữ albumId và chỉ xử lý canRetry.
