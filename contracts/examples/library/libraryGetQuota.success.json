@@ -1,0 +1,12 @@
+{
+  "operationId": "libraryGetQuota",
+  "method": "GET",
+  "path": "/me/quota",
+  "status": 200,
+  "body": {
+    "usedBytes": 0,
+    "reservedBytes": 1024,
+    "limitBytes": 104857600,
+    "availableBytes": 104856576
+  }
+}

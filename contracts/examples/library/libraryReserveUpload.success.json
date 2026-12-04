@@ -1,0 +1,26 @@
+{
+  "operationId": "libraryReserveUpload",
+  "method": "POST",
+  "path": "/uploads",
+  "status": 200,
+  "body": {
+    "requestId": "11111111-1111-4111-8111-111111111111",
+    "status": "RUNNING",
+    "items": [
+      {
+        "itemId": "22222222-2222-4222-8222-222222222222",
+        "name": "bien.jpg",
+        "sizeBytes": 1024,
+        "status": "PENDING",
+        "photoId": null,
+        "error": null
+      }
+    ],
+    "quota": {
+      "usedBytes": 0,
+      "reservedBytes": 1024,
+      "limitBytes": 104857600,
+      "availableBytes": 104856576
+    }
+  }
+}
