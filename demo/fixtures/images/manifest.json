@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "notes": "Expected labels are not runtime results. Synthetic GPS/dates are not real-world claims. Natural photo metadata/OCR stays UNLABELLED until independently checked. Not a full retrieval quality benchmark.",
+  "downloadFailures": [
+    {
+      "id": "NET-001",
+      "status": "NOT_DOWNLOADED",
+      "reason": "Run --download later; stop after HTTP 429"
+    },
+    {
+      "id": "NET-004",
+      "status": "NOT_DOWNLOADED",
+      "reason": "Run --download later; stop after HTTP 429"
+    },
+    {
+      "id": "NET-005",
+      "status": "NOT_DOWNLOADED",
+      "reason": "Run --download later; stop after HTTP 429"
+    },
+    {
+      "id": "NET-006",
+      "status": "NOT_DOWNLOADED",
+      "reason": "Run --download later; stop after HTTP 429"
+    },
+    {
+      "id": "NET-007",
+      "status": "NOT_DOWNLOADED",
+      "reason": "Run --download later; stop after HTTP 429"
+    },
+    {
+      "id": "NET-008",
+      "status": "NOT_DOWNLOADED",
+      "reason": "Run --download later; stop after HTTP 429"
+    }
+  ],
+  "items": [
+    {
+      "id": "ERR-001",
+      "path": "invalid/corrupt.jpg",
+      "kind": "synthetic_invalid",
+      "validImage": false,
+      "sourcePage": "prepare_samples.py",
+      "license": "Project-generated diagnostic fixture",
+      "expected": {
+        "uploadErrorCode": "INVALID_IMAGE",
+        "photoStored": false
+      },
+      "sizeBytes": 17,
+      "sha256": "83207997c6377fd045a5e822e14d1fa09beb84c8a016783107b82f33933f2541"
+    },
+    {
+      "id": "ERR-002",
+      "path": "invalid/empty.jpg",
+      "kind": "synthetic_invalid",
+      "validImage": false,
+      "sourcePage": "prepare_samples.py",
+      "license": "Project-generated diagnostic fixture",
+      "expected": {
+        "reserveErrorCode": "INVALID_INPUT",
+        "putEmptyBodyErrorCode": "INVALID_IMAGE",
+        "photoStored": false
+      },
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "NET-002",
+      "path": "natural/thac_datanla.jpg",
+      "sourceTitle": "File:Datanla falls.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Datanla_falls.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Datanla_falls.jpg",
+      "author": "Mai Trung Dung",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Datanla_falls.jpg#Licensing",
+      "contentTags": [
+        "thác nước",
+        "Đà Lạt"
+      ],
+      "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+      "transform": "none: original bytes",
+      "kind": "natural",
+      "validImage": true,
+      "ownerFixture": "A",
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": "UNLABELLED",
+        "gps": "UNLABELLED",
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 94514,
+      "sha256": "5bebc2385829b5896cf7dff8b061de011d3a67d4d8de6c83b4a9e8523a63a4ca",
+      "width": 600,
+      "height": 400,
+      "format": "JPEG"
+    },
+    {
+      "id": "NET-003",
+      "path": "natural/bien_nha_trang.jpg",
+      "sourceTitle": "File:Nha trang beach.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Nha_trang_beach.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Nha_trang_beach.jpg",
+      "author": "Jeong seolah",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "contentTags": [
+        "biển",
+        "Nha Trang"
+      ],
+      "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+      "transform": "none: original bytes",
+      "kind": "natural",
+      "validImage": true,
+      "ownerFixture": "A",
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": "UNLABELLED",
+        "gps": "UNLABELLED",
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 2724090,
+      "sha256": "994372b18c5e94e4268f53cdf057c9c782460aef397764142ee8d4454439cd73",
+      "width": 4032,
+      "height": 3024,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-001",
+      "path": "controlled/valid.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 19182,
+      "sha256": "77e34025be1d8ab20ff2777ca0182cdf2a7f206b1e995cfe4a31d467e89b8a4b",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-002",
+      "path": "controlled/english.png",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "HELLO PHOTO LIBRARY"
+      },
+      "sizeBytes": 9624,
+      "sha256": "32d2935a3f8fd47ec3c487e0b38bf0d7164a895222e61794d26df661595f173f",
+      "width": 1000,
+      "height": 600,
+      "format": "PNG"
+    },
+    {
+      "id": "SYN-003",
+      "path": "controlled/vietnamese.png",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "BIỂN NHA TRANG"
+      },
+      "sizeBytes": 9136,
+      "sha256": "27911e2e9a062567d2cb9c0f26550226c3255b95c1498e326ace908d86c54103",
+      "width": 1000,
+      "height": 600,
+      "format": "PNG"
+    },
+    {
+      "id": "SYN-004",
+      "path": "controlled/captured_with_offset.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": "2026-11-20T09:30:00+07:00",
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 15142,
+      "sha256": "595174a3c01b9a3e72239cdf129810f1ef260d7410a8aa2b4cf281ef34569ecd",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-005",
+      "path": "controlled/missing_exif.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 14553,
+      "sha256": "1d27865e195db2e1b0f64abc6777857b25f3398a9c66b63abdabac30c886d576",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-006",
+      "path": "controlled/gps_synthetic_nha_trang.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": [
+          12.25,
+          109.2
+        ],
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 18282,
+      "sha256": "b8cc1dec0ea5267df60808074be633404ea89c7b0a51827ba9f9e3f1e3edb3a6",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-007",
+      "path": "controlled/captured_no_gps.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": "2026-10-15T14:00:00+07:00",
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 20039,
+      "sha256": "2c6aa3fa1cdb506648ddfafddb1e499d8ddf855eba9f7c15574b2bf542652f8b",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-008",
+      "path": "controlled/orientation_6.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 6,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 19946,
+      "sha256": "b326eac0824fe61418acb335baf6f7ebaefdba7bd901ce7ea09b16c1f11e4789",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-009",
+      "path": "controlled/blank.png",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": ""
+      },
+      "sizeBytes": 3164,
+      "sha256": "af563b921c16540cbfc6eb74009f61ef4cf48d03e22149afb4ba8c0d83bae605",
+      "width": 1000,
+      "height": 600,
+      "format": "PNG"
+    },
+    {
+      "id": "SYN-010",
+      "path": "controlled/modified_only.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 20840,
+      "sha256": "8e496c47c1baef37473c28ea98277f9134e49d75e57b3a7a318de2b646b593a8",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-011",
+      "path": "controlled/offset_minus_five.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": "2026-11-21T10:00:00-05:00",
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 16563,
+      "sha256": "e7b821bbdf631555431a89b19ec8a62795f288791af1e80eec6d193c35c118d4",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-012",
+      "path": "controlled/invalid_exif_date.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 19280,
+      "sha256": "84301c376d92e3cbccec092297f50e354d133b32ef136b5b3243b84ba4f1d7f2",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-013",
+      "path": "controlled/duplicate_a/bien.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "duplicateGroup": "same-name",
+      "sizeBytes": 15162,
+      "sha256": "8b820dde04f14fe3f19bf16a5b2c5ddcb35a42b1818265ae90eb85b91e1b9988",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-014",
+      "path": "controlled/duplicate_b/bien.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "duplicateGroup": "same-name",
+      "sizeBytes": 18063,
+      "sha256": "42eddcec32f31256accaf5ca39884928992398a77364ab411434d13916a2121e",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-015",
+      "path": "controlled/ocr_vietnamese_lines.png",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "THƯ VIỆN ẢNH\nĐÀ LẠT 2026"
+      },
+      "sizeBytes": 13475,
+      "sha256": "462b4bab8fdd67ed1a089a08f183b9f6f2b8ac634a5f07c1c8d1d4a73780e283",
+      "width": 1000,
+      "height": 600,
+      "format": "PNG"
+    },
+    {
+      "id": "SYN-016",
+      "path": "controlled/portrait.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 19429,
+      "sha256": "facfdcd37e7ac1c6c6e58d2834280b36bc6a5f57a1496c3d2524828d9e0fef52",
+      "width": 600,
+      "height": 1000,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-017",
+      "path": "controlled/owner_b_same_content.jpg",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "B",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sameContentAs": "SYN-001",
+      "sizeBytes": 19182,
+      "sha256": "77e34025be1d8ab20ff2777ca0182cdf2a7f206b1e995cfe4a31d467e89b8a4b",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    },
+    {
+      "id": "SYN-018",
+      "path": "controlled/uppercase.JPG",
+      "kind": "synthetic_controlled",
+      "validImage": true,
+      "ownerFixture": "A",
+      "sourcePage": "prepare_samples.py",
+      "author": "Group10 test fixture generator",
+      "license": "Project-generated diagnostic fixture",
+      "syntheticMetadata": true,
+      "expected": {
+        "metadataStatus": "SUCCEEDED",
+        "capturedAt": null,
+        "gps": null,
+        "orientation": 1,
+        "ocrText": "UNLABELLED"
+      },
+      "sizeBytes": 23674,
+      "sha256": "0ca7d29bdf064923d3c8110a4e8b53aba72072f68384fe36b8df4d8220a6276f",
+      "width": 1000,
+      "height": 600,
+      "format": "JPEG"
+    }
+  ]
+}
