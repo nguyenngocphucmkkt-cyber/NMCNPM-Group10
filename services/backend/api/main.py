@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 import psycopg
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
@@ -14,7 +14,9 @@ from api.core.errors import ApiError
 from api.core.router import router as request_router
 
 
-def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, pool=None, *, routers: tuple[APIRouter, ...] = ()
+) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -105,6 +107,8 @@ def create_app(settings: Settings | None = None, pool=None) -> FastAPI:
 
     app.include_router(auth_router, prefix="/v1")
     app.include_router(request_router, prefix="/v1")
+    for router in routers:
+        app.include_router(router, prefix="/v1")
     return app
 
 

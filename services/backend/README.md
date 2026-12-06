@@ -68,6 +68,29 @@ Lượt rà soát cuối ngày 03/12/2026: **104 ca đạt, 2 ca skip** trên Su
 
 RequestStore và ví dụ hợp đồng đã đối chiếu với Album/Tác nhân tại `origin/feature/assistant-albums` (`1611125`). Router của các module khác được ghép khi PR của owner tương ứng được duyệt.
 
+## Nghiệm thu local cho mốc 06/12
+
+Các runner dưới đây nằm trong vùng Cương phụ trách. Chúng dùng schema test mới, seed tài khoản tổng hợp và dọn đúng schema đã tạo; không bootstrap DB demo `public`.
+
+```bash
+services/backend/.venv/bin/python tests/contract/run_auth_acceptance.py
+services/backend/.venv/bin/python tests/contract/check_contracts.py --snapshot library=origin/feature/phuc-library-contract --snapshot search=origin/feature/template3-search --snapshot assistant=origin/feature/assistant-albums --output reports/Template3/evidence/auth-backend/contracts.json
+services/backend/.venv/bin/python tests/contract/check_library_integration.py
+```
+
+Windows dùng Python trong `.venv/Scripts/python.exe`. Snapshot phải có trong Git local; các runner đọc commit cụ thể vào thư mục tạm, không merge hoặc sửa code owner khác.
+
+- Nghiệm thu tài khoản: 18 kiểm tra đạt qua Uvicorn/HTTP thật với PostgreSQL Supabase, gồm A/B, lỗi đăng nhập, refresh, logout, request status và SSE. Kiểm tra idempotency nền dùng giao dịch DB.
+- Hợp đồng: root API tạm có 35 operation, 120 ví dụ hợp lệ; 3 operation model được kiểm riêng. Schema/ví dụ của các miền đều đạt. Đây chưa phải kiểm thử handler hoặc nghiệp vụ của toàn bộ 35 API.
+- Ghép thử thư viện: 1 ca tích hợp đạt với session/DB thật và Storage giả. Kiểm ảnh trùng tên, quota theo byte, quyền sở hữu và cùng requestId/khác đầu vào. Đã bổ sung Pillow 13.0.0 theo bản bàn giao của Phúc.
+- Hồi quy Backend/harness: 108 ca đạt, 2 skip Google. Một cảnh báo deprecation của Starlette trong test còn hiển thị.
+
+Bằng chứng, commit snapshot, checksum runner/app, phạm vi thật/giả và lệnh chạy lại nằm ở [evidence/auth-backend](../../reports/Template3/evidence/auth-backend/README.md). Lượt này chạy với thay đổi local chưa commit; cần người khác chạy lại trên SHA đã duyệt.
+
+Ngày 06/12 đã thử thêm Storage thật với `check_library_integration.py --live-storage`: **1 ca tích hợp đạt, 44 phép kiểm**, DB/xác thực thật và HTTPS tới `photos-test`; API chạy qua TestClient trong bản ghép tạm. Hai ảnh khác nội dung cùng tên được giữ với hậu tố `(1)`; 2 bản gốc và 2 thumbnail tải lại được qua URL ký, byte gốc khớp; replay/quota/quyền A/B đạt. Đã dọn 4 đối tượng và schema thử. Chưa chạy worker/model/Android hoặc các ca quota đồng thời, lỗi Storage và cleanup sau restart. Chi tiết và lệnh chạy lại trong bằng chứng ở trên.
+
+`create_app(..., routers=(... ,))` nhận router miền do bộ ráp truyền vào và thêm prefix `/v1` một lần. App mặc định vẫn chỉ có tài khoản/nền; module thư viện mới được ghép trong bản sao kiểm thử, chờ review/merge để bật trong entrypoint chung.
+
 Đối chiếu bộ ca U002 trong bàn giao; các trạng thái dưới đây nói riêng phần Backend, không thay kết quả chạy UI:
 
 | Ca | Bằng chứng local | Phần còn cần chạy |
@@ -77,6 +100,28 @@ RequestStore và ví dụ hợp đồng đã đối chiếu với Album/Tác nh�
 | TC-U002-03 · email chưa đăng ký | Cùng test trên với email chưa có | Thông báo trên Android |
 | TC-U002-04 · thiếu trường bắt buộc | `test_required_login_fields_are_rejected` trả 422 | UI chỉ đúng trường cần nhập |
 | TC-U002-05 · mất mạng khi đăng nhập | Chưa chạy trên điện thoại | Huy/Cương thử ngắt mạng, nhận lại kết quả và trạng thái phiên |
+
+## Dữ liệu demo và kiểm tra HTTP thật ngày 06/12
+
+Schema `public` đã được áp dụng migration `001–002` và seed hai tài khoản `demo.a@example.com`, `demo.b@example.com`, mỗi tài khoản có quota 100 MiB. Mật khẩu được tạo riêng và lưu trong `DEMO_ACCOUNT_A_PASSWORD`, `DEMO_ACCOUNT_B_PASSWORD` của `.env` local bị Git bỏ qua; DB giữ hash Argon2id. Seed không ghi đè mật khẩu đã có.
+
+Để khởi tạo cùng cấu hình trên môi trường demo đã thống nhất, từ gốc repo:
+
+```bash
+services/backend/.venv/bin/python db/migrate.py --profile live --through 002
+PYTHONPATH=services/backend services/backend/.venv/bin/python -m api.auth.seed --profile live
+services/backend/.venv/bin/python tests/contract/run_demo_smoke.py
+```
+
+Runner smoke luôn chọn profile `live` và schema `public`; chỉ kiểm tài khoản đã có, không chạy migration/seed. Runner bật Uvicorn trên loopback với cổng tạm, kiểm A/B qua HTTP rồi dừng server và thu hồi đúng các phiên do lượt chạy tạo. Kết quả: **23/23 kiểm tra đạt**, gồm readiness, quota/tài khoản, login, `/me`, refresh giữ hạn phiên, token cũ bị từ chối, logout và từ chối token sau logout. Bằng chứng nằm trong [demo-smoke.json](../../reports/Template3/evidence/auth-backend/demo-smoke.json). Chưa kiểm Android hoặc upload qua API thư viện.
+
+`.env` vẫn mặc định `APP_ENV=test` để giữ cách chạy test hiện có. Khi cần bật Backend dùng DB demo trong terminal Linux/WSL:
+
+```bash
+APP_ENV=live services/backend/.venv/bin/python -m uvicorn api.main:app --app-dir services/backend --host 127.0.0.1 --port 8000 --workers 1
+```
+
+Windows dùng Python tại `services/backend/.venv/Scripts/python.exe`, đặt `$env:APP_ENV="live"` trước khi chạy Uvicorn. Để seed trên PowerShell, đặt `$env:PYTHONPATH="services/backend"` rồi gọi cùng module `api.auth.seed --profile live`. Mật khẩu và cấu hình máy demo chuyển qua kênh riêng của nhóm, không đưa vào Git.
 
 ## Port bàn giao
 
@@ -96,9 +141,10 @@ Khi module khác được merge, Cương ghép `create_router(deps)` vào `api/m
 
 | Nội dung | Đề xuất / việc cần thống nhất | Người trao đổi |
 |---|---|---|
-| Tích hợp Storage | Region, quota và cách tách demo/test đã chốt. Đã xác thực cả hai bucket và thử tải/đọc/xóa ảnh nhỏ trong `photos-test` qua Storage API. Còn ghép với module thư viện để kiểm tra quyền sở hữu, quota và luồng upload của ứng dụng. | Cương, Phúc |
+| Tích hợp Storage | Đã ghép thử thư viện với session/DB/Storage thật trong schema riêng: upload tên trùng, byte tải lại, quota và quyền A/B đạt; tệp thử đã dọn. Còn kiểm quota đồng thời sát giới hạn, lỗi tạm thời/cleanup, worker và chạy lại trên máy demo. | Cương, Phúc |
 | Idempotency khi cấp token | Giữ replay cho nghiệp vụ; login/refresh không cache token thô. Gửi lại refresh token đã dùng phải thu hồi phiên theo T2, không trả lại token cũ. Cần chốt ngoại lệ này trước khi Android tự retry. | Cương, Huy, Quân |
 | RequestStore | Duyệt projection `result.http_response`, cursor `event_version`, `request_context` và bảng alias trong 002. Mã lỗi xung đột dùng `IDEMPOTENCY_CONFLICT` để khớp nhánh Quân. Cache lỗi sau savepoint phải được commit; khi xóa hội thoại phải dọn cả cache có nội dung hội thoại, giữ kết quả nghiệp vụ. | Cương, Quân |
+| Adapter Assistant mới | Snapshot `320c3a4` yêu cầu `pending_turns`, `proposal_lock`, `bind_proposal`, `update_execution` và ánh xạ alias mới. RequestStore hiện tại mới cài port cơ bản đã đối chiếu trước đó; cần chốt ánh xạ và bổ sung adapter bền vững trước khi ráp runtime Assistant/restart U018. Lượt local chỉ kiểm schema/ví dụ miền này. | Cương, Quân |
 | API chung và SSE | Chốt enum/schema, UUID I/P/R1/R2/A1 trong fixture, format ví dụ, SSE snapshot thay vì lịch sử mọi event, và cách Android tra mã chính thức. | Cả nhóm |
 | RateLimiter | Cần chốt permit dùng chung U016/U017: acquire một lần sau idempotency, truyền sang tìm nội bộ, release mọi nhánh; chưa có limiter/429 thực thi trong bản này. | Cương, Huy, Quân |
 | Backend dừng giữa tác vụ | Worker có lease; quy tắc phát hiện request/upload bị bỏ dở, dọn tệp và trả quota sau restart còn cần thống nhất. Không tự chạy lại request RUNNING chỉ vì client gửi lại. | Cương, Phúc, Quân |
@@ -117,7 +163,7 @@ Tham khảo: [kết nối PostgreSQL](https://supabase.com/docs/guides/database/
 
 Kiểm tra kết nối ban đầu: sau khi đổi mạng và áp dụng `networkingMode=mirrored`, WSL đã có địa chỉ và route IPv6. Đã đăng nhập Supabase PostgreSQL 17.12 và chạy `SELECT 1` trong giao dịch chỉ đọc, dùng TLS 1.3 với `sslmode=verify-full` và CA đã cấu hình. Phiên DB dùng `Asia/Ho_Chi_Minh`.
 
-Sau khi chốt profile, đã tạo schema `test_group10` và áp dụng migration `001–002` tại đó. `.env` giữ quota demo 100 MiB/tài khoản và giới hạn ảnh 20 MiB. Chưa chạy migration hoặc seed tài khoản demo trong `public`; hạn mức demo sẽ được lưu vào bảng gói khi seed.
+Sau khi chốt profile, đã tạo schema `test_group10` và áp dụng migration `001–002` tại đó. `.env` giữ quota demo 100 MiB/tài khoản và giới hạn ảnh 20 MiB. Ngày 06/12 đã áp dụng cùng hai migration vào `public` và seed A/B; hạn mức demo được lưu trong bảng gói. Schema test và demo tiếp tục tách riêng.
 
 Google OpenID discovery và khóa ký công khai đều trả HTTPS 200. Client ID đã lưu trong `.env`, nhưng đây mới là kiểm tra đường mạng và cấu hình local, chưa xác nhận client bằng một lượt đăng nhập Google thật. Hai handler Google còn thiếu. `.env` đã có `SUPABASE_URL` và khóa máy chủ trong `SUPABASE_SERVICE_ROLE_KEY`; khóa chỉ giữ ở file local bị Git bỏ qua.
 
