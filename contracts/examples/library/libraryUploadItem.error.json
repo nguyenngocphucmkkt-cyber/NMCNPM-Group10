@@ -1,0 +1,11 @@
+{
+  "operationId": "libraryUploadItem",
+  "method": "PUT",
+  "path": "/uploads/{requestId}/items/{itemId}",
+  "status": 404,
+  "body": {
+    "code": "UPLOAD_ITEM_NOT_FOUND",
+    "message": "Không tìm thấy mục tải lên.",
+    "retryable": false
+  }
+}

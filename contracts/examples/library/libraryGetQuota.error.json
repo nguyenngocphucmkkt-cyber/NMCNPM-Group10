@@ -1,0 +1,11 @@
+{
+  "operationId": "libraryGetQuota",
+  "method": "GET",
+  "path": "/me/quota",
+  "status": 503,
+  "body": {
+    "code": "DATABASE_UNAVAILABLE",
+    "message": "Không thể đọc dung lượng lúc này.",
+    "retryable": true
+  }
+}

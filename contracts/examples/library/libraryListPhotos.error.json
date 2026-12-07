@@ -1,0 +1,11 @@
+{
+  "operationId": "libraryListPhotos",
+  "method": "GET",
+  "path": "/photos",
+  "status": 422,
+  "body": {
+    "code": "INVALID_CURSOR",
+    "message": "Cursor không hợp lệ.",
+    "retryable": false
+  }
+}
