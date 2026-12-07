@@ -1,0 +1,14 @@
+{
+  "searchId": "00000000-0000-4000-8000-000000000001",
+  "status": "COMPLETE",
+  "missing": [],
+  "items": [
+    {
+      "photoId": "00000000-0000-4000-8000-000000000002",
+      "position": 1,
+      "available": true
+    }
+  ],
+  "total": 1,
+  "nextOffset": null
+}

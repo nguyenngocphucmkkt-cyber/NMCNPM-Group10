@@ -1,0 +1,5 @@
+{
+  "code": "QUERY_TOO_LONG",
+  "message": "Hãy rút gọn mô tả đã dịch còn tối đa 32 token.",
+  "retryable": false
+}
