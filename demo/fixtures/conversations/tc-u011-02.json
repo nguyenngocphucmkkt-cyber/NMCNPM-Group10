@@ -1,0 +1,89 @@
+{
+  "formatVersion": 1,
+  "id": "TC-U011-02",
+  "relatedUseCase": "U011",
+  "title": "Từ chối tên toàn khoảng trắng",
+  "context": "A đã đăng nhập; chưa có album.",
+  "inputData": {
+    "names": [
+      " ",
+      "\t\n",
+      " ",
+      " "
+    ]
+  },
+  "expectedOutput": "Mỗi tên bị từ chối sau trim; không ghi album hoặc liên kết.",
+  "mode": "SPECIFICATION_ONLY",
+  "actualOutput": "Chưa chạy",
+  "result": "Chưa chạy",
+  "seed": {
+    "clock": "2026-12-02T02:00:00+07:00",
+    "accounts": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "photos": [
+      {
+        "photoId": "00000000-0000-4000-8000-000000000002",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000016",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000017",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000018",
+        "ownerId": "10000000-0000-4000-8000-000000000002",
+        "lifecycle": "ACTIVE"
+      }
+    ],
+    "albums": [],
+    "generatedIds": {
+      "album": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "conversation": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "proposal": [
+        "00000000-0000-4000-8000-000000000007"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "POST",
+      "path": "/v1/albums",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000013",
+        "name": " \t\n   ",
+        "photoIds": [
+          "00000000-0000-4000-8000-000000000002",
+          "00000000-0000-4000-8000-000000000016"
+        ]
+      },
+      "expect": {
+        "httpStatus": 422,
+        "fields": {
+          "code": "INVALID_ALBUM_NAME"
+        }
+      }
+    },
+    {
+      "type": "assert",
+      "invariants": [
+        "newAlbumCount == 0",
+        "newAlbumPhotoCount == 0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "code": "ALBUM_NAME_EXISTS",
+  "message": "Tên album đã tồn tại.",
+  "retryable": false
+}

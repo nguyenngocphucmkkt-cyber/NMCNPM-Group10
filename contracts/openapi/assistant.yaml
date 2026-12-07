@@ -1,0 +1,1874 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Group10 Assistant API",
+    "version": "1.0.0",
+    "description": "Hợp đồng v1 đề xuất theo Template2; ghép root/common do Cương sở hữu. Owner lấy từ phiên Bearer đã xác minh. Cùng owner/requestId và đầu vào chuẩn hóa trả kết quả cũ; khác đầu vào trả 409. UUID, JSON camelCase, ISO 8601 có múi giờ. Không lưu URL tạm trong dữ liệu lịch sử."
+  },
+  "servers": [
+    {
+      "url": "/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/conversations": {
+      "post": {
+        "operationId": "createConversation",
+        "summary": "Tạo hội thoại U017",
+        "description": "Tạo hội thoại U017",
+        "responses": {
+          "201": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/createConversation.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId đã dùng với đầu vào khác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/createConversation.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConversationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/conversations/{conversationId}": {
+      "get": {
+        "operationId": "getConversation",
+        "summary": "Mở hội thoại",
+        "description": "Chỉ đọc lịch sử, không chạy lại công cụ. Trang tin nhắn theo sequenceNo tăng dần. Trả photoIds và unavailablePhotoIds theo quyền hiện tại; không dùng URL đã lưu.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/getConversation.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hội thoại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/getConversation.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId khác đầu vào, trùng tên, sai phiên bản hoặc không còn chờ xác nhận.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ]
+      }
+    },
+    "/conversations/{conversationId}/messages": {
+      "post": {
+        "operationId": "sendMessage",
+        "summary": "Gửi tin nhắn U017",
+        "description": "Lượt mới acquire đúng một permit chung với U016; tìm nội bộ origin=AGENT không tính thêm hoặc ghi lịch sử tìm trực tiếp. Gửi lại chỉ tra kết quả. Giữ điều kiện cũ; hỏi tối đa 2 lần rồi thẻ bổ sung (CLARIFICATION + conditionCard). Context tối đa 4.000 token và 10 tin. Tuần tự hóa lượt; ghi cặp tin/state/kết quả nguyên tử. Lỗi LLM không trở thành ý định hợp lệ.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentReply"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/sendMessage.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId khác đầu vào, trùng tên, sai phiên bản hoặc không còn chờ xác nhận.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Đã đạt hạn mức chung tìm kiếm/hội thoại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/sendMessage.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/conversations/{conversationId}/conditions": {
+      "post": {
+        "operationId": "submitConditions",
+        "summary": "Bổ sung điều kiện trong hội thoại",
+        "description": "Gộp trường được gửi vào tác vụ hiện tại; không gọi lại LLM, không đổi tác vụ/focus; đặt lại clarificationCount. Sai từng trường trả thẻ conditionCard có fieldErrors. Lượt mới dùng một permit chung với U016, gửi lại không trừ lượt.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentReply"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/submitConditions.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hội thoại chưa chờ thẻ bổ sung điều kiện.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/submitConditions.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConditionsInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/proposals/{proposalId}": {
+      "get": {
+        "operationId": "getProposal",
+        "summary": "Xem đề xuất U018",
+        "description": "Xem đề xuất U018",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAlbumProposal"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/getProposal.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy đề xuất.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/getProposal.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId khác đầu vào, trùng tên, sai phiên bản hoặc không còn chờ xác nhận.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "editProposal",
+        "summary": "Sửa đề xuất U018",
+        "description": "Chỉ PENDING, chưa có yêu cầu thực hiện; khóa và kiểm tra expectedVersion, ảnh cùng owner; ghi payload/mục mới/version+1/hạn 30 phút cùng giao dịch. Mọi phiên bản có 1–100 ảnh, không lặp; rỗng trả EMPTY_SELECTION trước khi ghi. Snapshot/mục cũ giữ nguyên. requestId chống lặp khi mất phản hồi sửa.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAlbumProposal"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/editProposal.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Danh sách không được rỗng; giữ nguyên phiên bản đang chờ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/editProposal.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "requestId khác đầu vào, trùng tên, sai phiên bản hoặc không còn chờ xác nhận.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditProposalInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/proposals/{proposalId}/cancel": {
+      "post": {
+        "operationId": "cancelProposal",
+        "summary": "Hủy đề xuất U018",
+        "description": "Khóa đề xuất, cùng owner/expectedVersion và còn chờ; hủy không ghi album. requestId chống lặp; không hủy thao tác đã bắt đầu.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAlbumProposal"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/cancelProposal.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Đề xuất không còn chờ xác nhận.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/cancelProposal.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelProposalInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/proposals/{proposalId}/confirm": {
+      "post": {
+        "operationId": "confirmProposal",
+        "summary": "Xác nhận đề xuất U018",
+        "description": "Tra yêu cầu cũ trước kiểm tra trạng thái/hạn. Một (owner,proposal,version) có một request chính thức dù khác requestId; trả requestId gốc. Xác nhận mới khóa phiên bản, kiểm tra lại tên/ảnh/owner/hạn. Phạm vi đổi cần duyệt lại, chưa tạo album. Album cùng resultRef nguyên tử; từng liên kết cùng tiến độ mục nguyên tử. Lỗi sau tạo album trả PARTIAL. Hết hạn trả 409 PROPOSAL_EXPIRED. GET /requests/{requestId} do Cương cung cấp, chỉ tra cứu không thực thi lại.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionResult"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/confirmProposal.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Phiên bản đã thay đổi; cần duyệt lại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/confirmProposal.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmProposalInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/assistant/requests/{requestId}/retry": {
+      "post": {
+        "operationId": "retryProposalExecution",
+        "summary": "Tiếp tục phần lỗi U018",
+        "description": "Body requestId phải bằng path và là mã yêu cầu gốc; khóa request, chỉ FAILED/PARTIAL có canRetry hoặc lỗi bước chung tạm thời. Giữ đầu vào và resultRef, chỉ xử lý mục chưa xong. Album bị xóa không tạo album thay thế. Không gọi lại mô hình. Gửi lại confirm chỉ đọc kết quả, không thay cho thao tác retry rõ ràng này.",
+        "responses": {
+          "200": {
+            "description": "Thành công; gửi lại cùng requestId không thực hiện lại nghiệp vụ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionResult"
+                },
+                "examples": {
+                  "success": {
+                    "externalValue": "../examples/assistant/retryProposalExecution.success.json"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Đầu vào hoặc điều kiện nghiệp vụ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên không hợp lệ hoặc hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tài nguyên không tồn tại hoặc không thuộc tài khoản hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Yêu cầu không có phần được phép thử lại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "externalValue": "../examples/assistant/retryProposalExecution.error.json"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body, UUID hoặc tham số sai cấu trúc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Phụ thuộc tạm thời không sẵn sàng; xem retryable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./common.yaml#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "CreateConversationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255
+          }
+        }
+      },
+      "Conversation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conversationId",
+          "title",
+          "stateVersion",
+          "state",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255
+          },
+          "stateVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConversationState"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ConversationDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conversation",
+          "messages",
+          "photoIds",
+          "unavailablePhotoIds",
+          "page",
+          "pageSize",
+          "hasMore"
+        ],
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/Conversation"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "unavailablePhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "const": 30
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CriteriaPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "contentText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ocrKeyword": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timeType": {
+            "type": "string",
+            "enum": [
+              "CAPTURED",
+              "UPLOADED"
+            ],
+            "default": "UPLOADED"
+          },
+          "dateFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "dateTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "provinceCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "Chỉ thay trường được gửi; null xóa điều kiện đó. dateFrom <= dateTo; provinceCode thuộc danh mục Huy/Phúc cung cấp. Không dịch OCR hoặc bộ lọc."
+      },
+      "MessageInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "text"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "selectedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "selectedAlbumId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "acceptPartialResults": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ConditionsInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/CriteriaPatch"
+          },
+          "albumName": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Service trim trước khi kiểm tra độ dài 1–255 ký tự; phân biệt hoa/thường, duy nhất theo owner."
+          },
+          "selectedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "selectedAlbumId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "acceptPartialResults": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ConversationState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currentTask",
+          "criteria",
+          "selectedPhotoIds",
+          "selectedAlbumId",
+          "focusPhotoIds",
+          "missingInfo",
+          "pendingProposalId",
+          "clarificationCount"
+        ],
+        "properties": {
+          "currentTask": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "SEARCH",
+              "CREATE_ALBUM",
+              "CREATE_EMPTY_ALBUM",
+              "RENAME",
+              "ADD_PHOTOS",
+              "REMOVE_PHOTOS",
+              "DELETE",
+              "INFO"
+            ]
+          },
+          "criteria": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selectedPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "selectedAlbumId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "focusPhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "missingInfo": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "DESCRIPTION",
+                "NEW_NAME",
+                "PHOTOS",
+                "ALBUM",
+                "TIME",
+                "LOCATION"
+              ]
+            }
+          },
+          "pendingProposalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "clarificationCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "messageId",
+          "role",
+          "kind",
+          "content",
+          "requestId",
+          "sequenceNo",
+          "createdAt",
+          "proposalSnapshot"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "CLARIFICATION",
+              "SEARCH_RESULT",
+              "PROPOSAL",
+              "EXECUTION_RESULT",
+              "ERROR"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequenceNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "proposalSnapshot": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProposalSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "PROPOSAL"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "proposalSnapshot": {
+                  "$ref": "#/components/schemas/ProposalSnapshot"
+                }
+              }
+            }
+          }
+        ],
+        "description": "Snapshot là bản đã hiển thị theo T2 §4.2.14. Khi kind=PROPOSAL bắt buộc snapshot khác null; proposalId/version lưu DB lấy từ snapshot. Thẻ bổ sung có kind=CLARIFICATION và conditionCard trên AgentReply."
+      },
+      "ProposalSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposalId",
+          "version",
+          "actionType",
+          "parameters",
+          "targets",
+          "expiresAt"
+        ],
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "actionType": {
+            "type": "string",
+            "const": "CREATE_ALBUM"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "albumName",
+              "basedOnPartialSearch"
+            ],
+            "properties": {
+              "albumName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": "\\S",
+                "description": "Trim đầu/cuối; giữ dấu, khoảng trắng bên trong; phân biệt hoa/thường; duy nhất theo owner."
+              },
+              "basedOnPartialSearch": {
+                "type": "boolean"
+              }
+            }
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "targetType",
+                "targetIdHistory"
+              ],
+              "properties": {
+                "targetType": {
+                  "type": "string",
+                  "const": "photo"
+                },
+                "targetIdHistory": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ConditionCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criteria",
+          "missingInfo",
+          "fieldErrors"
+        ],
+        "properties": {
+          "criteria": {
+            "$ref": "#/components/schemas/CriteriaPatch"
+          },
+          "missingInfo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fieldErrors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AgentReply": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "conversationId",
+          "stateVersion",
+          "reply",
+          "state",
+          "photoIds",
+          "unavailablePhotoIds",
+          "proposal",
+          "conditionCard",
+          "searchStatus"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reply": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConversationState"
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "unavailablePhotoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true
+          },
+          "proposal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CreateAlbumProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conditionCard": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ConditionCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "searchStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "COMPLETE",
+              "PARTIAL",
+              "EMPTY",
+              "FAILED",
+              null
+            ]
+          }
+        }
+      },
+      "CreateAlbumProposal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposalId",
+          "conversationId",
+          "version",
+          "actionType",
+          "albumName",
+          "photoIds",
+          "basedOnPartialSearch",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "actionType": {
+            "type": "string",
+            "const": "CREATE_ALBUM"
+          },
+          "albumName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "\\S",
+            "description": "Trim đầu/cuối; giữ dấu, khoảng trắng bên trong; phân biệt hoa/thường; duy nhất theo owner."
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "basedOnPartialSearch": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CANCELLED",
+              "EXPIRED",
+              "RUNNING",
+              "SUCCEEDED",
+              "PARTIAL",
+              "FAILED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Phiên bản hiện tại U018, 1–100 ảnh; hạn chờ 30 phút từ tạo/sửa. Hạn không ngắt tác vụ đã bắt đầu. Snapshot trong tin nhắn giữ nguyên nội dung cũ."
+      },
+      "EditProposalInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "albumName": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Service trim trước khi kiểm tra độ dài 1–255 ký tự; phân biệt hoa/thường, duy nhất theo owner."
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "uniqueItems": true,
+            "maxItems": 100
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "albumName"
+            ]
+          },
+          {
+            "required": [
+              "photoIds"
+            ]
+          }
+        ]
+      },
+      "CancelProposalInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "ConfirmProposalInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "version"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "RetryInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "OperationItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "position",
+          "targetType",
+          "targetId",
+          "status",
+          "error",
+          "canRetry"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "album"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SUCCEEDED",
+              "FAILED",
+              "UNAVAILABLE"
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "./common.yaml#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canRetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ExecutionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "status",
+          "resultRef",
+          "items",
+          "error"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "./common.yaml#/components/schemas/RequestStatus"
+          },
+          "resultRef": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationItem"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "./common.yaml#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
