@@ -4,7 +4,6 @@ import java.io.ByteArrayInputStream
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import vn.group10.photos.feature.library.data.FakeLibraryRepository
@@ -116,7 +115,11 @@ class UploadCoordinatorTest {
         assertEquals(AnalysisState.ANALYZING, photo(ok, p, p).analysis)
         assertEquals(AnalysisState.SEARCHABLE, photo(ok, ok, ok).analysis)
         assertEquals(AnalysisState.ANALYSIS_FAILED, photo(ok, ok, ProcessingStatus.FAILED).analysis)
-        assertNotNull(formatBytes(1536))
+    }
+
+    @Test
+    fun `bytes are formatted in binary units`() {
+        assertEquals("512 B", formatBytes(512))
         assertEquals("1.5 KB", formatBytes(1536))
     }
 }

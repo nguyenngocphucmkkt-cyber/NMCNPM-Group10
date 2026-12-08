@@ -13,8 +13,8 @@ import vn.group10.photos.feature.library.model.UploadItemStatus
 import vn.group10.photos.feature.library.model.UploadSession
 
 /**
- * Hồi quy (review 04/12): Backend từ chối CẢ LÔ khi có tên không phải .jpg/.jpeg/.png hoặc quá 100 mục.
- * Ảnh HEIC/WebP từ Photo Picker không được làm hỏng các ảnh JPEG/PNG cùng lô. Fake mô phỏng đúng 422 này.
+ * Backend từ chối cả lô khi có tên sai định dạng hoặc vượt giới hạn số mục.
+ * Tệp HEIC/WebP do trình chọn tệp trả về không được làm hỏng các ảnh JPEG/PNG cùng lô.
  */
 class UnsupportedSelectionRegressionTest {
     private val source = UploadSource { ByteArrayInputStream(ByteArray(100)) }

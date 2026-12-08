@@ -5,12 +5,26 @@ from datetime import UTC, datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
+from api.library.errors import LibraryError
+from api.library.images import check_image, make_thumbnail
+from api.library.service import _decode_cursor, _encode_cursor, item_view, photo_view, validate_items
 from conftest import jpeg
 from PIL import Image
 
-from api.library.errors import LibraryError
-from api.library.images import check_image, make_thumbnail
-from api.library.service import _decode_cursor, _encode_cursor, photo_view, validate_items
+
+@pytest.mark.parametrize("database_status,public_status", [
+    ("RESERVED", "PENDING"), ("UPLOADING", "UPLOADING"), ("STORED", "STORED"),
+    ("CLEANUP_PENDING", "FAILED"), ("FAILED", "FAILED"),
+])
+def test_upload_dto_maps_database_status_to_contract(database_status, public_status):
+    row = {"item_id": uuid4(), "stored_name": "a.jpg", "expected_bytes": 10,
+           "status": database_status, "photo_id_history": uuid4(),
+           "last_error": "STORAGE_UNAVAILABLE: Storage offline"}
+    view = item_view(row)
+    assert view["status"] == public_status
+    assert (view["photoId"] is not None) == (database_status == "STORED")
+    if database_status == "CLEANUP_PENDING":
+        assert view["error"]["retryable"] is True
 
 
 def test_validate_items_trims_and_rejects_duplicates():

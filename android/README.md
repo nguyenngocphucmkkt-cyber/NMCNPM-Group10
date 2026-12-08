@@ -60,4 +60,4 @@ E2E thật chỉ chạy khi có `e2e=1`, dùng tài khoản từ instrumentation
 
 Luồng: đăng nhập → tab Thư viện có ảnh → tab Tìm kiếm tìm “biển” → tab Trợ lý tìm biển và lập đề xuất album → xác nhận → tab Album mở album có ảnh → tab Tài khoản đăng xuất. Test chọn mục NavigationBar theo nhãn có hành động click, và bấm nút gửi icon bằng contentDescription “Gửi”.
 
-Trước lượt chỉnh UI này, người dùng xác nhận bản tích hợp build được, 47 unit test và E2E trên emulator API 36 với API thật đã đạt, sau khi đổi tên helper showProposal và sửa host trong test MockWebServer. Đây là kết quả người dùng chạy. Lượt UI hiện tại chưa build/chạy lại Gradle, unit test hay emulator; agent chỉ rà mã nguồn, không chạy Gradle theo yêu cầu. Cần kiểm tra lại bản UI mới trên máy phát triển.
+Chạy lại unit test và build APK trên phiên bản chuẩn bị commit. Kiểm thử JVM dùng máy chủ giả không thay thế việc chạy E2E trên emulator hoặc điện thoại với API thật.

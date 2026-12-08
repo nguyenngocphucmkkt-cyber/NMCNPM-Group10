@@ -1,0 +1,52 @@
+{
+  "recordedAtUtc": "2026-12-08T07:29:32.091933+00:00",
+  "gitCommit": "ceaa2229c089acfabb6c86391d8dcbee5fa91140",
+  "python": "3.13.17",
+  "modelRevision": "bafb0f76541d399057e980a25947f67acec76575",
+  "configuredRealAdapters": [
+    "API via TestClient",
+    "PostgreSQL migrations 001-007",
+    "worker",
+    "PaddleOCR",
+    "PE-Core GPU"
+  ],
+  "substituted": {
+    "Storage": "local disk",
+    "translation": {
+      "biển": "a beach",
+      "mô tả đúng giới hạn": "cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat",
+      "mô tả vượt giới hạn": "cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat"
+    }
+  },
+  "crossReviewByHuy": "PENDING",
+  "verified": [
+    "Live model identity and tokenizer",
+    "Fresh PostgreSQL database, migrations 001-007 and accounts"
+  ],
+  "cases": [
+    {
+      "id": "TC-U016-04",
+      "result": "Passed",
+      "actual": {
+        "tokens": [
+          32,
+          33
+        ],
+        "http": [
+          200,
+          422
+        ],
+        "code": "QUERY_TOO_LONG"
+      }
+    },
+    {
+      "id": "TC-U016-01",
+      "result": "Failed",
+      "actual": "Image upload failed: HTTP 500"
+    }
+  ],
+  "databaseRemoved": true,
+  "databaseVersion": "17.6",
+  "overall": "Incomplete",
+  "privateWorkerLog": "demo\\private\\pe-core-check\\20261208T072932Z_dced7bbb\\worker.log"
+}
