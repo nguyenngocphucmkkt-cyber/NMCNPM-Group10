@@ -1,6 +1,6 @@
 # Seed tỉnh/thành cho migration 003 · Ngọc Phúc
 
-Đã chuẩn bị **34 ranh giới tỉnh/thành thật** từ GSO/OCHA/HDX, COD-AB v02, valid_on 2025-09-25. Đã kiểm checksum, số tỉnh, mã duy nhất, cấu trúc Polygon/MultiPolygon, vòng khép kín và tọa độ WGS 84 bằng importer. **Chưa ghi DB hoặc kiểm ST_IsValid bằng PostGIS** vì lượt test DB hiện giữ dừng theo người dùng. Khi bảng provinces còn rỗng, worker vẫn ghi GPS nhưng province_code = NULL.
+Đã chuẩn bị **34 ranh giới tỉnh/thành thật** từ GSO/OCHA/HDX, COD-AB v02, valid_on 2025-09-25. Đã kiểm checksum, số tỉnh, mã duy nhất, cấu trúc Polygon/MultiPolygon, vòng khép kín và tọa độ WGS 84 bằng importer. Ngày 08/12/2026 đã nạp đủ 34 tỉnh vào PostgreSQL 17/PostGIS 3.3.7 cục bộ; riêng An Giang có một vòng tự chạm nên importer sửa bằng `ST_MakeValid` (diện tích không đổi). Chưa nạp vào Supabase. Khi bảng provinces còn rỗng, worker vẫn ghi GPS nhưng province_code = NULL.
 
 ## Nguồn, giấy phép và mã tỉnh
 

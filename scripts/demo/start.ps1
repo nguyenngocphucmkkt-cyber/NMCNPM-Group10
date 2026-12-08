@@ -59,6 +59,8 @@ function Import-DotEnv([string]$Path) {
         if ($value.Length -ge 2 -and (($value[0] -eq '"' -and $value[-1] -eq '"') -or ($value[0] -eq "'" -and $value[-1] -eq "'"))) {
             $value = $value.Substring(1, $value.Length - 2)
         }
+        # .env.example dùng TEST_DATABASE_URL=${DATABASE_URL}; python-dotenv tự thay, PowerShell thì không.
+        $value = [regex]::Replace($value, '\$\{(\w+)\}', { param($m) [Environment]::GetEnvironmentVariable($m.Groups[1].Value, 'Process') })
         if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
             [Environment]::SetEnvironmentVariable($name, $value, 'Process')
         }

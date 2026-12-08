@@ -35,6 +35,20 @@ class Settings(BaseSettings):
     supabase_service_role_key: SecretStr | None = None
     storage_bucket: str = "photos"
     test_storage_bucket: str = "photos-test"
+    upload_max_file_bytes: int = Field(default=20 * 1024 * 1024, gt=0)
+    signed_url_ttl_seconds: int = Field(default=600, gt=0)
+    worker_max_image_pixels: int = Field(default=64_000_000, gt=0)
+    model_service_url: str = "http://127.0.0.1:8002"
+    model_revision: str = "bafb0f76541d399057e980a25947f67acec76575"
+    model_timeout_seconds: float = Field(default=30, gt=0)
+    openai_api_key: SecretStr | None = None
+    llm_model: str = "gpt-6-luna"
+    translation_model: str = "gpt-6-luna"
+    llm_reasoning_effort: str = "none"
+    translation_reasoning_effort: str = "none"
+    llm_timeout_seconds: float = Field(default=30, gt=0)
+    agent_context_max_tokens: int = Field(default=4000, ge=1, le=4000)
+    agent_context_max_messages: int = Field(default=10, ge=0, le=10)
 
     @model_validator(mode="after")
     def select_profile_bucket(self):

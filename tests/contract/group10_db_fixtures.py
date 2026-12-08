@@ -78,7 +78,9 @@ def pool(isolated_pool, test_settings):
 
 @pytest.fixture
 def client(pool, test_settings):
-    with TestClient(create_app(test_settings, pool=pool)) as client:
+    # Test nền chỉ dùng 001/002; test ráp toàn bộ module nằm ở tests/contract/test_integration.py.
+    app = create_app(test_settings, pool=pool, required_migrations=frozenset({"001", "002"}))
+    with TestClient(app) as client:
         yield client
 
 

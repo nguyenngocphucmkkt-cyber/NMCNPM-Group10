@@ -46,7 +46,7 @@ class ContractReader:
         if not path.is_relative_to(self.contracts):
             raise ValueError("Reference escapes contracts/.")
         if path not in self.cache:
-            self.cache[path] = yaml.safe_load(path.read_text())
+            self.cache[path] = yaml.safe_load(path.read_text(encoding="utf-8"))
         return self.cache[path]
 
     def resolve(self, node, source, active=frozenset()):
@@ -206,12 +206,12 @@ def add_snapshot(root, owner, ref):
 def assemble_preview(root):
     """Check a combined API root without changing the tracked root or importing module code."""
     source = root / "contracts/openapi/root.yaml"
-    document = yaml.safe_load(source.read_text())
+    document = yaml.safe_load(source.read_text(encoding="utf-8"))
     for filename in ["library.yaml", "search.yaml", "albums.yaml", "assistant.yaml"]:
         path = source.parent / filename
         if not path.exists():
             continue
-        domain = yaml.safe_load(path.read_text())
+        domain = yaml.safe_load(path.read_text(encoding="utf-8"))
         for endpoint in domain.get("paths", {}):
             if endpoint in document["paths"]:
                 raise ValueError("Multiple domain owners define API path: " + endpoint)

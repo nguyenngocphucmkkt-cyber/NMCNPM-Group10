@@ -75,8 +75,13 @@ def validate(collection: dict, manifest: dict) -> list[tuple[str, str, str]]:
     return rows
 
 
-UPSERT = """INSERT INTO provinces (province_code, name, boundary)
-VALUES (%s, %s, ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))
+# An Giang (91) trong bản v02 có một vòng tự chạm tại 104.578, 10.172 nên không qua CHECK ST_IsValid.
+# Chỉ nhận bản ST_MakeValid khi diện tích không đổi; hình sai thật giữ nguyên để CHECK từ chối.
+UPSERT = """WITH source AS (SELECT ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%(geometry)s), 4326)) AS raw),
+repaired AS (SELECT raw, ST_Multi(ST_CollectionExtract(ST_MakeValid(raw), 3)) AS valid FROM source)
+INSERT INTO provinces (province_code, name, boundary)
+SELECT %(code)s, %(name)s, CASE WHEN abs(ST_Area(valid) - ST_Area(raw)) < 1e-9 THEN valid ELSE raw END
+FROM repaired
 ON CONFLICT (province_code) DO UPDATE SET name = EXCLUDED.name, boundary = EXCLUDED.boundary"""
 
 
@@ -84,7 +89,7 @@ def apply(conn, rows) -> int:
     """Ghi trong một giao dịch; PostGIS kiểm ST_IsValid qua CHECK của bảng."""
     with conn.transaction():
         for row in rows:
-            conn.execute(UPSERT, row)
+            conn.execute(UPSERT, dict(zip(("code", "name", "geometry"), row, strict=True)))
     return len(rows)
 
 

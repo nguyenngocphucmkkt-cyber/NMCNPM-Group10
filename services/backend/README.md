@@ -54,6 +54,12 @@ cd services/backend
 
 `/health/live` chỉ kiểm tiến trình. `/health/ready` kiểm DB và migration 001–002, không đòi model/worker để module tài khoản chạy riêng được.
 
+### App đã ghép
+
+`api/main.py` gọi `api/composition.py` để ghép thư viện, tìm kiếm, album và trợ lý vào cùng ứng dụng. `api/adapters.py` nối cổng của module này với module kia (bảng ở đầu tệp). Migration `007_cross_domain.sql` thêm các khóa và ràng buộc giữa các miền, nên phải chạy đủ 001–007. Tìm kiếm và trò chuyện dùng chung hạn mức mỗi tài khoản: 10 lượt/phút, một lượt đang chạy.
+
+Một lượt trò chuyện hoặc tìm kiếm giữ một giao dịch DB trong suốt thời gian gọi LLM và mô hình, kèm khóa hàng của tài khoản. Yêu cầu gửi thêm của cùng tài khoản được trả 429 sớm để không xếp hàng chờ khóa.
+
 ## Test
 
 ```powershell

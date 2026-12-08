@@ -16,6 +16,10 @@ class AccountBudget:
         self.clock, self.lock = clock, Lock()
         self.starts, self.running = {}, set()
 
+    def busy(self, owner):
+        with self.lock:
+            return owner in self.running
+
     @contextmanager
     def turn(self, owner):
         with self.lock:

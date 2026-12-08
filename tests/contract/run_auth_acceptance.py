@@ -49,7 +49,7 @@ def run(output: Path) -> dict:
         sse_poll_interval_seconds=0.02,
     )
     options = settings.connection_kwargs()
-    manifest = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text())
+    manifest = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8"))
     accounts = manifest["accounts"]
     identities = [UUID(account["userId"]) for account in accounts]
     report = {
@@ -117,7 +117,7 @@ def run(output: Path) -> dict:
             port = listener.getsockname()[1]
             server = uvicorn.Server(
                 uvicorn.Config(
-                    create_app(settings),
+                    create_app(settings, required_migrations=frozenset({"001", "002"})),
                     log_config=None,
                     access_log=False,
                     log_level="error",

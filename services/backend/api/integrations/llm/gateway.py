@@ -1,5 +1,6 @@
 from collections import deque
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 import math
 import os
 import json
@@ -66,9 +67,29 @@ Preserve its meaning without adding objects or details. Return the JSON translat
 """
 
 
+VIETNAM_TZ = timezone(timedelta(hours=7))
+
+
+def intent_instructions(provinces, now):
+    """Thêm ngày hiện tại và danh mục tỉnh: thiếu hai dữ kiện này LLM chỉ đoán được ngày/mã tỉnh."""
+    text = INTENT_INSTRUCTIONS + (
+        f"Today is {now.astimezone(VIETNAM_TZ):%Y-%m-%d (%A)} in Vietnam (UTC+7). "
+        "Resolve relative dates to YYYY-MM-DD and set both dateFrom and dateTo.\n"
+        "timeType is CAPTURED only when the user says when a photo was taken; otherwise omit it.\n"
+    )
+    if provinces:
+        listing = "; ".join(f"{code}={name}" for code, name in provinces)
+        text += (
+            "provinceCode must be one of these codes. Map cities, landmarks and former province "
+            f"names to the current province containing them: {listing}.\n"
+        )
+    return text
+
+
 class OpenAIResponsesGateway:
-    def __init__(self, settings: LlmSettings, *, client=None):
-        self.settings = settings
+    def __init__(self, settings: LlmSettings, *, client=None, provinces=(),
+                 clock=lambda: datetime.now(VIETNAM_TZ)):
+        self.settings, self.provinces, self.clock = settings, tuple(provinces), clock
         self.client = client if client is not None else OpenAI(
             api_key=settings.api_key, base_url="https://api.openai.com/v1",
             timeout=settings.timeout_seconds, max_retries=0,
@@ -82,7 +103,7 @@ class OpenAIResponsesGateway:
         if not isinstance(context, IntentContext):
             raise LlmError("LLM_INVALID_INPUT", "Ngữ cảnh LLM không hợp lệ.")
         return self._request(self.settings.model, self.settings.reasoning_effort,
-                             INTENT_INSTRUCTIONS, context.model_dump_json(), ParsedIntent, "parsed_intent")
+                             intent_instructions(self.provinces, self.clock()), context.model_dump_json(), ParsedIntent, "parsed_intent")
 
     def translateDescription(self, text: str) -> str:
         if not isinstance(text, str) or not text.strip():

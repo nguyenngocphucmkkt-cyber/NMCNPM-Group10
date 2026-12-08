@@ -89,6 +89,7 @@ class AgentService:
         operation = {"action_type": "SUBMIT_CONDITIONS" if conditions else "SEND_MESSAGE",
                      "targets": [], "parameters": parameters, "proposal": None}
         save_error = None
+        self.rate_limiter.ensure_idle(owner_id)
         with self.uow.transaction() as tx:
             record = self.requests.begin(owner_id, request_id, operation, tx)
             c = require_conversation(self.conversations, owner_id, conversation_id, tx, lock=True)

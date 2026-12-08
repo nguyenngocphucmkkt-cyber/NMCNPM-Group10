@@ -7,28 +7,43 @@ from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
+from api.adapters import PoolHandle
 from api.auth.router import router as auth_router
+from api.composition import Gateways, build_modules
 from api.core.config import Settings
 from api.core.database import make_pool
 from api.core.errors import ApiError
 from api.core.router import router as request_router
+from api.search.types import Failure
+
+REQUIRED_MIGRATIONS = frozenset({"001", "002", "003", "004", "005", "006", "007"})
 
 
 def create_app(
-    settings: Settings | None = None, pool=None, *, routers: tuple[APIRouter, ...] = ()
+    settings: Settings | None = None,
+    pool=None,
+    *,
+    routers: tuple[APIRouter, ...] = (),
+    gateways: Gateways | None = None,
+    required_migrations: frozenset[str] = REQUIRED_MIGRATIONS,
 ) -> FastAPI:
+    """routers bổ sung được đăng ký trước router mặc định nên thay được route cùng đường dẫn."""
     settings = settings or Settings()
+    handle = PoolHandle()
+    modules = build_modules(settings, handle, gateways)
 
     @asynccontextmanager
     async def lifespan(app):
         owned = pool is None
         app.state.settings = settings
         app.state.pool = pool if pool is not None else make_pool(settings)
+        handle.pool = app.state.pool
         if owned:
             app.state.pool.open(wait=False)
         try:
             yield
         finally:
+            modules.close()
             if owned:
                 app.state.pool.close()
 
@@ -38,6 +53,16 @@ def create_app(
     async def api_error_handler(request, exc):
         headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else {}
         return JSONResponse(exc.body(), status_code=exc.status, headers=headers)
+
+    @app.exception_handler(Failure)
+    async def search_failure_handler(request, exc):
+        # AccountBudget dùng chung cho tìm trực tiếp và hội thoại nên 429 của cả hai đi qua đây.
+        headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after else {}
+        return JSONResponse(
+            ApiError(exc.status, exc.code, str(exc), exc.retryable).body(),
+            status_code=exc.status,
+            headers=headers,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request, exc):
@@ -101,13 +126,13 @@ def create_app(
     def ready(request: Request):
         with request.app.state.pool.connection() as conn:
             installed = conn.execute("SELECT migration_id FROM schema_migrations").fetchall()
-            if not {"001", "002"}.issubset({row["migration_id"] for row in installed}):
-                raise ApiError(503, "SCHEMA_NOT_READY", "Chưa áp dụng đủ migration nền.", True)
+            if not required_migrations.issubset({row["migration_id"] for row in installed}):
+                raise ApiError(503, "SCHEMA_NOT_READY", "Chưa áp dụng đủ migration.", True)
         return {"status": "ready", "database": "connected"}
 
     app.include_router(auth_router, prefix="/v1")
     app.include_router(request_router, prefix="/v1")
-    for router in routers:
+    for router in (*routers, *modules.routers):
         app.include_router(router, prefix="/v1")
     return app
 

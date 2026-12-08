@@ -60,6 +60,9 @@ class Limiter:
     acquisitions: list = field(default_factory=list)
     releases: list = field(default_factory=list)
 
+    def ensure_idle(self, owner):
+        pass
+
     def acquire(self, owner):
         permit = (owner, uuid4())
         self.acquisitions.append(permit)

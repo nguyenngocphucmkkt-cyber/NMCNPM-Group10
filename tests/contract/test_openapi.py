@@ -1,4 +1,5 @@
 import json
+from functools import cache
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -17,8 +18,9 @@ PLANNED_OPERATIONS = {
 }
 
 
+@cache
 def read(path):
-    return yaml.safe_load(path.read_text())
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 def dereference(node, source=SPEC):
@@ -51,6 +53,12 @@ def validate_body(schema, body):
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(body)
 
 
+@cache
+def runtime_paths():
+    return create_app().openapi()["paths"]
+
+
+@cache
 def operations():
     document = dereference(read(SPEC))
     return [
@@ -97,7 +105,7 @@ def test_every_endpoint_has_success_and_error_examples(path, method, operation, 
 
 @pytest.mark.parametrize("path,method,operation,item", operations())
 def test_fastapi_exposes_exact_contract_operations(path, method, operation, item):
-    runtime = create_app().openapi()["paths"]
+    runtime = runtime_paths()
     prefix = "" if item.get("servers") == [{"url": "/"}] else "/v1"
     if operation.get("x-implementation-status") == "planned":
         assert PLANNED_OPERATIONS.get((method, path)) == operation["operationId"]
@@ -233,7 +241,7 @@ def test_real_status_and_sse_match_contract(client, pool, auth_header):
 
     from api.core.requests import begin_request, update_request
 
-    ids = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text())[
+    ids = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8"))[
         "crossModuleIds"
     ]
     request_id, owner = UUID(ids["R2"]), UUID("00000000-0000-4000-8000-000000000101")

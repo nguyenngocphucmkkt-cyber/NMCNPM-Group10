@@ -145,7 +145,7 @@ def main():
         )
         details_path = snapshot / "storage-checks.json"
         if args.live_storage and details_path.is_file():
-            details = json.loads(details_path.read_text())
+            details = json.loads(details_path.read_text(encoding="utf-8"))
     log = result.stdout + result.stderr
     for credential in [
         environment["TEST_DATABASE_URL"],

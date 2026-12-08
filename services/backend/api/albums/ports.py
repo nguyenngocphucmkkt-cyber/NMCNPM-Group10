@@ -6,6 +6,10 @@ PhotoReadPort must protect checked photos against concurrent deletion until that
 commit. These guarantees belong to the adapters, not an API process local lock.
 """
 
+# AlbumRepository có phương thức tên `list`; hoãn đánh giá annotation để `list[UUID]` phía sau
+# không trỏ nhầm vào phương thức đó trên Python 3.12/3.13.
+from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, ContextManager, Protocol, Sequence

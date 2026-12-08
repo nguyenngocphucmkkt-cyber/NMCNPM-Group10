@@ -15,6 +15,7 @@ dependencies = [
   "pydantic-settings==2.16.3",
   "httpx==0.29.0",
   "pillow==13.0.0",
+  "openai==3.65.0",
 ]
 
 [project.optional-dependencies]
@@ -24,6 +25,7 @@ test = [
   "jsonschema==4.26.0",
   "openapi-spec-validator==0.9.0",
   "ruff==0.17.6",
+  "numpy==2.5.5",
 ]
 
 [tool.setuptools.packages.find]
@@ -31,7 +33,10 @@ include = ["api*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: requires an isolated PostgreSQL database with vector and PostGIS"]
+markers = [
+  "integration: requires an isolated PostgreSQL database with vector and PostGIS",
+  "live_storage: requires a real Supabase Storage bucket",
+]
 
 [tool.ruff]
 line-length = 100

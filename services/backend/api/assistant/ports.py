@@ -27,6 +27,9 @@ class CriteriaValidator(Protocol):
 
 
 class RateLimiter(Protocol):
+    def ensure_idle(self, owner_id: UUID) -> None:
+        """Từ chối sớm (429) khi tài khoản đang có lượt chạy, trước khi chờ khóa DB."""
+        ...
     def acquire(self, owner_id: UUID): ...
     def release(self, permit) -> None: ...
 

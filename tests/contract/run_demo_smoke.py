@@ -28,7 +28,7 @@ from api.main import create_app
 def run(output: Path) -> dict:
     settings = Settings(app_env="live")
     options = settings.connection_kwargs()
-    accounts = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text())[
+    accounts = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8"))[
         "accounts"
     ]
     credentials = []
