@@ -7,7 +7,7 @@ import java.io.FileNotFoundException
 import java.io.InputStream
 import vn.group10.photos.feature.library.model.SelectedFile
 
-/** Đọc byte ảnh do Photo Picker cấp quyền tạm; sourceKey là content Uri dạng chuỗi. */
+/** Đọc byte ảnh do trình chọn tệp của hệ thống cấp quyền tạm; sourceKey là content Uri dạng chuỗi. */
 class ContentUriUploadSource(private val resolver: ContentResolver) : UploadSource {
     override fun open(sourceKey: String): InputStream =
         resolver.openInputStream(Uri.parse(sourceKey)) ?: throw FileNotFoundException("Không mở được ảnh đã chọn")

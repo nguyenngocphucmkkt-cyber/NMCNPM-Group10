@@ -1,9 +1,7 @@
 package vn.group10.photos.feature.search
 
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -16,6 +14,7 @@ import retrofit2.Retrofit
 import vn.group10.photos.core.MainActivity
 import vn.group10.photos.core.Network
 import vn.group10.photos.core.Session
+import vn.group10.photos.core.PhotoTheme
 
 class SearchHttpTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
@@ -25,15 +24,16 @@ class SearchHttpTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("searchFixture") == "1")
         val api = Retrofit.Builder().baseUrl("http://localhost:8016/v1/").build().create(SearchApi::class.java)
         ui.runOnUiThread {
-            Network.update(Session("A","fixture-a"))
             ui.activity.setContent {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    SearchScreen(repository = { SearchRepository(it,api) })
+                PhotoTheme {
+                    SearchScreen(repository = { SearchRepository(it,api) }, thumbnail = { Box(Modifier.fillMaxWidth().aspectRatio(1f)) })
                 }
             }
+            Network.update(Session("A","fixture-a"))
         }
         val field=ui.onNodeWithText("Chữ trong ảnh")
         fun query(text:String, expected:String) {
+            ui.onNodeWithTag("search-results").performScrollToIndex(0)
             field.performScrollTo().performTextReplacement(text)
             ui.onNodeWithText("Tìm ảnh").performScrollTo().performClick()
             ui.waitUntil(12000) { ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty() }

@@ -12,6 +12,8 @@ import org.json.JSONObject
 import retrofit2.Response
 import retrofit2.http.*
 import vn.group10.photos.core.Network
+import vn.group10.photos.core.SessionScope
+import vn.group10.photos.core.text
 
 data class Conditions(val description: String = "", val ocr: String = "", val province: String = "",
     val from: String = "", val to: String = "", val captured: Boolean = false) {
@@ -28,18 +30,19 @@ data class Conditions(val description: String = "", val ocr: String = "", val pr
 data class SearchAttempt(val fields: Conditions, val partial: Boolean = false, val id: UUID = UUID.randomUUID())
 data class Hit(val id: String, val position: Int, val available: Boolean)
 data class SearchPage(val id: String, val hits: List<Hit>, val next: Int?, val partial: Boolean, val total: Int)
-data class HistoryItem(val id: String, val label: String)
+data class HistoryItem(val id: String, val label: String, val criteria: Conditions? = null)
 class ApiFailure(val code: String, message: String): IOException(message)
 interface SearchApi {
     @POST("searches")
-    suspend fun search(@Header("Authorization") token: String, @Body input: RequestBody): Response<ResponseBody>
+    suspend fun search(@Header("Authorization") token: String, @Body input: RequestBody, @Tag scope: SessionScope? = null): Response<ResponseBody>
     @GET("searches")
-    suspend fun history(@Header("Authorization") token: String): Response<ResponseBody>
+    suspend fun history(@Header("Authorization") token: String, @Tag scope: SessionScope? = null): Response<ResponseBody>
     @GET("searches/{id}")
-    suspend fun page(@Header("Authorization") token: String, @Path("id") id: String, @Query("offset") offset: Int): Response<ResponseBody>
+    suspend fun page(@Header("Authorization") token: String, @Path("id") id: String, @Query("offset") offset: Int, @Tag scope: SessionScope? = null): Response<ResponseBody>
 }
 class SearchRepository(token: String, private val api: SearchApi = Network.api.create(SearchApi::class.java)) {
     private val auth = "Bearer "+token
+    private val scope = Network.session.value?.scope?.let(::SessionScope)
     private fun read(response: Response<ResponseBody>): String {
         if (!response.isSuccessful) {
             val error = response.errorBody()?.use { runCatching { JSONObject(it.string()) }.getOrNull() }
@@ -61,17 +64,18 @@ class SearchRepository(token: String, private val api: SearchApi = Network.api.c
     suspend fun search(attempt: SearchAttempt): SearchPage {
         val body=JSONObject().put("requestId",attempt.id.toString()).put("criteria",attempt.fields.json())
             .put("allowPartial",attempt.partial)
-        return decode(read(api.search(auth,body.toString().toRequestBody("application/json".toMediaType()))))
+        return decode(read(api.search(auth,body.toString().toRequestBody("application/json".toMediaType()), scope)))
     }
-    suspend fun page(id:String,offset:Int) = decode(read(api.page(auth,id,offset)))
+    suspend fun page(id:String,offset:Int) = decode(read(api.page(auth,id,offset,scope)))
     suspend fun history(): List<HistoryItem> {
-        val items=JSONArray(read(api.history(auth)))
+        val items=JSONArray(read(api.history(auth,scope)))
         return (0 until items.length()).map {
             val row=items.getJSONObject(it)
             val fields=row.getJSONObject("criteria")
             val label=listOf("contentText","ocrKeyword","provinceCode","dateFrom","dateTo")
                 .filterNot(fields::isNull).joinToString(" · ") { fields.getString(it) }
-            HistoryItem(row.getString("searchId"),label)
+            HistoryItem(row.getString("searchId"), label, Conditions(fields.text("contentText"), fields.text("ocrKeyword"),
+                fields.text("provinceCode"), fields.text("dateFrom"), fields.text("dateTo"), fields.text("timeType") == "CAPTURED"))
         }
     }
 }

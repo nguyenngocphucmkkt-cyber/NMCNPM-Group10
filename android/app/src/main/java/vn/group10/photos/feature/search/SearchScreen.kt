@@ -12,6 +12,13 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import org.json.JSONException
 import vn.group10.photos.core.Network
+import androidx.compose.foundation.lazy.grid.*
+import vn.group10.photos.core.SignedPhoto
+import vn.group10.photos.core.provinces
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
 
 class SearchViewModel : ViewModel() {
     var fields by mutableStateOf(Conditions()); private set
@@ -68,38 +75,63 @@ class SearchViewModel : ViewModel() {
 }
 
 @Composable
-fun SearchScreen(openPhoto: ((String)->Unit)? = null, repository: (String)->SearchRepository = { SearchRepository(it) }) {
+fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> SearchRepository = { SearchRepository(it) },
+    thumbnail: @Composable (String) -> Unit = { SignedPhoto(it, Modifier.fillMaxWidth().aspectRatio(1f)) }) {
     val session by Network.session.collectAsState()
-    val current=session
-    if(current==null) { Text("Đăng nhập để tìm trong thư viện của bạn."); return }
-    val vm:SearchViewModel=viewModel(key="search-"+current.scope)
-    val repo=remember(current.accessToken){ repository(current.accessToken) }
-    val f=vm.fields
-    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(f.description,{vm.edit(f.copy(description=it))},enabled=!vm.busy,label={Text("Mô tả ảnh")})
-        OutlinedTextField(f.ocr,{vm.edit(f.copy(ocr=it))},enabled=!vm.busy,label={Text("Chữ trong ảnh")})
-        OutlinedTextField(f.province,{vm.edit(f.copy(province=it))},enabled=!vm.busy,label={Text("Mã tỉnh/thành")})
-        Row { Checkbox(f.captured,{vm.edit(f.copy(captured=it))},enabled=!vm.busy)
-            Text(if(f.captured) "Lọc theo ngày chụp" else "Lọc theo ngày tải lên") }
-        OutlinedTextField(f.from,{vm.edit(f.copy(from=it))},enabled=!vm.busy,label={Text("Từ ngày (YYYY-MM-DD)")})
-        OutlinedTextField(f.to,{vm.edit(f.copy(to=it))},enabled=!vm.busy,label={Text("Đến ngày (YYYY-MM-DD)")})
-        Button(enabled=!vm.busy && f.ready(),onClick={vm.submit(repo)}) { Text(if(vm.busy) "Đang xử lý…" else "Tìm ảnh") }
-        if(vm.error.isNotEmpty()) Text(vm.error)
-        if(vm.consent) OutlinedButton(enabled=!vm.busy,onClick={vm.submit(repo,true)}) {Text("Đồng ý tìm bằng điều kiện còn lại")}
-        TextButton(enabled=!vm.busy,onClick={vm.showHistory(repo)}) {Text("Lịch sử tìm kiếm")}
+    val current = session
+    if (current == null) { Text("Đăng nhập để tìm trong thư viện của bạn."); return }
+    val vm: SearchViewModel = viewModel(key = "search-" + current.scope)
+    val repo = remember(current.scope, current.accessToken) { repository(current.accessToken) }
+    val context = LocalContext.current
+    val catalog = remember { provinces(context) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3), modifier = Modifier.fillMaxSize().testTag("search-results"),
+        contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CriteriaFields(vm.fields, !vm.busy, vm::edit)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Button(enabled = !vm.busy && vm.fields.ready(), onClick = { vm.submit(repo); keyboard?.hide() }) {
+                        Text(if (vm.busy) "Đang xử lý…" else "Tìm ảnh")
+                    }
+                    TextButton(enabled = !vm.busy, onClick = { vm.showHistory(repo) }) { Text("Lịch sử tìm kiếm") }
+                }
+                if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error)
+                if (vm.consent) OutlinedButton(enabled = !vm.busy, onClick = { vm.submit(repo, true) }) {
+                    Text("Đồng ý tìm bằng điều kiện còn lại")
+                }
+            }
+        }
         vm.history?.let { rows ->
-            if(rows.isEmpty()) Text("Chưa có lượt tìm.")
-            rows.forEach { row -> TextButton(enabled=!vm.busy,onClick={vm.open(repo,row.id)}) { Text(row.label) } }
+            if (rows.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Chưa có lượt tìm.") }
+            items(rows, key = { "history-${it.id}" }, span = { GridItemSpan(maxLineSpan) }) { row ->
+                OutlinedCard(onClick = { vm.open(repo, row.id) }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(historyLabel(row, catalog), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
         vm.page?.let { page ->
-            if(page.partial) Text("Kết quả một phần · Chưa tìm theo mô tả.")
-            Text(if(page.total==0) "Không có ảnh phù hợp." else "Tìm thấy "+page.total+" ảnh")
-            page.hits.forEach { hit ->
-                val label=if(hit.available) "Ảnh "+hit.position+" · "+hit.id.takeLast(8) else "Ảnh không còn khả dụng"
-                if(openPhoto!=null && hit.available) TextButton(onClick={openPhoto(hit.id)}){Text(label)}
-                else Text(label)
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (page.partial) Text("Kết quả một phần · Chưa tìm theo mô tả.")
+                    Text(if (page.total == 0) "Không có ảnh phù hợp." else "Tìm thấy ${page.total} ảnh", style = MaterialTheme.typography.titleMedium)
+                }
             }
-            if(page.next!=null) OutlinedButton(enabled=!vm.busy,onClick={vm.more(repo)}) {Text("Xem thêm ảnh")}
+            items(page.hits, key = { "hit-${it.id}-${it.position}" }) { hit ->
+                Card(onClick = { openPhoto?.invoke(hit.id) }, enabled = hit.available && openPhoto != null) {
+                    if (hit.available) thumbnail(hit.id)
+                    else Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                        Text("Ảnh không còn khả dụng", Modifier.padding(4.dp), style = MaterialTheme.typography.labelSmall)
+                    }
+                    Text("Ảnh ${hit.position}", Modifier.padding(8.dp), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            if (page.next != null) item(span = { GridItemSpan(maxLineSpan) }) {
+                OutlinedButton(enabled = !vm.busy, onClick = { vm.more(repo) }) { Text("Xem thêm ảnh") }
+            }
         }
     }
 }

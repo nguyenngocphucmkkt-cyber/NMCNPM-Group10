@@ -33,6 +33,7 @@ import vn.group10.photos.feature.library.model.UploadSession
  */
 class ApiLibraryRepository(private val client: OkHttpClient, private val baseUrl: HttpUrl) : LibraryRepository {
     private val json = "application/json; charset=utf-8".toMediaType()
+    private val scope = vn.group10.photos.core.Network.session.value?.scope
 
     private fun url(path: String, query: Map<String, String?> = emptyMap()): HttpUrl {
         val builder = baseUrl.newBuilder()
@@ -44,7 +45,10 @@ class ApiLibraryRepository(private val client: OkHttpClient, private val baseUrl
     private suspend fun <T> call(request: Request, parse: (JSONObject) -> T): LibraryResult<T> =
         withContext(Dispatchers.IO) {
             try {
-                client.newCall(request).execute().use { response ->
+                val bound = request.newBuilder().apply { scope?.let {
+                    tag(vn.group10.photos.core.SessionScope::class.java, vn.group10.photos.core.SessionScope(it))
+                } }.build()
+                client.newCall(bound).execute().use { response ->
                     val text = response.body?.string().orEmpty()
                     if (response.isSuccessful) {
                         LibraryResult.Ok(parse(JSONObject(text)))

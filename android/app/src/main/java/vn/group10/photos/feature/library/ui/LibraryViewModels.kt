@@ -32,6 +32,19 @@ class LibraryViewModel(private val repository: LibraryRepository, val usingFake:
 
     fun refresh() = load(cursor = null)
 
+    suspend fun refreshPending() {
+        if (_state.value.loading) return
+        val pending = _state.value.photos.filter { photo ->
+            listOf(photo.metadataStatus, photo.ocrStatus, photo.embeddingStatus).any {
+                it == vn.group10.photos.feature.library.model.ProcessingStatus.PENDING || it == vn.group10.photos.feature.library.model.ProcessingStatus.RUNNING
+            }
+        }
+        pending.forEach { old ->
+            val fresh = repository.getPhoto(old.photoId)
+            if (fresh is LibraryResult.Ok) _state.value = _state.value.copy(photos = _state.value.photos.map { if (it.photoId == old.photoId) fresh.value else it })
+        }
+    }
+
     fun loadMore() {
         val cursor = _state.value.nextCursor ?: return
         load(cursor)
@@ -79,6 +92,17 @@ class PhotoDetailViewModel(private val repository: LibraryRepository, private va
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
+
+    suspend fun refreshPending() {
+        val current = _state.value.photo ?: return
+        val pending = listOf(current.metadataStatus, current.ocrStatus, current.embeddingStatus).any {
+            it == vn.group10.photos.feature.library.model.ProcessingStatus.PENDING || it == vn.group10.photos.feature.library.model.ProcessingStatus.RUNNING
+        }
+        if (pending) when (val result = repository.getPhoto(photoId)) {
+            is LibraryResult.Ok -> _state.value = _state.value.copy(photo = result.value)
+            is LibraryResult.Failure -> _state.value = _state.value.copy(error = result.error)
+        }
+    }
 
     fun load() {
         viewModelScope.launch {

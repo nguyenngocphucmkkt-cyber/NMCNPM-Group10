@@ -18,7 +18,7 @@ import vn.group10.photos.feature.library.ui.UploadViewModel
  * (3) đăng ký 3 route: "library", "library/upload", "library/photo/{photoId}" gọi các composable
  * LibraryScreen, UploadScreen, PhotoDetailScreen với ViewModel tạo bằng các hàm dưới đây.
  * Dependency cần có trong app/build.gradle.kts: OkHttp, kotlinx-coroutines-android,
- * lifecycle-viewmodel-ktx, activity-compose (Photo Picker), Compose Material3.
+ * lifecycle-viewmodel-ktx, activity-compose (trình chọn tệp), Compose Material3.
  */
 class LibraryFeature private constructor(val repository: LibraryRepository, val usingFake: Boolean) {
     companion object {

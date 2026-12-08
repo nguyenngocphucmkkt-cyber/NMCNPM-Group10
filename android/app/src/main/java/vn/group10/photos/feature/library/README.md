@@ -1,30 +1,11 @@
-# feature/library · Ngọc Phúc
+# Thư viện ảnh
 
-Màn Thư viện, Tải ảnh, Chi tiết ảnh cho U006/U007/U015. MVVM/Repository; không sửa Gradle, `core/` hay navigation.
+Kế thừa repository, UploadCoordinator, ViewModel và màn tải ảnh của Phúc. Chọn ảnh bằng trình chọn tệp của hệ thống, vì Photo Picker xóa GPS và tên gốc nên ảnh không lọc được theo tỉnh. Đã ráp `LibraryFeature.live(Network.client, Network.baseUrl)` vào shell: danh sách → tải ảnh → chi tiết; search/chat/album mở chung màn chi tiết.
 
-> AI agent hỗ trợ viết ngày 04/12/2026. Cập nhật tối 04/12: đã ghép thử với Gradle shell của Huy (e625945) ngoài working tree; `:app:compileDebugKotlin` đạt trên Windows, gồm cả `ApiLibraryRepository`, ViewModel và Compose. `testDebugUnitTest`/`assembleDebug` chưa có kết quả vì lỗi môi trường JdkImageTransform với đường dẫn tiếng Việt, và Gradle chưa có dependency test ở mục "Huy cần ráp" bên dưới. Phần Kotlin thuần chạy bằng kotlinc + shim JUnit ngoài repo: `UploadCoordinatorTest` 8 và `UploadRetryRegressionTest` 6 đạt (không phải Gradle). Chi tiết và lệnh tự chạy: `docs/demo-runbook-phuc.md` mục 16.
+Thư viện có phân trang, dung lượng, trạng thái tải/rỗng/lỗi và thumbnail thật qua Coil. Chi tiết hiện ảnh gốc, tên, dung lượng, ngày giờ UTC+7 và tên tỉnh. URL ảnh tải lỗi được xin lại; không lưu URL làm dữ liệu lâu dài. Chỉ poll các ảnh còn bước phân tích PENDING/RUNNING, mỗi 4 giây khi màn đang hiển thị và app ở foreground.
 
-| Thư mục | Nội dung |
-|---|---|
-| `model/` | DTO hiển thị, `UploadSession` (requestId/itemId sinh một lần khi chọn ảnh), `UploadPlanner` (chỉ gửi mục chưa lưu/lỗi), `AnalysisState` phân biệt "đã lưu" với "tìm được". |
-| `domain/UploadCoordinator.kt` | Giữ chỗ cả lô → PUT tuần tự từng mục. "Thử lại" luôn đối chiếu lô với server bằng cùng requestId rồi gửi mọi mục server còn PENDING/FAILED (kể cả PUT mất mạng trước khi tới server, hay giữ chỗ mất phản hồi); không gửi lại STORED, không tranh UPLOADING. Thuần JVM. |
-| `data/ApiLibraryRepository.kt` | OkHttp + `org.json`, stream byte từ `UploadSource` với Content-Length đúng; lỗi `{code,message,retryable}`; mất mạng → `NETWORK_ERROR` retryable. |
-| `data/ContentUriUploadSource.kt` | Đọc Uri của Photo Picker, lấy tên/kích thước. |
-| `data/FakeLibraryRepository.kt` | **FAKE** cho dev/test; UI hiện băng "Dữ liệu giả". |
-| `ui/` | `LibraryViewModel`, `UploadViewModel`, `PhotoDetailViewModel`, các composable với ô thay thế thumbnail. |
-| `LibraryFeature.kt` | Điểm ráp: `live(client, baseUrl)` / `fakeForDevelopment()`, 3 route. |
+Upload giữ requestId/itemId từ lượt chọn ảnh; thử lại đối chiếu server và giữ ảnh đã lưu. ViewModel sống trong phiên đăng nhập nên upload có thể tiếp tục khi rời màn; rotation giữ trạng thái, đăng xuất/đổi tài khoản hủy store. Không có WorkManager hay phục hồi sau process death.
 
-> Review 04/12 tối (AI agent): `UploadCoordinator` loại tệp không phải JPEG/PNG trước khi giữ chỗ (Backend từ chối cả lô nếu có), chặn lô >100 mục; enum lạ trả `BAD_RESPONSE`. Kotlin thuần 17/17 qua kotlinc + shim, chưa chạy Gradle (runbook mục 18).
+FakeLibraryRepository vẫn dùng cho test/dev và có nhãn dữ liệu giả. Các test upload/repository hiện có được giữ lại; đã thêm dependency JVM cần thiết. Những kết quả kiểm tra của bản bàn giao 04/12 không thay thế việc kiểm tra bản tích hợp này. Chưa chạy lại Gradle/test/APK trong sandbox; xem `android/README.md`.
 
-## Huy cần ráp
-
-1. Dependency app: OkHttp, kotlinx-coroutines-android, lifecycle-viewmodel-ktx/compose, activity-compose (Photo Picker), Compose Material3; thư viện tải ảnh (ví dụ Coil) để truyền slot `thumbnail`/`image` từ URL ký.
-2. `testImplementation("org.json:json:<phiên bản>")` và `com.squareup.okhttp3:mockwebserver`, `kotlinx-coroutines-test`, JUnit4 cho `src/test` (android.jar chỉ có stub org.json).
-3. `LibraryFeature.live(coreOkHttpClient, baseUrl)` với client đã gắn access token và header `ngrok-skip-browser-warning`; baseUrl kết thúc `/v1/`.
-4. Navigation: `library` → `LibraryScreen`; `library/upload` → `UploadScreen(describe = ContentUriUploadSource(resolver)::describe)`; `library/photo/{photoId}` → `PhotoDetailScreen`. Màn chi tiết mở từ search/chat dùng cùng route và xin URL mới theo `photoId`.
-
-## Còn thiếu
-
-- Chưa có cache theo tài khoản; khi đăng xuất, ViewModel bị hủy cùng graph nên không giữ dữ liệu của tài khoản cũ (cần Huy xác nhận scope ViewModel theo phiên).
-- Upload chạy trong `viewModelScope`; rời màn thì dừng. Có thể chuyển sang WorkManager sau mốc chính.
-- Chưa có test instrumented (`androidTest`) vì chưa có thiết bị/shell.
+Thư viện là tab đầu sau đăng nhập, dùng một app bar chung. Chuyển tab giữ dữ liệu/phân trang và vị trí cuộn; poll chỉ chạy khi màn đang hiện. Chi tiết ảnh theo tỷ lệ tự nhiên, không có nền letterbox, thông tin theo hàng nhãn/giá trị. Lượt UI này chưa chạy lại test.

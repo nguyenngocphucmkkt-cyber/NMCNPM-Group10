@@ -10,12 +10,13 @@ val local = Properties().apply {
 }
 val baseUrl = local.getProperty("API_BASE_URL", "https://localhost/v1/")
 val uri = URI(baseUrl)
-require(uri.scheme == "https" && uri.host != null && uri.userInfo == null && uri.query == null &&
-    uri.fragment == null && uri.path.endsWith("/v1/")) { "API_BASE_URL must be an HTTPS /v1/ URL" }
+require((uri.scheme == "https" || (uri.scheme == "http" && uri.host == "localhost" && uri.port in 1..65535)) &&
+    uri.host != null && uri.userInfo == null && uri.query == null &&
+    uri.fragment == null && uri.path.endsWith("/v1/")) { "API_BASE_URL must be HTTPS, or http://localhost:<port>/v1/" }
 
 android {
     namespace = "vn.group10.photos"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "vn.group10.photos"
         minSdk = 26
@@ -31,11 +32,19 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-sse:4.12.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("org.json:json:20240303")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
