@@ -1,6 +1,6 @@
 # Runbook máy demo và trạng thái phần Ngọc Phúc
 
-Chủ: Ngọc Phúc. Cập nhật 04/12/2026 ~01:50 (UTC+7) sau phiên AI agent làm việc qua đêm theo [`services/worker/AGENT-FULL-SCOPE.md`](../services/worker/AGENT-FULL-SCOPE.md). **Toàn bộ mã dưới đây chưa commit, chưa được Quân review.** Agent review cần đọc trực tiếp working tree.
+Chủ: Ngọc Phúc. Cập nhật 04/12/2026 ~01:50 (UTC+7) sau phiên AI agent làm việc qua đêm. **Toàn bộ mã dưới đây chưa commit, chưa được Quân review.** Agent review cần đọc trực tiếp working tree.
 
 ## 1. Trạng thái theo chặng
 

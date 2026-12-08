@@ -4,17 +4,20 @@
 
 **Template:** T03 – Kiểm thử và demo
 
-**Thời gian ghi nhận:** 02/12/2026 02:23:43 – 06/12/2026 17:40:47 (UTC+7)
+**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 08/12/2026 00:20:03 (UTC+7)
 
 ## W07 – 30/11/2026 đến 06/12/2026
 
 | ID prompt | Timestamp (UTC+7) | Đường dẫn file liên quan | Thành viên | Mục đích sử dụng AI |
 |---|---|---|---|---|
+| T03-20261201-001<br>T03-20261201-002 | 01/12/2026 20:17:43<br>01/12/2026 20:34:13 | Không sửa nội dung dự án; tham chiếu `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/DECISIONS.md`, `reports/Template0/`, `reports/Template1/`, `reports/Template2/`; mẫu và bài tham khảo Template3 trong workspace ngoài repository | Đông Quân | Hỗ trợ soạn prompt có bối cảnh dự án để Astra phân tích phân công Template3 và đề xuất tổ chức repository phục vụ lập trình demo. Làm rõ cách phân công: tuần đầu mỗi người phụ trách một module dùng agent triển khai và tự kiểm soát đầu ra; tuần sau tích hợp, kiểm soát chất lượng, hoàn thiện demo và báo cáo. |
+| T03-20261202-003 | 02/12/2026 01:27:40 | Công việc chung; nhánh `dev`, `main`; `docs/ai-usage/AI-Usage-T03.md` | Đông Quân | Hỗ trợ kiểm tra trạng thái tích hợp và merge nhánh dev vào main (công việc chung). |
 | T03-20261202-001 | 02/12/2026 02:23:43 | `contracts/openapi/albums.yaml`<br>`contracts/openapi/assistant.yaml`<br>`contracts/examples/albums/`<br>`contracts/examples/assistant/`<br>`services/backend/api/albums/`<br>`services/backend/api/assistant/`<br>`services/backend/api/integrations/llm/`<br>`services/backend/tests/albums/`<br>`services/backend/tests/assistant/`<br>`db/migrations/004_albums.sql`<br>`db/migrations/006_assistant.sql`<br>`demo/fixtures/conversations/`<br>`reports/Template3/evidence/`<br>`.codex-night/` | Đông Quân | Hỗ trợ triển khai và kiểm thử module Album và Tác nhân theo Template2. |
 | T03-20261202-002 | 02/12/2026 06:49:18 | `db/migrations/006_assistant.sql`<br>`services/backend/api/albums/README.md`<br>`services/backend/api/integrations/llm/README.md`<br>`services/backend/api/assistant/` | Đông Quân | Chạy kiểm thử các bản nháp module Album và Tác nhân trên PostgreSQL thử, sửa lỗi migration và tách commit theo giai đoạn. |
 | T03-20261203-001 | 03/12/2026 03:01:41 | `.env.example`<br>`contracts/openapi/`<br>`contracts/examples/auth/`<br>`services/backend/`<br>`db/`<br>`tests/contract/`<br>`scripts/demo/bootstrap.ps1`<br>`demo/fixtures/accounts/` | Xuân Cương | Hỗ trợ xây dựng hợp đồng và triển khai tài khoản/nền Backend, kiểm thử local và ghi chú các điểm cần thống nhất. Phần cloud và ghép module đang chờ cấu hình/review. |
 | T03-20261203-002 | 03/12/2026 03:08:57 | `services/backend/`<br>`scripts/demo/bootstrap.ps1` | Xuân Cương | Hỗ trợ tiếp tục triển khai và kiểm thử local, chuẩn bị hướng dẫn thiết lập Supabase cho lượt làm tiếp với người dùng. |
-| T03-20261203-001 | 03/12/2026 14:29:35 | `services/backend/api/albums/`<br>`services/backend/tests/albums/`<br>`contracts/openapi/albums.yaml`<br>`contracts/examples/albums/`<br>`services/backend/api/assistant/`<br>`services/backend/tests/assistant/` | Đông Quân | Hỗ trợ lưu hội thoại và đề xuất vào PostgreSQL, bổ sung thao tác album trực tiếp, review và sửa lỗi luồng hội thoại và xác nhận đề xuất, có dùng subagent. |
+| T03-20261203-007 | 03/12/2026 14:29:27 | `.gitignore`<br>`README.md`<br>`reports/Template1/`<br>`tools/`<br>`_cleanup-review/` | Đông Quân | Hỗ trợ dọn dẹp và tổ chức lại repository (công việc chung). |
+| T03-20261203-008 | 03/12/2026 14:29:35 | `services/backend/api/albums/`<br>`services/backend/tests/albums/`<br>`contracts/openapi/albums.yaml`<br>`contracts/examples/albums/`<br>`services/backend/api/assistant/`<br>`services/backend/tests/assistant/` | Đông Quân | Hỗ trợ lưu hội thoại và đề xuất vào PostgreSQL, bổ sung thao tác album trực tiếp, review và sửa lỗi luồng hội thoại và xác nhận đề xuất, có dùng subagent. |
 | T03-20261203-004 | 03/12/2026 20:16:37 | Không sửa file triển khai; tham chiếu `docs/TEMPLATE3-HANDOFF.md`, `contracts/openapi/`, `services/backend/README.md` | Xuân Cương | Hỗ trợ đối chiếu tiến độ với mốc 03/12, xác định hợp đồng còn thiếu và các bước bàn giao/review chưa hoàn tất. |
 | T03-20261203-005 | 03/12/2026 20:20:13 | Không sửa file triển khai; tham chiếu `docs/TEMPLATE3-HANDOFF.md`, `contracts/openapi/`, `services/backend/README.md` | Xuân Cương | Hỗ trợ sắp xếp các bước hoàn thiện hợp đồng, bàn giao PR và chuẩn bị môi trường triển khai. |
 | T03-20261203-006 | 03/12/2026 21:42:18 | `services/backend/README.md`<br>`services/backend/api/core/config.py` | Xuân Cương | Hỗ trợ kiểm tra kết nối với Google và Supabase. |
@@ -65,3 +68,10 @@
 | T03-20261206-004 | 06/12/2026 14:29:45 | `.env` (local, không đưa vào Git)<br>`db/migrate.py`<br>`services/backend/`<br>`tests/contract/`<br>`reports/Template3/evidence/auth-backend/` | Xuân Cương | Hỗ trợ khởi tạo dữ liệu demo và kiểm tra luồng đăng nhập, làm mới phiên, đăng xuất trên Supabase. |
 | T03-20261206-005 | 06/12/2026 16:17:31 | Không sửa file triển khai; tham chiếu PR thư viện/worker của Phúc và `services/backend/README.md` | Xuân Cương | Hỗ trợ kiểm tra tiến độ phần thư viện của Phúc và đánh giá khả năng thử upload qua Storage thật. |
 | T03-20261206-006 | 06/12/2026 17:04:29 | `tests/contract/`<br>`services/backend/README.md`<br>`reports/Template3/evidence/auth-backend/` | Xuân Cương | Hỗ trợ ghép thử API thư viện với xác thực, DB và Storage thật, kiểm tra dữ liệu tải lên và dọn dữ liệu thử. |
+
+## W08 – 07/12/2026 đến 13/12/2026
+
+| ID prompt | Timestamp (UTC+7) | Đường dẫn file liên quan | Thành viên | Mục đích sử dụng AI |
+|---|---|---|---|---|
+| T03-20261207-001 | 07/12/2026 21:41:50 | Không sửa file; tham chiếu `docs/TEMPLATE3-HANDOFF.md` và các nhánh `feature/*` | Đông Quân | Hỗ trợ đối soát tiến độ các nhánh với mốc 06/12 và xác định phần còn thiếu. |
+| T03-20261207-002<br>T03-20261208-001 | 07/12/2026 23:40:40<br>08/12/2026 00:20:03 | `android/`<br>`contracts/openapi/root.yaml`<br>`db/migrations/007_cross_domain.sql`<br>`db/seed/phuc_provinces/`<br>`scripts/demo/start.ps1`<br>`services/backend/`<br>`services/worker/`<br>`tests/`<br>`tools/`<br>`reports/Template3/` | Đông Quân | Hỗ trợ ghép bốn nhánh, hoàn thiện ứng dụng Android, kiểm thử trên hệ thống local và soạn bản nháp báo cáo Template3. Chưa kiểm thử với Supabase, OpenAI và PE-Core thật. |

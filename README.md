@@ -22,7 +22,7 @@ Hạn nộp mỗi Template là **00:00 sáng Chủ nhật, 2 tuần một lần 
 | 0 | Project Proposal | 00:00 01/11/2026 | Hoàn thành | [Markdown](reports/Template0/Template0-ProjectProposal.md) |
 | 1 | Phân tích yêu cầu | 00:00 15/11/2026 | Hoàn thành | [Markdown](reports/Template1/Template1-PhanTich.md) · [PDF](reports/Template1/Template1-PhanTich.pdf) |
 | 2 | Thiết kế | 00:00 29/11/2026 | Hoàn thành | [Markdown](reports/Template2/Template2-ThietKe.md) · [PDF](reports/Template2/Template2-ThietKe.pdf) |
-| 3 | Kiểm thử và demo | 00:00 13/12/2026 | **Đang thực hiện** | [Bàn giao triển khai](docs/TEMPLATE3-HANDOFF.md) |
+| 3 | Kiểm thử và demo | 00:00 13/12/2026 | **Đang thực hiện** | [Bản nháp Markdown](reports/Template3/Template3-KiemThu.md) · [Bàn giao triển khai](docs/TEMPLATE3-HANDOFF.md) |
 
 ## Cấu trúc repository
 
