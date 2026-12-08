@@ -48,7 +48,7 @@ def run(client, creds, image, term):
                 client,
                 "POST",
                 "auth/login",
-                json={"email": email, "password": password, "requestId": str(uuid4())},
+                json={"email": email, "password": password},
             )
             sessions.append(result["accessToken"])
         a, b = sessions
@@ -66,14 +66,16 @@ def run(client, creds, image, term):
             json=dict(requestId=rid, items=[dict(itemId=item, name=image.name, sizeBytes=len(data))]),
         )
         media = "image/png" if data.startswith(b"\x89PNG") else "image/jpeg"
-        call(client, "PUT", f"uploads/{rid}/items/{item}", a, content=data, headers={"Content-Type": media})
-        state = wait_ready(
+        stored = call(
+            client, "PUT", f"uploads/{rid}/items/{item}", a, content=data, headers={"Content-Type": media}
+        )
+        photo = stored["photo"]["photoId"]
+        wait_ready(
             lambda: call(client, "GET", "requests/" + rid, a),
             lambda x: x["status"] == "SUCCEEDED",
             lambda x: x["status"] in ("FAILED", "PARTIAL"),
             "Upload",
         )
-        photo = next(x["photoId"] for x in state["items"] if x["itemId"] == item)
         steps = ("metadataStatus", "ocrStatus", "embeddingStatus")
         wait_ready(
             lambda: call(client, "GET", "photos/" + photo, a),
@@ -96,7 +98,7 @@ def run(client, creds, image, term):
         conversation = call(client, "POST", "conversations", a, json={"requestId": str(uuid4())})[
             "conversationId"
         ]
-        proposal = call(
+        turn = call(
             client,
             "POST",
             f"conversations/{conversation}/messages",
@@ -106,6 +108,8 @@ def run(client, creds, image, term):
                 "text": "Tạo album Demo " + rid[:8] + " từ các ảnh có chữ " + term,
             },
         )
+        proposal = turn["proposal"]
+        check(proposal is not None, "Trợ lý chưa lập đề xuất: " + turn["reply"]["content"])
         proposal_id, version = proposal["proposalId"], proposal["version"]
         confirm = dict(requestId=str(uuid4()), version=version)
         route = f"proposals/{proposal_id}/confirm"
@@ -138,7 +142,7 @@ def run(client, creds, image, term):
         print("Xác nhận lại cùng album. Tài khoản B bị từ chối ở sáu tài nguyên của A.")
     finally:
         for token in sessions:
-            call(client, "POST", "auth/logout", token, json={"requestId": str(uuid4())})
+            call(client, "POST", "auth/logout", token)
 
 
 def main():

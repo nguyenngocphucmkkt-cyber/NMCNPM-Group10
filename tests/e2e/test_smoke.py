@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import httpx
@@ -14,7 +15,9 @@ def test_smoke_checks_every_boundary(leak):
         path = req.url.path.removeprefix("/v1/")
         bearer = req.headers.get("Authorization")
         if path == "auth/login":
-            token = "b" if b"bob" in req.content else "a"
+            body = json.loads(req.content)
+            assert set(body) == {"email", "password"}  # API từ chối trường lạ bằng 422.
+            token = "b" if body["email"] == "bob" else "a"
             return httpx.Response(200, json={"accessToken": token})
         if path == "auth/logout":
             logged_out.append(bearer)
@@ -24,17 +27,14 @@ def test_smoke_checks_every_boundary(leak):
         elif bearer == "Bearer b":
             return httpx.Response(200 if leak else 404, json={})
         elif path == "uploads":
-            import json
-
-            transport.item = json.loads(req.content)["items"][0]["itemId"]
             result = {}
         elif path.startswith("uploads/"):
-            result = {}
+            result = {"photo": {"photoId": "p"}}
         elif path.startswith("requests/"):
             result = {
                 "status": "SUCCEEDED",
                 "resultRef": "al",
-                "items": [{"itemId": transport.item, "photoId": "p"}],
+                "items": [{"targetType": "photo", "targetId": "p", "status": "SUCCEEDED"}],
             }
         elif path == "photos/p":
             result = {k: "SUCCEEDED" for k in ("metadataStatus", "ocrStatus", "embeddingStatus")}
@@ -43,7 +43,7 @@ def test_smoke_checks_every_boundary(leak):
         elif path == "conversations":
             result = {"conversationId": "c"}
         elif path.endswith("messages"):
-            result = {"proposalId": "prop", "version": 1}
+            result = {"reply": {"content": ""}, "proposal": {"proposalId": "prop", "version": 1}}
         elif path.endswith("confirm"):
             confirmations.append(req.content)
             result = {}
