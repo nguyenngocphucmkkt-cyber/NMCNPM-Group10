@@ -19,3 +19,14 @@
 2. So phản hồi.
 
 Kết quả trên stack cục bộ, có thành phần thay thế: [local-stack](../local-stack/README.md).
+
+### Đối chiếu của Huy trên RTX 3050, 08/12/2026
+
+Đã thử mã tìm kiếm tại `ceaa222` lúc 22:45 (UTC+7). PE-Core-L14-336 và tokenizer chạy thật trên RTX 3050 Laptop 6 GB, revision `bafb0f76541d399057e980a25947f67acec76575`. Router tìm kiếm dùng PostgreSQL/pgvector thử. Bộ dịch được cố định theo từng từ để tái tạo chính xác hai đầu vào sau dịch.
+
+| Mô tả gửi tới Search | Đầu vào sau dịch | Số token do model đếm (gồm đầu và cuối) | Phản hồi Search |
+|---|---|---:|---|
+| “biển” lặp 30 lần | “beach” lặp 30 lần | 32 | HTTP 200 |
+| “biển” lặp 31 lần | “beach” lặp 31 lần | 33 | HTTP 422, `QUERY_TOO_LONG` |
+
+Đường xử lý từ router tìm kiếm tới model đạt biên 32/33 trên máy Huy. Xem [cách chạy lại cả hai phép thử](../TC-U016-01/README.md). Trên máy Phúc, ghi câu sau dịch và số đếm bằng chính tokenizer của model, mã HTTP, mã lỗi và thông báo rút gọn trên Android. Khi dùng bộ dịch thật, số từ tiếng Việt đầu vào có thể khác số token sau dịch.
