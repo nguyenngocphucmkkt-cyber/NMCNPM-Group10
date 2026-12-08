@@ -52,7 +52,7 @@ cd services/backend
 .\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-`/health/live` chỉ kiểm tiến trình. `/health/ready` kiểm DB và migration 001–002, không đòi model/worker để module tài khoản chạy riêng được.
+`/health/live` chỉ kiểm tiến trình. `/health/ready` của app tích hợp kiểm DB và đủ migration 001–007; không gọi model, worker hoặc LLM. Các test nền có thể truyền bộ migration 001–002 riêng, nhưng không dùng cấu hình đó để nghiệm thu app tích hợp.
 
 ### App đã ghép
 
@@ -61,6 +61,21 @@ cd services/backend
 Một lượt trò chuyện hoặc tìm kiếm giữ một giao dịch DB trong suốt thời gian gọi LLM và mô hình, kèm khóa hàng của tài khoản. Yêu cầu gửi thêm của cùng tài khoản được trả 429 sớm để không xếp hàng chờ khóa.
 
 ## Test
+
+### Kiểm tra tài khoản với Supabase sau tích hợp (08/12)
+
+Đã cập nhật `test_group10` và `public` lên migration 007 bằng runner hiện có. A/B demo giữ nguyên email, mật khẩu và quota 100 MiB. Không sửa các migration đã merge.
+
+```bash
+# Schema tạm, áp dụng đủ 001–007 và seed A/B tổng hợp; tự dọn sau lượt chạy:
+services/backend/.venv/bin/python tests/contract/run_integrated_auth_acceptance.py
+# A/B demo đã có trong public; không migrate/seed hoặc đổi mật khẩu:
+services/backend/.venv/bin/python tests/contract/run_demo_smoke.py
+```
+
+Cả hai lượt dùng app tích hợp qua Uvicorn/HTTP thật, PostgreSQL Supabase qua TLS `verify-full`, múi giờ UTC+7. Mỗi lượt đạt 36 kiểm tra: readiness 001–007 và checksum, A/B/quota, login/me/refresh/logout, sai mật khẩu/email chưa đăng ký/thiếu mật khẩu, từ chối token cũ và thu hồi phiên khi dùng lại refresh token. Phiên thử đã được thu hồi; schema tạm đã dọn. Lượt schema tạm còn kiểm migration chạy lại không áp dụng trùng và seed không ghi đè mật khẩu.
+
+Kết quả mới là `integrated-auth-test.json`, `integrated-auth-live.json` và `integrated-auth-migrations.json` trong [bằng chứng tài khoản](../../reports/Template3/evidence/auth-backend/README.md). `demo-smoke.json` vẫn giữ kết quả lịch sử ngày 06/12. Lượt này chưa nghiệm thu Storage, model, LLM hoặc Android; chúng thuộc các giai đoạn tiếp theo.
 
 ```powershell
 # Từ gốc repo, cấu hình DB test/CA/schema trong .env hoặc biến môi trường:

@@ -1,5 +1,29 @@
 # Nghiệm thu local · Tài khoản và nền Backend
 
+## Giai đoạn 1 sau tích hợp · 08/12
+
+Commit nền `8eb7f7c`; thay đổi kiểm thử đang local, chờ review. Chạy trên nhánh `feature/supabase-auth-verification`, app tích hợp đủ các module, Uvicorn/HTTP thật và Supabase PostgreSQL qua TLS `verify-full` (UTC+7). Chưa nghiệm thu Storage, worker/model, LLM hoặc Android trong lượt này.
+
+| Phạm vi | Kết quả | Bằng chứng |
+|---|---|---|
+| Schema test tạm, migration 001–007 | 36/36 kiểm tra đạt; migration chạy lại không trùng, seed giữ mật khẩu; schema đã dọn | [integrated-auth-test.json](integrated-auth-test.json) |
+| A/B demo trên `public` | 36/36 kiểm tra đạt; readiness, đăng nhập, `/me`, refresh, logout và ca lỗi | [integrated-auth-live.json](integrated-auth-live.json) |
+| Schema demo/test sau cập nhật | Cả hai ở 007; RLS bật trên các bảng ứng dụng; A/B vẫn dùng 0 byte và quota 100 MiB; không còn phiên demo hoạt động | [integrated-auth-migrations.json](integrated-auth-migrations.json) |
+| Hồi quy tài khoản/nền Backend | 66 ca đạt, không skip, trong 176,70 giây; dùng schema Supabase tạm | [integrated-auth-regression.json](integrated-auth-regression.json) |
+
+Hai lượt HTTP kiểm cả token cũ sau refresh, access/refresh sau logout và việc dùng lại refresh token thu hồi phiên đã xoay. Các ca sai mật khẩu/email chưa đăng ký trả cùng lỗi 401; thiếu mật khẩu trả 422. Không ghi token, mật khẩu hoặc chuỗi kết nối vào bằng chứng.
+
+Chạy lại bằng venv Backend đã cài `requirements.lock`, từ gốc repo:
+
+```bash
+services/backend/.venv/bin/python tests/contract/run_integrated_auth_acceptance.py
+services/backend/.venv/bin/python tests/contract/run_demo_smoke.py
+```
+
+Runner thứ nhất chỉ migrate/seed schema tạm do chính nó tạo. Runner thứ hai yêu cầu `public` đã đủ 001–007 và mật khẩu A/B trong `.env` local, không tự migrate/seed hoặc thay mật khẩu. Chỉ thu hồi các phiên do từng lượt chạy tạo. Các phần ngày 06/12 bên dưới giữ nguyên làm lịch sử của bản trước tích hợp.
+
+Ruff lint/format, kiểm tra phụ thuộc và `git diff --check` đạt; không tìm thấy giá trị secret từ cấu hình local trong các file thay đổi. Để chạy lại hồi quy: `services/backend/.venv/bin/python -m pytest -c services/backend/pyproject.toml -q services/backend/tests/auth services/backend/tests/core --tb=short`.
+
 ## Phạm vi và nguồn chạy
 
 - Thời điểm: `2026-12-06T02:28:56.490051+07:00` (UTC+7).
