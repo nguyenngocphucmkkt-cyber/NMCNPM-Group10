@@ -1,0 +1,149 @@
+{
+  "recordedAt": "2026-12-06T14:32:04.466837+07:00",
+  "baseCommit": "d5996c8dc1bd4c2eb37e8f03e3e0c2084570a472",
+  "workingTreeDirty": true,
+  "runnerSha256": "5f161dd27f2f8adcd004a91b66b49e95fdd9f600e47cc08a180c2e7448ebdfc7",
+  "mainSha256": "c46646fb26809c13d1005e603dcd471856e1eaab4fa56acd61d8c623aa457ccf",
+  "scope": "live public schema; real Uvicorn/HTTP/PostgreSQL; existing demo A/B; no Android/Storage/Google",
+  "checks": [
+    {
+      "id": "demo.schema_ready",
+      "passed": true,
+      "actual": [
+        "001",
+        "002"
+      ]
+    },
+    {
+      "id": "demo.account.Demo A",
+      "passed": true,
+      "actual": {
+        "email": "demo.a@example.com",
+        "quotaBytes": 104857600
+      }
+    },
+    {
+      "id": "demo.account.Demo B",
+      "passed": true,
+      "actual": {
+        "email": "demo.b@example.com",
+        "quotaBytes": 104857600
+      }
+    },
+    {
+      "id": "http.server",
+      "passed": true,
+      "actual": "started"
+    },
+    {
+      "id": "http.ready",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.login",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.me",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.rotation",
+      "passed": true,
+      "actual": "tokens rotated within the same session and refresh deadline"
+    },
+    {
+      "id": "Demo A.old_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo A.me_after_refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.logout",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.revoked_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo A.revoked_refresh",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo B.login",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.me",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.rotation",
+      "passed": true,
+      "actual": "tokens rotated within the same session and refresh deadline"
+    },
+    {
+      "id": "Demo B.old_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo B.me_after_refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.logout",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.revoked_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo B.revoked_refresh",
+      "passed": true,
+      "actual": 401
+    }
+  ],
+  "testSessionsRevoked": true,
+  "database": {
+    "schema": "public",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "version": "17.12"
+  },
+  "tls": {
+    "ssl": true,
+    "version": "TLSv1.3"
+  },
+  "migrations": [
+    "001",
+    "002"
+  ],
+  "result": "PASSED"
+}

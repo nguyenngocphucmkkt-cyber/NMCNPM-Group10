@@ -1,0 +1,5 @@
+{
+  "code": "MODEL_UNAVAILABLE",
+  "message": "Dịch vụ mã hóa ảnh chưa sẵn sàng.",
+  "retryable": true
+}

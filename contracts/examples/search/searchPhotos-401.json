@@ -1,0 +1,5 @@
+{
+  "code": "UNAUTHORIZED",
+  "message": "Đăng nhập để tìm ảnh.",
+  "retryable": false
+}

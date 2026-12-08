@@ -1,0 +1,5 @@
+{
+  "code": "DATABASE_UNAVAILABLE",
+  "message": "Chưa kết nối được dữ liệu.",
+  "retryable": true
+}

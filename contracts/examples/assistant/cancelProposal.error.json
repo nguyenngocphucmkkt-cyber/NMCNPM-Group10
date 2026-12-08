@@ -1,0 +1,5 @@
+{
+  "code": "PROPOSAL_NOT_PENDING",
+  "message": "Đề xuất không còn chờ xác nhận.",
+  "retryable": false
+}

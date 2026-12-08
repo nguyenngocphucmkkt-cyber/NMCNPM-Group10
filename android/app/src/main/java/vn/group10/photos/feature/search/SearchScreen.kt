@@ -1,0 +1,137 @@
+package vn.group10.photos.feature.search
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
+import java.io.IOException
+import org.json.JSONException
+import vn.group10.photos.core.Network
+import androidx.compose.foundation.lazy.grid.*
+import vn.group10.photos.core.SignedPhoto
+import vn.group10.photos.core.provinces
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
+
+class SearchViewModel : ViewModel() {
+    var fields by mutableStateOf(Conditions()); private set
+    var busy by mutableStateOf(false); private set
+    var page by mutableStateOf<SearchPage?>(null); private set
+    var history by mutableStateOf<List<HistoryItem>?>(null); private set
+    var error by mutableStateOf(""); private set
+    var consent by mutableStateOf(false); private set
+    private var pending: SearchAttempt? = null
+    fun edit(value: Conditions) {
+        fields=value
+        pending=null
+        page=null
+        error=""
+        consent=false
+    }
+    private fun load(action: suspend () -> Unit) {
+        if (busy) return
+        busy=true
+        error=""
+        viewModelScope.launch {
+            try { action() }
+            catch(e: ApiFailure) {
+                consent=e.code=="PARTIAL_CONSENT_REQUIRED"
+                error=e.message.orEmpty()
+                if (!consent && e.code!="RATE_LIMITED") pending=null
+            }
+            catch(e: IOException) { error="Mất kết nối. Hãy thử lại." }
+            catch(e: JSONException) { error="Máy chủ trả dữ liệu không hợp lệ." }
+            finally { busy=false }
+        }
+    }
+    fun submit(repo: SearchRepository, allowPartial:Boolean=false) = load {
+        val attempt=pending?.takeIf { it.partial==allowPartial } ?: SearchAttempt(fields,allowPartial)
+        pending=attempt
+        consent=false
+        page=null
+        page=repo.search(attempt)
+        pending=null
+        history=null
+    }
+    fun showHistory(repo: SearchRepository) = load { history=repo.history() }
+    fun open(repo: SearchRepository,id:String) = load {
+        page=repo.page(id,0)
+        consent=false
+        pending=null
+    }
+    fun more(repo: SearchRepository) = load {
+        val old=page ?: return@load
+        val next=old.next ?: return@load
+        val extra=repo.page(old.id,next)
+        page=extra.copy(hits=old.hits+extra.hits)
+    }
+}
+
+@Composable
+fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> SearchRepository = { SearchRepository(it) },
+    thumbnail: @Composable (String) -> Unit = { SignedPhoto(it, Modifier.fillMaxWidth().aspectRatio(1f)) }) {
+    val session by Network.session.collectAsState()
+    val current = session
+    if (current == null) { Text("Đăng nhập để tìm trong thư viện của bạn."); return }
+    val vm: SearchViewModel = viewModel(key = "search-" + current.scope)
+    val repo = remember(current.scope, current.accessToken) { repository(current.accessToken) }
+    val context = LocalContext.current
+    val catalog = remember { provinces(context) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3), modifier = Modifier.fillMaxSize().testTag("search-results"),
+        contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CriteriaFields(vm.fields, !vm.busy, vm::edit)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Button(enabled = !vm.busy && vm.fields.ready(), onClick = { vm.submit(repo); keyboard?.hide() }) {
+                        Text(if (vm.busy) "Đang xử lý…" else "Tìm ảnh")
+                    }
+                    TextButton(enabled = !vm.busy, onClick = { vm.showHistory(repo) }) { Text("Lịch sử tìm kiếm") }
+                }
+                if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error)
+                if (vm.consent) OutlinedButton(enabled = !vm.busy, onClick = { vm.submit(repo, true) }) {
+                    Text("Đồng ý tìm bằng điều kiện còn lại")
+                }
+            }
+        }
+        vm.history?.let { rows ->
+            if (rows.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Chưa có lượt tìm.") }
+            items(rows, key = { "history-${it.id}" }, span = { GridItemSpan(maxLineSpan) }) { row ->
+                OutlinedCard(onClick = { vm.open(repo, row.id) }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(historyLabel(row, catalog), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        vm.page?.let { page ->
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (page.partial) Text("Kết quả một phần · Chưa tìm theo mô tả.")
+                    Text(if (page.total == 0) "Không có ảnh phù hợp." else "Tìm thấy ${page.total} ảnh", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            items(page.hits, key = { "hit-${it.id}-${it.position}" }) { hit ->
+                Card(onClick = { openPhoto?.invoke(hit.id) }, enabled = hit.available && openPhoto != null) {
+                    if (hit.available) thumbnail(hit.id)
+                    else Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                        Text("Ảnh không còn khả dụng", Modifier.padding(4.dp), style = MaterialTheme.typography.labelSmall)
+                    }
+                    Text("Ảnh ${hit.position}", Modifier.padding(8.dp), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            if (page.next != null) item(span = { GridItemSpan(maxLineSpan) }) {
+                OutlinedButton(enabled = !vm.busy, onClick = { vm.more(repo) }) { Text("Xem thêm ảnh") }
+            }
+        }
+    }
+}

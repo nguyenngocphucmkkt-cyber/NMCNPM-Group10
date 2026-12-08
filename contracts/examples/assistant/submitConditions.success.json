@@ -1,0 +1,41 @@
+{
+  "requestId": "00000000-0000-4000-8000-000000000012",
+  "conversationId": "00000000-0000-4000-8000-000000000006",
+  "stateVersion": 1,
+  "reply": {
+    "messageId": "00000000-0000-4000-8000-000000000009",
+    "role": "assistant",
+    "kind": "SEARCH_RESULT",
+    "content": "Tìm thấy 1 ảnh.",
+    "requestId": "00000000-0000-4000-8000-000000000012",
+    "sequenceNo": 2,
+    "createdAt": "2026-12-02T02:30:00+07:00",
+    "proposalSnapshot": null
+  },
+  "state": {
+    "currentTask": "SEARCH",
+    "criteria": {
+      "contentText": "biển",
+      "ocrKeyword": null,
+      "timeType": "UPLOADED",
+      "dateFrom": null,
+      "dateTo": null,
+      "provinceCode": null
+    },
+    "selectedPhotoIds": [],
+    "selectedAlbumId": null,
+    "focusPhotoIds": [
+      "00000000-0000-4000-8000-000000000002"
+    ],
+    "missingInfo": [],
+    "pendingProposalId": null,
+    "clarificationCount": 0
+  },
+  "photoIds": [
+    "00000000-0000-4000-8000-000000000002"
+  ],
+  "unavailablePhotoIds": [],
+  "proposal": null,
+  "conditionCard": null,
+  "searchStatus": "COMPLETE"
+}

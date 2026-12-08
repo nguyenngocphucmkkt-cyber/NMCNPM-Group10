@@ -1,0 +1,77 @@
+{
+  "recordedAt": "2026-12-06T02:25:08.973938+07:00",
+  "snapshots": [
+    {
+      "owner": "library",
+      "ref": "origin/feature/phuc-library-contract",
+      "commit": "f842576c6ea43aac4cbe4fbe3f72c5460274565e",
+      "files": 14
+    },
+    {
+      "owner": "search",
+      "ref": "origin/feature/template3-search",
+      "commit": "e62594588f497ced496fc3cba9db87c27ac5b7ed",
+      "files": 24
+    },
+    {
+      "owner": "assistant",
+      "ref": "origin/feature/assistant-albums",
+      "commit": "320c3a40635184a7b95a4ad75c1a9616c77bd8c2",
+      "files": 48
+    }
+  ],
+  "documents": [
+    {
+      "document": "contracts/openapi/albums.yaml",
+      "operations": 7,
+      "examples": 14,
+      "issues": []
+    },
+    {
+      "document": "contracts/openapi/assistant.yaml",
+      "operations": 9,
+      "examples": 18,
+      "issues": []
+    },
+    {
+      "document": "contracts/openapi/auth.yaml",
+      "operations": 6,
+      "examples": 32,
+      "issues": []
+    },
+    {
+      "document": "contracts/openapi/library.yaml",
+      "operations": 6,
+      "examples": 29,
+      "issues": []
+    },
+    {
+      "document": "contracts/openapi/root-preview.yaml",
+      "operations": 35,
+      "examples": 120,
+      "issues": []
+    },
+    {
+      "document": "contracts/openapi/root.yaml",
+      "operations": 10,
+      "examples": 46,
+      "issues": []
+    },
+    {
+      "document": "contracts/openapi/search.yaml",
+      "operations": 3,
+      "examples": 13,
+      "issues": []
+    },
+    {
+      "document": "contracts/model.yaml",
+      "operations": 3,
+      "examples": 12,
+      "issues": []
+    }
+  ],
+  "scope": "OpenAPI/schema/example checks only; no module code executed or merged",
+  "baseCommit": "d5996c8dc1bd4c2eb37e8f03e3e0c2084570a472",
+  "workingTreeDirty": true,
+  "passed": true
+}

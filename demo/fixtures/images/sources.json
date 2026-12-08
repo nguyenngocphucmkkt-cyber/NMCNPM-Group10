@@ -1,0 +1,131 @@
+[
+  {
+    "id": "NET-001",
+    "path": "natural/bien_quy_nhon.jpg",
+    "sourceTitle": "File:Biển Quy nhơn.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_Quy_nh%C6%A1n.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/03/Bi%E1%BB%83n_Quy_nh%C6%A1n.jpg",
+    "author": "Liv Doan",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "contentTags": [
+      "biển",
+      "thuyền",
+      "Quy Nhơn"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-002",
+    "path": "natural/thac_datanla.jpg",
+    "sourceTitle": "File:Datanla falls.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Datanla_falls.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Datanla_falls.jpg",
+    "author": "Mai Trung Dung",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Datanla_falls.jpg#Licensing",
+    "contentTags": [
+      "thác nước",
+      "Đà Lạt"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-003",
+    "path": "natural/bien_nha_trang.jpg",
+    "sourceTitle": "File:Nha trang beach.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Nha_trang_beach.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Nha_trang_beach.jpg",
+    "author": "Jeong seolah",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "contentTags": [
+      "biển",
+      "Nha Trang"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-004",
+    "path": "natural/thung_lung.jpg",
+    "sourceTitle": "File:Vietnamese valley.JPG",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Vietnamese_valley.JPG",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/37/Vietnamese_valley.JPG",
+    "author": "Ottre",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_valley.JPG#Licensing",
+    "contentTags": [
+      "thung lũng",
+      "núi"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-005",
+    "path": "natural/thac_phuoc_binh.jpg",
+    "sourceTitle": "File:Waterfall PBNP.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Waterfall_PBNP.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/65/Waterfall_PBNP.jpg",
+    "author": "Sv00",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Waterfall_PBNP.jpg#Licensing",
+    "contentTags": [
+      "thác nước",
+      "Phước Bình"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-006",
+    "path": "natural/phu_quoc.jpg",
+    "sourceTitle": "File:Beach-3058750.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Beach-3058750.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Beach-3058750.jpg",
+    "author": "Quangpraha",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "contentTags": [
+      "biển",
+      "Phú Quốc"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-007",
+    "path": "natural/thac_khe_kem_1.jpg",
+    "sourceTitle": "File:Khe Kem Waterfall1,Con Cuong,Nghe An,Vietnam.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Khe_Kem_Waterfall1,Con_Cuong,Nghe_An,Vietnam.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Khe_Kem_Waterfall1%2CCon_Cuong%2CNghe_An%2CVietnam.jpg",
+    "author": "KoheiU",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "contentTags": [
+      "thác nước",
+      "Khe Kèm"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  },
+  {
+    "id": "NET-008",
+    "path": "natural/thac_khe_kem_2.jpg",
+    "sourceTitle": "File:Khe Kem Waterfall2,Con Cuong,Nghe An,Vietnam.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Khe_Kem_Waterfall2,Con_Cuong,Nghe_An,Vietnam.jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Khe_Kem_Waterfall2%2CCon_Cuong%2CNghe_An%2CVietnam.jpg",
+    "author": "KoheiU",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "contentTags": [
+      "thác nước",
+      "Khe Kèm"
+    ],
+    "referenceBasis": "Nhãn nội dung dựa trên mô tả nguồn; cần kiểm ảnh trước dùng đánh giá truy vấn. Không suy GPS/ngày từ nhãn địa danh.",
+    "transform": "none: original bytes"
+  }
+]

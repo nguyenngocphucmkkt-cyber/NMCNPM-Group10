@@ -1,0 +1,17 @@
+{
+  "dataset_url": "https://data.humdata.org/dataset/cod-ab-vnm",
+  "metadata_url": "https://data.humdata.org/api/3/action/package_show?id=cod-ab-vnm",
+  "resource_url": "https://data.humdata.org/dataset/3cb544a9-9d04-4f54-94e2-93230efd8ceb/resource/048a6012-a8c2-4fa9-be87-cb6c01e9afbf/download/vnm_admin_boundaries.geojson.zip",
+  "resource_id": "048a6012-a8c2-4fa9-be87-cb6c01e9afbf",
+  "version": "COD-AB VNM v02; valid_on 2025-09-25; resource modified 2026-01-26T16:32:03.691546",
+  "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+  "license_id": "cc-by-igo",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/igo/legalcode",
+  "attribution": "General Statistics Office of Vietnam (GSO); OCHA ROAP / OCHA FIS; Humanitarian Data Exchange (HDX). Viet Nam - Subnational Administrative Boundaries, COD-AB v02.",
+  "retrieved_at": "2026-12-04T15:46:33.473380+00:00",
+  "layer": "vnm_admin1.geojson",
+  "feature_count": 34,
+  "archive_size_bytes": 28415237,
+  "archive_sha256": "0a74e8ee18eb84b21f980fa4bd2a3135d2bc42fbd6e31450472368ff48abe41b",
+  "layer_sha256": "d606ad96b97bf1686709738b4ab7b228442f8e5666e05c7c0e9693329ab44fad"
+}

@@ -1,0 +1,13 @@
+{
+  "recordedAt": "2026-12-06T02:33:18.730588+07:00",
+  "baseCommit": "d5996c8dc1bd4c2eb37e8f03e3e0c2084570a472",
+  "workingTreeDirty": true,
+  "command": "services/backend/.venv/bin/python -m pytest -c services/backend/pyproject.toml -q services/backend/tests tests/contract --tb=short -x",
+  "passed": 108,
+  "skipped": 2,
+  "warnings": 1,
+  "elapsedSeconds": 259.63,
+  "source": "Summary transcribed from the actual execution output; not a raw stdout capture.",
+  "skippedReason": "Google handlers are contract-only.",
+  "mainSha256": "c46646fb26809c13d1005e603dcd471856e1eaab4fa56acd61d8c623aa457ccf"
+}

@@ -1,0 +1,16 @@
+{
+  "requestId": "00000000-0000-4000-8000-000000000004",
+  "status": "SUCCEEDED",
+  "resultRef": "00000000-0000-4000-8000-000000000005",
+  "items": [
+    {
+      "position": 1,
+      "targetType": "photo",
+      "targetId": "00000000-0000-4000-8000-000000000002",
+      "status": "SUCCEEDED",
+      "canRetry": false,
+      "error": null
+    }
+  ],
+  "error": null
+}
