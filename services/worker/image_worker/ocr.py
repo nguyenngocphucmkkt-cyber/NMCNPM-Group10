@@ -5,9 +5,12 @@ import Paddle trễ và khởi tạo một lần cho cả tiến trình, nên te
 cần cài Paddle và worker không nạp lại mô hình cho từng ảnh.
 
 Đã đối chiếu mã nguồn paddleocr 3.8.0 cài thật (paddleocr/_pipelines/ocr.py):
-- "vi" thuộc LATIN_LANGS; không truyền ocr_version thì chọn PP-OCRv6_medium_det/_rec.
-  Mô hình nhận dạng chữ Latin này dùng chung cho tiếng Việt và tiếng Anh, nên
-  OCR_LANGUAGES=vi,en dùng một engine lang="vi" thay vì chạy hai lượt.
+- PP-OCRv6_medium_rec nhận dạng chữ Latin dùng chung cho tiếng Việt và tiếng Anh, nên
+  OCR_LANGUAGES=vi,en dùng một engine thay vì chạy hai lượt. Đây là mô hình Paddle mặc định
+  cho lang="vi"; bản small và latin_PP-OCRv5 rơi nhiều ký tự có dấu hơn (đo 08/12/2026).
+- Khâu tìm vùng chữ dùng PP-OCRv6_small_det trên ảnh thu về cạnh dài 1280. Ảnh điện thoại
+  12 MP ở cỡ gốc với medium_det mất 17 phút CPU, quá lease nên job bị làm lại; cấu hình này
+  mất khoảng 13 giây và đọc ra cùng nội dung sau khi bỏ dấu.
 - predict(ndarray) nhận ảnh numpy theo thứ tự kênh BGR; kết quả có "rec_texts", "rec_scores".
 PaddlePaddle 3.3.1 CPU gặp lỗi PIR/oneDNN với mô hình này. Tắt riêng MKL-DNN
 qua tùy chọn chính thức; vẫn chạy nhận dạng thật trên CPU, không đổi trọng số.
@@ -23,6 +26,10 @@ from typing import Protocol
 from PIL import Image
 
 from .errors import OCR_FAILED, OCR_UNAVAILABLE, ProcessingError
+
+DETECTION_MODEL = "PP-OCRv6_small_det"
+RECOGNITION_MODEL = "PP-OCRv6_medium_rec"
+MAX_SIDE = 1280
 
 
 @dataclass(frozen=True)
@@ -89,7 +96,8 @@ class PaddleOcrEngine:
                     ) from None
                 try:
                     engine = PaddleOCR(
-                        lang=self.lang,
+                        text_detection_model_name=DETECTION_MODEL,
+                        text_recognition_model_name=RECOGNITION_MODEL,
                         device="cpu",
                         enable_mkldnn=False,
                         use_doc_orientation_classify=False,
@@ -113,7 +121,9 @@ class PaddleOcrEngine:
         try:
             import numpy as np
 
-            bgr = np.asarray(image.convert("RGB"))[:, :, ::-1].copy()
+            image = image.convert("RGB")
+            image.thumbnail((MAX_SIDE, MAX_SIDE))
+            bgr = np.asarray(image)[:, :, ::-1].copy()
             pages = engine.predict(bgr)
             lines: list[str] = []
             for page in pages:

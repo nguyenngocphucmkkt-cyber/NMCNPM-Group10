@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from image_worker.config import WorkerSettings
+from image_worker.config import WorkerSettings, load_dotenv
 from image_worker.errors import NEVER_RETRY, ProcessingError, unexpected
 from image_worker.steps import JobType, StepRunner
 from image_worker.storage import SupabaseStorageReader
@@ -134,3 +134,10 @@ def test_storage_reader_limits_size_and_rejects_traversal():
     assert error.value.code == "IMAGE_TOO_LARGE"
     with pytest.raises(ProcessingError):
         storage(lambda r: httpx.Response(200)).read("../x", 10)
+
+
+def test_dotenv_expands_references_like_backend(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    file = tmp_path / ".env"
+    file.write_text("DATABASE_URL=postgresql://u@h/db\nTEST_DATABASE_URL=${DATABASE_URL}\n", encoding="utf-8")
+    assert load_dotenv(file)["TEST_DATABASE_URL"] == "postgresql://u@h/db"

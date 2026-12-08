@@ -28,6 +28,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from .errors import IMAGE_CORRUPT, IMAGE_TOO_LARGE, IMAGE_UNSUPPORTED, ProcessingError
 
 SUPPORTED_FORMATS = frozenset({"JPEG", "PNG"})
+ENCODER_MAX_PIXELS = 40_000_000
+ENCODER_MAX_SIDE = 2048
 VIETNAM_TZ = timezone(timedelta(hours=7))
 
 # Mã thẻ EXIF chuẩn (CIPA DC-008).
@@ -217,10 +219,15 @@ def bytes_for_encoder(data: bytes, decoded: DecodedImage) -> tuple[bytes, str]:
     Ảnh không cần xoay: gửi nguyên byte gốc như T2 §3.2.13. Ảnh có orientation 2–8:
     gửi PNG không mất dữ liệu của ảnh đã xoay để vector khớp hướng người dùng nhìn thấy,
     không phụ thuộc dịch vụ mô hình có đọc EXIF hay không.
+
+    Dịch vụ mô hình từ chối ảnh trên 40 triệu điểm ảnh hoặc 20 MiB, mà PNG của ảnh điện thoại dễ
+    vượt mức đó. Ảnh phải mã hóa lại được thu về cạnh dài 2048; mô hình chỉ dùng 336 điểm ảnh.
     """
-    if decoded.metadata.orientation == 1:
+    if decoded.metadata.orientation == 1 and decoded.rgb.width * decoded.rgb.height <= ENCODER_MAX_PIXELS:
         content_type = "image/png" if decoded.metadata.format == "PNG" else "image/jpeg"
         return data, content_type
+    image = decoded.rgb.copy()
+    image.thumbnail((ENCODER_MAX_SIDE, ENCODER_MAX_SIDE))
     buffer = io.BytesIO()
-    decoded.rgb.save(buffer, format="PNG")
+    image.save(buffer, format="PNG")
     return buffer.getvalue(), "image/png"

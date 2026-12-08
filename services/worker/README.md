@@ -22,7 +22,8 @@ Tiến trình Python riêng, không mở cổng, xử lý **tuần tự một jo
 - **EXIF:** ngày chụp chỉ lấy `DateTimeOriginal`, rồi `DateTimeDigitized`; không dùng `DateTime` (thời điểm sửa tệp) hay ngày tải lên. Có `OffsetTimeOriginal/Digitized` thì dùng offset đó (`timezone_source=EXIF_OFFSET`). Thiếu offset thì hiểu là UTC+7 theo T2 §4.2 (`ASSUMED_UTC+7_T2`); đây là quy ước thiết kế, không phải múi giờ đọc từ tệp. Ngày sai lịch/toàn số 0 → `null`.
 - **GPS:** chỉ nhận đủ cặp vĩ/kinh độ hợp lệ (ref N/S/E/W, phút/giây < 60, trong phạm vi). Thiếu hoặc hỏng → cả hai `null`. Tỉnh/thành do PostGIS đối chiếu trong `complete()`; bảng `provinces` rỗng thì `province_code = null` (xem [seed tỉnh](../../db/seed/phuc_provinces/README.md)).
 - **Thiếu EXIF/GPS hoặc ảnh không chữ là `SUCCEEDED`** với giá trị rỗng/`""`.
-- **Orientation:** OCR nhận ảnh đã xoay. Encoder nhận nguyên byte gốc nếu orientation = 1; nếu 2–8 thì gửi PNG của ảnh đã xoay, để vector khớp hướng người dùng thấy mà không phụ thuộc dịch vụ mô hình có đọc EXIF.
+- **Orientation:** OCR nhận ảnh đã xoay. Encoder nhận nguyên byte gốc nếu orientation = 1; nếu 2–8 hoặc ảnh trên 40 triệu điểm ảnh thì gửi PNG của ảnh đã xoay, thu về cạnh dài 2048 (dịch vụ mô hình nhận tối đa 20 MiB), để vector khớp hướng người dùng thấy mà không phụ thuộc dịch vụ mô hình có đọc EXIF.
+- **OCR:** `PP-OCRv6_small_det` và `PP-OCRv6_medium_rec`, ảnh được thu về cạnh dài tối đa 1280 điểm ảnh. Ảnh 12 MP trên CPU mất khoảng 11 giây; trước khi thu nhỏ là khoảng 17 phút và làm mất lease. Mô hình vẫn có thể bỏ ký tự tiếng Việt, nhất là chữ nhỏ (“Hội An” có lúc thành “Hi An”).
 - **Ảnh hỏng/định dạng khác JPEG-PNG/vượt `WORKER_MAX_IMAGE_PIXELS`:** `IMAGE_*`, không tự thử lại.
 
 ### Lỗi và thử lại

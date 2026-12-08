@@ -1,6 +1,8 @@
+import io
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from PIL import Image
 
 from image_worker import imaging
 from image_worker.errors import IMAGE_CORRUPT, IMAGE_TOO_LARGE, IMAGE_UNSUPPORTED, ProcessingError
@@ -97,3 +99,25 @@ def test_pixel_limit_checked_before_decoding(image_factory):
     with pytest.raises(ProcessingError) as error:
         imaging.decode(image_factory(size=(200, 200)), max_pixels=10_000)
     assert error.value.code == IMAGE_TOO_LARGE and not error.value.retryable
+
+
+def _noise_jpeg(size, orientation):
+    # Nhiễu gần như không nén được, giống trường hợp xấu nhất của ảnh nhiều chi tiết.
+    image = Image.effect_noise(size, 100).convert("RGB")
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG", exif=exif, quality=60)
+    return buffer.getvalue()
+
+
+def test_phone_photos_fit_model_service_limits():
+    for size, orientation in (((4032, 3024), 6), ((8000, 6000), 1)):
+        data = _noise_jpeg(size, orientation)
+        decoded = imaging.decode(data, max_pixels=64_000_000)
+        payload, content_type = imaging.bytes_for_encoder(data, decoded)
+        sent = Image.open(io.BytesIO(payload))
+        assert content_type == "image/png"
+        assert len(payload) <= 20 * 1024 * 1024
+        assert max(sent.size) == 2048
+        assert (sent.height > sent.width) == (orientation == 6)

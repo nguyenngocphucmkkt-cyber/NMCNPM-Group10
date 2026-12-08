@@ -32,7 +32,10 @@ def load_dotenv(path: Path) -> dict[str, str]:
         value = value.strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
             value = value[1:-1]
-        values[key.strip()] = value
+        # .env.example dùng TEST_DATABASE_URL=${DATABASE_URL}; Backend (python-dotenv) cũng thay như vậy.
+        values[key.strip()] = re.sub(
+            r"\$\{(\w+)\}", lambda m: os.environ.get(m[1], values.get(m[1], "")), value
+        )
     return values
 
 
