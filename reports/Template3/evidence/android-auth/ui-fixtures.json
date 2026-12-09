@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-12-09T22:58:40.702416+07:00",
+  "scope": "Real Compose controls on emulator API 36; explicit login fixtures, no Supabase proof",
+  "passed": 6,
+  "result": "PASSED",
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "72c7c885186a48368b8812f4813237ba05b68f6637754122fb694f5908c76455",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "7de40cd3d5e4a5a09b9552905c351adbb0eee4fb817490bee462485de6f6eff2"
+  },
+  "cases": [
+    {
+      "test": "invalidCredentialsAreShownAndClearedWhenEdited",
+      "result": "PASSED"
+    },
+    {
+      "test": "missingPasswordDoesNotMarkACompletedEmail",
+      "result": "PASSED"
+    },
+    {
+      "test": "keyboardNextFocusesPasswordAndDoneSubmits",
+      "result": "PASSED"
+    },
+    {
+      "test": "offlineLoginKeepsInputAndAllowsRetry",
+      "result": "PASSED"
+    },
+    {
+      "test": "loadingDisablesSubmitAndBothFields",
+      "result": "PASSED"
+    },
+    {
+      "test": "missingMessagesDisappearAsTheirFieldsAreFilled",
+      "result": "PASSED"
+    }
+  ],
+  "skipped": 0,
+  "device": {
+    "avd": "Group10_API36",
+    "api": 36
+  }
+}

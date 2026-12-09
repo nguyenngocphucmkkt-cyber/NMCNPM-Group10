@@ -1,0 +1,122 @@
+{
+  "recordedAt": "2026-12-09T13:06:54.719865+07:00",
+  "baseCommit": "6863ea20138359bf42ef201ca38237fb0385e57d",
+  "workingTreeDirty": true,
+  "scope": "Real Gradle JVM tests; MockWebServer/fixture responses; not Android UI or Supabase acceptance",
+  "passed": 67,
+  "skipped": 0,
+  "build": "testDebugUnitTest assembleDebug assembleDebugAndroidTest succeeded; NTFS temporary source snapshot, compileSdk 36, JBR 25.0.3, Gradle 9.6.0",
+  "suites": [
+    {
+      "name": "vn.group10.photos.core.SessionInterceptorTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 12.549
+    },
+    {
+      "name": "vn.group10.photos.feature.albums.AlbumsRepositoryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 2.266
+    },
+    {
+      "name": "vn.group10.photos.feature.assistant.AssistantRepositoryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 4.284
+    },
+    {
+      "name": "vn.group10.photos.feature.assistant.AssistantViewModelTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 26.593
+    },
+    {
+      "name": "vn.group10.photos.feature.auth.AccountViewModelTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 6.152
+    },
+    {
+      "name": "vn.group10.photos.feature.auth.AuthRepositoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 1.186
+    },
+    {
+      "name": "vn.group10.photos.feature.auth.AuthViewModelTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 3.608
+    },
+    {
+      "name": "vn.group10.photos.feature.library.ApiLibraryRepositoryTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 8.175
+    },
+    {
+      "name": "vn.group10.photos.feature.library.UnsupportedSelectionRegressionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.374
+    },
+    {
+      "name": "vn.group10.photos.feature.library.UploadCoordinatorTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.809
+    },
+    {
+      "name": "vn.group10.photos.feature.library.UploadRetryRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.708
+    },
+    {
+      "name": "vn.group10.photos.feature.search.SearchPresentationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.521
+    },
+    {
+      "name": "vn.group10.photos.feature.search.SearchStateTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.255
+    }
+  ],
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "72c7c885186a48368b8812f4813237ba05b68f6637754122fb694f5908c76455",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AuthRepositoryTest.kt": "cdc6156a3c1087f470d12cd8de93660f67d4d35f21eec6d0f42abb2272b34fd5",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AuthViewModelTest.kt": "e3ee0b5a24c2b21dc605c3a22405f8604c96a4cf709fb1e717b304703d741af3",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AccountViewModelTest.kt": "907d696bbaec5ad8cc3020a37273f2b777ea09eb45afc1e965cd09ee738f2701",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "7de40cd3d5e4a5a09b9552905c351adbb0eee4fb817490bee462485de6f6eff2"
+  }
+}
