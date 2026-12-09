@@ -1,5 +1,32 @@
 # Nghiệm thu local · Tài khoản và nền Backend
 
+## Giai đoạn 2 · Lưu ảnh qua app tích hợp và Storage thật
+
+Commit nền `024a449`; thay đổi của giai đoạn này đang local, chờ review. Runner mới dùng các router mặc định trong `api/composition.py`, Uvicorn/HTTP thật, PostgreSQL Supabase 001–007 và Storage HTTPS thật. Không ghép snapshot nhánh Phúc, không thay router hoặc Storage bằng bản thử. Bucket là `photos-test`, quota tài khoản tổng hợp 100 MiB; dữ liệu chỉ nằm trong schema ngẫu nhiên do runner tạo.
+
+**109/109 kiểm tra đạt.** Chi tiết, timestamp UTC+7, checksum runner/mã nguồn và kết quả dọn dữ liệu: [integrated-storage-live.json](integrated-storage-live.json).
+
+| Phép kiểm | Kết quả |
+|---|---|
+| JPG/JPEG/PNG, hai ảnh cùng tên | 4 ảnh được lưu; tên là `same.jpg`, `same (1).jpg`, `other.jpeg`, `other.png` |
+| Gửi lại request/PUT | Giữ nguyên kết quả; đổi đầu vào hoặc byte trả 409; quota không tính trùng |
+| URL ký và nội dung tải lại | 4 bản gốc khớp từng byte, 4 thumbnail JPEG hợp lệ; API URL có no-store, URL public bị chặn |
+| Quyền sở hữu | B không ghi vào lô của A, không đọc ảnh/URL/request của A; thiếu phiên bị chặn |
+| Quota sau upload | Dùng 1.975 byte, giữ chỗ về 0; B vẫn dùng/giữ chỗ 0 |
+| JPG hỏng | PUT trả 422, không tạo ảnh hoàn tất và trả lại giữ chỗ |
+| Hai lượt đồng thời xin 60 MiB | Một lượt HTTP 200, một lượt 507; dùng + giữ chỗ không vượt 100 MiB |
+| DB và dọn dữ liệu | Có 4 ảnh/12 job PENDING trước khi dọn; đã xóa tệp và schema thử |
+
+Có 8 đối tượng thực sự được lưu. Bảng cleanup còn giữ 2 key dự kiến của lượt JPG hỏng; runner dọn/xác minh đủ 10 key rồi mới xóa schema. Phần giữ chỗ 60 MiB của ca đồng thời cũng mất cùng schema tạm. Không dùng việc dọn schema cuối lượt để suy ra luồng cleanup sau restart của ứng dụng đã đạt.
+
+Chạy lại từ gốc repo, sau khi cấu hình DB/CA và khóa Storage trong `.env` local:
+
+```bash
+services/backend/.venv/bin/python tests/contract/run_integrated_storage_acceptance.py --live-storage
+```
+
+Runner từ chối bucket test trùng demo, bucket không riêng tư hoặc kết nối DB không có TLS verify-full. Không ghi token, mật khẩu, khóa Storage hoặc URL ký vào bằng chứng. Worker/model/LLM và Android chưa được nghiệm thu trong lượt này; 12 job chỉ được kiểm là đã tạo và đang chờ.
+
 ## Giai đoạn 1 sau tích hợp · 08/12
 
 Commit nền `8eb7f7c`; thay đổi kiểm thử đang local, chờ review. Chạy trên nhánh `feature/supabase-auth-verification`, app tích hợp đủ các module, Uvicorn/HTTP thật và Supabase PostgreSQL qua TLS `verify-full` (UTC+7). Chưa nghiệm thu Storage, worker/model, LLM hoặc Android trong lượt này.

@@ -1,0 +1,656 @@
+{
+  "recordedAt": "2026-12-09T00:35:48.833820+07:00",
+  "baseCommit": "024a449b4b281cd1a4135ca501c9b7f3e4ad3b5e",
+  "workingTreeDirty": true,
+  "runnerSha256": "47af91965b1a12190ea50cd07c42dce5cc433815e675ac19544c932d53a1e068",
+  "scope": "default integrated routers; real Uvicorn/HTTP/PostgreSQL/Supabase Storage; no Android/worker/model/LLM acceptance",
+  "bucket": "photos-test",
+  "schema": "test_integrated_storage_c31a43b519c94279",
+  "quotaBytes": 104857600,
+  "checks": [
+    {
+      "id": "storage.bucket_access",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "storage.private_bucket",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "storage.file_limit",
+      "passed": true,
+      "actual": 20971520
+    },
+    {
+      "id": "storage.mime_types",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "database.migrations",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "database.tls",
+      "passed": true,
+      "actual": "TLSv1.3"
+    },
+    {
+      "id": "http.started",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "http.ready",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "login.0",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "login.1",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "anonymous.quota",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "anonymous.reserve",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "reserve.created",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "reserve.replay",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "reserve.conflict",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "quota.read",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "quota.reserved",
+      "passed": true,
+      "actual": {
+        "usedBytes": 0,
+        "reservedBytes": 1975,
+        "limitBytes": 104857600,
+        "availableBytes": 104855625
+      }
+    },
+    {
+      "id": "owner.upload",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "upload.0",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "upload.replay.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "upload.1",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "upload.replay.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "upload.2",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "upload.replay.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "upload.3",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "upload.replay.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "upload.changed_bytes",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "quota.read",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "quota.stored",
+      "passed": true,
+      "actual": {
+        "usedBytes": 1975,
+        "reservedBytes": 0,
+        "limitBytes": 104857600,
+        "availableBytes": 104855625
+      }
+    },
+    {
+      "id": "photos.names",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "photo.detail.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.photo.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.url.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "anonymous.url.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.original.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.original.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.original.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.original.0",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "download.bytes.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.thumbnail.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.thumbnail.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.thumbnail.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.thumbnail.0",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "thumbnail.jpeg.0",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "photo.detail.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.photo.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.url.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "anonymous.url.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.original.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.original.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.original.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.original.1",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "download.bytes.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.thumbnail.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.thumbnail.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.thumbnail.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.thumbnail.1",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "thumbnail.jpeg.1",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "photo.detail.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.photo.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.url.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "anonymous.url.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.original.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.original.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.original.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.original.2",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "download.bytes.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.thumbnail.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.thumbnail.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.thumbnail.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.thumbnail.2",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "thumbnail.jpeg.2",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "photo.detail.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.photo.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.url.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "anonymous.url.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.original.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.original.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.original.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.original.3",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "download.bytes.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.thumbnail.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.no_cache.thumbnail.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "url.origin.thumbnail.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "download.thumbnail.3",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "thumbnail.jpeg.3",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.library",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "owner.request",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "request.finished",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "quota.read",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "quota.owner_b",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "invalid.reserve",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "invalid.rejected",
+      "passed": true,
+      "actual": 422
+    },
+    {
+      "id": "quota.read",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "invalid.quota_released",
+      "passed": true,
+      "actual": {
+        "usedBytes": 1975,
+        "reservedBytes": 0,
+        "limitBytes": 104857600,
+        "availableBytes": 104855625
+      }
+    },
+    {
+      "id": "quota.concurrent",
+      "passed": true,
+      "actual": [
+        507,
+        200
+      ]
+    },
+    {
+      "id": "quota.read",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "quota.concurrent_bound",
+      "passed": true,
+      "actual": {
+        "usedBytes": 1975,
+        "reservedBytes": 62914560,
+        "limitBytes": 104857600,
+        "availableBytes": 41941065
+      }
+    },
+    {
+      "id": "database.photos",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "database.pending_jobs",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "storage.object_count",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "id": "storage.private.0",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.1",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.2",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.3",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.4",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.5",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.6",
+      "passed": true,
+      "actual": 400
+    },
+    {
+      "id": "storage.private.7",
+      "passed": true,
+      "actual": 400
+    }
+  ],
+  "objectsRemoved": true,
+  "schemaRemoved": true,
+  "sourceSha256": {
+    "services/backend/api/main.py": "94684b5f1ca0150e1b49a6fffad4d1ab58aefa9e01435a5feb5d999372ba1250",
+    "services/backend/api/composition.py": "ddc78527ad5c736fc38ade41c686584c7b69fc4414623e2aad715f8cd06a735d",
+    "services/backend/api/library/service.py": "1dd992445f20027d35ffc3ae5d381f239f3e219496f4899d9a5749e971cdfb7d",
+    "services/backend/api/library/storage.py": "10f9ed7c191ee16b557c498b3518eb606af2b4d78056f1cb1de9421db0c5b70b"
+  },
+  "appliedMigrations": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "images": [
+    {
+      "name": "same.jpg",
+      "sizeBytes": 633,
+      "sha256": "0f1627eda36cf75df3c8ac1e664ebc2749fe8a369c6cc2d5aaa7a50b4ea9634e"
+    },
+    {
+      "name": "same.jpg",
+      "sizeBytes": 632,
+      "sha256": "24b61b2c6be0389643d4e2ca18f3a0558a4fd34fb439bea31ef683b62cf4ea56"
+    },
+    {
+      "name": "other.jpeg",
+      "sizeBytes": 633,
+      "sha256": "12950f6616a9328021133501342954460b1106b930686cb63f1af04e78a2cab8"
+    },
+    {
+      "name": "other.png",
+      "sizeBytes": 77,
+      "sha256": "c4f56cc083ab928bf4a2d42065d6eb551ecf206c6d3bbbe69c42d5d73678e4c4"
+    }
+  ],
+  "quotaAfterUploads": {
+    "usedBytes": 1975,
+    "reservedBytes": 0
+  },
+  "quotaAfterConcurrencyCheck": {
+    "usedBytes": 1975,
+    "reservedBytes": 62914560,
+    "limitBytes": 104857600,
+    "availableBytes": 41941065
+  },
+  "result": "PASSED",
+  "cleanupObjectCount": 10,
+  "postflight": {
+    "recordedAt": "2026-12-09T00:37:54.634090+07:00",
+    "schemaRemoved": true,
+    "objectsRemainingInTestBucket": 0,
+    "demoAccounts": [
+      {
+        "email": "demo.a@example.com",
+        "usedBytes": 0
+      },
+      {
+        "email": "demo.b@example.com",
+        "usedBytes": 0
+      }
+    ],
+    "publicPhotos": 0,
+    "publicMigrations": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007"
+    ]
+  }
+}

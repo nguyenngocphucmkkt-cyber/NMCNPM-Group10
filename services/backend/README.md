@@ -77,6 +77,18 @@ Cả hai lượt dùng app tích hợp qua Uvicorn/HTTP thật, PostgreSQL Supab
 
 Kết quả mới là `integrated-auth-test.json`, `integrated-auth-live.json` và `integrated-auth-migrations.json` trong [bằng chứng tài khoản](../../reports/Template3/evidence/auth-backend/README.md). `demo-smoke.json` vẫn giữ kết quả lịch sử ngày 06/12. Lượt này chưa nghiệm thu Storage, model, LLM hoặc Android; chúng thuộc các giai đoạn tiếp theo.
 
+### Kiểm tra lưu ảnh với Storage thật sau tích hợp
+
+```bash
+services/backend/.venv/bin/python tests/contract/run_integrated_storage_acceptance.py --live-storage
+```
+
+Runner dùng router mặc định của app tích hợp qua Uvicorn/HTTP thật, PostgreSQL Supabase và bucket test riêng tư từ cấu hình. Không thay router hoặc Storage bằng bản giả. Runner tự tạo schema ngẫu nhiên, áp dụng 001–007, seed A/B tổng hợp với quota 100 MiB; không ghi ảnh vào schema/bucket demo. Phải có cờ `--live-storage` để bật ghi/xóa dữ liệu thử.
+
+Đã đạt **109/109 kiểm tra**: JPG/JPEG/PNG, tên trùng `(1)`, gửi lại cùng request/byte, xung đột đầu vào, quyền A/B, URL ký/no-store, tải đúng byte gốc và thumbnail JPEG. JPG hỏng bị từ chối và trả giữ chỗ. Hai lượt giữ chỗ đồng thời 60 MiB chỉ một lượt được nhận, lượt còn lại trả 507; tổng dùng và giữ chỗ không vượt quota.
+
+Bốn ảnh gốc dùng tổng 1.975 byte, có 4 thumbnail và 12 job chờ; worker không chạy trong lượt này. Sau thử, runner dừng server, xóa đúng các key từ bảng cleanup trong schema riêng và xác nhận qua `storage.objects`, rồi mới xóa schema. Kết quả và checksum mã nguồn nằm trong [integrated-storage-live.json](../../reports/Template3/evidence/auth-backend/integrated-storage-live.json). Chưa nghiệm thu lỗi Storage qua restart, worker/model/LLM, Android hoặc máy demo.
+
 ```powershell
 # Từ gốc repo, cấu hình DB test/CA/schema trong .env hoặc biến môi trường:
 .\services\backend\.venv\Scripts\python.exe -m pytest -c services/backend/pyproject.toml -q services/backend/tests tests/contract
