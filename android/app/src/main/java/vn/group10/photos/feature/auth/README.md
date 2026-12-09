@@ -15,7 +15,7 @@ Build được chạy trên bản sao NTFS vì Gradle Windows không tạo đư�
 
 Đã chạy đạt **6 test Compose** với phản hồi mẫu và **3 ca Android qua HTTP thật** trên `Group10_API36` (Google APIs x86_64, API 36). Ba ca gồm mất kết nối, sai mật khẩu và A/B đăng nhập → thư viện → refresh → tài khoản → đăng xuất. Các ca online dùng Backend ghép thật với schema Supabase riêng, TLS `verify-full`; tài khoản/mật khẩu tổng hợp được dọn sau lượt thử. Các ca không thuộc cờ môi trường đang chạy được ghi là bỏ qua, không tính vào số đạt.
 
-Emulator API 37 trước đó lỗi Package Manager. Máy ảo API 36 được tạo qua terminal và giữ lại để chạy tiếp. Ảnh màn đăng nhập và kết quả từng ca nằm trong thư mục bằng chứng; chưa kiểm trên điện thoại thật hoặc đăng nhập Google.
+Emulator API 37 trước đó lỗi Package Manager. Máy ảo API 36 được tạo qua terminal và giữ lại để chạy tiếp. Ảnh màn đăng nhập và kết quả từng ca nằm trong thư mục bằng chứng. Trên điện thoại 23113RKC6C, Android 16/API 36, đã đạt 6 ca Compose, ca mất mạng và ca sai mật khẩu qua API thật. Ca A/B đăng nhập → refresh → đăng xuất tự động hết thời gian chờ, chưa có kết quả hoàn tất. Người dùng đã xác nhận đạt cả 7 mục thử thủ công, gồm đăng nhập/đăng xuất, đổi tài khoản và làm mới phiên; đây là xác nhận của người dùng, không phải kết quả instrumentation. Xem `phone-manual-review.json` trong thư mục bằng chứng. Chưa kiểm đăng nhập Google.
 
 ## Chạy lại
 

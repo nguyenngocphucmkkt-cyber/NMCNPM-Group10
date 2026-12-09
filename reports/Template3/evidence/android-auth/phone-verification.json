@@ -1,0 +1,74 @@
+{
+  "recordedAt": "2026-12-09T23:26:59.562144+07:00",
+  "sourceCommit": "490fc328db6dcd1f4fc741150c5eeec9ac589598",
+  "device": {
+    "model": "23113RKC6C",
+    "androidRelease": "16",
+    "api": 36,
+    "abi": "arm64-v8a",
+    "physicalDevice": true
+  },
+  "result": "PARTIAL",
+  "passed": {
+    "composeFixtures": 6,
+    "realNetworkFailure": 1,
+    "realWrongPassword": 1,
+    "totalUniqueCases": 8
+  },
+  "incompleteCases": [
+    {
+      "test": "loginRefreshLogoutAndSwitchAccountThroughTheRealApi",
+      "result": "BLOCKED",
+      "reason": "Instrumentation exceeded 100 seconds after starting the method, without a completion record. Stopped to allow user-requested manual login."
+    }
+  ],
+  "apks": {
+    "app": {
+      "sizeBytes": 10097659,
+      "sha256": "ef828c0fa6bdf2320246c1d449618fb78e62790577a71ff87a88ea843e00dca2"
+    },
+    "androidTest": {
+      "sizeBytes": 1048786,
+      "sha256": "364e27576ba16a3fa754f0ed691b8ddab77967474a8e08c42a0f345d66896d4a"
+    }
+  },
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "72c7c885186a48368b8812f4813237ba05b68f6637754122fb694f5908c76455",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "7de40cd3d5e4a5a09b9552905c351adbb0eee4fb817490bee462485de6f6eff2",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthSupabaseTest.kt": "9967634be1a9a89f455724a1b6fce627c5c405f22b1a1ed7aa2d4bd4511666ff"
+  },
+  "setupNote": "MIUI/HyperOS initially denied instrumentation Activity launches. User enabled USB debugging (Security settings); Compose suite then passed. API methods were selected individually.",
+  "manualReview": {
+    "backendRunning": false,
+    "usbReverse8000Active": false,
+    "separateTemporaryAccountPrepared": true,
+    "loginMeLogoutHttpCheck": "PASSED",
+    "credentialsStoredOutsideRepository": true,
+    "appPrivateAutomationFixtureRemoved": true,
+    "temporaryManualAccountCount": 2,
+    "accountBLoginMeLogoutHttpCheck": "PASSED",
+    "result": "USER_REPORTED_PASSED",
+    "confirmationRecordedAt": "2026-12-09T23:37:01.258274+07:00",
+    "evidence": "phone-manual-review.json"
+  },
+  "scope": "Physical authentication UI only. No physical upload, Google or full search/assistant E2E acceptance.",
+  "cleanup": {
+    "phoneConnectedAtCleanup": true,
+    "reverse8000Removed": true,
+    "appPrivateFixtureRemoved": true,
+    "appStopped": true,
+    "backendStopped": true,
+    "privateCredentialFilesRemoved": true,
+    "schemaPreserved": true,
+    "storagePreserved": true,
+    "reason": "Preserve photos and conversation created during manual review; graceful helper shutdown would drop the owned test schema.",
+    "recordedAt": "2026-12-09T23:37:01.258274+07:00",
+    "preservedData": {
+      "schema": "test_android_auth_59bf8734c8414512",
+      "photos": 3,
+      "originalBytes": 4253597,
+      "albums": 0,
+      "conversations": 1
+    }
+  }
+}
