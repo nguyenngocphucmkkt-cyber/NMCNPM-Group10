@@ -29,4 +29,6 @@ Kết quả trên stack cục bộ, có thành phần thay thế: [local-stack](
 | “biển” lặp 30 lần | “beach” lặp 30 lần | 32 | HTTP 200 |
 | “biển” lặp 31 lần | “beach” lặp 31 lần | 33 | HTTP 422, `QUERY_TOO_LONG` |
 
-Đường xử lý từ router tìm kiếm tới model đạt biên 32/33 trên máy Huy. Xem [cách chạy lại cả hai phép thử](../TC-U016-01/README.md). Trên máy Phúc, ghi câu sau dịch và số đếm bằng chính tokenizer của model, mã HTTP, mã lỗi và thông báo rút gọn trên Android. Khi dùng bộ dịch thật, số từ tiếng Việt đầu vào có thể khác số token sau dịch.
+Đường xử lý từ router tìm kiếm tới model đạt biên 32/33 trên máy Huy. Xem [cách chạy lại cả hai phép thử](../TC-U016-01/README.md).
+
+Phúc đo trên RTX 2050 cùng ngày, với câu dịch cố định “cat” lặp 30 và 31 lần, cho cùng kết quả: 32 token trả HTTP 200, 33 token trả HTTP 422 `QUERY_TOO_LONG`. Xem [bản ghi](../pe-core/20261208T074738Z_274ec308.json). Còn phải chạy với bản dịch thật và ghi thông báo rút gọn trên Android. Khi dùng bộ dịch thật, số từ tiếng Việt đầu vào có thể khác số token sau dịch.

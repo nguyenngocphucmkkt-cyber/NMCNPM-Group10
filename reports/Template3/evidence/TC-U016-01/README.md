@@ -35,4 +35,12 @@ Với ngưỡng mặc định 0,20, API trả HTTP 200, `EMPTY`, 0 ảnh. Đổi
 
 Để lặp lại phép thử thành phần, khởi động model và chuẩn bị `group10_test` theo [README dịch vụ model](../../../../services/model/README.md) và [README tìm kiếm](../../../../services/backend/api/search/README.md). Từ gốc repo, dùng môi trường Backend và chạy `python -m services.backend.tests.search.verify_u016`. Lệnh in cả hai kết quả, trả mã 1 nếu có tiêu chí chưa đạt.
 
-Trên RTX 2050, chạy lại qua luồng tải ảnh → worker → tìm “biển” trên Android. Ghi ID hai ảnh, câu tiếng Anh thực tế sau dịch, ngưỡng và hạng hoặc trạng thái bị lọc để Quân đối chiếu với PDF.
+### Kết quả của Phúc trên RTX 2050, 08/12/2026
+
+Phúc chạy cùng mã `ceaa222` và cùng checkpoint lúc 14:47 (UTC+7). PE-Core chạy trên GPU; PostgreSQL 17.6 mới, worker và PaddleOCR là thật. Storage dùng thư mục local, API gọi qua FastAPI TestClient, bản dịch được cố định thành “a beach”. Hai ảnh qua đủ METADATA, OCR và EMBEDDING. Ảnh biển đứng hạng 1, ảnh thác bị lọc, tổng 1 ảnh. Bản ghi không lưu điểm cosine và ngưỡng; cấu hình mặc định là 0,20. Xem [bản ghi lượt đạt](../pe-core/20261208T074738Z_274ec308.json). Lượt trước lúc 14:29 dừng vì tải ảnh trả HTTP 500: [bản ghi](../pe-core/20261208T072932Z_dced7bbb.json).
+
+### Kết luận hiện tại
+
+Hai lượt dùng cùng mã và cùng checkpoint. Kết quả khác nhau vì câu dịch cố định khác nhau: với “a beach”, ảnh biển được trả về; với “beach”, ảnh biển chỉ đạt 0,195866 nên bị lọc. Điểm của ảnh biển sát ngưỡng, nên kết quả phụ thuộc cách dịch. Ca này chưa kết luận.
+
+Cần chạy lại trên máy Phúc với bản dịch OpenAI thật, qua luồng tải ảnh → worker → tìm “biển” trên Android. Ghi ID hai ảnh, câu tiếng Anh sau dịch, điểm cosine từng ảnh, ngưỡng và hạng hoặc trạng thái bị lọc. Nếu đổi ngưỡng, đo trước trên bộ truy vấn có nhãn, gồm cả truy vấn phải trả rỗng.
