@@ -1,6 +1,6 @@
 # TC-U006-05 · U006 · Lô có một mục lỗi tạm thời → chỉ thử lại mục đó, quota tính một lần
 
-> Bằng chứng **tiền kiểm mức API + PostgreSQL**. Ca nghiệm thu trên hệ thống thật (Android → ngrok → API → Supabase Storage/DB) **chưa chạy (NOT RUN)**: chưa ghép nền Backend của Cương vào nhánh, chưa có shell Android của Huy, chưa chạy với Supabase. Không dùng kết quả này để ghi Passed cho ca nghiệm thu.
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 
@@ -29,4 +29,4 @@
 
 ### Tiền kiểm OCR thật bổ sung 04/12
 
-`windows-ocr-20261204T154557856750Z.json`: metadata 18/18 và OCR CPU 3/3 theo chuỗi chuẩn hóa không dấu đạt trên Windows. Tiếng Việt có một dấu nhận sai (BIÉN/BIỂN), cùng chuẩn hóa; xem runbook mục 17. Không thay trạng thái nghiệm thu hệ thống/lease hoặc E2E thành PASS: chưa có Storage và lượt DB ghép mới.
+[`windows-ocr-20261204T155059432319Z.json`](windows-ocr-20261204T155059432319Z.json): metadata 18/18 và OCR CPU 3/3 theo chuỗi chuẩn hóa không dấu đạt trên Windows. Tiếng Việt có một dấu nhận sai (BIÉN/BIỂN), cùng chuẩn hóa. Giữ [`windows-ocr-20261204T154406625116Z.json`](windows-ocr-20261204T154406625116Z.json) làm bằng chứng lỗi trước khi sửa. Các bản chẩn đoán trung gian được lưu riêng, vẫn truy được trong lịch sử Git. Kết quả OCR độc lập không thay cho nghiệm thu Android/Supabase; trạng thái hệ thống hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).

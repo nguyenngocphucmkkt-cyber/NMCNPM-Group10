@@ -1,7 +1,10 @@
 package vn.group10.photos.feature.library
 
 import java.io.ByteArrayInputStream
-import java.io.File
+import java.io.FileNotFoundException
+import java.io.IOException
+import java.io.InputStream
+import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -9,10 +12,12 @@ import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import vn.group10.photos.exampleJson
 import vn.group10.photos.feature.library.data.ApiLibraryRepository
 import vn.group10.photos.feature.library.data.UploadSource
 import vn.group10.photos.feature.library.model.LibraryResult
@@ -30,9 +35,7 @@ class ApiLibraryRepositoryTest {
     private lateinit var repository: ApiLibraryRepository
 
     private fun example(name: String): JSONObject {
-        var dir = File("").absoluteFile
-        while (!File(dir, "contracts/examples/library").isDirectory) dir = dir.parentFile
-        return JSONObject(File(dir, "contracts/examples/library/$name.json").readText())
+        return exampleJson("library/$name")
     }
 
     private fun respond(name: String) {
@@ -43,7 +46,7 @@ class ApiLibraryRepositoryTest {
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        repository = ApiLibraryRepository(OkHttpClient(), server.url("/v1/"))
+        repository = ApiLibraryRepository(OkHttpClient.Builder().retryOnConnectionFailure(false).build(), server.url("/v1/")) { null }
     }
 
     @After
@@ -124,8 +127,55 @@ class ApiLibraryRepositoryTest {
     }
 
     @Test
-    fun `selected file keeps local key out of request`() {
+    fun `selected file keeps local key out of request`() = runTest {
         val created = UploadSession.create(listOf(SelectedFile("content://secret/1", "a.jpg", 5)))
-        assertEquals("content://secret/1", created.entries.single().sourceKey)
+        respond("libraryReserveUpload.success")
+        repository.reserve(created)
+        val body = server.takeRequest().body.readUtf8()
+        assertFalse(body.contains("content://"))
+        assertFalse(body.contains("sourceKey"))
+        assertTrue(body.contains(created.entries.single().itemId))
+    }
+
+    @Test
+    fun `missing image and revoked permission are not network retries`() = runTest {
+        for (error in listOf(FileNotFoundException("gone"), SecurityException("revoked"))) {
+            val failure = repository.uploadItem(session, session.entries[0], "image/jpeg", UploadSource { throw error }) as LibraryResult.Failure
+            assertEquals("SOURCE_UNAVAILABLE", failure.error.code)
+            assertFalse(failure.error.retryable)
+        }
+    }
+
+    @Test
+    fun `source read failure is not a network retry`() = runTest {
+        val failure = repository.uploadItem(session, session.entries[0], "image/jpeg", UploadSource {
+            object : InputStream() { override fun read(): Int = throw IOException("source disconnected") }
+        }) as LibraryResult.Failure
+        assertEquals("SOURCE_UNAVAILABLE", failure.error.code)
+        assertFalse(failure.error.retryable)
+    }
+
+    @Test
+    fun `old repository cannot send with a new session`() = runTest {
+        var scope = UUID.randomUUID()
+        val bound = ApiLibraryRepository(OkHttpClient(), server.url("/v1/")) { scope }
+        scope = UUID.randomUUID()
+        val failure = bound.quota() as LibraryResult.Failure
+        assertEquals("SESSION_CHANGED", failure.error.code)
+        assertFalse(failure.error.retryable)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `session switch during transport failure is not reported as network error`() = runTest {
+        var scope = UUID.randomUUID()
+        val client = OkHttpClient.Builder().addInterceptor {
+            scope = UUID.randomUUID()
+            throw IOException("session changed")
+        }.build()
+        val bound = ApiLibraryRepository(client, server.url("/v1/")) { scope }
+        val failure = bound.quota() as LibraryResult.Failure
+        assertEquals("SESSION_CHANGED", failure.error.code)
+        assertFalse(failure.error.retryable)
     }
 }

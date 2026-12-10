@@ -33,8 +33,11 @@ data class UploadRow(
     val photoId: String? = null,
     val error: ApiError? = null,
 ) {
-    /** Mục chưa lưu đều có thể thử lại; mục đã lưu không bao giờ gửi lại. */
-    val canRetry: Boolean get() = status != UploadItemStatus.STORED
+    /** Cho đối chiếu lại lỗi server sau khi người dùng xử lý quota hoặc lượt truyền khác đã kết thúc. */
+    val canRetry: Boolean get() = status != UploadItemStatus.STORED && when (error?.code) {
+        "SOURCE_UNAVAILABLE", "SESSION_CHANGED", "UNSUPPORTED_MEDIA_TYPE" -> false
+        else -> true
+    }
 }
 
 object UploadPlanner {
@@ -49,7 +52,7 @@ object UploadPlanner {
      * excluded: mục bị từ chối ngay trên máy (ví dụ định dạng không hỗ trợ).
      */
     fun itemsToSend(rows: List<UploadRow>, excluded: Set<String> = emptySet()): List<UploadRow> = rows.filter {
-        it.itemId !in excluded && (it.status == UploadItemStatus.PENDING || it.status == UploadItemStatus.FAILED)
+        it.itemId !in excluded && it.canRetry && (it.status == UploadItemStatus.PENDING || it.status == UploadItemStatus.FAILED)
     }
 
     /** Hàng hiển thị khi chưa đối chiếu được với server (giữ chỗ mất phản hồi/mất mạng). */

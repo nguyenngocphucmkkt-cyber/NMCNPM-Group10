@@ -11,6 +11,7 @@ import vn.group10.photos.feature.library.model.SignedUrl
 import vn.group10.photos.feature.library.model.UploadBatch
 import vn.group10.photos.feature.library.model.UploadItem
 import vn.group10.photos.feature.library.model.UploadItemStatus
+import vn.group10.photos.feature.library.model.UploadPlanner
 import vn.group10.photos.feature.library.model.UploadSession
 
 /**
@@ -26,7 +27,6 @@ class FakeLibraryRepository(
     private val limitBytes: Long = 100L * 1024 * 1024,
     var failNextUploadOf: MutableSet<String> = mutableSetOf(),
 ) : LibraryRepository {
-    val isFake = true
     private val items = linkedMapOf<String, UploadItem>()
     private val reservations = mutableMapOf<String, Long>()
     private val photos = linkedMapOf<String, Photo>()
@@ -71,7 +71,7 @@ class FakeLibraryRepository(
     private fun reserveOnServer(session: UploadSession): LibraryResult<UploadBatch> {
         reserveCalls++
         // Giống validate_items của Backend: một tên sai đuôi hoặc lô quá 100 mục làm hỏng cả lô.
-        if (session.entries.size !in 1..100 || session.entries.any { contentTypeFor(it.name) == null }) {
+        if (session.entries.size !in 1..UploadPlanner.MAX_ITEMS_PER_BATCH || session.entries.any { contentTypeFor(it.name) == null }) {
             return LibraryResult.Failure(ApiError("INVALID_UPLOAD", "Chỉ nhận tệp .jpg, .jpeg hoặc .png.", false), 422)
         }
         val ids = session.entries.map { it.itemId }

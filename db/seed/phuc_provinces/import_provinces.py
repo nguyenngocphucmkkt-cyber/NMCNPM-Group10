@@ -16,6 +16,7 @@ import math
 import os
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 REQUIRED_MANIFEST = ("source", "version", "license", "retrieved_at", "code_property", "name_property")
@@ -78,18 +79,26 @@ def validate(collection: dict, manifest: dict) -> list[tuple[str, str, str]]:
 # An Giang (91) trong bản v02 có một vòng tự chạm tại 104.578, 10.172 nên không qua CHECK ST_IsValid.
 # Chỉ nhận bản ST_MakeValid khi diện tích không đổi; hình sai thật giữ nguyên để CHECK từ chối.
 UPSERT = """WITH source AS (SELECT ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%(geometry)s), 4326)) AS raw),
-repaired AS (SELECT raw, ST_Multi(ST_CollectionExtract(ST_MakeValid(raw), 3)) AS valid FROM source)
+repaired AS (SELECT raw, CASE WHEN ST_IsValid(raw) THEN raw
+    ELSE ST_Multi(ST_CollectionExtract(ST_MakeValid(raw), 3)) END AS valid FROM source)
 INSERT INTO provinces (province_code, name, boundary)
 SELECT %(code)s, %(name)s, CASE WHEN abs(ST_Area(valid) - ST_Area(raw)) < 1e-9 THEN valid ELSE raw END
 FROM repaired
-ON CONFLICT (province_code) DO UPDATE SET name = EXCLUDED.name, boundary = EXCLUDED.boundary"""
+ON CONFLICT (province_code) DO UPDATE SET name = EXCLUDED.name, boundary = EXCLUDED.boundary
+RETURNING (SELECT NOT ST_IsValid(raw) FROM source) AS repaired"""
 
 
 def apply(conn, rows) -> int:
     """Ghi trong một giao dịch; PostGIS kiểm ST_IsValid qua CHECK của bảng."""
+    repaired_codes = []
     with conn.transaction():
         for row in rows:
-            conn.execute(UPSERT, dict(zip(("code", "name", "geometry"), row, strict=True)))
+            result = conn.execute(UPSERT, dict(zip(("code", "name", "geometry"), row, strict=True))).fetchone()
+            repaired = result["repaired"] if isinstance(result, Mapping) else result[0]
+            if repaired:
+                repaired_codes.append(row[0])
+    if repaired_codes:
+        print(f"Đã sửa hình học không hợp lệ: {', '.join(repaired_codes)}.")
     return len(rows)
 
 

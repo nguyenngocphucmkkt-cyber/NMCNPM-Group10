@@ -12,13 +12,8 @@ import vn.group10.photos.feature.library.ui.PhotoDetailViewModel
 import vn.group10.photos.feature.library.ui.UploadViewModel
 
 /**
- * Điểm ráp của feature thư viện cho core/navigation (Huy). Feature không sửa Gradle/core.
- *
- * Huy cần: (1) OkHttpClient đã gắn access token + header ngrok, (2) baseUrl .../v1/ từ local.properties,
- * (3) đăng ký 3 route: "library", "library/upload", "library/photo/{photoId}" gọi các composable
- * LibraryScreen, UploadScreen, PhotoDetailScreen với ViewModel tạo bằng các hàm dưới đây.
- * Dependency cần có trong app/build.gradle.kts: OkHttp, kotlinx-coroutines-android,
- * lifecycle-viewmodel-ktx, activity-compose (trình chọn tệp), Compose Material3.
+ * Tạo repository và ViewModel thư viện trong phạm vi một phiên đăng nhập.
+ * MainActivity cung cấp OkHttpClient dùng chung và baseUrl kết thúc bằng /v1/.
  */
 class LibraryFeature private constructor(val repository: LibraryRepository, val usingFake: Boolean) {
     companion object {

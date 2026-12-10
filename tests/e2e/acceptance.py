@@ -510,7 +510,10 @@ def search_missing_exif(env):
 )
 def search_tokens(env):
     ok, long = (env.search(contentText=" ".join(["biển"] * words)) for words in (30, 31))
-    check(ok.status_code == 200 and long.status_code == 422, f"{code(ok)} / {code(long)}")
+    check(
+        ok.status_code == 200 and long.status_code == 422 and long.json().get("code") == "QUERY_TOO_LONG",
+        f"{code(ok)} / {code(long)}",
+    )
     return f"Theo bộ đếm thay thế: 32 token HTTP 200; 33 token {code(long)}: “{long.json()['message']}”."
 
 

@@ -1,11 +1,13 @@
 # Thư viện ảnh
 
-Kế thừa repository, UploadCoordinator, ViewModel và màn tải ảnh của Phúc. Chọn ảnh bằng trình chọn tệp của hệ thống, vì Photo Picker xóa GPS và tên gốc nên ảnh không lọc được theo tỉnh. Đã ráp `LibraryFeature.live(Network.client, Network.baseUrl)` vào shell: danh sách → tải ảnh → chi tiết; search/chat/album mở chung màn chi tiết.
+Thư viện gồm danh sách ảnh, tải ảnh và chi tiết ảnh. Người dùng chọn ảnh bằng trình chọn tệp của hệ thống để giữ tên gốc và metadata dùng cho bộ lọc tỉnh. Tìm kiếm, trợ lý và album dùng chung màn chi tiết. App khởi tạo kết nối qua `LibraryFeature.live(Network.client, Network.baseUrl)`.
 
-Thư viện có phân trang, dung lượng, trạng thái tải/rỗng/lỗi và thumbnail thật qua Coil. Chi tiết hiện ảnh gốc, tên, dung lượng, ngày giờ UTC+7 và tên tỉnh. URL ảnh tải lỗi được xin lại; không lưu URL làm dữ liệu lâu dài. Chỉ poll các ảnh còn bước phân tích PENDING/RUNNING, mỗi 4 giây khi màn đang hiển thị và app ở foreground.
+Thư viện có phân trang, dung lượng, trạng thái tải/rỗng/lỗi và thumbnail qua Coil. Chi tiết hiện ảnh gốc, tên, dung lượng, ngày giờ UTC+7 và tên tỉnh. Component ảnh quản lý URL có hạn và xin lại khi tải lỗi. Thông tin phân tích được cập nhật mỗi 4 giây khi màn đang hiển thị và app ở foreground, tối đa 10 ảnh mỗi lượt và luân phiên các ảnh còn PENDING/RUNNING. Lỗi cập nhật metadata không che ảnh đã tải.
 
 Upload giữ requestId/itemId từ lượt chọn ảnh; thử lại đối chiếu server và giữ ảnh đã lưu. ViewModel sống trong phiên đăng nhập nên upload có thể tiếp tục khi rời màn; rotation giữ trạng thái, đăng xuất/đổi tài khoản hủy store. Không có WorkManager hay phục hồi sau process death.
 
-FakeLibraryRepository vẫn dùng cho test/dev và có nhãn dữ liệu giả. Các test upload/repository hiện có được giữ lại; đã thêm dependency JVM cần thiết. Những kết quả kiểm tra của bản bàn giao 04/12 không thay thế việc kiểm tra bản tích hợp này. Chưa chạy lại Gradle/test/APK trong sandbox; xem `android/README.md`.
+Ảnh không đọc được thông tin sẽ được báo số lượng để chọn lại. Khi ảnh nguồn mất hoặc quyền đọc bị thu hồi trong lúc tải, app báo chọn lại ảnh và không cho thử lại cùng nguồn đó. Lỗi mạng vẫn cho gửi lại cùng mã yêu cầu.
 
-Thư viện là tab đầu sau đăng nhập, dùng một app bar chung. Chuyển tab giữ dữ liệu/phân trang và vị trí cuộn; poll chỉ chạy khi màn đang hiện. Chi tiết ảnh theo tỷ lệ tự nhiên, không có nền letterbox, thông tin theo hàng nhãn/giá trị. Lượt UI này chưa chạy lại test.
+Thư viện là tab đầu sau đăng nhập và dùng app bar chung. Chuyển tab giữ dữ liệu, phân trang và vị trí cuộn. Chi tiết ảnh giữ tỷ lệ tự nhiên, thông tin theo hàng nhãn/giá trị.
+
+`FakeLibraryRepository` và `fakeForDevelopment()` phục vụ test hoặc giao diện phát triển có nhãn dữ liệu giả. App dùng repository HTTP. Cách chạy kiểm thử và cấu hình kết nối nằm trong `android/README.md`.
