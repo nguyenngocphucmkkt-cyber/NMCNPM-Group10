@@ -2,7 +2,7 @@
 
 Tiến trình Python riêng, không mở cổng, xử lý **tuần tự một job** trong `image_jobs`: METADATA (Pillow/EXIF), OCR (PaddleOCR CPU Việt/Anh), EMBEDDING (gọi dịch vụ mô hình của Huy qua loopback). Không nạp PE-Core/Torch, không tạo thumbnail, không ghi/xóa tệp người dùng.
 
-> Bản do AI agent hỗ trợ viết ngày 04/12/2026, **chưa được Quân review**. Đã chạy PaddleOCR thật trên Windows CPU với ba ảnh kiểm soát (so khớp văn bản chuẩn hóa không dấu); Supabase và dịch vụ PE-Core thật chưa chạy. Trạng thái chi tiết: [`docs/demo-runbook-phuc.md`](../../docs/demo-runbook-phuc.md).
+Ngày 08/12/2026 đã chạy đủ METADATA/OCR/EMBEDDING cho hai ảnh mẫu trên Windows, PostgreSQL 17.6, PaddleOCR CPU và PE-Core thật trên RTX 2050. Storage dùng thư mục local; Huy chưa chạy chéo. Kết quả và giới hạn: [runbook](../../docs/demo-runbook-phuc.md).
 
 ## Cấu trúc
 
@@ -43,7 +43,7 @@ Tiến trình Python riêng, không mở cổng, xử lý **tuần tự một jo
 
 Lịch: tối đa `MAX_JOB_ATTEMPTS=3` lần tính cả lần đầu; lỗi tạm lần 1 chờ 5 s, lần 2 chờ 15 s (giờ DB); lần 3 → `FAILED`. Mỗi bước là một job riêng nên bước đã `SUCCEEDED` không bị chạy lại. Bước `FAILED` chỉ mở lại bằng lệnh vận hành `requeue` (tạo job mới, giữ job cũ).
 
-## Giao thức với dịch vụ mô hình (đối chiếu `contracts/model.yaml` nhánh Huy e625945)
+## Giao thức với dịch vụ mô hình
 
 ```text
 POST {MODEL_SERVICE_URL}/encode/image          MODEL_SERVICE_URL phải là http://127.0.0.1 / localhost / ::1
@@ -53,13 +53,13 @@ POST {MODEL_SERVICE_URL}/tokenize {"text":"a"}  → {"model","revision","tokenCo
 lỗi {"code": "...", "message": "...", "retryable": bool}; thiếu VRAM: code MODEL_OUT_OF_MEMORY (HTTP 503); 413/415/422 → MODEL_REJECTED_INPUT, không retry
 ```
 
-Worker từ chối chạy bước EMBEDDING nếu `MODEL_REVISION` trống hoặc còn placeholder. `model` trong phản hồi là tên logic `PE-Core-L14-336` theo hợp đồng; `MODEL_CHECKPOINT` có thể là đường dẫn tệp trọng số cục bộ và không được dùng làm tên model kỳ vọng. Dịch vụ mô hình không có `/health/ready`; sẵn sàng được kiểm bằng POST `/tokenize` (entrypoint `server:app`). Đã kiểm bằng `services/backend/tests/library/test_model_handoff.py` với `server.py` nguyên bản của Huy và encoder **giả** được tiêm (2 passed); **chưa chạy model/GPU thật**.
+Worker từ chối chạy bước EMBEDDING nếu `MODEL_REVISION` trống hoặc còn placeholder. `model` trong phản hồi là tên logic `PE-Core-L14-336` theo [hợp đồng](../../contracts/model.yaml); `MODEL_CHECKPOINT` có thể là đường dẫn trọng số cục bộ. Kiểm sẵn sàng bằng POST `/tokenize` (entrypoint `server:app`). `test_model_handoff.py` dùng encoder giả để kiểm wire format; lượt [PE-Core thật ngày 08/12](../../reports/Template3/evidence/pe-core/20261208T074738Z_274ec308.json) xác nhận worker nhận vector 1024 chiều đúng revision.
 
 ## Cài và chạy trên Windows (máy demo)
 
 ```powershell
 cd services\worker
-py -3.12 -m venv .venv                     # PaddlePaddle 3.3.1 có wheel CPU cho Python 3.9–3.13
+py -3.13 -m venv .venv                     # Worker dùng Python 3.12 hoặc 3.13
 .\.venv\Scripts\python.exe -m pip install -e ".[test]"
 .\.venv\Scripts\python.exe -m pytest tests -q          # unit test, không cần DB/Paddle
 
@@ -88,15 +88,16 @@ $env:WORKER_LIVE_OCR = "1"
 
 Không có DSN thì ca DB bị skip, không thay bằng SQLite. Unit test đạt **không** chứng minh OCR/encoder/Storage thật.
 
-## Phụ thuộc liên miền còn thiếu
+## Tích hợp
 
-- **Huy:** `contracts/model.yaml`, dịch vụ `/encode/image` chạy trên máy demo, `MODEL_REVISION` thật; xác nhận dịch vụ có/không áp EXIF orientation.
-- **Cương:** 001/002 trên `dev` (worker test hiện dùng bản rút gọn hoặc thư mục chỉ định); quy ước `TEST_DATABASE_SCHEMA` cho worker giống Backend.
-- **Nhóm:** nguồn ranh giới tỉnh và bộ mã tỉnh dùng chung.
+- Backend đã ghép các module qua `api/composition.py`; bản hệ thống dùng đủ migration 001–007. Worker dùng cùng DB/schema test với Backend.
+- Chạy PE-Core ở loopback trước khi mở worker; không nạp thêm một bản model trong worker. Worker xử lý EXIF orientation trước khi gửi ảnh.
+- Danh mục và nguồn 34 tỉnh ở [seed tỉnh](../../db/seed/phuc_provinces/README.md). Bảng rỗng vẫn cho đọc GPS nhưng chưa gán được tỉnh.
+- Luồng Supabase Storage thật và Android phải kiểm trong buổi diễn tập; kết quả Storage local không thay cho bước này.
 
 
 ## Kiểm OCR thật trên máy Phúc (04/12/2026)
 
-Đã chạy `python services/worker/tests/windows_ocr_check.py` từ gốc repo trên Windows/Python 3.13.17: metadata 18/18, OCR ba ảnh kiểm soát PASS theo văn bản chuẩn hóa dùng cho tìm kiếm. PaddleOCR 3.8.0, PaddlePaddle 3.3.1, PaddleX 3.8.0, Pillow 13.0.0; PP-OCRv6_medium_det/rec, CPU. Ảnh tiếng Việt nhận BIÉN NHA TRANG thay vì BIỂN NHA TRANG, nhưng cùng chuẩn hóa bien nha trang; không khẳng định dấu tiếng Việt nhận chính xác hoàn toàn. Bằng chứng JSON và thời gian ở TC-U006-05, runbook mục 17.
+Đã chạy `python services/worker/tests/windows_ocr_check.py` từ gốc repo trên Windows/Python 3.13.17: metadata 18/18, OCR ba ảnh kiểm soát PASS theo chuỗi chuẩn hóa không dấu. Lượt này dùng PaddleOCR 3.8.0, PaddlePaddle 3.3.1, PaddleX 3.8.0, Pillow 13.0.0; PP-OCRv6_medium_det/rec, CPU. Tiếng Việt nhận BIÉN NHA TRANG thay vì BIỂN NHA TRANG, cùng chuẩn hóa `bien nha trang`; không khẳng định đúng toàn bộ dấu. [Bằng chứng cuối lượt 04/12](../../reports/Template3/evidence/TC-U006-05/windows-ocr-20261204T155059432319Z.json). Bản hiện tại dùng small_det; helper đã cập nhật tên model cache tương ứng.
 
 PaddlePaddle 3.3.1 có lỗi PIR/oneDNN trên pipeline này; adapter dùng enable_mkldnn=False, vẫn suy luận CPU với trọng số thật. Helper xử lý cache model có đường dẫn tiếng Việt bằng bản sao tạm đường dẫn ASCII, giới hạn tiến trình OCR 180 giây và giữ cache tải về ngoài repo. Không đổi driver, không hạ phiên bản phụ thuộc, không dùng GPU. Với worker vận hành, đặt cache model tại đường dẫn ASCII có quyền ghi; helper chẩn đoán không thay cấu hình Windows hệ thống.

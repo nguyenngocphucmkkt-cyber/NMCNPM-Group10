@@ -18,32 +18,32 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import vn.group10.photos.feature.library.model.Photo
-import vn.group10.photos.feature.library.model.SelectedFile
-import vn.group10.photos.feature.library.model.UploadItemStatus
-import vn.group10.photos.feature.library.model.formatBytes
 import vn.group10.photos.core.SignedPhoto
 import vn.group10.photos.core.VisiblePolling
 import vn.group10.photos.core.displayDate
 import vn.group10.photos.core.provinces
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.remember
-import androidx.compose.material3.TextButton
+import vn.group10.photos.feature.library.model.Photo
+import vn.group10.photos.feature.library.model.SelectedFile
+import vn.group10.photos.feature.library.model.UploadItemStatus
+import vn.group10.photos.feature.library.model.formatBytes
 
 @Composable
 fun LibraryScreen(
@@ -86,7 +86,7 @@ fun PhotoPlaceholder(photo: Photo) {
     Box(
         Modifier.fillMaxWidth().aspectRatio(1f).background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
-    ) { Text(if (photo.thumbnailAvailable) "Đang tải" else "Chưa có ảnh thu nhỏ", style = MaterialTheme.typography.labelSmall) }
+    ) { Text(if (photo.thumbnailAvailable) "Ảnh thu nhỏ" else "Chưa có ảnh thu nhỏ", style = MaterialTheme.typography.labelSmall) }
 }
 
 @Composable
@@ -105,14 +105,17 @@ fun FakeDataBanner() {
 @Composable
 fun UploadScreen(viewModel: UploadViewModel, describe: (android.net.Uri) -> SelectedFile?, onDone: () -> Unit) {
     val state by viewModel.state.collectAsState()
-    // Photo Picker xóa GPS và tên tệp gốc, khiến ảnh không lọc được theo tỉnh.
+    val selectionNotice by viewModel.selectionNotice.collectAsState()
+    // Chọn bằng trình chọn tệp của hệ thống.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        viewModel.upload(uris.mapNotNull(describe))
+        val files = uris.mapNotNull(describe)
+        viewModel.upload(files, skippedCount = uris.size - files.size)
     }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         Button(enabled = !state.running, onClick = {
             picker.launch(arrayOf("image/jpeg", "image/png"))
         }) { Text("Chọn ảnh JPEG/PNG") }
+        selectionNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.batchError?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
         if (state.summary.isNotEmpty()) Text(state.summary, modifier = Modifier.padding(vertical = 8.dp))
         LazyColumn(Modifier.weight(1f)) {
@@ -134,9 +137,9 @@ fun UploadScreen(viewModel: UploadViewModel, describe: (android.net.Uri) -> Sele
 }
 
 @Composable
-fun PhotoDetailScreen(viewModel: PhotoDetailViewModel, image: (@Composable (String) -> Unit)? = null) {
+fun PhotoDetailScreen(viewModel: PhotoDetailViewModel) {
     val state by viewModel.state.collectAsState()
-    LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(viewModel) { viewModel.load() }
     VisiblePolling { viewModel.refreshPending() }
     val context = LocalContext.current
     val catalog = remember { provinces(context) }
@@ -145,8 +148,11 @@ fun PhotoDetailScreen(viewModel: PhotoDetailViewModel, image: (@Composable (Stri
         if (state.photo == null && state.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.error != null) TextButton(onClick = viewModel::load) { Text("Tải lại ảnh") }
         state.photo?.let { photo ->
-            if (image != null) state.url?.let { image(it.url) }
-            else SignedPhoto(photo.photoId, Modifier.fillMaxWidth(), variant = "original", naturalAspect = true)
+            SignedPhoto(photo.photoId, Modifier.fillMaxWidth(), variant = "original", naturalAspect = true)
+            state.refreshError?.let {
+                Text("Chưa cập nhật được thông tin: ${it.message}", color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = viewModel::load) { Text("Cập nhật thông tin") }
+            }
             Column(Modifier.padding(top = 16.dp)) {
                 PhotoInfoRow("Tên ảnh", photo.name)
                 PhotoInfoRow("Kích thước", formatBytes(photo.sizeBytes))
