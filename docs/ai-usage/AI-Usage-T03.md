@@ -4,7 +4,7 @@
 
 **Template:** T03 – Kiểm thử và demo
 
-**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 10/12/2026 16:49:44 (UTC+7)
+**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 10/12/2026 21:55:09 (UTC+7)
 
 ## W07 – 30/11/2026 đến 06/12/2026
 
@@ -84,3 +84,6 @@
 | T03-20261209-003 | 09/12/2026 23:12:08 | Không sửa mã nguồn; tham chiếu `android/README.md` và `android/app/src/main/java/vn/group10/photos/feature/auth/README.md` | Xuân Cương | Hỗ trợ hướng dẫn kết nối điện thoại Android thật để kiểm thử ứng dụng. |
 | T03-20261209-004 | 09/12/2026 23:20:44 | Không sửa mã nguồn; tham chiếu `reports/Template3/evidence/android-auth/` và tài khoản thử trong schema Supabase riêng | Xuân Cương | Hỗ trợ lập danh sách kiểm thử thủ công và chuẩn bị tài khoản để kiểm tra đổi tài khoản trên điện thoại. |
 | T03-20261210-001 | 10/12/2026 16:49:44 | Công việc chung; nhánh `dev`; PR #32, #33, #34<br>`docs/ai-usage/AI-Usage-T03.md`<br>`docs/demo-runbook-phuc.md`<br>`reports/Template3/evidence/TC-U016-01/README.md`<br>`reports/Template3/evidence/TC-U016-04/README.md` | Đông Quân | Hỗ trợ merge ba PR vào `dev` và giải quyết xung đột giữa các nhánh: sắp xếp nhật ký AI theo thời gian, đánh lại mã, ghi kết luận chung cho TC-U016 từ hai lượt chạy của Phúc và Huy. |
+| T03-20261210-002<br>T03-20261210-003<br>T03-20261210-004<br>T03-20261210-005<br>T03-20261210-006<br>T03-20261210-007<br>T03-20261210-008<br>T03-20261210-009 | 10/12/2026 18:45:26<br>10/12/2026 18:49:23<br>10/12/2026 18:50:07<br>10/12/2026 19:24:11<br>10/12/2026 19:26:06<br>10/12/2026 19:27:59<br>10/12/2026 19:32:33<br>10/12/2026 19:33:33 | `android/local.properties` (local, không đưa vào Git) | Đông Quân | Hỗ trợ build và cài ứng dụng Android trỏ tới máy chủ demo trên điện thoại thật, hướng dẫn kết nối, tài khoản demo và lịch bật máy chủ. |
+| T03-20261210-010<br>T03-20261210-011<br>T03-20261210-012<br>T03-20261210-013<br>T03-20261210-014<br>T03-20261210-015<br>T03-20261210-016 | 10/12/2026 19:39:12<br>10/12/2026 19:44:40<br>10/12/2026 21:27:18<br>10/12/2026 21:37:16<br>10/12/2026 21:45:03<br>10/12/2026 21:49:11<br>10/12/2026 21:52:00 | `.env` (local, không đưa vào Git)<br>`reports/Template3/evidence/TC-U016-01/` | Đông Quân | Hỗ trợ kiểm thử trên điện thoại thật với Supabase, OpenAI và PE-Core: tìm ảnh, trò chuyện với trợ lý và đọc lại hội thoại lỗi. Không tải ảnh và không thao tác album thay người dùng. |
+| T03-20261210-017 | 10/12/2026 21:55:09 | `services/backend/api/assistant/service.py`<br>`services/backend/api/assistant/README.md`<br>`services/backend/api/integrations/llm/gateway.py`<br>`services/backend/tests/assistant/` | Đông Quân | Hỗ trợ sửa ba lỗi của trợ lý khi chạy với OpenAI thật: hiểu nhầm yêu cầu tạo album, tự xóa điều kiện đã có và thẻ bổ sung hỏi thông tin không thuộc tác vụ. |
