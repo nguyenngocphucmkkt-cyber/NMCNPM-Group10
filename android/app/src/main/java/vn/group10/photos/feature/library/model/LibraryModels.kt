@@ -1,7 +1,7 @@
 package vn.group10.photos.feature.library.model
 
 /**
- * Mô hình hiển thị của thư viện, ánh xạ từ contracts/openapi/library.yaml (bản nháp v1).
+ * Mô hình hiển thị của thư viện theo contracts/openapi/library.yaml.
  * Không chứa URL Storage cố định: URL có hạn được xin lại mỗi lần cần xem.
  */
 enum class ProcessingStatus { PENDING, RUNNING, SUCCEEDED, FAILED }
@@ -28,10 +28,14 @@ data class Photo(
     val provinceCode: String?,
     val thumbnailAvailable: Boolean,
 ) {
+    private val steps: List<ProcessingStatus> get() = listOf(metadataStatus, ocrStatus, embeddingStatus)
+
+    /** Một bước lỗi không có nghĩa các bước còn lại đã dừng. */
+    val hasPendingAnalysis: Boolean get() = steps.any { it == ProcessingStatus.PENDING || it == ProcessingStatus.RUNNING }
+
     /** Phân biệt "đã lưu" với "tìm được": chỉ tìm được khi cả ba bước phân tích thành công. */
     val analysis: AnalysisState
         get() {
-            val steps = listOf(metadataStatus, ocrStatus, embeddingStatus)
             return when {
                 steps.all { it == ProcessingStatus.SUCCEEDED } -> AnalysisState.SEARCHABLE
                 steps.any { it == ProcessingStatus.FAILED } -> AnalysisState.ANALYSIS_FAILED

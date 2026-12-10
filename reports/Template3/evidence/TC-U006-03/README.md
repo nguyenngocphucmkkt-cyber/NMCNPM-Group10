@@ -1,6 +1,6 @@
 # TC-U006-03 · U006 · Hai ảnh cùng tên → giữ cả hai, tên thứ hai có ` (1)`
 
-> Bằng chứng **tiền kiểm mức API + PostgreSQL**. Ca nghiệm thu trên hệ thống thật (Android → ngrok → API → Supabase Storage/DB) **chưa chạy (NOT RUN)**: chưa ghép nền Backend của Cương vào nhánh, chưa có shell Android của Huy, chưa chạy với Supabase. Không dùng kết quả này để ghi Passed cho ca nghiệm thu.
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 

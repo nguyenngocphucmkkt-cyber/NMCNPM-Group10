@@ -9,7 +9,9 @@ import json
 import os
 import secrets
 import sys
+from contextlib import nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -33,6 +35,24 @@ COLLECTION = {
 
 def test_valid_collection():
     assert importer.validate(COLLECTION, MANIFEST)[0][:2] == ("T01", "Vùng A")
+
+
+def test_android_catalog_matches_seed_source():
+    seed_dir = Path(__file__).resolve().parent
+    source = json.loads((seed_dir / "provinces.catalog.json").read_text(encoding="utf-8"))
+    android = seed_dir.parents[2] / "android/app/src/main/assets/provinces.catalog.json"
+    assert json.loads(android.read_text(encoding="utf-8")) == source
+
+
+@pytest.mark.parametrize("result", [(True,), {"repaired": True}, (False,), {"repaired": False}])
+def test_apply_reports_repairs_with_tuple_or_dict_rows(result, capsys):
+    connection = SimpleNamespace(
+        transaction=nullcontext,
+        execute=lambda *args: SimpleNamespace(fetchone=lambda: result),
+    )
+    assert importer.apply(connection, importer.validate(COLLECTION, MANIFEST)) == 1
+    repaired = result["repaired"] if isinstance(result, dict) else result[0]
+    assert ("T01" in capsys.readouterr().out) == repaired
 
 
 @pytest.mark.parametrize(
@@ -61,7 +81,7 @@ def test_dry_run_cli(tmp_path):
 
 
 @pytest.mark.integration
-def test_apply_is_repeatable_and_postgis_checks_validity():
+def test_apply_is_repeatable_and_postgis_checks_validity(capsys):
     url = os.environ.get("WORKER_TEST_DATABASE_URL")
     if not url:
         pytest.skip("Chưa cấu hình WORKER_TEST_DATABASE_URL.")
@@ -80,6 +100,16 @@ def test_apply_is_repeatable_and_postgis_checks_validity():
             assert importer.apply(conn, rows) == 1
             assert importer.apply(conn, rows) == 1  # Chạy lại không nhân bản.
             assert conn.execute("SELECT count(*) FROM provinces").fetchone()[0] == 1
+            # Nhánh tự chạm có diện tích bằng 0 được bỏ, phần đa giác vẫn giữ diện tích 4.
+            spike = {"type": "Polygon", "coordinates": [
+                [[0, 0], [2, 0], [2, 2], [1, 2], [1, 3], [1, 2], [0, 2], [0, 0]]
+            ]}
+            assert conn.execute("SELECT ST_IsValid(ST_GeomFromGeoJSON(%s))", (json.dumps(spike),)).fetchone()[0] is False
+            assert importer.apply(conn, [("FIX", "Self-touching fixture", json.dumps(spike))]) == 1
+            assert conn.execute(
+                "SELECT ST_IsValid(boundary), ST_Area(boundary) FROM provinces WHERE province_code = 'FIX'"
+            ).fetchone() == (True, 4.0)
+            assert "FIX" in capsys.readouterr().out
             bow = {"type": "Polygon", "coordinates": [[[0, 0], [1, 1], [1, 0], [0, 1], [0, 0]]]}
             with pytest.raises(psycopg.errors.CheckViolation):
                 importer.apply(conn, [("BAD", "Tự cắt", json.dumps(bow))])

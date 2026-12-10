@@ -27,7 +27,7 @@ class UploadCoordinator(private val repository: LibraryRepository, private val s
         val running: Boolean = false,
         /** Mục bị từ chối ngay trên máy; không bao giờ gửi. */
         val rejected: Set<String> = emptySet(),
-        /** Hàng hiển thị của các mục bị từ chối trên máy; không có ở server nên luôn ghép thêm vào rows. */
+        /** Giữ lỗi cục bộ không thể thử lại khi đối chiếu các mục còn lại với server. */
         val localRows: List<UploadRow> = emptyList(),
     ) {
         val summary: String get() = if (rows.isEmpty()) "" else UploadPlanner.summary(rows)
@@ -42,7 +42,7 @@ class UploadCoordinator(private val repository: LibraryRepository, private val s
     /**
      * Bắt đầu lượt mới. Mất mạng ở bất kỳ bước nào thì giữ session để thử lại cùng requestId/itemId.
      * Server từ chối CẢ LÔ (422) nếu một tên không phải .jpg/.jpeg/.png hoặc lô quá 100 mục, nên các mục
-     * không hỗ trợ (ví dụ HEIC/WebP từ Photo Picker) bị loại trước khi giữ chỗ và chỉ báo lỗi trên máy.
+     * không hỗ trợ từ trình chọn tệp bị loại trước khi giữ chỗ và chỉ báo lỗi trên máy.
      */
     suspend fun start(session: UploadSession) {
         val (supported, unsupported) = session.entries.partition { contentTypeFor(it.name) != null }
@@ -87,7 +87,7 @@ class UploadCoordinator(private val repository: LibraryRepository, private val s
         return when (val result = repository.reserve(session)) {
             is LibraryResult.Ok -> {
                 _state.value = _state.value.copy(
-                    rows = UploadPlanner.rowsFrom(result.value) + _state.value.localRows,
+                    rows = mergeLocalRows(UploadPlanner.rowsFrom(result.value)),
                     quota = result.value.quota,
                 )
                 true
@@ -106,17 +106,7 @@ class UploadCoordinator(private val repository: LibraryRepository, private val s
     private suspend fun sendItems(session: UploadSession) {
         for (row in UploadPlanner.itemsToSend(_state.value.rows, _state.value.rejected)) {
             val entry = session.entries.first { it.itemId == row.itemId }
-            val contentType = contentTypeFor(entry.name)
-            if (contentType == null) {
-                _state.value = _state.value.copy(rejected = _state.value.rejected + row.itemId)
-                update(
-                    row.copy(
-                        status = UploadItemStatus.FAILED,
-                        error = UNSUPPORTED,
-                    ),
-                )
-                continue
-            }
+            val contentType = checkNotNull(contentTypeFor(entry.name))
             update(row.copy(status = UploadItemStatus.UPLOADING, error = null))
             when (val result = repository.uploadItem(session, entry, contentType, source)) {
                 is LibraryResult.Ok -> update(
@@ -127,9 +117,22 @@ class UploadCoordinator(private val repository: LibraryRepository, private val s
                         error = null,
                     ),
                 )
-                is LibraryResult.Failure -> update(row.copy(status = UploadItemStatus.FAILED, error = result.error))
+                is LibraryResult.Failure -> {
+                    val failed = row.copy(status = UploadItemStatus.FAILED, error = result.error)
+                    if (result.error.code == "SOURCE_UNAVAILABLE") _state.value = _state.value.copy(
+                        rejected = _state.value.rejected + row.itemId,
+                        localRows = _state.value.localRows.filterNot { it.itemId == row.itemId } + failed,
+                    )
+                    update(failed)
+                }
             }
         }
+    }
+
+    private fun mergeLocalRows(serverRows: List<UploadRow>): List<UploadRow> {
+        val local = _state.value.localRows.associateBy { it.itemId }
+        val serverIds = serverRows.map { it.itemId }.toSet()
+        return serverRows.map { local[it.itemId] ?: it } + local.values.filterNot { it.itemId in serverIds }
     }
 
     private fun update(row: UploadRow) {

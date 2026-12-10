@@ -1,4 +1,4 @@
-"""Hồi quy cho các vấn đề P1 trong docs/review-phuc-20261204.md.
+"""Hồi quy upload tiếp quản, mất phản hồi commit, dọn Storage và trả quota đúng một lần.
 
 PostgreSQL thật (schema tạm); Storage là FAKE trong bộ nhớ nhưng mô phỏng đúng semantics cần kiểm:
 ghi đè cùng key (x-upsert), ghi chậm do bị chặn, lỗi xóa tạm thời, đếm số lần xóa.

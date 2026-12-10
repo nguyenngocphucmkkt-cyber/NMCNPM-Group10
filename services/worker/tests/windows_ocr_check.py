@@ -77,7 +77,7 @@ def main() -> int:
             if not str(stage).isascii():
                 parser.error("Windows OCR needs an ASCII Temp directory for native model files.")
             staged_cache = stage / "pdx"
-            for name in ("PP-OCRv6_medium_det", "PP-OCRv6_medium_rec"):
+            for name in ("PP-OCRv6_small_det", "PP-OCRv6_medium_rec"):
                 source = persistent_cache / "official_models" / name
                 if source.is_dir():
                     shutil.copytree(source, staged_cache / "official_models" / name)
@@ -95,7 +95,7 @@ def main() -> int:
             return 1
         finally:
             if staged_cache is not None:
-                for name in ("PP-OCRv6_medium_det", "PP-OCRv6_medium_rec"):
+                for name in ("PP-OCRv6_small_det", "PP-OCRv6_medium_rec"):
                     source = staged_cache / "official_models" / name
                     target = persistent_cache / "official_models" / name
                     if source.is_dir() and not target.exists():

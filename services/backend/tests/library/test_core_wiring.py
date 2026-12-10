@@ -1,7 +1,6 @@
 """Ghép thử router thư viện vào create_app() của Cương với xác thực phiên thật (bảng sessions).
 
-Chỉ chạy khi api.core/api.main của Cương có trong working tree (sau khi nhánh nền được ghép);
-trên dev hiện tại test này skip. Storage vẫn là FAKE.
+Cần PostgreSQL test và api.core/api.main. Storage dùng bản giả trong bộ nhớ.
 """
 
 import hashlib
