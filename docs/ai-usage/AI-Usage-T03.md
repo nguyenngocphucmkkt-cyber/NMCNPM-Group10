@@ -4,7 +4,7 @@
 
 **Template:** T03 – Kiểm thử và demo
 
-**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 08/12/2026 00:20:03 (UTC+7)
+**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 08/12/2026 22:40:17 (UTC+7)
 
 ## W07 – 30/11/2026 đến 06/12/2026
 
@@ -18,6 +18,8 @@
 | T03-20261203-002 | 03/12/2026 03:08:57 | `services/backend/`<br>`scripts/demo/bootstrap.ps1` | Xuân Cương | Hỗ trợ tiếp tục triển khai và kiểm thử local, chuẩn bị hướng dẫn thiết lập Supabase cho lượt làm tiếp với người dùng. |
 | T03-20261203-007 | 03/12/2026 14:29:27 | `.gitignore`<br>`README.md`<br>`reports/Template1/`<br>`tools/`<br>`_cleanup-review/` | Đông Quân | Hỗ trợ dọn dẹp và tổ chức lại repository (công việc chung). |
 | T03-20261203-008 | 03/12/2026 14:29:35 | `services/backend/api/albums/`<br>`services/backend/tests/albums/`<br>`contracts/openapi/albums.yaml`<br>`contracts/examples/albums/`<br>`services/backend/api/assistant/`<br>`services/backend/tests/assistant/` | Đông Quân | Hỗ trợ lưu hội thoại và đề xuất vào PostgreSQL, bổ sung thao tác album trực tiếp, review và sửa lỗi luồng hội thoại và xác nhận đề xuất, có dùng subagent. |
+| T03-20261203-009 | 03/12/2026 18:09:23 | `android/`<br>`contracts/openapi/search.yaml`<br>`contracts/model.yaml`<br>`services/backend/api/search/`<br>`db/migrations/005_search_history.sql`<br>`services/model/`<br>`demo/fixtures/queries/`<br>`tests/e2e/`<br>`scripts/demo/smoke.ps1`<br>`reports/Template3/` | Thanh Huy | Triển khai API tìm ảnh, dịch vụ PE-Core tạo vector cho ảnh và văn bản, cùng khung ứng dụng Android. Xây dựng các ca kiểm thử cho luồng tìm kiếm trước khi ghép với dịch vụ của nhóm. |
+| T03-20261203-010 | 03/12/2026 18:16:58 | `services/backend/tests/search/`<br>`services/model/tests/`<br>`android/app/src/androidTest/` | Thanh Huy | Qua sáu vòng rà soát, tái hiện lỗi tính hai lượt khi gửi lại truy vấn và lỗi lịch sử tìm kiếm vẫn hiển thị ảnh đã xóa là có thể mở. Bổ sung kiểm thử hồi quy cho cả hai trường hợp. |
 | T03-20261203-004 | 03/12/2026 20:16:37 | Không sửa file triển khai; tham chiếu `docs/TEMPLATE3-HANDOFF.md`, `contracts/openapi/`, `services/backend/README.md` | Xuân Cương | Hỗ trợ đối chiếu tiến độ với mốc 03/12, xác định hợp đồng còn thiếu và các bước bàn giao/review chưa hoàn tất. |
 | T03-20261203-005 | 03/12/2026 20:20:13 | Không sửa file triển khai; tham chiếu `docs/TEMPLATE3-HANDOFF.md`, `contracts/openapi/`, `services/backend/README.md` | Xuân Cương | Hỗ trợ sắp xếp các bước hoàn thiện hợp đồng, bàn giao PR và chuẩn bị môi trường triển khai. |
 | T03-20261203-006 | 03/12/2026 21:42:18 | `services/backend/README.md`<br>`services/backend/api/core/config.py` | Xuân Cương | Hỗ trợ kiểm tra kết nối với Google và Supabase. |
@@ -51,6 +53,7 @@
 | T03-20261204-029 | 04/12/2026 15:20:16 | Không sửa mã nguồn; cấu hình Storage local | Ngọc Phúc | Xác nhận cấu hình Storage của nhóm chưa được Cương bàn giao; giữ kiểm thử Storage thật ở trạng thái chờ, tiếp tục phần độc lập. |
 | T03-20261204-030 | 04/12/2026 15:25:30 | Không sửa mã nguồn; Git và kết nối GitHub | Ngọc Phúc | Làm rõ lệnh Git thiếu fetch origin; kiểm tra kết nối GitHub đã xác thực đúng tài khoản nhưng chưa truy cập được repo chỉ định, đang xác minh quyền hoặc đường dẫn. |
 | T03-20261204-031 | 04/12/2026 15:37:24 | Kiểm tra tích hợp trong phạm vi Phúc | Ngọc Phúc | Người dùng chọn tiếp tục đọc và ghép code, giữ test DB mới bị chặn; không cho phép chạy lại lượt ghép DB trong môi trường hiện tại. |
+| T03-20261204-051 | 04/12/2026 18:54:50 | Không sửa file<br>`docs/TEMPLATE3-HANDOFF.md` | Thanh Huy | Đối chiếu ba nhánh với mốc bàn giao, kiểm tra hợp đồng API và dựng ứng dụng Android. Phát hiện bài kiểm thử tích hợp gửi thừa trường `requestId` khi đăng nhập, khiến API trả HTTP 422. |
 | T03-20261204-032 | 04/12/2026 21:55:52 | Không sửa mã nguồn; kiểm tra trạng thái tiến trình Android | Ngọc Phúc | Kiểm tra và giải thích thời gian xử lý kéo dài; xác nhận không còn tiến trình build hoạt động, Kotlin đã biên dịch nhưng lần kiểm thử Android cuối chưa có kết quả hoàn chỉnh hoặc APK. |
 | T03-20261204-033 | 04/12/2026 22:00:53 | `services/worker/AGENT-FINISH-AND-PR.md` | Ngọc Phúc | Chuẩn bị bản bàn giao AI agent hoàn tất tối đa phần Phúc, chốt kiểm thử và danh sách thay đổi cho người dùng commit/push; ghi rõ kết quả hiện có, giới hạn thời gian xử lý môi trường và giữ nguyên chặn test DB cùng các phụ thuộc chưa có. |
 | T03-20261204-034 | 04/12/2026 22:02:00 | `services/backend/tests/library/`<br>`services/worker/README.md`<br>`services/worker/AGENT-ACCEPTANCE-NEXT.md`<br>`android/app/src/main/java/vn/group10/photos/feature/library/README.md`<br>`docs/demo-runbook-phuc.md` | Ngọc Phúc | Thực hiện bản bàn giao hoàn tất phần Phúc: chạy lại kiểm thử không DB, sửa lỗi lint và tài liệu lỗi thời trong phạm vi sở hữu, chuẩn bị danh sách file và lệnh git để người dùng tự commit/push. OCR thật và test Android/APK còn chờ chạy trên Windows; test DB giữ chặn. |
@@ -75,3 +78,4 @@
 |---|---|---|---|---|
 | T03-20261207-001 | 07/12/2026 21:41:50 | Không sửa file; tham chiếu `docs/TEMPLATE3-HANDOFF.md` và các nhánh `feature/*` | Đông Quân | Hỗ trợ đối soát tiến độ các nhánh với mốc 06/12 và xác định phần còn thiếu. |
 | T03-20261207-002<br>T03-20261208-001 | 07/12/2026 23:40:40<br>08/12/2026 00:20:03 | `android/`<br>`contracts/openapi/root.yaml`<br>`db/migrations/007_cross_domain.sql`<br>`db/seed/phuc_provinces/`<br>`scripts/demo/start.ps1`<br>`services/backend/`<br>`services/worker/`<br>`tests/`<br>`tools/`<br>`reports/Template3/` | Đông Quân | Hỗ trợ ghép bốn nhánh, hoàn thiện ứng dụng Android, kiểm thử trên hệ thống local và soạn bản nháp báo cáo Template3. Chưa kiểm thử với Supabase, OpenAI và PE-Core thật. |
+| T03-20261208-002 | 08/12/2026 22:40:17 | `tests/e2e/acceptance.py`<br>`reports/Template3/evidence/TC-U016-01/README.md`<br>`reports/Template3/evidence/TC-U016-04/README.md` | Thanh Huy | Chạy PE-Core trên RTX 3050, xác định ngưỡng 0,20 đã loại ảnh biển trong bộ thử hai ảnh và xác nhận API nhận 32 token, trả `QUERY_TOO_LONG` ở 33 token. Hai ca còn chờ kiểm tra trên RTX 2050 của máy demo. |

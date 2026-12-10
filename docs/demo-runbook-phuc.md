@@ -6,7 +6,7 @@
 
 | Thành phần | Đã xác nhận | Phần còn phải kiểm |
 |---|---|---|
-| PE-Core trên máy Phúc | Python 3.11.9, PyTorch 2.8.0+cu128, RTX 2050 4 GB. Dịch vụ tại `127.0.0.1:8002`; kiểm ảnh/văn bản trả vector 1024 chiều. Hai ca tìm kiếm với model thật đạt. | Huy kiểm tra chéo. |
+| PE-Core trên máy Phúc | Python 3.11.9, PyTorch 2.8.0+cu128, RTX 2050 4 GB. Dịch vụ tại `127.0.0.1:8002`; kiểm ảnh/văn bản trả vector 1024 chiều. Hai ca tìm kiếm với model thật đạt khi bản dịch cố định là “a beach”. | Huy đối chiếu trên RTX 3050: với “beach”, ảnh biển đạt 0,195866, dưới ngưỡng 0,20. Chạy lại TC-U016-01 với bản dịch OpenAI thật trước khi chốt. |
 | PostgreSQL local | PostgreSQL 17.6 trong `group10-phuc-test-db`, TCP `127.0.0.1:55432`. Đã áp migration 001–007 trên DB mới; DB thử đã dọn sau lượt chạy. | Kiểm môi trường Supabase theo phân công. |
 | Backend | Python 3.13.17; đăng nhập, tải ảnh và tìm kiếm qua FastAPI TestClient đạt với DB/worker/model thật. | Kiểm luồng HTTP/Android trên bản demo đầy đủ. |
 | Worker/OCR | Hai ảnh mẫu đã qua METADATA/OCR/EMBEDDING. PaddleOCR CPU dùng PP-OCRv6_small_det, PP-OCRv6_medium_rec; thu ảnh về cạnh dài 1280. | Chạy cùng Supabase Storage thật trong buổi diễn tập. |
