@@ -2,6 +2,7 @@ from copy import deepcopy
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 import json
+import re
 from uuid import UUID, uuid4
 
 from api.integrations.llm.gateway import LlmError
@@ -23,6 +24,53 @@ CONDITION_FIELDS = {
     "DELETE": {"selectedPhotoIds", "selectedAlbumId"},
     "GET_INFO": {"selectedPhotoIds", "selectedAlbumId"},
 }
+
+
+# Thông tin không hỏi lại theo tác vụ: tạo album mới không chọn album có sẵn, tìm ảnh không
+# cần tên album. Tránh thẻ bổ sung đòi cùng lúc "Chọn album" và "Tên album".
+NOT_ASKED = {
+    "NONE": {"NEW_NAME", "ALBUM", "PHOTOS"}, "SEARCH": {"NEW_NAME", "ALBUM", "PHOTOS"},
+    "CREATE_ALBUM": {"ALBUM"},
+    "CREATE_EMPTY_ALBUM": {"ALBUM", "PHOTOS", "DESCRIPTION", "TIME", "LOCATION"},
+}
+
+# Câu của người dùng là căn cứ cuối cùng khi LLM phân loại lệch (kết quả LLM không ổn định).
+_CREATE_ALBUM = re.compile(r"\bt[ạa]o\s+(?:(?:một|mot|1)\s+)?album\b|\balbum\s+m[ớo]i\b", re.IGNORECASE)
+_PHOTO_REFERENCE = re.compile(
+    r"\b(?:các|cac|những|nhung|mấy|may)\s+[ảa]nh\b|\b[ảa]nh\s+(?:này|nay|đó|do|vừa|vua|trên|tren)\b"
+    r"|\bv[ừu]a\s+t[ìi]m\b", re.IGNORECASE)
+_REMOVE_CRITERION = re.compile(
+    r"\b(?:bỏ|bo|xóa|xoá|xoa|không cần|khong can|không lọc|khong loc|bất kỳ|bat ky|tất cả|tat ca)\b",
+    re.IGNORECASE)
+
+
+def normalize_intent(intent, text, state):
+    """Sửa các lỗi phân loại đã gặp khi chạy với LLM thật, dựa trên chính câu người dùng.
+
+    - "tạo album X" luôn là tạo album mới tên X, không phải thêm ảnh vào album có sẵn X.
+    - Với tác vụ tạo album, ALBUM_NAME là tên album mới; "các ảnh này" trỏ tới ảnh vừa tìm/chọn.
+    - LLM chỉ được xóa điều kiện (giá trị null) khi người dùng nói rõ muốn bỏ điều kiện.
+    """
+    if intent.outOfScope:
+        return intent
+    data = intent.model_dump()
+    if not _REMOVE_CRITERION.search(text):
+        data["criteriaChanges"] = [c for c in data["criteriaChanges"] if c["value"] is not None]
+    creating = bool(_CREATE_ALBUM.search(text))
+    if creating and data["task"] not in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM"} and not (
+            data["task"] is None and state.currentTask in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM"}):
+        data["task"] = "CREATE_ALBUM"
+    if (data["task"] or state.currentTask) in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM"}:
+        names = [r["name"] for r in data["references"] if r["kind"] == "ALBUM_NAME"]
+        data["references"] = [r for r in data["references"] if r["kind"] != "ALBUM_NAME"]
+        if names and not data["albumName"]:
+            data["albumName"] = names[0]
+        data["missingInfo"] = [m for m in data["missingInfo"] if m != "ALBUM"]
+        if (creating and not data["references"] and _PHOTO_REFERENCE.search(text)
+                and (state.selectedPhotoIds or state.focusPhotoIds)):
+            kind = "SELECTED_PHOTOS" if state.selectedPhotoIds else "FOCUS_PHOTOS"
+            data["references"] = [{"kind": kind, "position": None, "name": None}]
+    return ParsedIntent.model_validate(data)
 
 
 def now_local():
@@ -158,6 +206,7 @@ class AgentService:
                     intent = self.parser.parse(self.context_builder.build(state, text, c.messages))
                     if not isinstance(intent, ParsedIntent):
                         raise LlmError("LLM_INVALID_RESPONSE", "Ý định không hợp lệ.")
+                    intent = normalize_intent(intent, text, state)
                     changes = {change.field: change.value for change in intent.criteriaChanges}
                 if intent.outOfScope:
                     # No tool call and no changes interpreted as a business task.
@@ -202,7 +251,9 @@ class AgentService:
                             missing.append("DESCRIPTION")
                     if state.currentTask == "NONE":
                         missing.append("DESCRIPTION")
-                    missing = self._remaining(state, intent, missing, criteria, album_ok) + unresolved
+                    skipped = NOT_ASKED.get(state.currentTask, set())
+                    missing = [m for m in self._remaining(state, intent, missing, criteria, album_ok)
+                               if m not in skipped] + unresolved
                     state.missingInfo = list(dict.fromkeys(missing))
                     if field_errors or state.missingInfo:
                         kind = "CLARIFICATION"
