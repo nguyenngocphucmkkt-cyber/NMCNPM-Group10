@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-12-09T22:59:05.297581+07:00",
+  "mode": "authOffline",
+  "scope": "Real Android app on API 36 emulator; real HTTP and isolated Supabase PostgreSQL; offline case removes only adb reverse mapping; no LLM/model/Storage proof",
+  "result": "PASSED",
+  "cases": [
+    {
+      "test": "wrongPasswordIsRejectedBySupabaseBackedApi",
+      "result": "SKIPPED"
+    },
+    {
+      "test": "loginRefreshLogoutAndSwitchAccountThroughTheRealApi",
+      "result": "SKIPPED"
+    },
+    {
+      "test": "realNetworkFailureKeepsTheLoginScreen",
+      "result": "PASSED"
+    }
+  ],
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "72c7c885186a48368b8812f4813237ba05b68f6637754122fb694f5908c76455",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthSupabaseTest.kt": "9967634be1a9a89f455724a1b6fce627c5c405f22b1a1ed7aa2d4bd4511666ff",
+    "android/app/src/main/java/vn/group10/photos/core/Network.kt": "a0d3490ac0ef6101e0596b2c1228dda0edd294ba70b40d4e83c381ddc7fc9a0d"
+  }
+}

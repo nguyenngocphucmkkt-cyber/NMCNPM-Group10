@@ -2,11 +2,15 @@ package vn.group10.photos.feature.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -17,23 +21,45 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import vn.group10.photos.core.*
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(
+    private val loginRequest: suspend (String, String) -> Session = AuthRepository()::login,
+    private val onSignedIn: (Session) -> Unit = { Network.update(it) },
+) : ViewModel() {
     var email by mutableStateOf("")
+        private set
     var password by mutableStateOf("")
+        private set
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf(""); private set
     var missingEmail by mutableStateOf(false); private set
     var missingPassword by mutableStateOf(false); private set
+
+    fun updateEmail(value: String) {
+        if (busy) return
+        email = value
+        missingEmail = false
+        error = ""
+    }
+
+    fun updatePassword(value: String) {
+        if (busy) return
+        password = value
+        missingPassword = false
+        error = ""
+    }
+
     fun login() {
         if (busy) return
         error = ""; missingEmail = email.isBlank(); missingPassword = password.isBlank()
         if (missingEmail || missingPassword) return
+        val submittedEmail = email
+        val submittedPassword = password
         busy = true
         viewModelScope.launch {
             try {
-                val result = AuthRepository().login(email, password)
+                val result = loginRequest(submittedEmail, submittedPassword)
                 password = ""
-                Network.update(result)
+                onSignedIn(result)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 error = when {
@@ -47,28 +73,34 @@ class AuthViewModel : ViewModel() {
 }
 
 @Composable
-fun LoginScreen() {
-    val vm: AuthViewModel = viewModel()
+fun LoginScreen(vm: AuthViewModel = viewModel()) {
+    val focus = LocalFocusManager.current
+    fun submit() { focus.clearFocus(); vm.login() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Đăng nhập để xem và tìm ảnh của bạn.")
-        OutlinedTextField(vm.email, { vm.email = it }, label = { Text("Email") }, singleLine = true,
+        OutlinedTextField(vm.email, vm::updateEmail, label = { Text("Email") }, singleLine = true,
             isError = vm.missingEmail, supportingText = if (vm.missingEmail) ({ Text("Vui lòng nhập email.") }) else null,
-            enabled = !vm.busy, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(vm.password, { vm.password = it }, label = { Text("Mật khẩu") }, singleLine = true,
+            enabled = !vm.busy, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }), modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(vm.password, vm::updatePassword, label = { Text("Mật khẩu") }, singleLine = true,
             isError = vm.missingPassword, supportingText = if (vm.missingPassword) ({ Text("Vui lòng nhập mật khẩu.") }) else null,
-            enabled = !vm.busy, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+            enabled = !vm.busy, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { submit() }), modifier = Modifier.fillMaxWidth())
         if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error)
-        Button(onClick = vm::login, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) { Text(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập") }
+        Button(onClick = ::submit, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) { Text(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập") }
     }
 }
 
-class AccountViewModel : ViewModel() {
-    var name by mutableStateOf(Network.session.value?.displayName.orEmpty()); private set
-    var email by mutableStateOf(Network.session.value?.email.orEmpty()); private set
+class AccountViewModel(
+    private val repo: AuthRepository = AuthRepository(ApiTransport()),
+    private val sessions: SessionState = Network.sessions,
+) : ViewModel() {
+    var name by mutableStateOf(sessions.value?.displayName.orEmpty()); private set
+    var email by mutableStateOf(sessions.value?.email.orEmpty()); private set
     var error by mutableStateOf(""); private set
     var busy by mutableStateOf(false); private set
-    private val scope = Network.session.value?.scope
-    private val repo = AuthRepository(ApiTransport())
+    private val scope = sessions.value?.scope
     fun load() = viewModelScope.launch {
         error = ""
         try { val me = repo.account(); name = me.getString("displayName"); email = me.getString("email") }
@@ -82,7 +114,7 @@ class AccountViewModel : ViewModel() {
             try { repo.logout() }
             catch (e: CancellationException) { throw e }
             catch (_: Exception) { /* Local logout must also work without a connection. */ }
-            finally { scope?.let { Network.sessions.replace(it, null) }; busy = false }
+            finally { scope?.let { sessions.replace(it, null) }; busy = false }
         }
     }
 }

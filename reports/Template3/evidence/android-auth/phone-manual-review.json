@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-12-09T23:37:01.258274+07:00",
+  "source": "User confirmation after the seven-item manual checklist; not agent-observed instrumentation output",
+  "result": "USER_REPORTED_PASSED",
+  "cases": [
+    {
+      "id": "login_and_profile",
+      "description": "Đăng nhập đúng, mở Thư viện và xem thông tin Tài khoản",
+      "result": "USER_REPORTED_PASSED"
+    },
+    {
+      "id": "logout_and_back",
+      "description": "Đăng xuất rồi nhấn Back",
+      "result": "USER_REPORTED_PASSED"
+    },
+    {
+      "id": "switch_accounts",
+      "description": "Đăng nhập A, đăng xuất và đăng nhập B",
+      "result": "USER_REPORTED_PASSED"
+    },
+    {
+      "id": "keyboard_actions",
+      "description": "Phím Next/Done và che mật khẩu",
+      "result": "USER_REPORTED_PASSED"
+    },
+    {
+      "id": "rotation",
+      "description": "Xoay màn hình khi đang nhập",
+      "result": "USER_REPORTED_PASSED"
+    },
+    {
+      "id": "process_restart",
+      "description": "Buộc dừng app rồi mở lại yêu cầu đăng nhập",
+      "result": "USER_REPORTED_PASSED"
+    },
+    {
+      "id": "refresh",
+      "description": "Làm mới phiên theo kịch bản đã hướng dẫn",
+      "result": "USER_REPORTED_PASSED"
+    }
+  ],
+  "limitations": "Manual duration and token rotation were not independently measured. The earlier automated account-switch method remains incomplete.",
+  "scope": "Authentication and account UI on physical Android device; no Google or full worker/search/assistant E2E acceptance."
+}

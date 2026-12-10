@@ -22,15 +22,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services/backend"))
 
 from api.core.config import Settings
-from api.main import create_app
+from api.main import REQUIRED_MIGRATIONS, create_app
 
 
-def run(output: Path) -> dict:
-    settings = Settings(app_env="live")
+def run(output: Path, *, settings: Settings | None = None) -> dict:
+    settings = settings or Settings(app_env="live")
+    schema = settings.test_database_schema if settings.app_env == "test" else "public"
     options = settings.connection_kwargs()
-    accounts = json.loads((ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8"))[
-        "accounts"
-    ]
+    accounts = json.loads(
+        (ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8")
+    )["accounts"]
     credentials = []
     for account in accounts:
         password = getattr(settings, account["passwordEnv"].lower())
@@ -49,7 +50,9 @@ def run(output: Path) -> dict:
         "mainSha256": hashlib.sha256(
             (ROOT / "services/backend/api/main.py").read_bytes()
         ).hexdigest(),
-        "scope": "live public schema; real Uvicorn/HTTP/PostgreSQL; existing demo A/B; no Android/Storage/Google",
+        "scope": "integrated app; real Uvicorn/HTTP/PostgreSQL auth; no Android/Storage/Google/model/LLM calls",
+        "profile": settings.app_env,
+        "schema": schema,
         "checks": [],
         "testSessionsRevoked": False,
     }
@@ -91,9 +94,37 @@ def run(output: Path) -> dict:
             report["migrations"] = [row["migration_id"] for row in versions]
             check(
                 "demo.schema_ready",
-                report["database"]["schema"] == "public"
-                and {"001", "002"}.issubset(report["migrations"]),
+                report["database"]["schema"] == schema
+                and REQUIRED_MIGRATIONS.issubset(report["migrations"]),
                 report["migrations"],
+            )
+            check(
+                "database.tls_verified",
+                options.get("sslmode") == "verify-full" and report["tls"]["ssl"],
+                {"sslmode": options.get("sslmode"), "tls": report["tls"]["version"]},
+            )
+            check(
+                "database.timezone",
+                report["database"]["timezone"] == "Asia/Ho_Chi_Minh",
+                report["database"]["timezone"],
+            )
+            stored = conn.execute(
+                "SELECT filename, checksum FROM schema_migrations WHERE migration_id=ANY(%s)",
+                (sorted(REQUIRED_MIGRATIONS),),
+            ).fetchall()
+            hashes = {
+                row["filename"]: hashlib.sha256(
+                    (ROOT / "db/migrations" / row["filename"])
+                    .read_text(encoding="utf-8")
+                    .encode("utf-8")
+                ).hexdigest()
+                for row in stored
+            }
+            report["migrationSha256"] = hashes
+            check(
+                "database.migration_checksums",
+                all(hashes[row["filename"]] == row["checksum"] for row in stored),
+                "all installed application migrations match this checkout",
             )
             for account in accounts:
                 row = conn.execute(
@@ -134,6 +165,41 @@ def run(output: Path) -> dict:
         with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=15) as client:
             ready = client.get("/health/ready")
             check("http.ready", ready.status_code == 200, ready.status_code)
+            unauthorized = client.get("/v1/me")
+            check(
+                "me.no_session",
+                unauthorized.status_code == 401,
+                unauthorized.status_code,
+            )
+            wrong_password = (
+                "InvalidAa1-" + hashlib.sha256(credentials[0].encode()).hexdigest()
+            )
+            wrong = client.post(
+                "/v1/auth/login",
+                json={"email": accounts[0]["email"], "password": wrong_password},
+            )
+            unknown = client.post(
+                "/v1/auth/login",
+                json={
+                    "email": "not-registered@example.com",
+                    "password": wrong_password,
+                },
+            )
+            check("login.wrong_password", wrong.status_code == 401, wrong.status_code)
+            check(
+                "login.unknown_account", unknown.status_code == 401, unknown.status_code
+            )
+            check(
+                "login.generic_error", wrong.json() == unknown.json(), "same error body"
+            )
+            missing = client.post(
+                "/v1/auth/login", json={"email": accounts[0]["email"]}
+            )
+            check(
+                "login.required_password",
+                missing.status_code == 422,
+                missing.status_code,
+            )
             for account, password in zip(accounts, credentials, strict=True):
                 label = account["displayName"]
                 response = client.post(
@@ -199,6 +265,40 @@ def run(output: Path) -> dict:
                     rejected.status_code == 401,
                     rejected.status_code,
                 )
+            response = client.post(
+                "/v1/auth/login",
+                json={"email": accounts[0]["email"], "password": credentials[0]},
+            )
+            check("reuse.login", response.status_code == 200, response.status_code)
+            original = remember(response)
+            response = client.post(
+                "/v1/auth/refresh", json={"refreshToken": original["refreshToken"]}
+            )
+            check("reuse.rotate", response.status_code == 200, response.status_code)
+            rotated = remember(response)
+            response = client.post(
+                "/v1/auth/refresh", json={"refreshToken": original["refreshToken"]}
+            )
+            check(
+                "reuse.rejected",
+                response.status_code == 401
+                and response.json().get("code") == "REFRESH_TOKEN_REUSED",
+                response.status_code,
+            )
+            rejected = client.get("/v1/me", headers=headers(rotated))
+            check(
+                "reuse.revoked_access",
+                rejected.status_code == 401,
+                rejected.status_code,
+            )
+            rejected = client.post(
+                "/v1/auth/refresh", json={"refreshToken": rotated["refreshToken"]}
+            )
+            check(
+                "reuse.revoked_refresh",
+                rejected.status_code == 401,
+                rejected.status_code,
+            )
         report["result"] = "PASSED"
     except (
         AssertionError,
@@ -253,7 +353,8 @@ def main():
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "reports/Template3/evidence/auth-backend/demo-smoke.json",
+        default=ROOT
+        / "reports/Template3/evidence/auth-backend/integrated-auth-live.json",
     )
     args = parser.parse_args()
     report = run(args.output)

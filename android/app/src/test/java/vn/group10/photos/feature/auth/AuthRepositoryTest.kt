@@ -16,12 +16,13 @@ class AuthRepositoryTest {
     @After fun close() { server.shutdown() }
     @Test fun loginSendsOnlyEmailAndPassword() = runBlocking {
         server.enqueue(MockResponse().setBody(example("auth/login.success")))
-        val result = repo.login(" a@example.com ", "example-password")
+        val result = repo.login(" a@example.com ", "  ExamplePassword1  ")
         val request = server.takeRequest()
         assertEquals("/v1/auth/login", request.path)
         val body = JSONObject(request.body.readUtf8())
         assertEquals(setOf("email", "password"), body.keys().asSequence().toSet())
         assertEquals("a@example.com", body.getString("email"))
+        assertEquals("  ExamplePassword1  ", body.getString("password"))
         assertTrue(result.refreshToken.isNotBlank())
     }
 }

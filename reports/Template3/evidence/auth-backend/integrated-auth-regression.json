@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-12-08T23:32:13.591062+07:00",
+  "baseCommit": "8eb7f7c0f63a807db68163f59ae90a6d5c187ec5",
+  "workingTreeDirty": true,
+  "command": "services/backend/.venv/bin/python -m pytest -c services/backend/pyproject.toml -q services/backend/tests/auth services/backend/tests/core --tb=short",
+  "passed": 66,
+  "skipped": 0,
+  "elapsedSeconds": 176.7,
+  "source": "Summary transcribed from actual execution output; not a raw stdout capture.",
+  "scope": "Auth/core regression against disposable Supabase PostgreSQL schemas; no Storage/Android/model/LLM acceptance"
+}

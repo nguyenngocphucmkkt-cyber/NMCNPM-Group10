@@ -1,0 +1,73 @@
+{
+  "recordedAt": "2026-12-09T23:01:24.453541+07:00",
+  "baseCommit": "6863ea20138359bf42ef201ca38237fb0385e57d",
+  "workingTreeDirty": true,
+  "buildResult": "PASSED",
+  "jvmTestsPassed": 67,
+  "uiResult": "PASSED",
+  "realAndroidSupabaseResult": "PASSED",
+  "preparedUiCases": {
+    "AuthScreenTest": 6,
+    "AuthSupabaseTest": 3
+  },
+  "apks": {
+    "app": {
+      "sizeBytes": 10097659,
+      "sha256": "ef828c0fa6bdf2320246c1d449618fb78e62790577a71ff87a88ea843e00dca2"
+    },
+    "androidTest": {
+      "sizeBytes": 1048786,
+      "sha256": "364e27576ba16a3fa754f0ed691b8ddab77967474a8e08c42a0f345d66896d4a"
+    }
+  },
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "72c7c885186a48368b8812f4813237ba05b68f6637754122fb694f5908c76455",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "7de40cd3d5e4a5a09b9552905c351adbb0eee4fb817490bee462485de6f6eff2",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthSupabaseTest.kt": "9967634be1a9a89f455724a1b6fce627c5c405f22b1a1ed7aa2d4bd4511666ff"
+  },
+  "cleanup": {
+    "recordedAt": "2026-12-09T23:01:24.453541+07:00",
+    "temporaryAndroidSchemasRemaining": [],
+    "privateCredentialFileRemoved": true,
+    "appPrivateCredentialFileRemoved": true,
+    "adbReverse8000Removed": true,
+    "backendStopped": true,
+    "demoAccounts": [
+      {
+        "email": "demo.a@example.com",
+        "usedBytes": 0
+      },
+      {
+        "email": "demo.b@example.com",
+        "usedBytes": 0
+      }
+    ],
+    "newApi36AvdPreserved": true,
+    "originalApi37AvdPreserved": true,
+    "emulatorLeftAtLoginForReview": true
+  },
+  "previousEnvironmentBlock": "API 37 emulator lost Package Manager/system_server. Tests were subsequently executed successfully on the new API 36 AVD.",
+  "device": {
+    "avd": "Group10_API36",
+    "api": 36,
+    "systemImage": "system-images;android-36;google_apis;x86_64",
+    "imageRevision": 7,
+    "ramMiB": 3072,
+    "cpuCores": 2,
+    "bootCompleted": true,
+    "packageManagerReady": true,
+    "createdThroughTerminal": true,
+    "retainedForReview": true
+  },
+  "uiTests": {
+    "composeFixturePassed": 6,
+    "realOfflinePassed": 1,
+    "realSupabaseOnlinePassed": 2,
+    "uniqueCasesPassed": 9,
+    "modeExcludedCases": "Offline run skips the two online cases; online run skips the offline case. These skips are not counted as passes."
+  },
+  "screenshot": {
+    "file": "login.png",
+    "sha256": "1fb42d4883cd6e3efb849838b88bcf8c1939fbd48f9b756d7ad235c8efadc1a5"
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "recordedAt": "2026-12-08T23:29:18.342789+07:00",
+  "baseCommit": "8eb7f7c0f63a807db68163f59ae90a6d5c187ec5",
+  "workingTreeDirty": true,
+  "runnerSha256": "8464a66345dc2ae56257f347a0e31d826bd63d287e175acf072e4643a6802e10",
+  "mainSha256": "94684b5f1ca0150e1b49a6fffad4d1ab58aefa9e01435a5feb5d999372ba1250",
+  "scope": "integrated app; real Uvicorn/HTTP/PostgreSQL auth; no Android/Storage/Google/model/LLM calls",
+  "profile": "live",
+  "schema": "public",
+  "checks": [
+    {
+      "id": "demo.schema_ready",
+      "passed": true,
+      "actual": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007"
+      ]
+    },
+    {
+      "id": "database.tls_verified",
+      "passed": true,
+      "actual": {
+        "sslmode": "verify-full",
+        "tls": "TLSv1.3"
+      }
+    },
+    {
+      "id": "database.timezone",
+      "passed": true,
+      "actual": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "id": "database.migration_checksums",
+      "passed": true,
+      "actual": "all installed application migrations match this checkout"
+    },
+    {
+      "id": "demo.account.Demo A",
+      "passed": true,
+      "actual": {
+        "email": "demo.a@example.com",
+        "quotaBytes": 104857600
+      }
+    },
+    {
+      "id": "demo.account.Demo B",
+      "passed": true,
+      "actual": {
+        "email": "demo.b@example.com",
+        "quotaBytes": 104857600
+      }
+    },
+    {
+      "id": "http.server",
+      "passed": true,
+      "actual": "started"
+    },
+    {
+      "id": "http.ready",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "me.no_session",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "login.wrong_password",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "login.unknown_account",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "login.generic_error",
+      "passed": true,
+      "actual": "same error body"
+    },
+    {
+      "id": "login.required_password",
+      "passed": true,
+      "actual": 422
+    },
+    {
+      "id": "Demo A.login",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.me",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.rotation",
+      "passed": true,
+      "actual": "tokens rotated within the same session and refresh deadline"
+    },
+    {
+      "id": "Demo A.old_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo A.me_after_refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.logout",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo A.revoked_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo A.revoked_refresh",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo B.login",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.me",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.rotation",
+      "passed": true,
+      "actual": "tokens rotated within the same session and refresh deadline"
+    },
+    {
+      "id": "Demo B.old_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo B.me_after_refresh",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.logout",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "Demo B.revoked_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "Demo B.revoked_refresh",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "reuse.login",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "reuse.rotate",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "reuse.rejected",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "reuse.revoked_access",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "reuse.revoked_refresh",
+      "passed": true,
+      "actual": 401
+    }
+  ],
+  "testSessionsRevoked": true,
+  "database": {
+    "schema": "public",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "version": "17.12"
+  },
+  "tls": {
+    "ssl": true,
+    "version": "TLSv1.3"
+  },
+  "migrations": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "migrationSha256": {
+    "001_auth.sql": "196b8f6d5eaec70b617e5516243365c1d1328744b03470cf9352dfad1ee3fe30",
+    "002_requests.sql": "e657458d854bcc477452c036caca41d5aa3f417357c4acf7a8e267c9c2a0cf8d",
+    "003_library.sql": "53ace144a23308e92f26d93b66f4743f6d737ae5555af11969eaf16f26a95ef3",
+    "004_albums.sql": "a4010e10be64f56d8cfa4f8e105ee67769dec0498f378945d50dba923ca3ed6c",
+    "005_search_history.sql": "da094b64ba169d66b2a0616a149e5f48738cbc6be4a33b2b20c2a9cc0ccceb12",
+    "006_assistant.sql": "3cd578e7338d4bf15cc012cdb3d1dd48b84ad34ad7b6a7be886866e6ffbcd2e8",
+    "007_cross_domain.sql": "57abb3ddeff8ff331619b1ac4a44a860bd53c2ccc93a26a644ddf62b8d8c3981"
+  },
+  "result": "PASSED"
+}
