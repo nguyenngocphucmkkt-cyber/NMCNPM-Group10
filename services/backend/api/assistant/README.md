@@ -9,6 +9,12 @@ trong RequestStore trước khi ghi cặp tin/state/kết quả. Gửi lại ho�
 gọi lại LLM, search hoặc tính thêm hạn mức. Không khởi tạo trạng thái rỗng khi đọc
 lỗi. Thẻ sai vẫn giữ chế độ bổ sung để người dùng sửa và gửi lại.
 
+Kết quả phân tích của LLM đi qua `normalize_intent` trước khi dùng, vì khi chạy với
+OpenAI thật (10/12/2026) mô hình đôi khi phân loại lệch. Câu người dùng là căn cứ cuối:
+"tạo album X" luôn là tạo album mới tên X; LLM chỉ được xóa điều kiện khi câu có ý bỏ
+("bỏ", "không cần", "xóa"...). Thẻ bổ sung không hỏi thông tin không thuộc tác vụ, ví dụ
+tạo album mới không đòi chọn album có sẵn. Test tại `tests/assistant/test_intent_guard.py`.
+
 `ContextBuilder` nhận TokenCounter được tiêm, tính cả trạng thái/câu mới và tối đa
 10 tin trong 4.000 token. Tokenizer dùng trong test chỉ là fake; khi tích hợp phải
 tiêm tokenizer tương ứng model. ToolGateway chỉ cho phép search, dùng owner và

@@ -21,7 +21,7 @@ def test_followup_retains_unspecified_criteria_and_clears_explicit_null(rig):
     reply = send(rig, intent(task=None, changes={"dateFrom": "2026-01-01"}))
     assert reply["state"]["criteria"]["contentText"] == "biển"
     assert rig.search.calls[-1][1]["ocrKeyword"] == "Đà Nẵng"
-    reply = send(rig, intent(task=None, changes={"ocrKeyword": None}))
+    reply = send(rig, intent(task=None, changes={"ocrKeyword": None}), text="Bỏ điều kiện chữ")
     assert reply["state"]["criteria"]["ocrKeyword"] is None
     assert reply["stateVersion"] == 3
     assert len(rig.service.get(OWNER_A, rig.conversation)["messages"]) == 6
