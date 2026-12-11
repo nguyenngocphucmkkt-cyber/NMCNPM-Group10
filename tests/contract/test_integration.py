@@ -23,6 +23,7 @@ from group10_db_fixtures import ROOT, migration
 from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
+from pydantic import SecretStr
 
 sys.path.insert(0, str(ROOT / "tests/e2e"))
 import fixture_services as fx  # noqa: E402
@@ -33,6 +34,39 @@ from image_worker.steps import StepRunner  # noqa: E402
 from local_worker import DiskReader  # noqa: E402
 
 PASSWORDS = {"a": "TestOnlyA2026!", "b": "TestOnlyB2026!"}
+
+
+def test_registered_account_has_private_empty_library_and_own_quota(system, library):
+    """Real API/DB registration; email, Storage and model use the declared fixture gateways."""
+    class Inbox:
+        code = None
+
+        def send_registration_code(self, email, code, delivery_id):
+            self.code = code
+
+    registration = system.http.app.state.registration
+    registration.settings = registration.settings.model_copy(
+        update={"email_code_secret": SecretStr("registration-integration-secret-" * 2)}
+    )
+    registration.sender = inbox = Inbox()
+    reply = system.http.post("/v1/auth/register", json={
+        "requestId": str(uuid4()), "displayName": "Thành viên mới", "email": "member@example.com",
+        "password": "NewMember123", "passwordConfirmation": "NewMember123",
+    })
+    assert reply.status_code == 200
+    assert system.http.post("/v1/auth/register/verify", json={
+        "challengeId": reply.json()["challengeId"], "code": inbox.code,
+    }).status_code == 200
+    login = system.http.post("/v1/auth/login", json={"email": "member@example.com", "password": "NewMember123"})
+    assert login.status_code == 200
+    headers = {"Authorization": "Bearer " + login.json()["accessToken"]}
+    assert system.get("photos", headers)["items"] == []
+    quota = system.get("me/quota", headers)
+    assert quota["usedBytes"] == quota["reservedBytes"] == 0
+    assert quota["availableBytes"] == quota["limitBytes"] > 0
+    owner_headers, photos = library
+    assert system.get("me/quota", owner_headers)["usedBytes"] > 0
+    system.get("photos/" + photos[0], headers, expected=404)
 
 
 @pytest.fixture(scope="module")

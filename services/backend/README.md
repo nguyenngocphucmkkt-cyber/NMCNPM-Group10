@@ -4,12 +4,25 @@ Phạm vi theo [bàn giao Template3](../../docs/TEMPLATE3-HANDOFF.md): tài kho�
 
 ## Bản hiện tại
 
-- Hợp đồng [root.yaml](../../contracts/openapi/root.yaml), [common.yaml](../../contracts/openapi/common.yaml), [auth.yaml](../../contracts/openapi/auth.yaml). Có ví dụ thành công và lỗi trong `contracts/examples/auth/` cho 10 endpoint. Tám endpoint đã có handler: login, refresh, logout, me, tra request, SSE, liveness và readiness. Hai endpoint Google mới có đặc tả, đánh dấu `x-implementation-status: planned`, chờ Quân review.
+- Hợp đồng [root.yaml](../../contracts/openapi/root.yaml), [common.yaml](../../contracts/openapi/common.yaml), [auth.yaml](../../contracts/openapi/auth.yaml). Phần tài khoản/nền có 13 endpoint kèm ví dụ thành công và lỗi. Mười một endpoint đã có handler, gồm đăng ký/gửi lại mã/xác minh, login, refresh, logout, me, tra request, SSE, liveness và readiness. Hai endpoint Google mới có đặc tả, đánh dấu `x-implementation-status: planned`, chờ Quân review.
 - Backend giữ phiên của ứng dụng. Mật khẩu Argon2id, access token tối đa 15 phút, refresh token xoay trong phiên tối đa 7 ngày. DB chỉ giữ hash token. Dùng lại refresh token đã xoay sẽ thu hồi cả phiên, kể cả khi API trả lỗi.
 - Migration `001` tạo extension và bảng tài khoản; `002` tạo request, cursor SSE và mapping mã yêu cầu thay thế. Runner có khóa, giao dịch riêng cho từng migration và checksum không phụ thuộc LF/CRLF.
 - Có seed A/B chạy lại được, không ghi đè mật khẩu cũ; quota và mật khẩu đọc từ cấu hình local. Script kiểm tra/tạo bucket riêng tư chỉ chạy khi có `-EnsureBucket`.
 
-Đăng ký, xác minh email, khôi phục mật khẩu và Google chưa có handler trong lát cắt này. Chúng nằm ở phần bổ sung sau luồng demo chính của bàn giao; không dùng Supabase Auth thay BackendAuthAdapter.
+Đăng ký và xác minh email đã có handler; cần cấu hình Resend để nhận mã thật. Khôi phục/đổi mật khẩu và Google chưa có handler. Không dùng Supabase Auth thay BackendAuthAdapter. Các bằng chứng 03–11/12 bên dưới thuộc từng lượt chạy trước khi bổ sung đăng ký; không suy ra chúng đã kiểm chức năng mới.
+
+### Đăng ký bằng email
+
+- `POST /v1/auth/register`: nhận `requestId`, tên, email, mật khẩu và xác nhận. Tên được trim, tối đa 100 ký tự; email trim/chuyển chữ thường; mật khẩu ít nhất 8 ký tự có hoa, thường và số. Email đã dùng trả `EMAIL_IN_USE`.
+- Thông tin chờ nằm trong `email_verifications` với purpose `REGISTER`. Chưa có dòng `users` hoặc phiên trước xác minh; `pending_registration` giữ tên và Argon2id password hash. Mã sáu chữ số được dẫn xuất bằng HMAC từ bí mật máy chủ và nonce ngẫu nhiên; DB chỉ giữ HMAC kiểm chứng, nonce và trạng thái gửi. Điều này cho phép thử lại đúng email sau restart mà không lưu mã thô. Resend nhận idempotency key theo nonce; lời gọi email không giữ connection/giao dịch DB.
+- `POST /v1/auth/register/resend`: nhận `challengeId`, `requestId`; gửi mới cách ít nhất 60 giây, thay mã và đặt hạn mới 5 phút, giữ nguyên số lần nhập sai trong challenge. Giữ requestId khi thử lại vì mất phản hồi; dùng requestId mới cho lượt gửi lại mới. Challenge đã hết hạn yêu cầu đăng ký lại.
+- `POST /v1/auth/register/verify`: nhận `challengeId` và mã. Sai mã lưu số lần dù phản hồi lỗi; đủ 5 lần thì vô hiệu. Đúng mã ghi user/credential và tiêu thụ mã trong cùng giao dịch. Không tự cấp phiên; người dùng trở về đăng nhập.
+- `payload` bổ sung `delivery_nonce`, `delivery_request_id`, `delivery_state` (`PENDING`/`SENT`). Chỉ chấp nhận xác minh sau khi xác nhận gửi thành công. Hết hạn được vô hiệu khi truy cập và dọn nền mỗi 60 giây; payload/code hash được xóa. Không sửa migration đã áp dụng.
+- Tài khoản mới dùng `REGISTRATION_PLAN_ID`, mặc định là gói Demo đã seed; Backend không tự tạo hoặc thay hạn mức gói. Khi dùng profile demo đã chốt, hạn mức là 100 MiB. Bộ test dùng gói fixture riêng.
+
+Cấu hình trong `.env` local: `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_CODE_SECRET` (bí mật ngẫu nhiên ít nhất 32 byte, giữ ổn định qua restart). Không đặt bí mật vào Android. Thiếu cấu hình trả 503, không báo đăng ký thành công giả. Nếu đổi bí mật HMAC, các mã đang chờ sẽ không xác minh được; dọn challenge và yêu cầu đăng ký lại. Định dạng request gửi email theo [Resend Send Email](https://resend.com/docs/api-reference/emails/send-email).
+
+Kiểm thử: `services/backend/.venv/bin/python -m pytest -c services/backend/pyproject.toml services/backend/tests/auth/test_registration.py -q`. Test dùng PostgreSQL trong schema tạm và mailbox giả; không gửi email thật. Xem [hồ sơ đăng ký](../../reports/Template3/evidence/account-registration/README.md) để biết kết quả và phạm vi đã kiểm.
 
 ### Hợp đồng Google và liên kết tài khoản
 
@@ -208,7 +221,7 @@ Các router miền hiện được ghép qua `api/composition.py` và xuất t�
 | RateLimiter | Đã có `AccountBudget` dùng chung U016/U017 và `SharedTurnLimiter` truyền permit vào tìm nội bộ. Bộ đếm ở RAM, phù hợp cấu hình một API worker; restart xóa bộ đếm. Cần bàn lại nếu chạy nhiều worker hoặc cần hạn mức bền vững. | Cương, Huy, Quân |
 | Backend dừng giữa tác vụ | Worker có lease; quy tắc phát hiện request/upload bị bỏ dở, dọn tệp và trả quota sau restart còn cần thống nhất. Không tự chạy lại request RUNNING chỉ vì client gửi lại. | Cương, Phúc, Quân |
 | FK liên miền | Migration 007 đã ghép; app tích hợp yêu cầu đủ 001–007 và runner tài khoản đã kiểm checksum. Nếu sửa cấu trúc tiếp, thêm migration mới, không sửa các migration đã áp dụng. | Cương và owner từng migration |
-| Email và Google | Hai API Google vẫn là hợp đồng `planned`; đăng ký/xác minh/khôi phục mật khẩu chưa có handler. Cần review hợp đồng, domain gửi và luồng hủy/liên kết trước khi triển khai; đây là phần sau luồng demo chính. | Cương, Phúc, Huy, Quân |
+| Email và Google | Đăng ký/gửi lại mã/xác minh đã có API và Android; còn cấu hình Resend và nghiệm thu nhận mã thật. Hai API Google vẫn `planned`; khôi phục/đổi mật khẩu chưa triển khai. Các luồng này là phần bổ sung sau demo chính. | Cương, Phúc, Huy, Quân |
 | Android và giao diện | Đã có bằng chứng HTTP/Supabase trên emulator và kiểm thử điện thoại 09–10/12; xem README feature để phân biệt kết quả tự động/thủ công. Giao diện tài khoản mới có bảng màu riêng; cần Huy thống nhất với theme và app bar chung, rồi thử lại trên máy demo qua HTTPS. | Cương, Huy |
 
 ## Thiết lập Supabase khi làm tiếp

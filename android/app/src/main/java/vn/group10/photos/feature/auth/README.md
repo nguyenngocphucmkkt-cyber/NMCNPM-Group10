@@ -2,6 +2,14 @@
 
 Màn đăng nhập gửi email/mật khẩu tới `POST auth/login`. Mỗi trường báo thiếu riêng và bỏ thông báo đó khi người dùng nhập lại. Phím Next chuyển từ email sang mật khẩu; bàn phím mật khẩu dùng chế độ Password, phím Done gửi đăng nhập. Có nút Hiện/Ẩn mật khẩu; mặc định mật khẩu được che. Trong lúc gửi, hai trường và nút đăng nhập bị khóa để tránh gửi trùng.
 
+## Tạo tài khoản
+
+Nút **Tạo tài khoản** mở biểu mẫu tên, email, mật khẩu và xác nhận. App kiểm từng trường trước khi gửi; Backend vẫn kiểm tra độc lập. Khi API xác nhận gửi email, app xóa mật khẩu khỏi trạng thái và mở màn nhập mã sáu chữ số. Nút gửi lại có đếm ngược 60 giây; mã hết hạn hoặc sai đủ 5 lần thì cho đăng ký lại. Xác minh thành công trở về Đăng nhập, điền sẵn email và không tự đăng nhập.
+
+RequestId được giữ khi thử lại do mất phản hồi, đổi khi sửa thông tin hoặc bắt đầu một lượt gửi mã mới. Mật khẩu, mã và thông tin chờ nằm trong RAM, không lưu vào saved state/preferences. Đổi màn hoặc hoàn tất sẽ xóa dữ liệu nhạy cảm. Luồng gọi `auth/register`, `auth/register/resend`, `auth/register/verify`; không dùng Supabase Auth.
+
+Cần Backend có Resend/email gửi và bí mật HMAC để nhận mã thật. Khi thiếu cấu hình, app hiện thông báo từ Backend và giữ biểu mẫu để thử lại. Hồ sơ kiểm thử nằm ở [đăng ký tài khoản](../../../../../../../../../../reports/Template3/evidence/account-registration/README.md). Google, đổi mật khẩu và khôi phục mật khẩu vẫn chưa được triển khai.
+
 - HTTP 401: “Email hoặc mật khẩu không đúng.”; HTTP 429: đề nghị thử lại sau.
 - Mất kết nối: giữ nội dung nhập và cho thử lại, không mở thư viện. Sửa thông tin sẽ xóa thông báo lỗi cũ.
 - Thành công: xóa mật khẩu khỏi trạng thái trước khi công bố phiên và mở tab Thư viện. Token nằm trong RAM; tiến trình bị hủy thì đăng nhập lại. Không có nút Google vì Backend chưa triển khai.

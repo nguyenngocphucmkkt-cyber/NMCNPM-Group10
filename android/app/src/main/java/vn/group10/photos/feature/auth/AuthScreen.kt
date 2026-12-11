@@ -86,6 +86,18 @@ class AuthViewModel(
 
 @Composable
 fun LoginScreen(vm: AuthViewModel = viewModel()) {
+    var registering by remember { mutableStateOf(false) }
+    var registrationComplete by remember { mutableStateOf(false) }
+    if (registering) {
+        val registration: RegistrationViewModel = viewModel(key = "registration")
+        RegistrationScreen(registration,
+            onBack = { registration.clear(); registering = false },
+            onComplete = { email ->
+                vm.updateEmail(email); vm.updatePassword("")
+                registration.clear(); registering = false; registrationComplete = true
+            })
+        return
+    }
     val focus = LocalFocusManager.current
     var showPassword by remember { mutableStateOf(false) }
     fun submit() { focus.clearFocus(); vm.login() }
@@ -104,6 +116,7 @@ fun LoginScreen(vm: AuthViewModel = viewModel()) {
                 Spacer(Modifier.height(28.dp))
                 AuthCard {
                     Text("Chào mừng trở lại", style = MaterialTheme.typography.headlineSmall)
+                    if (registrationComplete) Text("Tài khoản đã được tạo. Bạn có thể đăng nhập.")
                     OutlinedTextField(
                         value = vm.email, onValueChange = vm::updateEmail,
                         label = { Text("Email") }, singleLine = true,
@@ -136,6 +149,7 @@ fun LoginScreen(vm: AuthViewModel = viewModel()) {
                     if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     AuthPrimaryButton(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập", vm.busy, ::submit)
+                    TextButton(onClick = { registering = true; registrationComplete = false }, enabled = !vm.busy) { Text("Tạo tài khoản") }
                 }
                 Spacer(Modifier.height(24.dp))
             }

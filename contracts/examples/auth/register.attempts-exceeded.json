@@ -1,0 +1,5 @@
+{
+  "code": "REGISTRATION_ATTEMPTS_EXCEEDED",
+  "message": "Bạn đã nhập sai mã 5 lần. Vui lòng đăng ký lại.",
+  "retryable": false
+}

@@ -1,7 +1,18 @@
 from fastapi import APIRouter, Request
 
 from api.auth import service
-from api.auth.models import LoginInput, LogoutResponse, MeResponse, RefreshInput, TokenResponse
+from api.auth.models import (
+    LoginInput,
+    LogoutResponse,
+    MeResponse,
+    RefreshInput,
+    RegisterInput,
+    RegistrationChallenge,
+    RegistrationComplete,
+    RegistrationResendInput,
+    RegistrationVerifyInput,
+    TokenResponse,
+)
 from api.core.dependencies import CurrentIdentity
 from api.core.errors import ErrorBody
 
@@ -34,3 +45,26 @@ def logout(request: Request, identity: CurrentIdentity):
 def me(request: Request, identity: CurrentIdentity):
     with request.app.state.pool.connection() as conn:
         return service.me(conn, identity)
+
+
+@router.post("/auth/register", response_model=RegistrationChallenge, operation_id="registerEmail")
+def register(body: RegisterInput, request: Request):
+    return request.app.state.registration.start(body)
+
+
+@router.post(
+    "/auth/register/resend",
+    response_model=RegistrationChallenge,
+    operation_id="resendRegistrationCode",
+)
+def resend_registration(body: RegistrationResendInput, request: Request):
+    return request.app.state.registration.resend(body)
+
+
+@router.post(
+    "/auth/register/verify",
+    response_model=RegistrationComplete,
+    operation_id="verifyRegistrationCode",
+)
+def verify_registration(body: RegistrationVerifyInput, request: Request):
+    return request.app.state.registration.verify(body)

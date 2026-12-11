@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Group10 Auth API
   version: 1.0.0
-  description: Đề xuất v1 cho email login/refresh/logout/me và hợp đồng Google/liên kết tài khoản. Hai
+  description: API đăng ký email/xác minh, login/refresh/logout/me và hợp đồng Google/liên kết tài khoản. Hai
     API Google mới có đặc tả, chưa có handler; chờ Quân review trước khi khóa.
 servers:
 - url: /v1
@@ -258,6 +258,191 @@ paths:
           $ref: ./common.yaml#/components/responses/InvalidInput
         '503':
           $ref: ./common.yaml#/components/responses/Unavailable
+  /auth/register:
+    post:
+      tags:
+      - auth
+      operationId: registerEmail
+      security: []
+      description: Tên và email được trim; email chuyển chữ thường. Mật khẩu ít nhất 8 ký tự có hoa, thường
+        và số, xác nhận khớp. Lưu tên/passwordHash chờ xác minh, chưa tạo users hoặc phiên. Mã 6 chữ số
+        hạn 5 phút, gửi email bằng Resend ngoài giao dịch DB. Cùng requestId/đầu vào trả cùng challenge;
+        khác đầu vào trả 409. Không trả mã hoặc mật khẩu. Mỗi email gửi mã cách ít nhất 60 giây.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RegisterInput
+            examples:
+              input:
+                externalValue: ../examples/auth/register.input.json
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/RegistrationChallenge
+              examples:
+                register.challenge:
+                  externalValue: ../examples/auth/register.challenge.json
+        '503':
+          description: Email hoặc DB chưa sẵn sàng
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-failed:
+                  externalValue: ../examples/auth/register.email-failed.json
+        '409':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-used:
+                  externalValue: ../examples/auth/register.email-used.json
+                inputconflict.error:
+                  externalValue: ../examples/auth/inputconflict.error.json
+        '429':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.resend-too-soon:
+                  externalValue: ../examples/auth/register.resend-too-soon.json
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+  /auth/register/resend:
+    post:
+      tags:
+      - auth
+      operationId: resendRegistrationCode
+      security: []
+      description: Gửi lại cho challenge đăng ký còn hiệu lực sau ít nhất 60 giây. Dùng requestId mới
+        cho lần gửi mới; giữ requestId khi thử lại vì mất phản hồi. Mã mới vô hiệu mã trước, hạn mới 5
+        phút, giữ nguyên số lần nhập sai của challenge. Không gia hạn hoặc gửi thêm khi phát lại cùng requestId. Challenge
+        hết hạn phải đăng ký lại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RegistrationResendInput
+            examples:
+              input:
+                externalValue: ../examples/auth/register.resend.input.json
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/RegistrationChallenge
+              examples:
+                register.challenge:
+                  externalValue: ../examples/auth/register.challenge.json
+        '503':
+          description: Email hoặc DB chưa sẵn sàng
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-failed:
+                  externalValue: ../examples/auth/register.email-failed.json
+        '409':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.code-expired:
+                  externalValue: ../examples/auth/register.code-expired.json
+                register.code-invalid:
+                  externalValue: ../examples/auth/register.code-invalid.json
+        '429':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.resend-too-soon:
+                  externalValue: ../examples/auth/register.resend-too-soon.json
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+  /auth/register/verify:
+    post:
+      tags:
+      - auth
+      operationId: verifyRegistrationCode
+      security: []
+      description: Kiểm tra đúng purpose REGISTER, chưa dùng và còn hạn theo giờ DB. Sai mã tăng số lần
+        và phải commit dù trả lỗi; đủ 5 lần thì vô hiệu và dọn dữ liệu chờ. Đúng mã tạo users/login_credentials
+        và tiêu thụ challenge nguyên tử. Gán REGISTRATION_PLAN_ID đã cấu hình, used_bytes=0; không tự
+        tạo gói hoặc cấp phiên. Sau thành công trở về đăng nhập. Gửi lại mã đã dùng bị từ chối, không
+        tạo thêm tài khoản.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RegistrationVerifyInput
+            examples:
+              input:
+                externalValue: ../examples/auth/register.verify.input.json
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/RegistrationComplete
+              examples:
+                register.complete:
+                  externalValue: ../examples/auth/register.complete.json
+        '503':
+          description: Email hoặc DB chưa sẵn sàng
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-failed:
+                  externalValue: ../examples/auth/register.email-failed.json
+        '409':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.code-expired:
+                  externalValue: ../examples/auth/register.code-expired.json
+                register.code-invalid:
+                  externalValue: ../examples/auth/register.code-invalid.json
+                register.attempts-exceeded:
+                  externalValue: ../examples/auth/register.attempts-exceeded.json
+                register.email-used:
+                  externalValue: ../examples/auth/register.email-used.json
+        '422':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.code-incorrect:
+                  externalValue: ../examples/auth/register.code-incorrect.json
+                invalidinput.error:
+                  externalValue: ../examples/auth/invalidinput.error.json
 components:
   schemas:
     LoginInput:
@@ -407,6 +592,96 @@ components:
           format: date-time
           description: Hạn challenge theo ISO 8601 với UTC+7, tối đa 5 phút và không vượt hạn Google ID
             token.
+    RegisterInput:
+      type: object
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 1024
+          writeOnly: true
+        passwordConfirmation:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          writeOnly: true
+      required:
+      - requestId
+      - displayName
+      - email
+      - password
+      - passwordConfirmation
+    RegistrationResendInput:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        requestId:
+          type: string
+          format: uuid
+      required:
+      - challengeId
+      - requestId
+    RegistrationVerifyInput:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+      required:
+      - challengeId
+      - code
+    RegistrationChallenge:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        expiresAt:
+          type: string
+          format: date-time
+        resendAvailableAt:
+          type: string
+          format: date-time
+      required:
+      - challengeId
+      - email
+      - expiresAt
+      - resendAvailableAt
+    RegistrationComplete:
+      type: object
+      additionalProperties: false
+      properties:
+        registered:
+          type: boolean
+          const: true
+      required:
+      - registered
   securitySchemes:
     bearerAuth:
       $ref: ./common.yaml#/components/securitySchemes/bearerAuth

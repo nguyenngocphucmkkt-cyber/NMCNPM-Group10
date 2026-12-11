@@ -2,6 +2,7 @@ import os
 import re
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 from psycopg.conninfo import conninfo_to_dict
 from pydantic import Field, SecretStr, model_validator
@@ -40,6 +41,10 @@ class Settings(BaseSettings):
     demo_storage_limit_bytes: int | None = Field(default=None, gt=0)
     demo_account_a_password: SecretStr | None = None
     demo_account_b_password: SecretStr | None = None
+    resend_api_key: SecretStr | None = None
+    email_from: str | None = None
+    email_code_secret: SecretStr | None = None
+    registration_plan_id: UUID = UUID("00000000-0000-4000-8000-000000000201")
     supabase_url: str | None = None
     supabase_service_role_key: SecretStr | None = None
     storage_bucket: str = "photos"

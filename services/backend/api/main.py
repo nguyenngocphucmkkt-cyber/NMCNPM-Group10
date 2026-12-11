@@ -8,6 +8,8 @@ from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
 from api.adapters import PoolHandle
+from api.auth.email import EmailSender, ResendEmailSender
+from api.auth.registration import RegistrationCleanup, RegistrationService
 from api.auth.router import router as auth_router
 from api.composition import Gateways, build_modules
 from api.core.config import Settings, load_settings
@@ -25,6 +27,7 @@ def create_app(
     *,
     routers: tuple[APIRouter, ...] = (),
     gateways: Gateways | None = None,
+    email_sender: EmailSender | None = None,
     required_migrations: frozenset[str] = REQUIRED_MIGRATIONS,
 ) -> FastAPI:
     """routers bổ sung được đăng ký trước router mặc định nên thay được route cùng đường dẫn."""
@@ -38,11 +41,17 @@ def create_app(
         app.state.settings = settings
         app.state.pool = pool if pool is not None else make_pool(settings)
         handle.pool = app.state.pool
+        app.state.registration = RegistrationService(
+            app.state.pool, settings, email_sender or ResendEmailSender(settings)
+        )
         if owned:
             app.state.pool.open(wait=False)
+        registration_cleanup = RegistrationCleanup(app.state.registration)
+        registration_cleanup.start()
         try:
             yield
         finally:
+            registration_cleanup.close()
             modules.close()
             if owned:
                 app.state.pool.close()
