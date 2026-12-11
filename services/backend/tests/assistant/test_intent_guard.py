@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from api.assistant.service import normalize_intent
 from api.integrations.llm.models import IntentState
-from conftest import OWNER_A, PHOTO_A, PHOTO_A2, intent
+from services.backend.tests.assistant.helpers import OWNER_A, PHOTO_A, PHOTO_A2, intent
 
 ALBUM_BIEN = {"kind": "ALBUM_NAME", "position": None, "name": "Biển"}
 

@@ -30,7 +30,7 @@ from api.assistant.proposals import CreateAlbumProposal
 from api.assistant.service import LOCAL_TZ, AgentService
 from api.assistant.tools import ToolGateway
 from api.integrations.llm.models import IntentState
-from conftest import (OWNER_A, OWNER_B, PHOTO_A, PHOTO_A2, PHOTO_B, Counter, Limiter, Parser, Photos,
+from services.backend.tests.assistant.helpers import (OWNER_A, OWNER_B, PHOTO_A, PHOTO_A2, PHOTO_B, Counter, Limiter, Parser, Photos,
                       Search, Validator, intent)
 
 

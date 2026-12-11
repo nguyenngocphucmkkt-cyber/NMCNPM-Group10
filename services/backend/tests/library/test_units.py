@@ -8,7 +8,7 @@ import pytest
 from api.library.errors import LibraryError
 from api.library.images import check_image, make_thumbnail
 from api.library.service import _decode_cursor, _encode_cursor, item_view, photo_view, validate_items
-from conftest import jpeg
+from services.backend.tests.library.helpers import jpeg
 from PIL import Image
 
 
