@@ -37,3 +37,13 @@ Riêng sandbox tìm kiếm dùng `TEST_DATABASE_URL` trong môi trường tiến
 - Helper trợ lý nằm ở `services/backend/tests/assistant/helpers.py`; helper thư viện nằm ở `services/backend/tests/library/helpers.py`. Test import bằng đường dẫn đầy đủ, chẳng hạn `from services.backend.tests.library.helpers import jpeg`.
 - Không dùng `from conftest import ...`: tên này có thể trỏ sang một bộ test khác khi đổi thứ tự chạy. `conftest.py` dùng để pytest đăng ký fixture trong phạm vi thư mục; dữ liệu và hàm dùng chung nên đặt trong module có tên và đường dẫn rõ ràng.
 - `contract/test_collection.py` kiểm ba thứ tự thu thập: Backend trước, contract trước từ thư mục Backend, và chọn xen kẽ các file. Một ca riêng xác nhận thiếu DB tìm kiếm được ghi skip. Các ca này không gọi DB/Storage/LLM thật.
+
+## Kiểm chứng phiên và SSE qua HTTP thật
+
+```bash
+services/backend/.venv/bin/python tests/contract/run_session_sse_acceptance.py
+```
+
+Runner đọc DB test/CA từ cấu hình local, yêu cầu TLS `verify-full`, tạo schema ngẫu nhiên và áp dụng migration 001–007. Uvicorn chạy trên cổng loopback tạm; API và DB thật xử lý phiên/SSE, tiến độ request do runner ghi qua các hàm nền. Kiểm heartbeat, reconnect, quyền A/B, refresh/logout/hết hạn, dùng lại refresh token, trạng thái sau khởi động lại và cursor kết thúc. Mỗi lần chạy dọn đúng schema đã tạo, ghi bằng chứng không chứa bí mật vào `reports/Template3/evidence/auth-handoff/session-sse.json`; có thể đổi bằng `--output`.
+
+Đây là runner opt-in, không tự chạy trong pytest. Poll/heartbeat thử là 0,25/1 giây; không đổi mặc định Backend. Không chạy Storage, model, LLM, worker hoặc tác vụ album, và không chứng minh khôi phục tác vụ sau crash. Android với Supabase thật dùng helper riêng theo [README tài khoản](../android/app/src/main/java/vn/group10/photos/feature/auth/README.md).

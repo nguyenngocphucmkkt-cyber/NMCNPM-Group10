@@ -1,0 +1,268 @@
+{
+  "recordedAt": "2026-12-11T19:50:53.728349+07:00",
+  "baseCommit": "c78bbfa086786566321e1f30715028236baf15ff",
+  "workingTreeDirty": true,
+  "scope": "real Android emulator app -> adb reverse -> loopback Uvicorn -> Supabase PostgreSQL with TLS verify-full; synthetic accounts, no Storage writes/model/LLM/ngrok/physical phone",
+  "device": {
+    "serial": "emulator-5580",
+    "avd": "Group10_API36",
+    "apiLevel": 36,
+    "architecture": "x86_64"
+  },
+  "build": {
+    "result": "PASSED",
+    "host": "Windows Gradle/JBR with NTFS source copy",
+    "apiBaseUrl": "http://localhost:8000/v1/",
+    "instrumentationAssembleSeconds": 32,
+    "sourceCopyVerified": true
+  },
+  "result": "PASSED",
+  "uniqueTestsPassed": 3,
+  "tests": [
+    {
+      "method": "loginRefreshLogoutAndSwitchAccountThroughTheRealApi",
+      "mode": "authSupabase",
+      "result": "PASSED",
+      "durationSeconds": 21.336,
+      "instrumentationResult": "OK (1 test)",
+      "trace": [
+        {
+          "step": "fixture_loaded",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:48:20.507222Z",
+          "elapsedMs": 63
+        },
+        {
+          "step": "login_started",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:21.340708Z",
+          "elapsedMs": 835
+        },
+        {
+          "step": "waiting_library_opened",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:23.088462Z",
+          "elapsedMs": 2582
+        },
+        {
+          "step": "library_opened",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:24.882948Z",
+          "elapsedMs": 4377
+        },
+        {
+          "step": "invalid_access_injected",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:24.888496Z",
+          "elapsedMs": 4382
+        },
+        {
+          "step": "refresh_completed",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:27.228224Z",
+          "elapsedMs": 6722
+        },
+        {
+          "step": "waiting_profile_loaded",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:27.228480Z",
+          "elapsedMs": 6722
+        },
+        {
+          "step": "profile_loaded",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:27.805330Z",
+          "elapsedMs": 7299
+        },
+        {
+          "step": "waiting_quota_loaded",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:27.805660Z",
+          "elapsedMs": 7300
+        },
+        {
+          "step": "quota_loaded",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:28.602007Z",
+          "elapsedMs": 8096
+        },
+        {
+          "step": "waiting_logout_completed",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:28.672797Z",
+          "elapsedMs": 8167
+        },
+        {
+          "step": "logout_completed",
+          "accountIndex": 0,
+          "recordedAt": "2026-12-11T12:48:30.369520Z",
+          "elapsedMs": 9863
+        },
+        {
+          "step": "login_started",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:30.373324Z",
+          "elapsedMs": 9867
+        },
+        {
+          "step": "waiting_library_opened",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:31.217903Z",
+          "elapsedMs": 10712
+        },
+        {
+          "step": "library_opened",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:32.460151Z",
+          "elapsedMs": 11954
+        },
+        {
+          "step": "invalid_access_injected",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:32.473514Z",
+          "elapsedMs": 11967
+        },
+        {
+          "step": "refresh_completed",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:34.935429Z",
+          "elapsedMs": 14429
+        },
+        {
+          "step": "waiting_profile_loaded",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:34.935722Z",
+          "elapsedMs": 14430
+        },
+        {
+          "step": "profile_loaded",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:35.450341Z",
+          "elapsedMs": 14944
+        },
+        {
+          "step": "waiting_quota_loaded",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:35.450932Z",
+          "elapsedMs": 14945
+        },
+        {
+          "step": "quota_loaded",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:36.358197Z",
+          "elapsedMs": 15852
+        },
+        {
+          "step": "waiting_logout_completed",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:36.404836Z",
+          "elapsedMs": 15899
+        },
+        {
+          "step": "logout_completed",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:37.616861Z",
+          "elapsedMs": 17111
+        },
+        {
+          "step": "account_switch_passed",
+          "accountIndex": 1,
+          "recordedAt": "2026-12-11T12:48:37.619754Z",
+          "elapsedMs": 17114
+        }
+      ]
+    },
+    {
+      "method": "wrongPasswordIsRejectedBySupabaseBackedApi",
+      "mode": "authSupabase",
+      "result": "PASSED",
+      "durationSeconds": 8.881,
+      "instrumentationResult": "OK (1 test)",
+      "trace": [
+        {
+          "step": "fixture_loaded",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:49:25.338487Z",
+          "elapsedMs": 3
+        },
+        {
+          "step": "waiting_invalid_credentials",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:49:26.990223Z",
+          "elapsedMs": 1654
+        },
+        {
+          "step": "invalid_credentials",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:49:28.352332Z",
+          "elapsedMs": 3016
+        }
+      ]
+    },
+    {
+      "method": "realNetworkFailureKeepsTheLoginScreen",
+      "mode": "authOffline",
+      "result": "PASSED",
+      "durationSeconds": 8.783,
+      "instrumentationResult": "OK (1 test)",
+      "trace": [
+        {
+          "step": "fixture_loaded",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:49:46.334591Z",
+          "elapsedMs": 5
+        },
+        {
+          "step": "waiting_network_error",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:49:47.705734Z",
+          "elapsedMs": 1376
+        },
+        {
+          "step": "network_error",
+          "accountIndex": -1,
+          "recordedAt": "2026-12-11T12:49:50.351187Z",
+          "elapsedMs": 4021
+        }
+      ]
+    }
+  ],
+  "quotaBytesPerAccount": 104857600,
+  "refreshSimulation": "Replace only the in-memory access token with an invalid value; real refresh token and HTTP API rotate the session tokens.",
+  "offlineSimulation": "Remove only the adb reverse mapping created for this run; do not change device Wi-Fi or mobile network.",
+  "cleanup": {
+    "temporarySchemas": [
+      "test_android_auth_69d40b2e07fe465a",
+      "test_android_auth_566c1618553147ca"
+    ],
+    "schemaCleanup": "PASSED: all four schemas from this phase are absent",
+    "localCredentialFileRemoved": true,
+    "appPrivateCredentialAndTraceFilesRemoved": true,
+    "createdAdbReverseMappingRemoved": true,
+    "temporaryBackendStopped": true,
+    "previousManualTestSchemaRetained": true
+  },
+  "notVerified": [
+    "physical phone rerun after the UI changes",
+    "ngrok/HTTPS and mobile network",
+    "full upload/search/assistant/album E2E"
+  ],
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "5f9ef7bc8f3234adb3a6dd9d346e346da09c6de5265986541651117c7b540c65",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AccountScreen.kt": "fe0ee7b240fcf93968d58d0fb4719ed422f01934d9075e6ec58961521d2789c8",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthRepository.kt": "82cbfffccc2a54d9234d65214d8046fc34cfb3e846a530018e3361fd1e2ad299",
+    "android/app/src/main/java/vn/group10/photos/core/Network.kt": "a0d3490ac0ef6101e0596b2c1228dda0edd294ba70b40d4e83c381ddc7fc9a0d",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthSupabaseTest.kt": "b98ddc411b3ad7d6d8981514c97e0e89714a47214abdaa38616051f021e7355b",
+    "tests/contract/run_android_auth_backend.py": "d9424b44894ab6fd8f2453f3b9b1d4252d1d849f5791f71122ef8dab7998438c"
+  },
+  "apks": {
+    "app": {
+      "sizeBytes": 10130427,
+      "sha256": "97bd913b9ab7bb97cbfddb745d659d758f3496e43b5d095a30560f4cd483a26a"
+    },
+    "androidTest": {
+      "sizeBytes": 1062417,
+      "sha256": "dc480f0624a889d7eca9a9386d0c7b94117deec841a3d38f6af63d7c535cc447"
+    }
+  }
+}

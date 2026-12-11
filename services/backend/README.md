@@ -72,6 +72,21 @@ Một lượt trò chuyện hoặc tìm kiếm giữ một giao dịch DB trong 
 
 ## Test
 
+### Bàn giao tài khoản và SSE ngày 11/12
+
+Chạy lại trên schema Supabase ngẫu nhiên, độc lập với dữ liệu demo:
+
+```bash
+services/backend/.venv/bin/python tests/contract/run_integrated_auth_acceptance.py --output reports/Template3/evidence/auth-handoff/integrated-auth.json
+services/backend/.venv/bin/python tests/contract/run_session_sse_acceptance.py
+```
+
+Lượt tài khoản đạt **36/36 kiểm tra** qua app tích hợp. Lượt phiên/SSE đạt **30/30 kiểm tra** qua Uvicorn và socket HTTP thật: heartbeat, reconnect với `Last-Event-ID`, quyền A/B, refresh, logout, access token hết hạn, thu hồi khi dùng lại refresh token và đọc lại request sau khi khởi động app/pool mới. Hai schema thử đã được dọn. SSE phát snapshot mới nhất; không phát lại từng thay đổi trung gian.
+
+Hồi quy `tests/auth`, `tests/core`, `tests/contract/test_openapi.py` và `test_integration.py` đạt **194 ca, 2 skip** handler Google chưa triển khai trong 762,94 giây. Bộ liên module dùng Storage/model/LLM/OCR fixture có nhãn; không suy ra các dịch vụ đó đã được nghiệm thu thật. Android đạt ba ca API thật trên emulator sau khi sửa thao tác cuộn và bổ sung dấu mốc; chạy lại điện thoại và HTTPS/ngrok vẫn cần phối hợp.
+
+Runner SSE tự tạo tiến độ tổng hợp bằng hàm nền, không chạy tác vụ album/worker. Để thử nhanh, poll là 0,25 giây và heartbeat là 1 giây; mặc định Backend vẫn là 1 và 15 giây. Hết hạn access token được mô phỏng bằng cách đổi thời điểm hết hạn của đúng phiên thử trong DB. Khởi động lại chỉ xác nhận trạng thái/cursor được giữ, chưa chứng minh tác vụ đang chạy được tự phục hồi. Lượt này dùng loopback, chưa đi qua ngrok hoặc mạng di động. Phạm vi, kết quả và phần bàn giao còn lại ở [bằng chứng 11/12](../../reports/Template3/evidence/auth-handoff/README.md).
+
 ### Kiểm tra tài khoản với Supabase sau tích hợp (08/12)
 
 Đã cập nhật `test_group10` và `public` lên migration 007 bằng runner hiện có. A/B demo giữ nguyên email, mật khẩu và quota 100 MiB. Không sửa các migration đã merge.
@@ -111,7 +126,7 @@ Harness đọc cấu hình test từ `.env` hoặc biến môi trường. Mỗi 
 
 Lượt rà soát cuối ngày 03/12/2026: **104 ca đạt, 2 ca skip** trên Supabase PostgreSQL 17.12, PostGIS 3.3.7 và pgvector 0.8.2 qua Direct IPv6 và TLS `verify-full`, thời gian 233,19 giây. Hai ca skip là đối chiếu handler Google chưa triển khai. Đã kiểm tra chọn bucket theo profile, từ chối bucket test trùng demo và chạy các ca auth/request/migration trên schema tạm. Kiểm tra sau test xác nhận schema tạm đã được dọn, schema `test_group10` còn nguyên và `public` chưa có bảng ứng dụng demo. Đã bổ sung kiểm tra lỗi cấu hình không in dữ liệu đầu vào. Ruff lint/format và kiểm tra tương thích bộ phụ thuộc đạt; còn cảnh báo deprecation của Starlette về test adapter httpx. Kết quả này chưa bao gồm đọc/ghi tệp qua Storage API.
 
-RequestStore và ví dụ hợp đồng đã đối chiếu với Album/Tác nhân tại `origin/feature/assistant-albums` (`1611125`). Router của các module khác được ghép khi PR của owner tương ứng được duyệt.
+Đối chiếu lịch sử 03/12: RequestStore và ví dụ hợp đồng dùng snapshot Album/Tác nhân `1611125`. App hiện đã ghép các router miền qua `api/composition.py`.
 
 ## Nghiệm thu local cho mốc 06/12
 
@@ -134,9 +149,9 @@ Bằng chứng, commit snapshot, checksum runner/app, phạm vi thật/giả và
 
 Ngày 06/12 đã thử thêm Storage thật với `check_library_integration.py --live-storage`: **1 ca tích hợp đạt, 44 phép kiểm**, DB/xác thực thật và HTTPS tới `photos-test`; API chạy qua TestClient trong bản ghép tạm. Hai ảnh khác nội dung cùng tên được giữ với hậu tố `(1)`; 2 bản gốc và 2 thumbnail tải lại được qua URL ký, byte gốc khớp; replay/quota/quyền A/B đạt. Đã dọn 4 đối tượng và schema thử. Chưa chạy worker/model/Android hoặc các ca quota đồng thời, lỗi Storage và cleanup sau restart. Chi tiết và lệnh chạy lại trong bằng chứng ở trên.
 
-`create_app(..., routers=(... ,))` nhận router miền do bộ ráp truyền vào và thêm prefix `/v1` một lần. App mặc định vẫn chỉ có tài khoản/nền; module thư viện mới được ghép trong bản sao kiểm thử, chờ review/merge để bật trong entrypoint chung.
+Lượt ghép thử 06/12 truyền router thư viện vào `create_app(..., routers=(...,))`. App hiện tại đã đăng ký mặc định thư viện, tìm kiếm, album và trợ lý qua `api/composition.py`, cùng prefix `/v1`.
 
-Đối chiếu bộ ca U002 trong bàn giao; các trạng thái dưới đây nói riêng phần Backend, không thay kết quả chạy UI:
+Đối chiếu bộ ca U002 tại thời điểm 06/12; bảng này giữ trạng thái lịch sử. Kết quả Android 09–11/12 được ghi riêng trong [README tài khoản](../../android/app/src/main/java/vn/group10/photos/feature/auth/README.md):
 
 | Ca | Bằng chứng local | Phần còn cần chạy |
 |---|---|---|
@@ -180,21 +195,21 @@ Windows dùng Python tại `services/backend/.venv/Scripts/python.exe`, đặt `
 - SSE dùng `event_version` tăng dưới khóa request, phát snapshot mới nhất với `progress/completed`. Không hứa phát lại mọi sự kiện trung gian; reconnect vẫn GET trạng thái DB. Thu hồi/hết phiên sẽ đóng stream.
 - `common.schemas.RequestStatus` là enum theo port của Quân; `RequestResult` là object trả từ GET status/SSE. Các file OpenAPI miền có thể dùng `$ref` tới schema chung. Các ví dụ có thể là Example Object `$ref` hoặc `externalValue`.
 
-Khi module khác được merge, Cương ghép `create_router(deps)` vào `api/main.py` với prefix `/v1` đúng một lần, thêm path vào `root.yaml` và chạy lại harness. Hiện chưa đăng ký router chưa có trong `dev`. Không có API ghi thử chỉ để trình diễn idempotency.
+Các router miền hiện được ghép qua `api/composition.py` và xuất tại `root.yaml`. Khi thêm module mới, đăng ký prefix `/v1` đúng một lần rồi chạy lại harness. App không có API ghi thử để trình diễn idempotency.
 
 ## Những phần cần thảo luận
 
 | Nội dung | Đề xuất / việc cần thống nhất | Người trao đổi |
 |---|---|---|
 | Tích hợp Storage | Đã ghép thử thư viện với session/DB/Storage thật trong schema riêng: upload tên trùng, byte tải lại, quota và quyền A/B đạt; tệp thử đã dọn. Còn kiểm quota đồng thời sát giới hạn, lỗi tạm thời/cleanup, worker và chạy lại trên máy demo. | Cương, Phúc |
-| Idempotency khi cấp token | Giữ replay cho nghiệp vụ; login/refresh không cache token thô. Gửi lại refresh token đã dùng phải thu hồi phiên theo T2, không trả lại token cũ. Cần chốt ngoại lệ này trước khi Android tự retry. | Cương, Huy, Quân |
-| RequestStore | Duyệt projection `result.http_response`, cursor `event_version`, `request_context` và bảng alias trong 002. Mã lỗi xung đột dùng `IDEMPOTENCY_CONFLICT` để khớp nhánh Quân. Cache lỗi sau savepoint phải được commit; khi xóa hội thoại phải dọn cả cache có nội dung hội thoại, giữ kết quả nghiệp vụ. | Cương, Quân |
-| Adapter Assistant mới | Snapshot `320c3a4` yêu cầu `pending_turns`, `proposal_lock`, `bind_proposal`, `update_execution` và ánh xạ alias mới. RequestStore hiện tại mới cài port cơ bản đã đối chiếu trước đó; cần chốt ánh xạ và bổ sung adapter bền vững trước khi ráp runtime Assistant/restart U018. Lượt local chỉ kiểm schema/ví dụ miền này. | Cương, Quân |
-| API chung và SSE | Chốt enum/schema, UUID I/P/R1/R2/A1 trong fixture, format ví dụ, SSE snapshot thay vì lịch sử mọi event, và cách Android tra mã chính thức. | Cả nhóm |
-| RateLimiter | Cần chốt permit dùng chung U016/U017: acquire một lần sau idempotency, truyền sang tìm nội bộ, release mọi nhánh; chưa có limiter/429 thực thi trong bản này. | Cương, Huy, Quân |
+| Idempotency khi cấp token | Đã triển khai: nghiệp vụ dùng requestId; login/refresh không cache token thô. Dùng lại refresh token đã xoay thu hồi cả phiên; kiểm tra HTTP/SSE đã xác nhận. Android chỉ refresh một lần sau 401 và không tự gửi lại refresh khi mất phản hồi. Cần giữ quy tắc này khi thêm cơ chế retry chung. | Cương, Huy, Quân |
+| RequestStore và Assistant | Adapter hiện có `pending_turns`, `proposal_lock`, `bind_proposal`, `update_execution` và alias. Đã ghép runtime trong composition; không còn chờ bổ sung port. Còn nghiệm thu trọn U018 trên máy demo, gồm mất kết nối sau khi thêm một phần ảnh và xóa hội thoại khi tác vụ đang chạy. | Cương, Quân |
+| API chung và SSE | Đã có schema/ví dụ, cursor bền vững và kiểm thử HTTP thật cho reconnect/phiên. Còn kiểm đường ngrok trên máy demo và hành vi UI khi mạng chập chờn; Android hiện tra trạng thái định kỳ. | Cả nhóm |
+| RateLimiter | Đã có `AccountBudget` dùng chung U016/U017 và `SharedTurnLimiter` truyền permit vào tìm nội bộ. Bộ đếm ở RAM, phù hợp cấu hình một API worker; restart xóa bộ đếm. Cần bàn lại nếu chạy nhiều worker hoặc cần hạn mức bền vững. | Cương, Huy, Quân |
 | Backend dừng giữa tác vụ | Worker có lease; quy tắc phát hiện request/upload bị bỏ dở, dọn tệp và trả quota sau restart còn cần thống nhất. Không tự chạy lại request RUNNING chỉ vì client gửi lại. | Cương, Phúc, Quân |
-| FK liên miền | Duyệt migration 007 sau khi 003–006 được ghép. Hiện 002 chưa gắn FK conversation/proposal để không chặn các owner làm riêng. | Cương và owner từng migration |
-| Email, Google và Android | Quân duyệt hợp đồng hai API Google và các mã lỗi/challenge. Huy đối chiếu hộp thoại liên kết và cách xử lý khi người dùng hủy. Triển khai sau core, cần domain gửi, client ID và Android shell. Chưa có bằng chứng email/Google/Android chạy thật. | Cương, Phúc, Huy, Quân |
+| FK liên miền | Migration 007 đã ghép; app tích hợp yêu cầu đủ 001–007 và runner tài khoản đã kiểm checksum. Nếu sửa cấu trúc tiếp, thêm migration mới, không sửa các migration đã áp dụng. | Cương và owner từng migration |
+| Email và Google | Hai API Google vẫn là hợp đồng `planned`; đăng ký/xác minh/khôi phục mật khẩu chưa có handler. Cần review hợp đồng, domain gửi và luồng hủy/liên kết trước khi triển khai; đây là phần sau luồng demo chính. | Cương, Phúc, Huy, Quân |
+| Android và giao diện | Đã có bằng chứng HTTP/Supabase trên emulator và kiểm thử điện thoại 09–10/12; xem README feature để phân biệt kết quả tự động/thủ công. Giao diện tài khoản mới có bảng màu riêng; cần Huy thống nhất với theme và app bar chung, rồi thử lại trên máy demo qua HTTPS. | Cương, Huy |
 
 ## Thiết lập Supabase khi làm tiếp
 

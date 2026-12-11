@@ -14,7 +14,9 @@ Hai màn tham khảo prototype Đăng nhập và Tài khoản trong Template2 §
 
 Hồ sơ và quota dùng dữ liệu API. API hiện chưa trả tổng số ảnh nên màn này chưa hiển thị số ảnh; các thao tác sửa hồ sơ, mật khẩu và Google vẫn nằm ngoài lát cắt demo hiện tại.
 
-Đã build app/test APK, chạy đạt **86 unit test** và **11 ca Compose** trên `Group10_API36`; hai ca có ảnh chạy lại ở chế độ tối cũng đạt. Các ca dùng dữ liệu tổng hợp/MockWebServer, chưa thay thế kiểm tra điện thoại và Supabase thật của đợt 4. Ảnh sáng/tối, phạm vi và ghi nhận môi trường nằm ở [bằng chứng giao diện](../../../../../../../../../../reports/Template3/evidence/android-auth-ui/README.md).
+Đợt bàn giao 11/12 đã chạy đạt **3 ca trên emulator với Backend/Supabase thật** sau thay đổi giao diện: sai mật khẩu, mất kết nối và A/B đăng nhập → refresh → hồ sơ/quota → đăng xuất. Ca A/B mất 21,336 giây, xác nhận quota 100 MiB cho cả hai tài khoản. Chưa có điện thoại kết nối trong lượt này nên chưa xác nhận lại timeout instrumentation trên máy thật; cần thử thêm qua HTTPS/ngrok của máy demo.
+
+Đợt giao diện đã build app/test APK, chạy đạt **86 unit test** và **11 ca Compose** trên `Group10_API36`; hai ca có ảnh chạy lại ở chế độ tối cũng đạt. Các ca này dùng dữ liệu tổng hợp/MockWebServer. Ảnh sáng/tối, phạm vi và ghi nhận môi trường nằm ở [bằng chứng giao diện](../../../../../../../../../../reports/Template3/evidence/android-auth-ui/README.md). Kết quả Backend/Supabase thật sau đợt giao diện được ghi riêng trong [bàn giao 11/12](../../../../../../../../../../reports/Template3/evidence/auth-handoff/README.md).
 
 ## Kết quả kiểm thử trước đợt hoàn thiện giao diện (09–10/12)
 
@@ -56,6 +58,8 @@ adb shell run-as vn.group10.photos chmod 600 files/auth-e2e.json
 adb shell am instrument -w -r -e class vn.group10.photos.feature.auth.AuthSupabaseTest -e authSupabase 1 vn.group10.photos.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Ca online kiểm sai mật khẩu và A → thư viện → refresh → tài khoản → logout → B. Refresh được kích hoạt bằng access token cố ý không hợp lệ trong RAM của test; refresh token và API/DB vẫn thật, không phải chờ 15 phút. Test không in token/mật khẩu và tự xóa file trong app sau khi chạy xong lớp.
+Ca online kiểm sai mật khẩu và A → thư viện → refresh → tài khoản → logout → B. Màn tài khoản phải tải được tên, email và quota từ API; schema mới chưa có ảnh nên dung lượng đã dùng là 0. `quotaBytes` trong fixture do helper ghi theo hạn mức của hai tài khoản thử. Refresh được kích hoạt bằng access token cố ý không hợp lệ trong RAM của test; refresh token và API/DB vẫn thật, không phải chờ 15 phút. Test không in token/mật khẩu và tự xóa file trong app sau khi chạy xong lớp.
+
+Ca A/B cuộn tới trường nhập/nút đăng xuất và chờ refresh hoàn tất trước khi kiểm hồ sơ. Dấu mốc chỉ gồm tên bước, chỉ số A/B và thời gian được ghi vào file riêng `files/auth-e2e-trace.jsonl`; không chứa email, mật khẩu hoặc token. Khi timeout, đọc file bằng `adb exec-out run-as vn.group10.photos cat files/auth-e2e-trace.jsonl`, rồi xóa sau khi lưu bằng chứng. Khi chạy riêng từng phương thức, chuyển lại fixture trước mỗi lần vì `AfterClass` đã xóa file cũ.
 
 Để kiểm lỗi mạng thật trước khi gửi, bỏ riêng mapping `tcp:8000`, chuyển lại file riêng tư rồi chạy cùng lớp với `-e authOffline 1`. App phải ở lại màn đăng nhập và cho thử lại. Sau lượt thử gỡ mapping do mình tạo và dừng helper để dọn schema; không thay thiết lập mạng của điện thoại.
