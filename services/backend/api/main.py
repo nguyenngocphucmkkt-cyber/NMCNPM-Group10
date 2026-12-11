@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse
 from api.adapters import PoolHandle
 from api.auth.router import router as auth_router
 from api.composition import Gateways, build_modules
-from api.core.config import Settings
+from api.core.config import Settings, load_settings
 from api.core.database import make_pool
 from api.core.errors import ApiError
 from api.core.router import router as request_router
@@ -28,7 +28,7 @@ def create_app(
     required_migrations: frozenset[str] = REQUIRED_MIGRATIONS,
 ) -> FastAPI:
     """routers bổ sung được đăng ký trước router mặc định nên thay được route cùng đường dẫn."""
-    settings = settings or Settings()
+    settings = settings or load_settings()
     handle = PoolHandle()
     modules = build_modules(settings, handle, gateways)
 

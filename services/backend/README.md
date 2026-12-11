@@ -32,6 +32,16 @@ Phạm vi theo [bàn giao Template3](../../docs/TEMPLATE3-HANDOFF.md): tài kho�
 
 `TEST_DATABASE_URL` trỏ cùng DB với `DATABASE_URL`; profile test bắt buộc chọn schema riêng và không có `public` trong search path. `STORAGE_BUCKET` giữ tên bucket demo; `TEST_STORAGE_BUCKET` giữ tên bucket test. `Settings.storage_bucket` trả tên tương ứng với profile, từ chối cấu hình test trùng bucket demo. Đây là hạn mức phục vụ demo; Backend quản lý quota mỗi tài khoản.
 
+### Nạp cấu hình Backend
+
+App mặc định gọi `api.core.config.load_settings()` trước khi dựng các module. Thứ tự ưu tiên là biến môi trường có giá trị, `.env` ở gốc repo, rồi giá trị mặc định. Vì vậy, chạy Uvicorn trực tiếp và chạy qua `start.ps1` dùng cùng quy tắc; biến được đặt trong terminal được ưu tiên hơn file. Đổi cấu hình thì khởi động lại tiến trình API.
+
+`SearchRuntimeSettings` kiểm kiểu và giới hạn của `SEARCH_*`, `REQUEST_RATE_LIMIT_PER_MINUTE` và `REQUEST_MAX_RUNNING` trước khi dựng app. Chặn ngưỡng cosine ngoài [-1, 1] hoặc không hữu hạn, RRF k không dương, trang ngoài 1–30, số kết quả ngoài 1–100, lịch sử ngoài 1–10, giới hạn mô tả ngoài 1–32 token và hạn mức lượt không dương. Bản một API worker hiện hỗ trợ đúng một lượt đang chạy cho mỗi tài khoản, nên `REQUEST_MAX_RUNNING` phải bằng 1.
+
+Các module tìm kiếm hiện đọc `os.getenv`; loader chỉ đưa tám biến công khai đã kiểm tra vào môi trường tiến trình để các consumer đó nhận đúng cấu hình. DSN, mật khẩu và khóa dịch vụ vẫn được đọc qua `Settings`, không được loader xuất thêm vào môi trường hoặc log. Khi truyền `settings=` vào `create_app` để test, factory giữ cấu hình đã tiêm và không tự nạp lại runtime; test cần cấu hình tìm kiếm riêng thì gọi loader với file tổng hợp trước khi dựng app.
+
+Quy tắc đối chiếu DB dành cho worker của Phúc: so host/port/database, không dựa vào user hoặc mật khẩu; cổng không ghi coi là 5432, tên DNS không phân biệt hoa/thường hoặc dấu chấm cuối. Cùng DB demo phải có schema `test_*` hợp lệ; search path dùng schema đó và `extensions`, không có `public`. DB test độc lập vẫn có thể dùng `public`. Bucket test luôn khác bucket demo; profile live dùng TLS `verify-full` và CA. Phần worker cần áp dụng quy tắc này trong phạm vi của Phúc.
+
 ## Chạy
 
 Python từ 3.12. Bộ hiện tại đã kiểm trên Linux/Python 3.14. Cú pháp `bootstrap.ps1` đã qua parser Windows PowerShell; chưa chạy trọn bootstrap và Backend trên Windows. Mỗi service dùng môi trường riêng. Các phiên bản đã kiểm được ghim trong `pyproject.toml` và `requirements.lock`.
