@@ -79,3 +79,15 @@ def test_check_image_and_thumbnail_orientation():
     assert thumb.size == (256, 512)  # Đã xoay theo EXIF và thu về cạnh dài 512.
     with pytest.raises(LibraryError):
         check_image(io.BytesIO(jpeg()), declared_name="a.jpg", max_pixels=100)
+
+
+def test_check_image_accepts_phone_jpeg_with_embedded_second_image():
+    # Ảnh .jpg của nhiều điện thoại có ảnh phụ bên trong; Pillow gọi định dạng này là MPO.
+    main, extra = Image.new("RGB", (64, 32), "white"), Image.new("RGB", (16, 8), "black")
+    buffer = io.BytesIO()
+    main.save(buffer, "MPO", save_all=True, append_images=[extra])
+    assert Image.open(buffer).format == "MPO"
+    checked = check_image(buffer, declared_name="PXL_20261210.jpg", max_pixels=10**7)
+    assert (checked.format, checked.content_type) == ("jpg", "image/jpeg")
+    assert (checked.width, checked.height) == (64, 32)
+    assert Image.open(io.BytesIO(make_thumbnail(buffer))).size == (64, 32)

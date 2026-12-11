@@ -27,7 +27,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .errors import IMAGE_CORRUPT, IMAGE_TOO_LARGE, IMAGE_UNSUPPORTED, ProcessingError
 
-SUPPORTED_FORMATS = frozenset({"JPEG", "PNG"})
+# MPO là tệp JPEG kèm ảnh phụ (ảnh .jpg của nhiều điện thoại); chỉ dùng ảnh chính.
+SUPPORTED_FORMATS = frozenset({"JPEG", "MPO", "PNG"})
 ENCODER_MAX_PIXELS = 40_000_000
 ENCODER_MAX_SIDE = 2048
 VIETNAM_TZ = timezone(timedelta(hours=7))
@@ -201,7 +202,7 @@ def decode(data: bytes, *, max_pixels: int) -> DecodedImage:
         raise ProcessingError(IMAGE_CORRUPT, "Ảnh bị cắt cụt hoặc giải mã lỗi.") from None
     width, height = image.size  # Kích thước lưu trong tệp, khớp cột photos.width/height.
     metadata = MetadataResult(
-        format=image.format,
+        format="JPEG" if image.format == "MPO" else image.format,
         width=width,
         height=height,
         orientation=orientation,

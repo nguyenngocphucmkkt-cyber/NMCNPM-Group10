@@ -121,3 +121,16 @@ def test_phone_photos_fit_model_service_limits():
         assert len(payload) <= 20 * 1024 * 1024
         assert max(sent.size) == 2048
         assert (sent.height > sent.width) == (orientation == 6)
+
+
+def test_phone_jpeg_with_embedded_second_image_is_processed_as_jpeg():
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 32), "white").save(
+        buffer, "MPO", save_all=True, append_images=[Image.new("RGB", (16, 8), "black")]
+    )
+    data = buffer.getvalue()
+    assert Image.open(io.BytesIO(data)).format == "MPO"
+    decoded = imaging.decode(data, max_pixels=LIMIT)
+    assert (decoded.metadata.format, decoded.rgb.size) == ("JPEG", (64, 32))
+    assert decoded.rgb.getpixel((0, 0)) == (255, 255, 255)
+    assert imaging.bytes_for_encoder(data, decoded) == (data, "image/jpeg")
