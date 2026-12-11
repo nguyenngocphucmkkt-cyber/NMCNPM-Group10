@@ -48,7 +48,7 @@ def rank(db, owner, criteria, embedding, model, revision):
             + eligible
             + " AND model_name=%s AND model_version=%s AND vector_norm(embedding)>0"
             " AND 1-(embedding <=> %s::vector) >= %s ORDER BY sim DESC, photo_id",
-            [vec, *args, model, revision, vec, float(os.getenv("SEARCH_MIN_COSINE", 0.20))],
+            [vec, *args, model, revision, vec, float(os.getenv("SEARCH_MIN_COSINE", 0.16))],
         )
         lists.append([row[0] for row in rows])
     if criteria.ocrKeyword:

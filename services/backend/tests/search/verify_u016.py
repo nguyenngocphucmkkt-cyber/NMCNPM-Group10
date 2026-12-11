@@ -83,7 +83,7 @@ def main():
                     "model": model.model,
                     "revision": model.revision,
                     "translation": "fixed: biển -> beach",
-                    "cosineThreshold": float(os.getenv("SEARCH_MIN_COSINE", "0.20")),
+                    "cosineThreshold": float(os.getenv("SEARCH_MIN_COSINE", "0.16")),
                     "TC-U016-01": {
                         "http": result.status_code,
                         "status": result.json()["status"],
