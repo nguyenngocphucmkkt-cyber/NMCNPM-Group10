@@ -20,40 +20,55 @@ lang: vi
 
 | MSSV | Họ tên | % đóng góp (tối đa 100%) | Chữ ký |
 |---|---|:---:|---|
-| 24120505 | Ngô Nguyễn Đông Quân | [Điền tỷ lệ] | [Điền chữ ký] |
-| 24120499 | Nguyễn Phạm Xuân Cương | [Điền tỷ lệ] | [Điền chữ ký] |
-| 24120501 | Nguyễn Lê Thanh Huy | [Điền tỷ lệ] | [Điền chữ ký] |
-| 24120214 | Nguyễn Ngọc Phúc | [Điền tỷ lệ] | [Điền chữ ký] |
+| 24120505 | Ngô Nguyễn Đông Quân | 25% | Quan |
+| 24120499 | Nguyễn Phạm Xuân Cương | 25% | Cuong |
+| 24120501 | Nguyễn Lê Thanh Huy | 25% | Huy |
+| 24120214 | Nguyễn Ngọc Phúc | 25% | Phuc |
 
 ## 2. Kế hoạch kiểm thử
 
-### 2.1. Phạm vi
+### 2.1. Mục tiêu kiểm thử
 
-Đối tượng là bản trình diễn gồm ứng dụng Android, API FastAPI, worker phân tích ảnh, dịch vụ mô hình và cơ sở dữ liệu PostgreSQL. Nhóm đặc tả 25 test case cho năm chức năng, mỗi chức năng năm ca: đăng nhập bằng email (U002), tải ảnh lên (U006), tạo album trực tiếp (U011), tìm kiếm trực tiếp (U016) và tạo album qua tác nhân (U018).
+- Xác nhận năm chức năng chính hoạt động đúng đặc tả Use case.
+- Bảo đảm ảnh và album của một tài khoản không lộ sang tài khoản khác.
+- Bảo đảm thao tác bị gửi lại, do mất mạng hoặc bấm hai lần, không ghi dữ liệu hai lần.
+- Phát hiện và sửa lỗi khi ghép ứng dụng, Backend và các dịch vụ bên ngoài.
 
-Bản trình diễn dùng hai tài khoản tạo sẵn. Đăng ký, khôi phục mật khẩu, đăng nhập Google và các thao tác U019–U024 của tác nhân nằm ngoài phạm vi kiểm thử này.
+### 2.2. Phạm vi kiểm thử
 
-### 2.2. Kỹ thuật áp dụng cho từng đối tượng
+Hệ thống được kiểm thử gồm ứng dụng Android, API Backend, tiến trình phân tích ảnh, dịch vụ mã hóa ảnh và cơ sở dữ liệu. Nhóm viết 25 test case cho năm chức năng, mỗi chức năng năm ca:
+
+- U002 – Đăng nhập bằng email;
+- U006 – Tải ảnh lên;
+- U011 – Tạo album trực tiếp;
+- U016 – Tìm kiếm trực tiếp;
+- U018 – Tạo album qua tác nhân.
+
+Đăng ký, khôi phục mật khẩu, đăng nhập Google và các thao tác U019–U024 của tác nhân nằm ngoài phạm vi.
+
+### 2.3. Kỹ thuật kiểm thử
 
 ::: {.spec-table .technique-table}
 
 | Kỹ thuật | Đối tượng áp dụng | Nội dung kiểm |
 |---|---|---|
-| Review tài liệu | Template1, Template2, hợp đồng OpenAPI | Đối chiếu mỗi test case với Use case và điều kiện đạt trong đặc tả. |
-| Kiểm thử hợp đồng | API FastAPI và ứng dụng Android | Đặc tả OpenAPI hợp lệ; ví dụ trong đặc tả khớp dữ liệu mà ứng dụng đọc được. |
+| Rà soát tài liệu | Đặc tả Use case, bản thiết kế, đặc tả API | Đối chiếu mỗi test case với Use case và điều kiện đạt. |
+| Kiểm thử giao tiếp API | Backend và ứng dụng Android | Đặc tả API hợp lệ; dữ liệu Backend trả về đúng dạng ứng dụng đọc được. |
 | Phân hoạch tương đương | U002, U006, U011, U016 | Nhóm hợp lệ và không hợp lệ: mật khẩu, tệp ảnh hỏng, tên album trống, ảnh của người khác. |
 | Phân tích giá trị biên | U006, U016 | Hạn mức dung lượng vừa đủ và vượt 1 byte; mô tả 32 và 33 token. |
 | Chuyển trạng thái | U018, hàng đợi phân tích ảnh | Đề xuất chờ, hủy, sửa phiên bản, thực hiện một phần, thử lại; nhận việc và hết hạn giữ việc. |
 | Kiểm thử cạnh tranh | U006, U018 | Hai yêu cầu giữ chỗ cùng lúc; hai lần xác nhận cùng lúc. |
-| Tiêm lỗi | U006, U011, U018 | Nơi lưu tệp lỗi một lần; cơ sở dữ liệu lỗi ở một ảnh; mất phản hồi rồi gửi lại cùng mã yêu cầu. |
+| Giả lập lỗi | U006, U011, U018 | Nơi lưu tệp lỗi một lần; cơ sở dữ liệu lỗi ở một ảnh; mất phản hồi rồi gửi lại cùng mã yêu cầu. |
 | Kiểm thử phân quyền | Ảnh, album, hội thoại, đề xuất, lượt tìm, yêu cầu | Tài khoản B không đọc hoặc dùng được dữ liệu của tài khoản A. |
 | Kiểm thử đầu cuối | Ứng dụng Android và toàn bộ dịch vụ | Đăng nhập, tải ảnh, chờ phân tích, tìm, trò chuyện, xác nhận đề xuất. |
 
 :::
 
-### 2.3. Môi trường và cách ghi kết quả
+### 2.4. Môi trường kiểm thử
 
-Kết quả trong tài liệu này lấy từ một lượt chạy trên máy phát triển. Một số dịch vụ bên ngoài được thay bằng bản nội bộ như bảng sau.
+Nhóm kiểm thử trên hai môi trường. Môi trường tích hợp chạy trên máy phát triển, dùng dịch vụ giả lập thay cho các dịch vụ bên ngoài để kiểm tra nghiệp vụ và các tình huống lỗi. Môi trường demo dùng điện thoại và dịch vụ thật.
+
+**Môi trường tích hợp**
 
 <!-- cases:environment -->
 
@@ -61,82 +76,62 @@ Kết quả trong tài liệu này lấy từ một lượt chạy trên máy ph
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản mã | `e15c8362a4ee` kèm thay đổi chưa commit |
-| Hoàn tất lúc | 2026-12-08T03:00:48+07:00 |
-| Cơ sở dữ liệu | PostgreSQL 17.6, postgis 3.3.7, vector 0.8.2 |
-| Thành phần thật | FastAPI qua HTTP; PostgreSQL 001-007; worker; PaddleOCR; ranh giới 34 tỉnh HDX |
-| Thành phần thay thế | Storage: thư mục trên đĩa thay Supabase Storage; LLM: mẫu câu cố định thay OpenAI; Encoder: vector theo màu thay PE-Core-L14-336 |
+| Phiên bản mã | Nhánh dev, commit `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Thời gian chạy | 11/12/2026, 19:04 |
+| Cơ sở dữ liệu | PostgreSQL 17.6, PostGIS 3.3.7, pgvector 0.8.2 |
+| Thành phần thật | API Backend, cơ sở dữ liệu, tiến trình phân tích ảnh, PaddleOCR, ranh giới 34 tỉnh |
+| Dịch vụ giả lập | Lưu ảnh: thư mục trên đĩa thay Supabase Storage. Hiểu câu và dịch: mẫu câu cố định thay OpenAI. Mã hóa ảnh: vector theo màu thay PE-Core-L14-336. |
 
 :::
 
 <!-- /cases:environment -->
 
-Cách ghi cột Result:
+**Môi trường demo**
 
-- **Passed / Failed:** script kiểm trực tiếp điều kiện đạt của ca, hoặc người chạy quan sát trên màn hình.
-- **Chờ PE-Core:** ca đã chạy nhưng kết quả phụ thuộc mô hình PE-Core hoặc bộ tách token thật. Nhóm chưa kết luận cho đến khi chạy lại trên máy có GPU.
+::: {.spec-table .case-spec}
 
-Các ca Passed ở đây xác nhận nghiệp vụ của hệ thống. Chúng không xác nhận kết nối với Supabase Storage, chất lượng hiểu câu của OpenAI hay chất lượng xếp hạng ảnh của PE-Core.
-
-### 2.4. Kết quả tổng hợp
-
-<!-- cases:summary -->
-
-::: {.spec-table .case-summary}
-
-| Chức năng | Số ca | Passed | Chờ PE-Core |
-|---|:---:|:---:|:---:|
-| U002 Đăng nhập bằng email | 5 | 5 | 0 |
-| U006 Tải ảnh lên | 5 | 5 | 0 |
-| U011 Tạo album trực tiếp | 5 | 5 | 0 |
-| U016 Tìm kiếm trực tiếp | 5 | 3 | 2 |
-| U018 Tạo album qua tác nhân | 5 | 5 | 0 |
-| **Tổng** | **25** | **23** | **2** |
+| Mục | Giá trị |
+|---|---|
+| Thiết bị | Điện thoại OPPO CPH2743, Android 16 |
+| Máy chủ | Laptop có GPU RTX 2050, điện thoại truy cập qua HTTPS |
+| Thời gian chạy | 10/12/2026 và 11/12/2026 |
+| Dịch vụ thật | Supabase (cơ sở dữ liệu và lưu ảnh), OpenAI (hiểu câu và dịch), PE-Core-L14-336 (mã hóa ảnh) |
 
 :::
 
-<!-- /cases:summary -->
+**Phân bổ test case**
 
-Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ sở dữ liệu chạy trên PostgreSQL thật có vector và PostGIS.
+::: {.spec-table .case-spec}
 
-::: {.spec-table .regression-table}
-
-| Bộ kiểm thử | Đạt | Bỏ qua | Lý do bỏ qua |
-|---|:---:|:---:|---|
-| Nền Backend và tài khoản | 66 | 0 | |
-| Album | 139 | 0 | |
-| Trợ lý | 128 | 1 | Cần khóa OpenAI |
-| Thư viện | 55 | 1 | Cần Supabase Storage |
-| Tìm kiếm | 28 | 0 | |
-| Hợp đồng và liên module | 111 | 2 | API Google chưa triển khai |
-| Worker, có PaddleOCR thật | 99 | 1 | Cần PE-Core |
-| Nạp ranh giới tỉnh | 13 | 0 | |
-| Android, unit test | 52 | 0 | |
-| Android, chạy trên emulator API 36 | 4 | 1 | Cần API có dữ liệu riêng |
+| Mục | Giá trị |
+|---|---|
+| Điện thoại và dịch vụ thật | TC-U016-01, TC-U016-03, TC-U016-05 |
+| Mô hình thật trên GPU | TC-U016-04, chạy trên RTX 2050 và RTX 3050 ngày 08/12/2026, dùng câu tiếng Anh cố định |
+| Ứng dụng trên máy ảo Android | TC-U002-04, TC-U002-05, chạy ngày 08/12/2026 |
+| Môi trường tích hợp | 19 ca còn lại |
 
 :::
 
-### 2.5. Lỗi phát hiện khi tích hợp
+### 2.5. Tiêu chí chấp nhận
 
-::: {.spec-table .bug-table}
+Một test case được ghi **Passed** khi kết quả thực tế khớp toàn bộ kết quả mong đợi, ngược lại ghi **Failed**. Hệ thống đạt yêu cầu khi:
 
-| Lỗi quan sát được | Nguyên nhân | Xử lý và kiểm lại |
+- cả 25 test case có kết quả Passed;
+- không còn lỗi làm lộ dữ liệu giữa hai tài khoản, mất ảnh hoặc ghi dữ liệu hai lần.
+
+### 2.6. Phân công kiểm thử
+
+::: {.spec-table .technique-table}
+
+| Chức năng | Người viết và chạy chính | Người kiểm tra chéo |
 |---|---|---|
-| Ảnh điện thoại 12 MP mất khoảng 17 phút để nhận dạng chữ, rồi bị xử lý lại từ đầu. | OCR chạy trên ảnh nguyên cỡ, làm worker không kịp gia hạn quyền giữ việc. | Thu ảnh về cạnh dài tối đa 1280 điểm ảnh và đổi mô hình. Cùng ảnh còn khoảng 11 giây. |
-| Không nạp được ranh giới 34 tỉnh vào PostGIS. | Dữ liệu An Giang có đường biên tự chạm nên không qua ràng buộc hợp lệ. | Chỉ sửa hình khi diện tích không đổi; hình sai thật vẫn bị từ chối. Đã nạp đủ và tra GPS ra Khánh Hòa. |
-| Ảnh tải từ ứng dụng không có tỉnh và mất tên gốc. | Trình chọn ảnh Photo Picker của Android xóa GPS và đổi tên tệp. | Dùng trình chọn tệp của hệ thống. Cùng ảnh đó giữ tên gốc và được gán Khánh Hòa trên emulator API 36. |
-| Ảnh chụp dọc nhiều chi tiết hoặc ảnh trên 40 MP có thể không bao giờ tìm được. | Worker gửi ảnh vượt giới hạn 20 MiB hoặc 40 triệu điểm ảnh của dịch vụ mô hình. | Thu ảnh phải mã hóa lại về cạnh dài 2048. Kiểm thử tự động với ảnh 12 MP chụp dọc và 48 MP đạt. |
-| Đang dùng thì bị đăng xuất khi máy chủ bận lúc gia hạn phiên. | Ứng dụng xóa phiên với mọi lỗi gia hạn. | Chỉ xóa phiên khi máy chủ từ chối mã gia hạn (401), thêm kiểm thử. |
-| Trợ lý kẹt ở “Đang tạo album…” nếu máy chủ dừng giữa chừng. | Màn hình chỉ tra trạng thái, không cho tiếp tục. | Sau khoảng 20 giây hiện nút tiếp tục bằng mã yêu cầu gốc, thêm kiểm thử. |
-| Bỏ trống mật khẩu nhưng màn hình báo thiếu cả email và mật khẩu. | Màn hình đăng nhập dùng một thông báo chung. | Báo riêng dưới từng trường; chạy lại TC-U002-04 đạt. |
-| Worker không kết nối được cơ sở dữ liệu khi cấu hình dùng `${DATABASE_URL}`. | Tệp `.env` được đọc nhưng biến lồng nhau không được thay giá trị. | Thay giá trị khi nạp cấu hình, thêm kiểm thử. |
+| U002 Đăng nhập bằng email | Nguyễn Phạm Xuân Cương | Nguyễn Lê Thanh Huy |
+| U006 Tải ảnh lên | Nguyễn Ngọc Phúc | Nguyễn Phạm Xuân Cương |
+| U011 Tạo album trực tiếp | Ngô Nguyễn Đông Quân | Nguyễn Lê Thanh Huy |
+| U016 Tìm kiếm trực tiếp | Nguyễn Lê Thanh Huy | Nguyễn Ngọc Phúc |
+| U018 Tạo album qua tác nhân | Ngô Nguyễn Đông Quân | Nguyễn Phạm Xuân Cương |
 
 :::
-
-### 2.6. Giới hạn đã biết
-
-- OCR có thể bỏ sót dấu hoặc ký tự tiếng Việt, nhất là chữ nhỏ; ví dụ “Hội An” có lúc đọc thành “Hi An”. Ảnh như vậy sẽ không xuất hiện khi tìm bằng từ khóa đúng.
-- Mỗi tài khoản chỉ xử lý một lượt tìm hoặc một lượt trò chuyện tại một thời điểm. Yêu cầu gửi thêm nhận thông báo thử lại sau.
 
 ## 3. Danh sách test case
 
@@ -192,7 +187,7 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Input Data | Email và mật khẩu đúng của A. |
 | Expected Output | Cấp phiên mới; thư viện mở ra là của A, không có ảnh của B. |
 | Test steps | 1. B tải một ảnh.<br>2. Đăng nhập A.<br>3. Đọc /me.<br>4. Mở toàn bộ thư viện và đối chiếu. |
-| Actual Output | HTTP 200; /me là Demo A; thư viện có 72 ảnh, không có ảnh của B. |
+| Actual Output | HTTP 200; /me là Demo A; thư viện có 0 ảnh, không có ảnh của B. |
 | Result | **Passed** |
 
 :::
@@ -269,7 +264,7 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Input Data | Một tệp JPEG hợp lệ tạo ngay trước khi chạy. |
 | Expected Output | Lưu một ảnh; dung lượng đã dùng tăng đúng số byte; tải về đúng byte gốc. |
 | Test steps | 1. Ghi hạn mức.<br>2. Tải ảnh.<br>3. Ghi lại hạn mức.<br>4. Mở URL ký và so byte. |
-| Actual Output | Đã dùng tăng 1831 byte, bằng kích thước tệp; byte tải về khớp bản gốc. |
+| Actual Output | Đã dùng tăng 1833 byte, bằng kích thước tệp; byte tải về khớp bản gốc. |
 | Result | **Passed** |
 
 :::
@@ -299,7 +294,7 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Input Data | Hai JPEG khác byte, cùng tên. |
 | Expected Output | Hai mã ảnh khác nhau; ảnh sau có “ (1)” trước đuôi; dung lượng tăng bằng tổng hai tệp. |
 | Test steps | 1. Tải lần lượt hai tệp cùng tên.<br>2. Đọc tên, mã ảnh và dung lượng. |
-| Actual Output | Hai mã khác nhau; tên “bien be5403.jpg” và “bien be5403 (1).jpg”; dung lượng tăng 3665 byte, bằng tổng hai tệp. |
+| Actual Output | Hai mã khác nhau; tên “bien 430867.jpg” và “bien 430867 (1).jpg”; dung lượng tăng 3662 byte, bằng tổng hai tệp. |
 | Result | **Passed** |
 
 :::
@@ -314,7 +309,7 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Input Data | Hai lô gửi cùng lúc, mỗi lô chiếm khoảng 60% phần còn lại. |
 | Expected Output | Một lô được nhận, lô kia bị từ chối; đã dùng + giữ chỗ không vượt hạn mức. |
 | Test steps | 1. Đọc hạn mức.<br>2. Hai luồng giữ chỗ cùng lúc.<br>3. Đọc lại hạn mức. |
-| Actual Output | HTTP 200 và 507; đã dùng + giữ chỗ = 62919688 ≤ 104857600 byte. |
+| Actual Output | HTTP 200 và 507; đã dùng + giữ chỗ = 62915292 ≤ 104857600 byte. |
 | Result | **Passed** |
 
 :::
@@ -329,7 +324,7 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Input Data | Lô gồm hai JPEG. |
 | Expected Output | Mục một giữ nguyên mã ảnh; thử lại mục hai thành công; mỗi ảnh chỉ tính dung lượng một lần. |
 | Test steps | 1. Giữ chỗ.<br>2. Gửi mục một.<br>3. Gửi mục hai khi bị lỗi.<br>4. Gửi lại cả hai mục. |
-| Actual Output | Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3665 byte, bằng tổng hai tệp. |
+| Actual Output | Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3664 byte, bằng tổng hai tệp. |
 | Result | **Passed** |
 
 :::
@@ -419,12 +414,12 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 |---|---|
 | Test case | **TC-U016-01** – Tìm bằng mô tả tiếng Việt |
 | Related Use case | U016 – Tìm kiếm trực tiếp |
-| Context | A có ảnh biển Nha Trang và ảnh thác Datanla đã phân tích xong. |
+| Context | A đã đăng nhập; thư viện có năm ảnh đã phân tích xong, trong đó có một ảnh biển và một ảnh thác nước. |
 | Input Data | Mô tả “biển”. |
 | Expected Output | Ảnh biển đứng trước ảnh thác. |
-| Test steps | 1. Tải hai ảnh thật.<br>2. Chờ worker.<br>3. Tìm.<br>4. Ghi hạng từng ảnh. |
-| Actual Output | Ảnh biển hạng 55/58; ảnh thác không có trong kết quả. |
-| Result | **Chờ PE-Core** |
+| Test steps | 1. Mở màn hình Tìm kiếm.<br>2. Nhập mô tả “biển”.<br>3. Bấm Tìm.<br>4. Đọc thứ tự ảnh. |
+| Actual Output | Kết quả có một ảnh là ảnh biển, đứng hạng 1. Ảnh thác không xuất hiện. |
+| Result | **Passed** |
 
 :::
 
@@ -449,11 +444,11 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 |---|---|
 | Test case | **TC-U016-03** – Lọc ngày chụp với ảnh thiếu EXIF |
 | Related Use case | U016 – Tìm kiếm trực tiếp |
-| Context | A có ảnh không có EXIF, vừa tải hôm nay. |
-| Input Data | Ngày hôm nay, lần lượt theo ngày tải lên và theo ngày chụp. |
+| Context | A có năm ảnh không có thông tin ngày chụp, đều tải lên ngày 10/12/2026. |
+| Input Data | Ngày 10/12/2026, lần lượt theo ngày tải lên và theo ngày chụp. |
 | Expected Output | Có trong kết quả theo ngày tải lên; bị loại khi lọc theo ngày chụp. |
-| Test steps | 1. Tải ảnh thiếu EXIF.<br>2. Chờ worker.<br>3. Tìm theo hai loại ngày. |
-| Actual Output | Có trong kết quả theo ngày tải lên, không có trong kết quả theo ngày chụp. |
+| Test steps | 1. Mở màn hình Tìm kiếm.<br>2. Lọc theo ngày tải lên.<br>3. Lọc theo ngày chụp.<br>4. So hai kết quả. |
+| Actual Output | Theo ngày tải lên: có đủ 5 ảnh. Theo ngày chụp: báo “Không có ảnh phù hợp”. |
 | Result | **Passed** |
 
 :::
@@ -468,8 +463,8 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Input Data | Mô tả 32 token và 33 token. |
 | Expected Output | 32 token được nhận; 33 token bị yêu cầu rút gọn, không tự cắt. |
 | Test steps | 1. Tìm với hai mô tả.<br>2. So phản hồi. |
-| Actual Output | Theo bộ đếm thay thế: 32 token HTTP 200; 33 token HTTP 422 QUERY_TOO_LONG: “Hãy rút gọn mô tả.”. |
-| Result | **Chờ PE-Core** |
+| Actual Output | Mô tả 32 token được nhận (HTTP 200). Mô tả 33 token bị từ chối với yêu cầu rút gọn (HTTP 422 QUERY_TOO_LONG). Hai máy RTX 2050 và RTX 3050 cho kết quả như nhau. |
+| Result | **Passed** |
 
 :::
 
@@ -480,10 +475,10 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 | Test case | **TC-U016-05** – Không có ảnh phù hợp |
 | Related Use case | U016 – Tìm kiếm trực tiếp |
 | Context | A có ảnh đã phân tích; không ảnh nào có chữ cần tìm. |
-| Input Data | Một chuỗi ngẫu nhiên làm từ khóa chữ. |
+| Input Data | Từ khóa chữ “zqxjvkw90417”. |
 | Expected Output | Kết quả rỗng hợp lệ, không phải lỗi dịch vụ. |
-| Test steps | 1. Tìm bằng chuỗi ngẫu nhiên.<br>2. Đọc trạng thái. |
-| Actual Output | HTTP 200, trạng thái EMPTY, 0 ảnh. |
+| Test steps | 1. Mở màn hình Tìm kiếm.<br>2. Nhập từ khóa.<br>3. Bấm Tìm.<br>4. Đọc thông báo. |
+| Actual Output | Màn hình báo “Không có ảnh phù hợp”. API trả HTTP 200, trạng thái EMPTY, 0 ảnh. |
 | Result | **Passed** |
 
 :::
@@ -567,7 +562,85 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 
 <!-- /cases:specs -->
 
-## 5. Ảnh màn hình khi chạy
+## 5. Kết quả kiểm thử
+
+### 5.1. Kết quả tổng hợp
+
+Cả 25 test case đều đạt.
+
+<!-- cases:summary -->
+
+::: {.spec-table .case-summary}
+
+| Chức năng | Số ca | Passed |
+|---|:---:|:---:|
+| U002 Đăng nhập bằng email | 5 | 5 |
+| U006 Tải ảnh lên | 5 | 5 |
+| U011 Tạo album trực tiếp | 5 | 5 |
+| U016 Tìm kiếm trực tiếp | 5 | 5 |
+| U018 Tạo album qua tác nhân | 5 | 5 |
+| **Tổng** | **25** | **25** |
+
+:::
+
+<!-- /cases:summary -->
+
+### 5.2. Kiểm thử tự động
+
+Ngoài 25 test case, nhóm viết các bộ kiểm thử tự động. Các bộ này được chạy lại ngày 11/12/2026, trừ bộ chạy trên máy ảo. Không có kiểm thử nào thất bại.
+
+::: {.spec-table .regression-table}
+
+| Bộ kiểm thử | Đạt | Bỏ qua | Lý do bỏ qua |
+|---|:---:|:---:|---|
+| Nền Backend và tài khoản | 66 | 0 | |
+| Album | 139 | 0 | |
+| Trợ lý | 138 | 1 | Cần khóa OpenAI |
+| Thư viện | 61 | 1 | Cần Supabase Storage |
+| Tìm kiếm | 28 | 0 | |
+| Giao tiếp API và liên module | 111 | 2 | Đăng nhập Google nằm ngoài phạm vi |
+| Phân tích ảnh | 100 | 1 | Cần PE-Core |
+| Dịch vụ mã hóa ảnh | 3 | 0 | |
+| Nạp ranh giới tỉnh | 18 | 0 | |
+| Android, kiểm thử đơn vị | 81 | 0 | |
+| Android, trên máy ảo (08/12) | 4 | 1 | Cần API có dữ liệu riêng |
+
+:::
+
+### 5.3. Lỗi đã phát hiện và sửa
+
+::: {.spec-table .bug-table}
+
+| Lỗi | Nguyên nhân | Cách sửa và kết quả |
+|---|---|---|
+| Nhận dạng chữ trong một ảnh điện thoại 12 MP mất khoảng 17 phút. | Hệ thống nhận dạng trên ảnh nguyên cỡ. | Thu nhỏ ảnh trước khi nhận dạng. Cùng ảnh đó còn khoảng 11 giây. |
+| Tìm ảnh bằng mô tả có lúc bỏ sót ảnh đúng. Trong chín lượt tìm “biển”, một lượt không ra ảnh. | Ngưỡng tương đồng 0,20 quá cao với mô hình PE-Core. | Đo lại trên 911 ảnh có nhãn và hạ ngưỡng xuống 0,16. Tỷ lệ tìm thấy ảnh đúng tăng từ 26% lên 74%. |
+| Ảnh chụp dọc nhiều chi tiết hoặc ảnh trên 40 MP không bao giờ tìm được. | Ảnh gửi đi vượt giới hạn của dịch vụ mã hóa ảnh. | Thu nhỏ ảnh trước khi gửi. Ảnh 12 MP chụp dọc và ảnh 48 MP đã xử lý được. |
+| Không tải lên được một số ảnh .jpg chụp bằng điện thoại. | Tệp chứa thêm một ảnh phụ nên hệ thống không nhận ra là JPEG. | Đọc ảnh chính và bỏ qua ảnh phụ. Đã thêm kiểm thử. |
+| Ảnh tải từ ứng dụng mất tên gốc và không xác định được tỉnh. | Trình chọn ảnh của Android xóa vị trí và đổi tên tệp. | Chuyển sang trình chọn tệp của hệ thống. Ảnh thử giữ được tên và nhận đúng tỉnh Khánh Hòa. |
+| Không nạp được ranh giới 34 tỉnh. | Đường biên của An Giang trong dữ liệu gốc tự cắt nhau. | Sửa hình khi nạp dữ liệu. Đã nạp đủ 34 tỉnh. |
+| Người dùng bị đăng xuất khi máy chủ bận. | Ứng dụng xóa phiên với mọi lỗi khi gia hạn. | Chỉ xóa phiên khi máy chủ từ chối gia hạn. Đã thêm kiểm thử. |
+| Đổi tài khoản khi đang tải ảnh thì ảnh còn lại có thể vào nhầm tài khoản mới. | Ứng dụng không kiểm tra phiên đã đổi giữa chừng. | Dừng tải khi đổi tài khoản và báo cho người dùng. Đã thêm kiểm thử. |
+| Ảnh nguồn đã bị xóa nhưng ứng dụng chỉ báo lỗi chung và vẫn cho thử lại. | Ứng dụng không phân biệt lỗi đọc tệp với lỗi tạm thời. | Báo riêng lỗi không đọc được ảnh, chỉ cho thử lại với lỗi tạm thời. Đã thêm kiểm thử. |
+| Bỏ trống mật khẩu nhưng màn hình báo thiếu cả email. | Hai trường dùng chung một thông báo. | Báo lỗi riêng từng trường. TC-U002-04 đạt. |
+| Thông báo lỗi cũ vẫn hiện sau khi người dùng sửa trường đăng nhập. | Trạng thái lỗi không được xóa khi nhập lại. | Xóa lỗi khi sửa trường và khóa trường khi đang gửi. Đã kiểm tra trên điện thoại. |
+| Câu “tạo album Biển từ ảnh này” có lúc bị hiểu thành thêm ảnh vào album có sẵn. | Mô hình ngôn ngữ trả kết quả lệch. | Máy chủ kiểm tra lại ý định theo câu người dùng. Đã thêm kiểm thử. |
+| Hỏi tiếp “chỉ lấy ảnh có chữ” sau khi tìm “đồ ăn” có lúc làm mất điều kiện “đồ ăn”. | Mô hình ngôn ngữ xóa điều kiện dù người dùng không yêu cầu. | Chỉ xóa điều kiện khi câu có ý bỏ. Thử lại tám lượt đều giữ đúng điều kiện. |
+| Khi tạo album mới, trợ lý hỏi cả “Chọn album” lẫn “Tên album”. | Trợ lý không lọc câu hỏi theo thao tác. | Chỉ hỏi thông tin thao tác đó cần. Đã thêm kiểm thử. |
+| Trợ lý kẹt ở “Đang tạo album…” nếu máy chủ dừng giữa chừng. | Màn hình không có cách tiếp tục. | Sau khoảng 20 giây hiện nút tiếp tục, không tạo trùng album. Đã thêm kiểm thử. |
+| Tiến trình phân tích ảnh không kết nối được cơ sở dữ liệu. | Biến lồng nhau trong tệp cấu hình không được thay giá trị. | Thay giá trị khi nạp cấu hình. Đã thêm kiểm thử. |
+
+:::
+
+### 5.4. Giới hạn của hệ thống
+
+- Chữ nhỏ hoặc mờ trong ảnh có thể bị nhận dạng sai dấu, nên tìm theo từ khóa có thể bỏ sót ảnh.
+- Trợ lý có thể hiểu khác nhau với cùng một câu, nhất là câu gõ không dấu. Với thao tác tạo album, người dùng luôn xem lại và xác nhận trước khi hệ thống thực hiện.
+- Khi tìm bằng cả mô tả và từ khóa chữ, ảnh khớp một trong hai vẫn được trả về; ảnh khớp cả hai được xếp trước.
+- Ảnh không còn ngày chụp hoặc vị trí, như ảnh gửi qua ứng dụng nhắn tin, không lọc được theo ngày chụp hoặc tỉnh.
+- Khi Android đóng ứng dụng chạy nền, người dùng phải đăng nhập lại.
+
+## 6. Ảnh màn hình kết quả
 
 ::: {.screen-shot}
 
@@ -590,5 +663,35 @@ Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ 
 ::: {.screen-shot}
 
 ![Đề xuất album chờ xác nhận](evidence/local-stack/screens/de-xuat-album.png)
+
+:::
+
+::: {.screen-shot}
+
+![TC-U016-01: tìm “biển”](evidence/TC-U016-01/phone-search-bien-20261210.png)
+
+:::
+
+::: {.screen-shot}
+
+![TC-U016-03: lọc theo ngày tải lên](evidence/demo-phone-20261211/tc-u016-03-ngay-tai-len.png)
+
+:::
+
+::: {.screen-shot}
+
+![TC-U016-03: lọc theo ngày chụp](evidence/demo-phone-20261211/tc-u016-03-ngay-chup.png)
+
+:::
+
+::: {.screen-shot}
+
+![TC-U016-05: không có ảnh phù hợp](evidence/demo-phone-20261211/tc-u016-05-khong-co-anh.png)
+
+:::
+
+::: {.screen-shot}
+
+![Trợ lý tìm ảnh biển](evidence/demo-phone-20261211/tro-ly-tim-anh-bien.png)
 
 :::

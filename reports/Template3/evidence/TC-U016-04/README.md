@@ -7,18 +7,16 @@
 | Context | Dịch vụ mô hình đang chạy. |
 | Input Data | Mô tả 32 token và 33 token. |
 | Expected Output | 32 token được nhận; 33 token bị yêu cầu rút gọn, không tự cắt. |
-| Actual Output | Chưa chạy trên máy demo |
-| Result | Chưa chạy trên máy demo |
-| SHA đã chạy | Chưa chạy |
-| Ngày chạy (UTC+7) | Chưa chạy |
-| Profile / phụ thuộc | Dự kiến: Supabase, PE-Core và app Android trên máy demo. |
+| Actual Output | Mô tả 32 token được nhận (HTTP 200). Mô tả 33 token bị từ chối với yêu cầu rút gọn (HTTP 422 QUERY_TOO_LONG). Hai máy RTX 2050 và RTX 3050 cho kết quả như nhau. |
+| Result | Passed |
+| SHA đã chạy | `ceaa222` |
+| Ngày chạy (UTC+7) | 08/12/2026 |
+| Profile / phụ thuộc | PE-Core và bộ tách token thật trên RTX 2050 và RTX 3050; câu dịch cố định. |
 
 ## Test steps
 
 1. Tìm với hai mô tả.
 2. So phản hồi.
-
-Kết quả trên stack cục bộ, có thành phần thay thế: [local-stack](../local-stack/README.md).
 
 ### Đối chiếu của Huy trên RTX 3050, 08/12/2026
 

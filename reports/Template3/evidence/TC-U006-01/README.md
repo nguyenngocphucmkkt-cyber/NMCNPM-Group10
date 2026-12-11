@@ -1,6 +1,28 @@
 # TC-U006-01 · U006 · JPEG hợp lệ → lưu một ảnh, quota tăng đúng byte
 
-> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
+| Field | Specification |
+|---|---|
+| Test case | TC-U006-01 |
+| Related Use case | U006 |
+| Context | A đã đăng nhập, còn hạn mức. |
+| Input Data | Một tệp JPEG hợp lệ tạo ngay trước khi chạy. |
+| Expected Output | Lưu một ảnh; dung lượng đã dùng tăng đúng số byte; tải về đúng byte gốc. |
+| Actual Output | Đã dùng tăng 1833 byte, bằng kích thước tệp; byte tải về khớp bản gốc. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
+
+## Test steps
+
+1. Ghi hạn mức.
+2. Tải ảnh.
+3. Ghi lại hạn mức.
+4. Mở URL ký và so byte.
+
+## Lượt tiền kiểm 04/12/2026
+
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Không dùng để kết luận nghiệm thu Android/Supabase.
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 
@@ -24,4 +46,3 @@
 | Expected Output | HTTP 200, tên `bien.jpg`, usedBytes = số byte tệp, reservedBytes = 0, có 3 job PENDING. |
 | Actual Output (tiền kiểm) | HTTP 200, tên `bien.jpg`, photoId `5c47e735…`, tệp 654 byte, usedBytes 654, reservedBytes 0, job: EMBEDDING:PENDING, METADATA:PENDING, OCR:PENDING. |
 | Result (tiền kiểm API/DB, Storage giả) | Passed — test tự động `test_tc_u006_01_valid_jpeg_stored_and_quota_exact` |
-| Result (nghiệm thu hệ thống thật) | NOT RUN — chờ ghép nền Cương, Storage thật, Android; người chạy chéo: Cương |

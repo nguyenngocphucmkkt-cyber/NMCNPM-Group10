@@ -1,6 +1,28 @@
 # TC-U006-05 · U006 · Lô có một mục lỗi tạm thời → chỉ thử lại mục đó, quota tính một lần
 
-> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
+| Field | Specification |
+|---|---|
+| Test case | TC-U006-05 |
+| Related Use case | U006 |
+| Context | A đã đăng nhập; nơi lưu tệp được cấu hình lỗi đúng một lần khi ghi mục hai. |
+| Input Data | Lô gồm hai JPEG. |
+| Expected Output | Mục một giữ nguyên mã ảnh; thử lại mục hai thành công; mỗi ảnh chỉ tính dung lượng một lần. |
+| Actual Output | Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3664 byte, bằng tổng hai tệp. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
+
+## Test steps
+
+1. Giữ chỗ.
+2. Gửi mục một.
+3. Gửi mục hai khi bị lỗi.
+4. Gửi lại cả hai mục.
+
+## Lượt tiền kiểm 04/12/2026
+
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Không dùng để kết luận nghiệm thu Android/Supabase.
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 
@@ -24,7 +46,6 @@
 | Expected Output | b.png lỗi 503 `STORAGE_UNAVAILABLE` retryable=true, lô PARTIAL, giữ chỗ của b.png được trả; retry thành công; replay a.jpg trả cùng photoId; usedBytes = tổng hai tệp; 2 ảnh, 6 job. |
 | Actual Output (tiền kiểm) | Lỗi `STORAGE_UNAVAILABLE` retryable=true, lô PARTIAL, quota sau lỗi used 654 reserved 0; retry HTTP 200; replay cùng photoId: True; usedBytes cuối 740 = tổng 740; 2 ảnh, 6 job. |
 | Result (tiền kiểm API/DB, Storage giả) | Passed — test tự động `test_tc_u006_05_retry_only_failed_item_counts_quota_once` |
-| Result (nghiệm thu hệ thống thật) | NOT RUN — chờ ghép nền Cương, Storage thật, Android; người chạy chéo: Cương |
 
 
 ### Tiền kiểm OCR thật bổ sung 04/12

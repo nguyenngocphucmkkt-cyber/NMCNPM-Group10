@@ -239,14 +239,16 @@ h2 ~ h2 { break-before: page; }
 .technique-table th:nth-child(2), .technique-table col:nth-child(2) { width: 30% !important; }
 .technique-table th:nth-child(3), .technique-table col:nth-child(3) { width: 48% !important; }
 .technique-table td:first-child { font-weight: bold; }
-.screen-shot { display: inline-block; width: 48%; break-inside: avoid; text-align: center; }
+.screen-shot { display: inline-block; vertical-align: top; width: 32%; break-inside: avoid; text-align: center; }
 .screen-shot figure { margin: 0; }
-.screen-shot img { width: 58mm; height: auto; border: 0.7pt solid #151515; }
+.screen-shot img { width: 45mm; height: auto; border: 0.7pt solid #151515; }
 .screen-shot figcaption { font-size: 10pt; margin: 5pt 0 10pt; }
 .regression-table th:nth-child(1), .regression-table col:nth-child(1) { width: 40% !important; }
 .regression-table th:nth-child(2), .regression-table col:nth-child(2),
 .regression-table th:nth-child(3), .regression-table col:nth-child(3) { width: 12% !important; }
 .regression-table th:nth-child(4), .regression-table col:nth-child(4) { width: 36% !important; }
+.regression-table .table-cell-content, .case-summary .table-cell-content { padding-top: 3pt; padding-bottom: 3pt; }
+p:has(> strong:only-child) { break-after: avoid; }
 </style><style id="report-front-matter">
 .report-cover { position:relative; height:257mm; break-after:page; font-family:"Segoe UI",Arial,sans-serif; color:#000; }
 .report-cover .cover-heading { position:absolute; top:4mm; width:100%; text-align:center; font-size:20pt; font-weight:700; }
@@ -275,7 +277,7 @@ h2 ~ h2 { break-before: page; }
 <div class="cover-project">HỆ THỐNG LƯU TRỮ HÌNH ẢNH TÍCH HỢP TÁC NHÂN THÔNG MINH PHỤC VỤ TRUY VẤN DỮ LIỆU</div>
 <div class="cover-institution"><img src="data:image/png;base64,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" alt="Logo Đại học Khoa học tự nhiên"><div>Bộ môn Công nghệ phần mềm<br>Khoa Công nghệ thông tin<br>Đại học Khoa học tự nhiên TP HCM</div></div>
 </section>
-<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#kế-hoạch-kiểm-thử"><span>2. Kế hoạch kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#phạm-vi"><span>2.1. Phạm vi</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#kỹ-thuật-áp-dụng-cho-từng-đối-tượng"><span>2.2. Kỹ thuật áp dụng cho từng đối tượng</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#môi-trường-và-cách-ghi-kết-quả"><span>2.3. Môi trường và cách ghi kết quả</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#kết-quả-tổng-hợp"><span>2.4. Kết quả tổng hợp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#lỗi-phát-hiện-khi-tích-hợp"><span>2.5. Lỗi phát hiện khi tích hợp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#giới-hạn-đã-biết"><span>2.6. Giới hạn đã biết</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-main"><a href="#danh-sách-test-case"><span>3. Danh sách test case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">8</span></a></li><li class="toc-main"><a href="#đặc-tả-test-case"><span>4. Đặc tả test case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#u002-đăng-nhập-bằng-email"><span>4.1. U002 – Đăng nhập bằng email</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">10</span></a></li><li class="toc-sub"><a href="#u006-tải-ảnh-lên"><span>4.2. U006 – Tải ảnh lên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">12</span></a></li><li class="toc-sub"><a href="#u011-tạo-album-trực-tiếp"><span>4.3. U011 – Tạo album trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">14</span></a></li><li class="toc-sub"><a href="#u016-tìm-kiếm-trực-tiếp"><span>4.4. U016 – Tìm kiếm trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">16</span></a></li><li class="toc-sub"><a href="#u018-tạo-album-qua-tác-nhân"><span>4.5. U018 – Tạo album qua tác nhân</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">18</span></a></li><li class="toc-main"><a href="#ảnh-màn-hình-khi-chạy"><span>5. Ảnh màn hình khi chạy</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li></ul></nav>
+<nav class="report-toc" aria-label="Mục lục"><h1>Mục lục</h1><ul><li class="toc-main"><a href="#bảng-đánh-giá-thành-viên"><span>1. Bảng đánh giá thành viên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">3</span></a></li><li class="toc-main"><a href="#kế-hoạch-kiểm-thử"><span>2. Kế hoạch kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#mục-tiêu-kiểm-thử"><span>2.1. Mục tiêu kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#phạm-vi-kiểm-thử"><span>2.2. Phạm vi kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#kỹ-thuật-kiểm-thử"><span>2.3. Kỹ thuật kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">4</span></a></li><li class="toc-sub"><a href="#môi-trường-kiểm-thử"><span>2.4. Môi trường kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">5</span></a></li><li class="toc-sub"><a href="#tiêu-chí-chấp-nhận"><span>2.5. Tiêu chí chấp nhận</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-sub"><a href="#phân-công-kiểm-thử"><span>2.6. Phân công kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">6</span></a></li><li class="toc-main"><a href="#danh-sách-test-case"><span>3. Danh sách test case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">7</span></a></li><li class="toc-main"><a href="#đặc-tả-test-case"><span>4. Đặc tả test case</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">9</span></a></li><li class="toc-sub"><a href="#u002-đăng-nhập-bằng-email"><span>4.1. U002 – Đăng nhập bằng email</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">9</span></a></li><li class="toc-sub"><a href="#u006-tải-ảnh-lên"><span>4.2. U006 – Tải ảnh lên</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">11</span></a></li><li class="toc-sub"><a href="#u011-tạo-album-trực-tiếp"><span>4.3. U011 – Tạo album trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">13</span></a></li><li class="toc-sub"><a href="#u016-tìm-kiếm-trực-tiếp"><span>4.4. U016 – Tìm kiếm trực tiếp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">15</span></a></li><li class="toc-sub"><a href="#u018-tạo-album-qua-tác-nhân"><span>4.5. U018 – Tạo album qua tác nhân</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">17</span></a></li><li class="toc-main"><a href="#kết-quả-kiểm-thử"><span>5. Kết quả kiểm thử</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#kết-quả-tổng-hợp"><span>5.1. Kết quả tổng hợp</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#kiểm-thử-tự-động"><span>5.2. Kiểm thử tự động</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">20</span></a></li><li class="toc-sub"><a href="#lỗi-đã-phát-hiện-và-sửa"><span>5.3. Lỗi đã phát hiện và sửa</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">21</span></a></li><li class="toc-sub"><a href="#giới-hạn-của-hệ-thống"><span>5.4. Giới hạn của hệ thống</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">22</span></a></li><li class="toc-main"><a href="#ảnh-màn-hình-kết-quả"><span>6. Ảnh màn hình kết quả</span><span class="toc-leader" aria-hidden="true"></span><span class="toc-page">23</span></a></li></ul></nav>
 <!-- report-content-start --><!--
 - Cấu trúc bám mẫu Template3 của giảng viên: bảng thành viên, kế hoạch kiểm thử, danh sách ca, đặc tả ca.
 - Phần nằm giữa các cặp dấu cases:... do tools/template3_cases.py điền từ tệp kết quả. Không sửa tay.
@@ -299,34 +301,48 @@ h2 ~ h2 { break-before: page; }
 <tr>
 <td><div class="table-cell-content">24120505</div></td>
 <td><div class="table-cell-content">Ngô Nguyễn Đông Quân</div></td>
-<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
-<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+<td style="text-align: center;"><div class="table-cell-content">25%</div></td>
+<td><div class="table-cell-content">Quan</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">24120499</div></td>
 <td><div class="table-cell-content">Nguyễn Phạm Xuân Cương</div></td>
-<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
-<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+<td style="text-align: center;"><div class="table-cell-content">25%</div></td>
+<td><div class="table-cell-content">Cuong</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">24120501</div></td>
 <td><div class="table-cell-content">Nguyễn Lê Thanh Huy</div></td>
-<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
-<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+<td style="text-align: center;"><div class="table-cell-content">25%</div></td>
+<td><div class="table-cell-content">Huy</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">24120214</div></td>
 <td><div class="table-cell-content">Nguyễn Ngọc Phúc</div></td>
-<td style="text-align: center;"><div class="table-cell-content">[Điền tỷ lệ]</div></td>
-<td><div class="table-cell-content">[Điền chữ ký]</div></td>
+<td style="text-align: center;"><div class="table-cell-content">25%</div></td>
+<td><div class="table-cell-content">Phuc</div></td>
 </tr>
 </tbody>
 </table>
 <h2 id="kế-hoạch-kiểm-thử">2. Kế hoạch kiểm thử</h2>
-<h3 id="phạm-vi">2.1. Phạm vi</h3>
-<p>Đối tượng là bản trình diễn gồm ứng dụng Android, API FastAPI, worker phân tích ảnh, dịch vụ mô hình và cơ sở dữ liệu PostgreSQL. Nhóm đặc tả 25 test case cho năm chức năng, mỗi chức năng năm ca: đăng nhập bằng email (U002), tải ảnh lên (U006), tạo album trực tiếp (U011), tìm kiếm trực tiếp (U016) và tạo album qua tác nhân (U018).</p>
-<p>Bản trình diễn dùng hai tài khoản tạo sẵn. Đăng ký, khôi phục mật khẩu, đăng nhập Google và các thao tác U019–U024 của tác nhân nằm ngoài phạm vi kiểm thử này.</p>
-<h3 id="kỹ-thuật-áp-dụng-cho-từng-đối-tượng">2.2. Kỹ thuật áp dụng cho từng đối tượng</h3>
+<h3 id="mục-tiêu-kiểm-thử">2.1. Mục tiêu kiểm thử</h3>
+<ul>
+<li>Xác nhận năm chức năng chính hoạt động đúng đặc tả Use case.</li>
+<li>Bảo đảm ảnh và album của một tài khoản không lộ sang tài khoản khác.</li>
+<li>Bảo đảm thao tác bị gửi lại, do mất mạng hoặc bấm hai lần, không ghi dữ liệu hai lần.</li>
+<li>Phát hiện và sửa lỗi khi ghép ứng dụng, Backend và các dịch vụ bên ngoài.</li>
+</ul>
+<h3 id="phạm-vi-kiểm-thử">2.2. Phạm vi kiểm thử</h3>
+<p>Hệ thống được kiểm thử gồm ứng dụng Android, API Backend, tiến trình phân tích ảnh, dịch vụ mã hóa ảnh và cơ sở dữ liệu. Nhóm viết 25 test case cho năm chức năng, mỗi chức năng năm ca:</p>
+<ul>
+<li>U002 – Đăng nhập bằng email;</li>
+<li>U006 – Tải ảnh lên;</li>
+<li>U011 – Tạo album trực tiếp;</li>
+<li>U016 – Tìm kiếm trực tiếp;</li>
+<li>U018 – Tạo album qua tác nhân.</li>
+</ul>
+<p>Đăng ký, khôi phục mật khẩu, đăng nhập Google và các thao tác U019–U024 của tác nhân nằm ngoài phạm vi.</p>
+<h3 id="kỹ-thuật-kiểm-thử">2.3. Kỹ thuật kiểm thử</h3>
 <div class="spec-table technique-table">
 <table>
 <colgroup>
@@ -343,14 +359,14 @@ h2 ~ h2 { break-before: page; }
 </thead>
 <tbody>
 <tr>
-<td><div class="table-cell-content">Review tài liệu</div></td>
-<td><div class="table-cell-content">Template1, Template2, hợp đồng OpenAPI</div></td>
-<td><div class="table-cell-content">Đối chiếu mỗi test case với Use case và điều kiện đạt trong đặc tả.</div></td>
+<td><div class="table-cell-content">Rà soát tài liệu</div></td>
+<td><div class="table-cell-content">Đặc tả Use case, bản thiết kế, đặc tả API</div></td>
+<td><div class="table-cell-content">Đối chiếu mỗi test case với Use case và điều kiện đạt.</div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content">Kiểm thử hợp đồng</div></td>
-<td><div class="table-cell-content">API FastAPI và ứng dụng Android</div></td>
-<td><div class="table-cell-content">Đặc tả OpenAPI hợp lệ; ví dụ trong đặc tả khớp dữ liệu mà ứng dụng đọc được.</div></td>
+<td><div class="table-cell-content">Kiểm thử giao tiếp API</div></td>
+<td><div class="table-cell-content">Backend và ứng dụng Android</div></td>
+<td><div class="table-cell-content">Đặc tả API hợp lệ; dữ liệu Backend trả về đúng dạng ứng dụng đọc được.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Phân hoạch tương đương</div></td>
@@ -373,7 +389,7 @@ h2 ~ h2 { break-before: page; }
 <td><div class="table-cell-content">Hai yêu cầu giữ chỗ cùng lúc; hai lần xác nhận cùng lúc.</div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content">Tiêm lỗi</div></td>
+<td><div class="table-cell-content">Giả lập lỗi</div></td>
 <td><div class="table-cell-content">U006, U011, U018</div></td>
 <td><div class="table-cell-content">Nơi lưu tệp lỗi một lần; cơ sở dữ liệu lỗi ở một ảnh; mất phản hồi rồi gửi lại cùng mã yêu cầu.</div></td>
 </tr>
@@ -390,8 +406,9 @@ h2 ~ h2 { break-before: page; }
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
 </div>
-<h3 id="môi-trường-và-cách-ghi-kết-quả">2.3. Môi trường và cách ghi kết quả</h3>
-<p>Kết quả trong tài liệu này lấy từ một lượt chạy trên máy phát triển. Một số dịch vụ bên ngoài được thay bằng bản nội bộ như bảng sau.</p>
+<h3 id="môi-trường-kiểm-thử">2.4. Môi trường kiểm thử</h3>
+<p>Nhóm kiểm thử trên hai môi trường. Môi trường tích hợp chạy trên máy phát triển, dùng dịch vụ giả lập thay cho các dịch vụ bên ngoài để kiểm tra nghiệp vụ và các tình huống lỗi. Môi trường demo dùng điện thoại và dịch vụ thật.</p>
+<p><strong>Môi trường tích hợp</strong></p>
 <!-- cases:environment -->
 <div class="spec-table case-spec">
 <table>
@@ -408,232 +425,144 @@ h2 ~ h2 { break-before: page; }
 <tbody>
 <tr>
 <td><div class="table-cell-content">Phiên bản mã</div></td>
-<td><div class="table-cell-content"><code>e15c8362a4ee</code> kèm thay đổi chưa commit</div></td>
+<td><div class="table-cell-content">Nhánh dev, commit <code>da60c4c</code> và các bản sửa lỗi ngày 11/12/2026</div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content">Hoàn tất lúc</div></td>
-<td><div class="table-cell-content">2026-12-08T03:00:48+07:00</div></td>
+<td><div class="table-cell-content">Thời gian chạy</div></td>
+<td><div class="table-cell-content">11/12/2026, 19:04</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Cơ sở dữ liệu</div></td>
-<td><div class="table-cell-content">PostgreSQL 17.6, postgis 3.3.7, vector 0.8.2</div></td>
+<td><div class="table-cell-content">PostgreSQL 17.6, PostGIS 3.3.7, pgvector 0.8.2</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Thành phần thật</div></td>
-<td><div class="table-cell-content">FastAPI qua HTTP; PostgreSQL 001-007; worker; PaddleOCR; ranh giới 34 tỉnh HDX</div></td>
+<td><div class="table-cell-content">API Backend, cơ sở dữ liệu, tiến trình phân tích ảnh, PaddleOCR, ranh giới 34 tỉnh</div></td>
 </tr>
 <tr>
-<td><div class="table-cell-content">Thành phần thay thế</div></td>
-<td><div class="table-cell-content">Storage: thư mục trên đĩa thay Supabase Storage; LLM: mẫu câu cố định thay OpenAI; Encoder: vector theo màu thay PE-Core-L14-336</div></td>
+<td><div class="table-cell-content">Dịch vụ giả lập</div></td>
+<td><div class="table-cell-content">Lưu ảnh: thư mục trên đĩa thay Supabase Storage. Hiểu câu và dịch: mẫu câu cố định thay OpenAI. Mã hóa ảnh: vector theo màu thay PE-Core-L14-336.</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
 <!-- /cases:environment -->
-<p>Cách ghi cột Result:</p>
-<ul>
-<li><strong>Passed / Failed:</strong> script kiểm trực tiếp điều kiện đạt của ca, hoặc người chạy quan sát trên màn hình.</li>
-<li><strong>Chờ PE-Core:</strong> ca đã chạy nhưng kết quả phụ thuộc mô hình PE-Core hoặc bộ tách token thật. Nhóm chưa kết luận cho đến khi chạy lại trên máy có GPU.</li>
-</ul>
-<p>Các ca Passed ở đây xác nhận nghiệp vụ của hệ thống. Chúng không xác nhận kết nối với Supabase Storage, chất lượng hiểu câu của OpenAI hay chất lượng xếp hạng ảnh của PE-Core.</p>
-<h3 id="kết-quả-tổng-hợp">2.4. Kết quả tổng hợp</h3>
-<!-- cases:summary -->
-<div class="spec-table case-summary">
+<p><strong>Môi trường demo</strong></p>
+<div class="spec-table case-spec">
 <table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Giá trị</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Thiết bị</div></td>
+<td><div class="table-cell-content">Điện thoại OPPO CPH2743, Android 16</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Máy chủ</div></td>
+<td><div class="table-cell-content">Laptop có GPU RTX 2050, điện thoại truy cập qua HTTPS</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Thời gian chạy</div></td>
+<td><div class="table-cell-content">10/12/2026 và 11/12/2026</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Dịch vụ thật</div></td>
+<td><div class="table-cell-content">Supabase (cơ sở dữ liệu và lưu ảnh), OpenAI (hiểu câu và dịch), PE-Core-L14-336 (mã hóa ảnh)</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<p><strong>Phân bổ test case</strong></p>
+<div class="spec-table case-spec">
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Mục</div></th>
+<th><div class="table-cell-content">Giá trị</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Điện thoại và dịch vụ thật</div></td>
+<td><div class="table-cell-content">TC-U016-01, TC-U016-03, TC-U016-05</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Mô hình thật trên GPU</div></td>
+<td><div class="table-cell-content">TC-U016-04, chạy trên RTX 2050 và RTX 3050 ngày 08/12/2026, dùng câu tiếng Anh cố định</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Ứng dụng trên máy ảo Android</div></td>
+<td><div class="table-cell-content">TC-U002-04, TC-U002-05, chạy ngày 08/12/2026</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Môi trường tích hợp</div></td>
+<td><div class="table-cell-content">19 ca còn lại</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
+</div>
+<h3 id="tiêu-chí-chấp-nhận">2.5. Tiêu chí chấp nhận</h3>
+<p>Một test case được ghi <strong>Passed</strong> khi kết quả thực tế khớp toàn bộ kết quả mong đợi, ngược lại ghi <strong>Failed</strong>. Hệ thống đạt yêu cầu khi:</p>
+<ul>
+<li>cả 25 test case có kết quả Passed;</li>
+<li>không còn lỗi làm lộ dữ liệu giữa hai tài khoản, mất ảnh hoặc ghi dữ liệu hai lần.</li>
+</ul>
+<h3 id="phân-công-kiểm-thử">2.6. Phân công kiểm thử</h3>
+<div class="spec-table technique-table">
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">Chức năng</div></th>
-<th style="text-align: center;"><div class="table-cell-content">Số ca</div></th>
-<th style="text-align: center;"><div class="table-cell-content">Passed</div></th>
-<th style="text-align: center;"><div class="table-cell-content">Chờ PE-Core</div></th>
+<th><div class="table-cell-content">Người viết và chạy chính</div></th>
+<th><div class="table-cell-content">Người kiểm tra chéo</div></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><div class="table-cell-content">U002 Đăng nhập bằng email</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content">Nguyễn Phạm Xuân Cương</div></td>
+<td><div class="table-cell-content">Nguyễn Lê Thanh Huy</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">U006 Tải ảnh lên</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content">Nguyễn Ngọc Phúc</div></td>
+<td><div class="table-cell-content">Nguyễn Phạm Xuân Cương</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">U011 Tạo album trực tiếp</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content">Ngô Nguyễn Đông Quân</div></td>
+<td><div class="table-cell-content">Nguyễn Lê Thanh Huy</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">U016 Tìm kiếm trực tiếp</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">3</div></td>
-<td style="text-align: center;"><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Nguyễn Lê Thanh Huy</div></td>
+<td><div class="table-cell-content">Nguyễn Ngọc Phúc</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">U018 Tạo album qua tác nhân</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">5</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content"><strong>Tổng</strong></div></td>
-<td style="text-align: center;"><div class="table-cell-content"><strong>25</strong></div></td>
-<td style="text-align: center;"><div class="table-cell-content"><strong>23</strong></div></td>
-<td style="text-align: center;"><div class="table-cell-content"><strong>2</strong></div></td>
-</tr>
-</tbody>
-<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
-</div>
-<!-- /cases:summary -->
-<p>Ngoài 25 ca trên, nhóm có bộ kiểm thử tự động. Các ca cần cơ sở dữ liệu chạy trên PostgreSQL thật có vector và PostGIS.</p>
-<div class="spec-table regression-table">
-<table>
-<colgroup>
-<col style="width: 18%"/>
-<col style="width: 31%"/>
-<col style="width: 31%"/>
-<col style="width: 18%"/>
-</colgroup>
-<thead>
-<tr>
-<th><div class="table-cell-content">Bộ kiểm thử</div></th>
-<th style="text-align: center;"><div class="table-cell-content">Đạt</div></th>
-<th style="text-align: center;"><div class="table-cell-content">Bỏ qua</div></th>
-<th><div class="table-cell-content">Lý do bỏ qua</div></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><div class="table-cell-content">Nền Backend và tài khoản</div></td>
-<td style="text-align: center;"><div class="table-cell-content">66</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
-<td><div class="table-cell-content"></div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Album</div></td>
-<td style="text-align: center;"><div class="table-cell-content">139</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
-<td><div class="table-cell-content"></div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Trợ lý</div></td>
-<td style="text-align: center;"><div class="table-cell-content">128</div></td>
-<td style="text-align: center;"><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">Cần khóa OpenAI</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Thư viện</div></td>
-<td style="text-align: center;"><div class="table-cell-content">55</div></td>
-<td style="text-align: center;"><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">Cần Supabase Storage</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Tìm kiếm</div></td>
-<td style="text-align: center;"><div class="table-cell-content">28</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
-<td><div class="table-cell-content"></div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Hợp đồng và liên module</div></td>
-<td style="text-align: center;"><div class="table-cell-content">111</div></td>
-<td style="text-align: center;"><div class="table-cell-content">2</div></td>
-<td><div class="table-cell-content">API Google chưa triển khai</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Worker, có PaddleOCR thật</div></td>
-<td style="text-align: center;"><div class="table-cell-content">99</div></td>
-<td style="text-align: center;"><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">Cần PE-Core</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Nạp ranh giới tỉnh</div></td>
-<td style="text-align: center;"><div class="table-cell-content">13</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
-<td><div class="table-cell-content"></div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Android, unit test</div></td>
-<td style="text-align: center;"><div class="table-cell-content">52</div></td>
-<td style="text-align: center;"><div class="table-cell-content">0</div></td>
-<td><div class="table-cell-content"></div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Android, chạy trên emulator API 36</div></td>
-<td style="text-align: center;"><div class="table-cell-content">4</div></td>
-<td style="text-align: center;"><div class="table-cell-content">1</div></td>
-<td><div class="table-cell-content">Cần API có dữ liệu riêng</div></td>
-</tr>
-</tbody>
-<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
-</div>
-<h3 id="lỗi-phát-hiện-khi-tích-hợp">2.5. Lỗi phát hiện khi tích hợp</h3>
-<div class="spec-table bug-table">
-<table>
-<colgroup>
-<col style="width: 33%"/>
-<col style="width: 33%"/>
-<col style="width: 33%"/>
-</colgroup>
-<thead>
-<tr>
-<th><div class="table-cell-content">Lỗi quan sát được</div></th>
-<th><div class="table-cell-content">Nguyên nhân</div></th>
-<th><div class="table-cell-content">Xử lý và kiểm lại</div></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><div class="table-cell-content">Ảnh điện thoại 12 MP mất khoảng 17 phút để nhận dạng chữ, rồi bị xử lý lại từ đầu.</div></td>
-<td><div class="table-cell-content">OCR chạy trên ảnh nguyên cỡ, làm worker không kịp gia hạn quyền giữ việc.</div></td>
-<td><div class="table-cell-content">Thu ảnh về cạnh dài tối đa 1280 điểm ảnh và đổi mô hình. Cùng ảnh còn khoảng 11 giây.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Không nạp được ranh giới 34 tỉnh vào PostGIS.</div></td>
-<td><div class="table-cell-content">Dữ liệu An Giang có đường biên tự chạm nên không qua ràng buộc hợp lệ.</div></td>
-<td><div class="table-cell-content">Chỉ sửa hình khi diện tích không đổi; hình sai thật vẫn bị từ chối. Đã nạp đủ và tra GPS ra Khánh Hòa.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Ảnh tải từ ứng dụng không có tỉnh và mất tên gốc.</div></td>
-<td><div class="table-cell-content">Trình chọn ảnh Photo Picker của Android xóa GPS và đổi tên tệp.</div></td>
-<td><div class="table-cell-content">Dùng trình chọn tệp của hệ thống. Cùng ảnh đó giữ tên gốc và được gán Khánh Hòa trên emulator API 36.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Ảnh chụp dọc nhiều chi tiết hoặc ảnh trên 40 MP có thể không bao giờ tìm được.</div></td>
-<td><div class="table-cell-content">Worker gửi ảnh vượt giới hạn 20 MiB hoặc 40 triệu điểm ảnh của dịch vụ mô hình.</div></td>
-<td><div class="table-cell-content">Thu ảnh phải mã hóa lại về cạnh dài 2048. Kiểm thử tự động với ảnh 12 MP chụp dọc và 48 MP đạt.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Đang dùng thì bị đăng xuất khi máy chủ bận lúc gia hạn phiên.</div></td>
-<td><div class="table-cell-content">Ứng dụng xóa phiên với mọi lỗi gia hạn.</div></td>
-<td><div class="table-cell-content">Chỉ xóa phiên khi máy chủ từ chối mã gia hạn (401), thêm kiểm thử.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Trợ lý kẹt ở “Đang tạo album…” nếu máy chủ dừng giữa chừng.</div></td>
-<td><div class="table-cell-content">Màn hình chỉ tra trạng thái, không cho tiếp tục.</div></td>
-<td><div class="table-cell-content">Sau khoảng 20 giây hiện nút tiếp tục bằng mã yêu cầu gốc, thêm kiểm thử.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Bỏ trống mật khẩu nhưng màn hình báo thiếu cả email và mật khẩu.</div></td>
-<td><div class="table-cell-content">Màn hình đăng nhập dùng một thông báo chung.</div></td>
-<td><div class="table-cell-content">Báo riêng dưới từng trường; chạy lại TC-U002-04 đạt.</div></td>
-</tr>
-<tr>
-<td><div class="table-cell-content">Worker không kết nối được cơ sở dữ liệu khi cấu hình dùng <code>${DATABASE_URL}</code>.</div></td>
-<td><div class="table-cell-content">Tệp <code>.env</code> được đọc nhưng biến lồng nhau không được thay giá trị.</div></td>
-<td><div class="table-cell-content">Thay giá trị khi nạp cấu hình, thêm kiểm thử.</div></td>
+<td><div class="table-cell-content">Ngô Nguyễn Đông Quân</div></td>
+<td><div class="table-cell-content">Nguyễn Phạm Xuân Cương</div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
 </div>
-<h3 id="giới-hạn-đã-biết">2.6. Giới hạn đã biết</h3>
-<ul>
-<li>OCR có thể bỏ sót dấu hoặc ký tự tiếng Việt, nhất là chữ nhỏ; ví dụ “Hội An” có lúc đọc thành “Hi An”. Ảnh như vậy sẽ không xuất hiện khi tìm bằng từ khóa đúng.</li>
-<li>Mỗi tài khoản chỉ xử lý một lượt tìm hoặc một lượt trò chuyện tại một thời điểm. Yêu cầu gửi thêm nhận thông báo thử lại sau.</li>
-</ul>
 <h2 id="danh-sách-test-case">3. Danh sách test case</h2>
 <!-- cases:list -->
 <div class="spec-table case-list">
@@ -849,7 +778,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">HTTP 200; /me là Demo A; thư viện có 72 ảnh, không có ảnh của B.</div></td>
+<td><div class="table-cell-content">HTTP 200; /me là Demo A; thư viện có 0 ảnh, không có ảnh của B.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1090,7 +1019,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Đã dùng tăng 1831 byte, bằng kích thước tệp; byte tải về khớp bản gốc.</div></td>
+<td><div class="table-cell-content">Đã dùng tăng 1833 byte, bằng kích thước tệp; byte tải về khớp bản gốc.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1186,7 +1115,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Hai mã khác nhau; tên “bien be5403.jpg” và “bien be5403 (1).jpg”; dung lượng tăng 3665 byte, bằng tổng hai tệp.</div></td>
+<td><div class="table-cell-content">Hai mã khác nhau; tên “bien 430867.jpg” và “bien 430867 (1).jpg”; dung lượng tăng 3662 byte, bằng tổng hai tệp.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1234,7 +1163,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">HTTP 200 và 507; đã dùng + giữ chỗ = 62919688 ≤ 104857600 byte.</div></td>
+<td><div class="table-cell-content">HTTP 200 và 507; đã dùng + giữ chỗ = 62915292 ≤ 104857600 byte.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1282,7 +1211,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3665 byte, bằng tổng hai tệp.</div></td>
+<td><div class="table-cell-content">Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3664 byte, bằng tổng hai tệp.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1556,7 +1485,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Context</div></td>
-<td><div class="table-cell-content">A có ảnh biển Nha Trang và ảnh thác Datanla đã phân tích xong.</div></td>
+<td><div class="table-cell-content">A đã đăng nhập; thư viện có năm ảnh đã phân tích xong, trong đó có một ảnh biển và một ảnh thác nước.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Input Data</div></td>
@@ -1568,15 +1497,15 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Test steps</div></td>
-<td><div class="table-cell-content">1. Tải hai ảnh thật.<br/>2. Chờ worker.<br/>3. Tìm.<br/>4. Ghi hạng từng ảnh.</div></td>
+<td><div class="table-cell-content">1. Mở màn hình Tìm kiếm.<br/>2. Nhập mô tả “biển”.<br/>3. Bấm Tìm.<br/>4. Đọc thứ tự ảnh.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Ảnh biển hạng 55/58; ảnh thác không có trong kết quả.</div></td>
+<td><div class="table-cell-content">Kết quả có một ảnh là ảnh biển, đứng hạng 1. Ảnh thác không xuất hiện.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
-<td><div class="table-cell-content"><strong>Chờ PE-Core</strong></div></td>
+<td><div class="table-cell-content"><strong>Passed</strong></div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
@@ -1652,11 +1581,11 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Context</div></td>
-<td><div class="table-cell-content">A có ảnh không có EXIF, vừa tải hôm nay.</div></td>
+<td><div class="table-cell-content">A có năm ảnh không có thông tin ngày chụp, đều tải lên ngày 10/12/2026.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Input Data</div></td>
-<td><div class="table-cell-content">Ngày hôm nay, lần lượt theo ngày tải lên và theo ngày chụp.</div></td>
+<td><div class="table-cell-content">Ngày 10/12/2026, lần lượt theo ngày tải lên và theo ngày chụp.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Expected Output</div></td>
@@ -1664,11 +1593,11 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Test steps</div></td>
-<td><div class="table-cell-content">1. Tải ảnh thiếu EXIF.<br/>2. Chờ worker.<br/>3. Tìm theo hai loại ngày.</div></td>
+<td><div class="table-cell-content">1. Mở màn hình Tìm kiếm.<br/>2. Lọc theo ngày tải lên.<br/>3. Lọc theo ngày chụp.<br/>4. So hai kết quả.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Có trong kết quả theo ngày tải lên, không có trong kết quả theo ngày chụp.</div></td>
+<td><div class="table-cell-content">Theo ngày tải lên: có đủ 5 ảnh. Theo ngày chụp: báo “Không có ảnh phù hợp”.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1716,17 +1645,21 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Theo bộ đếm thay thế: 32 token HTTP 200; 33 token HTTP 422 QUERY_TOO_LONG: “Hãy rút gọn mô tả.”.</div></td>
+<td><div class="table-cell-content">Mô tả 32 token được nhận (HTTP 200). Mô tả 33 token bị từ chối với yêu cầu rút gọn (HTTP 422 QUERY_TOO_LONG). Hai máy RTX 2050 và RTX 3050 cho kết quả như nhau.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
-<td><div class="table-cell-content"><strong>Chờ PE-Core</strong></div></td>
+<td><div class="table-cell-content"><strong>Passed</strong></div></td>
 </tr>
 </tbody>
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
 <div class="spec-table case-spec">
 <table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">Mục</div></th>
@@ -1748,7 +1681,7 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Input Data</div></td>
-<td><div class="table-cell-content">Một chuỗi ngẫu nhiên làm từ khóa chữ.</div></td>
+<td><div class="table-cell-content">Từ khóa chữ “zqxjvkw90417”.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Expected Output</div></td>
@@ -1756,11 +1689,11 @@ h2 ~ h2 { break-before: page; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Test steps</div></td>
-<td><div class="table-cell-content">1. Tìm bằng chuỗi ngẫu nhiên.<br/>2. Đọc trạng thái.</div></td>
+<td><div class="table-cell-content">1. Mở màn hình Tìm kiếm.<br/>2. Nhập từ khóa.<br/>3. Bấm Tìm.<br/>4. Đọc thông báo.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">HTTP 200, trạng thái EMPTY, 0 ảnh.</div></td>
+<td><div class="table-cell-content">Màn hình báo “Không có ảnh phù hợp”. API trả HTTP 200, trạng thái EMPTY, 0 ảnh.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -2011,7 +1944,250 @@ h2 ~ h2 { break-before: page; }
 <tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="2"></td></tr></tfoot></table>
 </div>
 <!-- /cases:specs -->
-<h2 id="ảnh-màn-hình-khi-chạy">5. Ảnh màn hình khi chạy</h2>
+<h2 id="kết-quả-kiểm-thử">5. Kết quả kiểm thử</h2>
+<h3 id="kết-quả-tổng-hợp">5.1. Kết quả tổng hợp</h3>
+<p>Cả 25 test case đều đạt.</p>
+<!-- cases:summary -->
+<div class="spec-table case-summary">
+<table>
+<thead>
+<tr>
+<th><div class="table-cell-content">Chức năng</div></th>
+<th style="text-align: center;"><div class="table-cell-content">Số ca</div></th>
+<th style="text-align: center;"><div class="table-cell-content">Passed</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">U002 Đăng nhập bằng email</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U006 Tải ảnh lên</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U011 Tạo album trực tiếp</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U016 Tìm kiếm trực tiếp</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">U018 Tạo album qua tác nhân</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+<td style="text-align: center;"><div class="table-cell-content">5</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content"><strong>Tổng</strong></div></td>
+<td style="text-align: center;"><div class="table-cell-content"><strong>25</strong></div></td>
+<td style="text-align: center;"><div class="table-cell-content"><strong>25</strong></div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
+</div>
+<!-- /cases:summary -->
+<h3 id="kiểm-thử-tự-động">5.2. Kiểm thử tự động</h3>
+<p>Ngoài 25 test case, nhóm viết các bộ kiểm thử tự động. Các bộ này được chạy lại ngày 11/12/2026, trừ bộ chạy trên máy ảo. Không có kiểm thử nào thất bại.</p>
+<div class="spec-table regression-table">
+<table>
+<colgroup>
+<col style="width: 18%"/>
+<col style="width: 31%"/>
+<col style="width: 31%"/>
+<col style="width: 18%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Bộ kiểm thử</div></th>
+<th style="text-align: center;"><div class="table-cell-content">Đạt</div></th>
+<th style="text-align: center;"><div class="table-cell-content">Bỏ qua</div></th>
+<th><div class="table-cell-content">Lý do bỏ qua</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Nền Backend và tài khoản</div></td>
+<td style="text-align: center;"><div class="table-cell-content">66</div></td>
+<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content"></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Album</div></td>
+<td style="text-align: center;"><div class="table-cell-content">139</div></td>
+<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content"></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Trợ lý</div></td>
+<td style="text-align: center;"><div class="table-cell-content">138</div></td>
+<td style="text-align: center;"><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Cần khóa OpenAI</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Thư viện</div></td>
+<td style="text-align: center;"><div class="table-cell-content">61</div></td>
+<td style="text-align: center;"><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Cần Supabase Storage</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Tìm kiếm</div></td>
+<td style="text-align: center;"><div class="table-cell-content">28</div></td>
+<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content"></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Giao tiếp API và liên module</div></td>
+<td style="text-align: center;"><div class="table-cell-content">111</div></td>
+<td style="text-align: center;"><div class="table-cell-content">2</div></td>
+<td><div class="table-cell-content">Đăng nhập Google nằm ngoài phạm vi</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Phân tích ảnh</div></td>
+<td style="text-align: center;"><div class="table-cell-content">100</div></td>
+<td style="text-align: center;"><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Cần PE-Core</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Dịch vụ mã hóa ảnh</div></td>
+<td style="text-align: center;"><div class="table-cell-content">3</div></td>
+<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content"></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Nạp ranh giới tỉnh</div></td>
+<td style="text-align: center;"><div class="table-cell-content">18</div></td>
+<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content"></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Android, kiểm thử đơn vị</div></td>
+<td style="text-align: center;"><div class="table-cell-content">81</div></td>
+<td style="text-align: center;"><div class="table-cell-content">0</div></td>
+<td><div class="table-cell-content"></div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Android, trên máy ảo (08/12)</div></td>
+<td style="text-align: center;"><div class="table-cell-content">4</div></td>
+<td style="text-align: center;"><div class="table-cell-content">1</div></td>
+<td><div class="table-cell-content">Cần API có dữ liệu riêng</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="4"></td></tr></tfoot></table>
+</div>
+<h3 id="lỗi-đã-phát-hiện-và-sửa">5.3. Lỗi đã phát hiện và sửa</h3>
+<div class="spec-table bug-table">
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th><div class="table-cell-content">Lỗi</div></th>
+<th><div class="table-cell-content">Nguyên nhân</div></th>
+<th><div class="table-cell-content">Cách sửa và kết quả</div></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="table-cell-content">Nhận dạng chữ trong một ảnh điện thoại 12 MP mất khoảng 17 phút.</div></td>
+<td><div class="table-cell-content">Hệ thống nhận dạng trên ảnh nguyên cỡ.</div></td>
+<td><div class="table-cell-content">Thu nhỏ ảnh trước khi nhận dạng. Cùng ảnh đó còn khoảng 11 giây.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Tìm ảnh bằng mô tả có lúc bỏ sót ảnh đúng. Trong chín lượt tìm “biển”, một lượt không ra ảnh.</div></td>
+<td><div class="table-cell-content">Ngưỡng tương đồng 0,20 quá cao với mô hình PE-Core.</div></td>
+<td><div class="table-cell-content">Đo lại trên 911 ảnh có nhãn và hạ ngưỡng xuống 0,16. Tỷ lệ tìm thấy ảnh đúng tăng từ 26% lên 74%.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Ảnh chụp dọc nhiều chi tiết hoặc ảnh trên 40 MP không bao giờ tìm được.</div></td>
+<td><div class="table-cell-content">Ảnh gửi đi vượt giới hạn của dịch vụ mã hóa ảnh.</div></td>
+<td><div class="table-cell-content">Thu nhỏ ảnh trước khi gửi. Ảnh 12 MP chụp dọc và ảnh 48 MP đã xử lý được.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Không tải lên được một số ảnh .jpg chụp bằng điện thoại.</div></td>
+<td><div class="table-cell-content">Tệp chứa thêm một ảnh phụ nên hệ thống không nhận ra là JPEG.</div></td>
+<td><div class="table-cell-content">Đọc ảnh chính và bỏ qua ảnh phụ. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Ảnh tải từ ứng dụng mất tên gốc và không xác định được tỉnh.</div></td>
+<td><div class="table-cell-content">Trình chọn ảnh của Android xóa vị trí và đổi tên tệp.</div></td>
+<td><div class="table-cell-content">Chuyển sang trình chọn tệp của hệ thống. Ảnh thử giữ được tên và nhận đúng tỉnh Khánh Hòa.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Không nạp được ranh giới 34 tỉnh.</div></td>
+<td><div class="table-cell-content">Đường biên của An Giang trong dữ liệu gốc tự cắt nhau.</div></td>
+<td><div class="table-cell-content">Sửa hình khi nạp dữ liệu. Đã nạp đủ 34 tỉnh.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Người dùng bị đăng xuất khi máy chủ bận.</div></td>
+<td><div class="table-cell-content">Ứng dụng xóa phiên với mọi lỗi khi gia hạn.</div></td>
+<td><div class="table-cell-content">Chỉ xóa phiên khi máy chủ từ chối gia hạn. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Đổi tài khoản khi đang tải ảnh thì ảnh còn lại có thể vào nhầm tài khoản mới.</div></td>
+<td><div class="table-cell-content">Ứng dụng không kiểm tra phiên đã đổi giữa chừng.</div></td>
+<td><div class="table-cell-content">Dừng tải khi đổi tài khoản và báo cho người dùng. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Ảnh nguồn đã bị xóa nhưng ứng dụng chỉ báo lỗi chung và vẫn cho thử lại.</div></td>
+<td><div class="table-cell-content">Ứng dụng không phân biệt lỗi đọc tệp với lỗi tạm thời.</div></td>
+<td><div class="table-cell-content">Báo riêng lỗi không đọc được ảnh, chỉ cho thử lại với lỗi tạm thời. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Bỏ trống mật khẩu nhưng màn hình báo thiếu cả email.</div></td>
+<td><div class="table-cell-content">Hai trường dùng chung một thông báo.</div></td>
+<td><div class="table-cell-content">Báo lỗi riêng từng trường. TC-U002-04 đạt.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Thông báo lỗi cũ vẫn hiện sau khi người dùng sửa trường đăng nhập.</div></td>
+<td><div class="table-cell-content">Trạng thái lỗi không được xóa khi nhập lại.</div></td>
+<td><div class="table-cell-content">Xóa lỗi khi sửa trường và khóa trường khi đang gửi. Đã kiểm tra trên điện thoại.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Câu “tạo album Biển từ ảnh này” có lúc bị hiểu thành thêm ảnh vào album có sẵn.</div></td>
+<td><div class="table-cell-content">Mô hình ngôn ngữ trả kết quả lệch.</div></td>
+<td><div class="table-cell-content">Máy chủ kiểm tra lại ý định theo câu người dùng. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Hỏi tiếp “chỉ lấy ảnh có chữ” sau khi tìm “đồ ăn” có lúc làm mất điều kiện “đồ ăn”.</div></td>
+<td><div class="table-cell-content">Mô hình ngôn ngữ xóa điều kiện dù người dùng không yêu cầu.</div></td>
+<td><div class="table-cell-content">Chỉ xóa điều kiện khi câu có ý bỏ. Thử lại tám lượt đều giữ đúng điều kiện.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Khi tạo album mới, trợ lý hỏi cả “Chọn album” lẫn “Tên album”.</div></td>
+<td><div class="table-cell-content">Trợ lý không lọc câu hỏi theo thao tác.</div></td>
+<td><div class="table-cell-content">Chỉ hỏi thông tin thao tác đó cần. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Trợ lý kẹt ở “Đang tạo album…” nếu máy chủ dừng giữa chừng.</div></td>
+<td><div class="table-cell-content">Màn hình không có cách tiếp tục.</div></td>
+<td><div class="table-cell-content">Sau khoảng 20 giây hiện nút tiếp tục, không tạo trùng album. Đã thêm kiểm thử.</div></td>
+</tr>
+<tr>
+<td><div class="table-cell-content">Tiến trình phân tích ảnh không kết nối được cơ sở dữ liệu.</div></td>
+<td><div class="table-cell-content">Biến lồng nhau trong tệp cấu hình không được thay giá trị.</div></td>
+<td><div class="table-cell-content">Thay giá trị khi nạp cấu hình. Đã thêm kiểm thử.</div></td>
+</tr>
+</tbody>
+<tfoot aria-hidden="true" class="print-fragment-footer"><tr><td colspan="3"></td></tr></tfoot></table>
+</div>
+<h3 id="giới-hạn-của-hệ-thống">5.4. Giới hạn của hệ thống</h3>
+<ul>
+<li>Chữ nhỏ hoặc mờ trong ảnh có thể bị nhận dạng sai dấu, nên tìm theo từ khóa có thể bỏ sót ảnh.</li>
+<li>Trợ lý có thể hiểu khác nhau với cùng một câu, nhất là câu gõ không dấu. Với thao tác tạo album, người dùng luôn xem lại và xác nhận trước khi hệ thống thực hiện.</li>
+<li>Khi tìm bằng cả mô tả và từ khóa chữ, ảnh khớp một trong hai vẫn được trả về; ảnh khớp cả hai được xếp trước.</li>
+<li>Ảnh không còn ngày chụp hoặc vị trí, như ảnh gửi qua ứng dụng nhắn tin, không lọc được theo ngày chụp hoặc tỉnh.</li>
+<li>Khi Android đóng ứng dụng chạy nền, người dùng phải đăng nhập lại.</li>
+</ul>
+<h2 id="ảnh-màn-hình-kết-quả">6. Ảnh màn hình kết quả</h2>
 <div class="screen-shot">
 <figure>
 <img alt="TC-U002-04: báo từng trường còn thiếu" src="evidence/local-stack/screens/TC-U002-04-a.png"/>
@@ -2034,6 +2210,36 @@ h2 ~ h2 { break-before: page; }
 <figure>
 <img alt="Đề xuất album chờ xác nhận" src="evidence/local-stack/screens/de-xuat-album.png"/>
 <figcaption aria-hidden="true">Đề xuất album chờ xác nhận</figcaption>
+</figure>
+</div>
+<div class="screen-shot">
+<figure>
+<img alt="TC-U016-01: tìm “biển”" src="evidence/TC-U016-01/phone-search-bien-20261210.png"/>
+<figcaption aria-hidden="true">TC-U016-01: tìm “biển”</figcaption>
+</figure>
+</div>
+<div class="screen-shot">
+<figure>
+<img alt="TC-U016-03: lọc theo ngày tải lên" src="evidence/demo-phone-20261211/tc-u016-03-ngay-tai-len.png"/>
+<figcaption aria-hidden="true">TC-U016-03: lọc theo ngày tải lên</figcaption>
+</figure>
+</div>
+<div class="screen-shot">
+<figure>
+<img alt="TC-U016-03: lọc theo ngày chụp" src="evidence/demo-phone-20261211/tc-u016-03-ngay-chup.png"/>
+<figcaption aria-hidden="true">TC-U016-03: lọc theo ngày chụp</figcaption>
+</figure>
+</div>
+<div class="screen-shot">
+<figure>
+<img alt="TC-U016-05: không có ảnh phù hợp" src="evidence/demo-phone-20261211/tc-u016-05-khong-co-anh.png"/>
+<figcaption aria-hidden="true">TC-U016-05: không có ảnh phù hợp</figcaption>
+</figure>
+</div>
+<div class="screen-shot">
+<figure>
+<img alt="Trợ lý tìm ảnh biển" src="evidence/demo-phone-20261211/tro-ly-tim-anh-bien.png"/>
+<figcaption aria-hidden="true">Trợ lý tìm ảnh biển</figcaption>
 </figure>
 </div>
 <!-- report-content-end -->

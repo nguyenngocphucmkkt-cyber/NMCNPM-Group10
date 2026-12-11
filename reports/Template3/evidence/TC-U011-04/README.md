@@ -1,24 +1,23 @@
-# TC-U011-04 — Không tạo dở khi chọn ảnh của B
+# TC-U011-04 — Chọn lẫn ảnh của tài khoản khác
 
 | Field | Specification |
 |---|---|
 | Test case | TC-U011-04 |
 | Related Use case | U011 |
-| Context | A đã đăng nhập; P thuộc A nhưng photoB thuộc B. |
-| Input Data | [Fixture](../../../../demo/fixtures/conversations/tc-u011-04.json); UUID theo ids.json. |
-| Expected Output | Từ chối ảnh không khả dụng; toàn giao dịch bị hủy, không lộ owner của ảnh. |
-| Actual Output | Chưa chạy |
-| Result | Chưa chạy |
-| SHA đã chạy | Chưa chạy |
-| Ngày chạy (UTC+7) | Chưa chạy |
-| Profile / phụ thuộc | Dự kiến: DB test riêng; identity/ảnh/SearchPort/IntentParser giả, không gọi LLM thật. Chưa thực thi. |
+| Context | A và B mỗi người có một ảnh. |
+| Input Data | Danh sách gồm ảnh của A và ảnh của B. |
+| Expected Output | Từ chối; không có album hay liên kết dở dang; không lộ ảnh thuộc ai. |
+| Actual Output | HTTP 404 PHOTO_UNAVAILABLE, giống hệt phản hồi với mã ảnh không tồn tại; không thêm album hay liên kết. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
 
 ## Test steps
 
-1. Tạo DB/schema test biệt lập, áp dụng migration của nhóm và seed hai tài khoản/ảnh theo fixture. Giữ số album, liên kết, byte và quota trước chạy.
-2. Nạp clock/UUID source cố định và các preset/fault adapter trong fixture vào app test chỉ gắn router module; không dùng endpoint để gây lỗi trên môi trường thật.
-3. Gửi `POST /v1/albums` bằng phiên A, body theo fixture; kỳ vọng HTTP 404.
-4. Đối chiếu trong DB/spy port: `newAlbumCount == 0`; `newAlbumPhotoCount == 0`; `photoBytesAfter == photoBytesBefore`.
-5. Đối chiếu HTTP body với hợp đồng và oracle trong fixture; chụp kết quả đã che thông tin phiên. Ghi SHA, profile, ngày, Actual Output/Result sau khi chạy thực tế.
+1. Tải ảnh cho A và B.
+2. A tạo album với cả hai mã.
+3. So với mã không tồn tại.
+4. Đếm.
 
-Không coi kiểm tra cấu trúc fixture hoặc pytest unit với fake là bằng chứng ca tích hợp DB/Android đã đạt.
+Kịch bản thiết kế ban đầu: [tc-u011-04.json](../../../../demo/fixtures/conversations/tc-u011-04.json).

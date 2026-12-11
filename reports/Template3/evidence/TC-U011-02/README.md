@@ -1,24 +1,22 @@
-# TC-U011-02 — Từ chối tên toàn khoảng trắng
+# TC-U011-02 — Tên chỉ có khoảng trắng
 
 | Field | Specification |
 |---|---|
 | Test case | TC-U011-02 |
 | Related Use case | U011 |
-| Context | A đã đăng nhập; chưa có album. |
-| Input Data | [Fixture](../../../../demo/fixtures/conversations/tc-u011-02.json); UUID theo ids.json. |
-| Expected Output | Mỗi tên bị từ chối sau trim; không ghi album hoặc liên kết. |
-| Actual Output | Chưa chạy |
-| Result | Chưa chạy |
-| SHA đã chạy | Chưa chạy |
-| Ngày chạy (UTC+7) | Chưa chạy |
-| Profile / phụ thuộc | Dự kiến: DB test riêng; identity/ảnh/SearchPort/IntentParser giả, không gọi LLM thật. Chưa thực thi. |
+| Context | A đã đăng nhập. |
+| Input Data | Tên gồm ba dấu cách. |
+| Expected Output | Từ chối tên; không tạo album. |
+| Actual Output | HTTP 422 INVALID_ALBUM_NAME: “Tên album phải có 1–255 ký tự sau trim.”; số album không đổi. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
 
 ## Test steps
 
-1. Tạo DB/schema test biệt lập, áp dụng migration của nhóm và seed hai tài khoản/ảnh theo fixture. Giữ số album, liên kết, byte và quota trước chạy.
-2. Nạp clock/UUID source cố định và các preset/fault adapter trong fixture vào app test chỉ gắn router module; không dùng endpoint để gây lỗi trên môi trường thật.
-3. Gửi `POST /v1/albums` bằng phiên A, body theo fixture; kỳ vọng HTTP 422.
-4. Đối chiếu trong DB/spy port: `newAlbumCount == 0`; `newAlbumPhotoCount == 0`.
-5. Đối chiếu HTTP body với hợp đồng và oracle trong fixture; chụp kết quả đã che thông tin phiên. Ghi SHA, profile, ngày, Actual Output/Result sau khi chạy thực tế.
+1. Đếm album.
+2. Gửi tên toàn khoảng trắng.
+3. Đếm lại.
 
-Không coi kiểm tra cấu trúc fixture hoặc pytest unit với fake là bằng chứng ca tích hợp DB/Android đã đạt.
+Kịch bản thiết kế ban đầu: [tc-u011-02.json](../../../../demo/fixtures/conversations/tc-u011-02.json).
