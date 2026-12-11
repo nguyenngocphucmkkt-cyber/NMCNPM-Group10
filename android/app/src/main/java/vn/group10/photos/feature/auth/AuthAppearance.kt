@@ -50,9 +50,9 @@ internal fun AuthCard(modifier: Modifier = Modifier, content: @Composable Column
 }
 
 @Composable
-internal fun AuthPrimaryButton(text: String, busy: Boolean, onClick: () -> Unit) {
+internal fun AuthPrimaryButton(text: String, busy: Boolean, onClick: () -> Unit, enabled: Boolean = true) {
     Button(
-        onClick = onClick, enabled = !busy,
+        onClick = onClick, enabled = !busy && enabled,
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         shape = RoundedCornerShape(28.dp), contentPadding = PaddingValues(0.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),

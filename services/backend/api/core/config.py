@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     resend_api_key: SecretStr | None = None
     email_from: str | None = None
     email_code_secret: SecretStr | None = None
+    google_oauth_client_ids: str = ""
+    auth_login_rate_limit: int = Field(default=10, ge=1, le=1000)
+    auth_login_rate_window_seconds: int = Field(default=60, ge=1, le=3600)
     registration_plan_id: UUID = UUID("00000000-0000-4000-8000-000000000201")
     supabase_url: str | None = None
     supabase_service_role_key: SecretStr | None = None

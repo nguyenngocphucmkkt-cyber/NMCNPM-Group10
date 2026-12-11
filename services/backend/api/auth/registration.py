@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 
 from psycopg.types.json import Jsonb
 
+from api.auth.challenges import invalidate_challenge as _invalidate
+from api.auth.challenges import lock_email as _lock_email
 from api.auth.models import RegistrationChallenge, RegistrationComplete
 from api.core.errors import ApiError
 from api.core.security import PASSWORDS, verify_password
@@ -27,19 +29,6 @@ def _email_used():
     return ApiError(409, "EMAIL_IN_USE", "Email đã được sử dụng.")
 
 
-def _invalidate(conn, challenge_id):
-    conn.execute(
-        "UPDATE email_verifications SET is_invalidated=TRUE, payload='{}', code_hash=NULL "
-        "WHERE verification_id=%s",
-        (challenge_id,),
-    )
-
-
-def _lock_email(conn, email):
-    # There is no users row to lock before registration. All registration writers share this lock.
-    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (email,))
-
-
 class RegistrationService:
     def __init__(self, pool, settings, sender):
         self.pool, self.settings, self.sender = pool, settings, sender
@@ -57,7 +46,7 @@ class RegistrationService:
         with self.pool.connection() as conn, conn.transaction():
             conn.execute(
                 "UPDATE email_verifications SET is_invalidated=TRUE,payload='{}',code_hash=NULL "
-                "WHERE purpose='REGISTER' AND NOT is_invalidated AND expires_at<=clock_timestamp()"
+                "WHERE purpose IN ('REGISTER','LINK_GOOGLE') AND NOT is_invalidated AND expires_at<=clock_timestamp()"
             )
 
     def _code(self, nonce):
@@ -156,6 +145,7 @@ class RegistrationService:
                         },
                         "delivery_nonce": str(nonce),
                         "delivery_request_id": str(body.requestId),
+                        "delivery_request_ids": [str(body.requestId)],
                         "delivery_state": "PENDING",
                     }
                     row = conn.execute(
@@ -204,6 +194,7 @@ class RegistrationService:
     def resend(self, body):
         self._secret()
         failure = None
+        replayed_older = False
         with self.pool.connection() as conn, conn.transaction():
             head = conn.execute(
                 "SELECT email FROM email_verifications WHERE verification_id=%s",
@@ -219,7 +210,24 @@ class RegistrationService:
             now = conn.execute("SELECT clock_timestamp() AS now").fetchone()["now"]
             failure = self._state_error(conn, row, now)
             if not failure and row["payload"]["delivery_request_id"] != str(body.requestId):
-                if row["last_sent_at"] + COOLDOWN > now:
+                processed = row["payload"].get(
+                    "delivery_request_ids",
+                    [
+                        str(row["request_id"]),
+                        row["payload"]["delivery_request_id"],
+                    ],
+                )
+                if str(body.requestId) in processed:
+                    # A delayed retry must not replace a newer code or resend its email.
+                    replayed_older = True
+                    if row["payload"]["delivery_state"] != "SENT":
+                        failure = ApiError(
+                            409,
+                            "REGISTRATION_EMAIL_PENDING",
+                            "Email mới chưa gửi xong. Vui lòng thử lại lượt gửi mới nhất.",
+                            True,
+                        )
+                elif row["last_sent_at"] + COOLDOWN > now:
                     failure = ApiError(
                         429,
                         "REGISTRATION_RESEND_TOO_SOON",
@@ -234,6 +242,7 @@ class RegistrationService:
                         **row["payload"],
                         "delivery_nonce": str(nonce),
                         "delivery_request_id": str(body.requestId),
+                        "delivery_request_ids": [*processed, str(body.requestId)],
                         "delivery_state": "PENDING",
                     }
                     row = conn.execute(
@@ -249,7 +258,7 @@ class RegistrationService:
                     ).fetchone()
         if failure:
             raise failure
-        return self._deliver(row)
+        return self._view(row) if replayed_older else self._deliver(row)
 
     def verify(self, body):
         self._secret()
@@ -326,7 +335,7 @@ class RegistrationService:
 
 
 class RegistrationCleanup:
-    """Scrub expired registration secrets without requiring the applicant to return."""
+    """Scrub expired registration/link secrets without requiring the applicant to return."""
 
     def __init__(self, service):
         self.service = service

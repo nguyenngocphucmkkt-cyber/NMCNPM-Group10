@@ -190,6 +190,74 @@ def test_five_failures_commit_lockout_and_clear_pending_data(signup, pool):
         assert row["payload"] == {} and row["code_hash"] is None
 
 
+def test_old_resend_request_cannot_replace_newer_code_even_after_restart(signup, pool):
+    client, mailbox, service = signup
+    challenge = start(signup)
+    first = {"challengeId": challenge["challengeId"], "requestId": str(uuid4())}
+    second = {**first, "requestId": str(uuid4())}
+
+    def wait_cooldown():
+        with pool.connection() as conn:
+            conn.execute(
+                "UPDATE email_verifications SET last_sent_at=last_sent_at-interval '61 seconds'"
+            )
+
+    wait_cooldown()
+    assert client.post("/v1/auth/register/resend", json=first).status_code == 200
+    wait_cooldown()
+    latest = client.post("/v1/auth/register/resend", json=second)
+    assert latest.status_code == 200
+    current_code = mailbox.code
+    assert len(mailbox.messages) == 3
+    client.app.state.registration = type(service)(service.pool, service.settings, mailbox)
+    # Replay immediately and after cooldown; neither replay may rotate the code/expiry or send mail.
+    assert client.post("/v1/auth/register/resend", json=first).json() == latest.json()
+    wait_cooldown()
+    with pool.connection() as conn:
+        before = conn.execute(
+            "SELECT code_hash,expires_at,last_sent_at,payload FROM email_verifications"
+        ).fetchone()
+    replay = client.post("/v1/auth/register/resend", json=first)
+    assert replay.status_code == 200
+    with pool.connection() as conn:
+        assert (
+            conn.execute(
+                "SELECT code_hash,expires_at,last_sent_at,payload FROM email_verifications"
+            ).fetchone()
+            == before
+        )
+    assert mailbox.code == current_code and len(mailbox.messages) == 3
+    assert confirm(signup, challenge, current_code).status_code == 200
+
+
+def test_old_resend_replay_does_not_deliver_newer_pending_email(signup, pool):
+    client, mailbox, _ = signup
+    challenge = start(signup)
+    first = {"challengeId": challenge["challengeId"], "requestId": str(uuid4())}
+    second = {**first, "requestId": str(uuid4())}
+
+    def wait_cooldown():
+        with pool.connection() as conn:
+            conn.execute(
+                "UPDATE email_verifications SET last_sent_at=last_sent_at-interval '61 seconds'"
+            )
+
+    wait_cooldown()
+    assert client.post("/v1/auth/register/resend", json=first).status_code == 200
+    wait_cooldown()
+    mailbox.fail_once = True
+    assert client.post("/v1/auth/register/resend", json=second).status_code == 503
+    # Any attempt to deliver the pending mail would trigger this failure and consume fail_once.
+    mailbox.fail_once = True
+    old = client.post("/v1/auth/register/resend", json=first)
+    assert old.status_code == 409 and old.json()["code"] == "REGISTRATION_EMAIL_PENDING"
+    assert mailbox.fail_once
+    mailbox.fail_once = False
+    assert client.post("/v1/auth/register/resend", json=second).status_code == 200
+    assert len(mailbox.messages) == 3
+    assert confirm(signup, challenge).status_code == 200
+
+
 def test_resending_does_not_reset_the_challenge_attempt_budget(signup, pool):
     client, mailbox, _ = signup
     challenge = start(signup)

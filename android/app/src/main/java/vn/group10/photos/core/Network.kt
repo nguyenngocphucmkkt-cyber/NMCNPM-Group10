@@ -55,7 +55,9 @@ class SessionInterceptor(private val baseUrl: HttpUrl, private val sessions: Ses
         val start = sessions.value
         val bound = original.tag(SessionScope::class.java)
         if (bound != null && start?.scope != bound.value) throw java.io.IOException("Phiên đã thay đổi.")
-        val publicAuth = original.url.encodedPath.endsWith("/auth/login") || original.url.encodedPath.endsWith("/auth/refresh")
+        val publicAuth = listOf("auth/login", "auth/refresh", "auth/google", "auth/google/link",
+            "auth/register", "auth/register/resend", "auth/register/verify")
+            .any { original.url == baseUrl.resolve(it) }
         fun authorized(token: String?) = original.newBuilder().header("ngrok-skip-browser-warning", "true").apply {
             if (publicAuth) removeHeader("Authorization")
             else if (token != null) header("Authorization", "Bearer $token")

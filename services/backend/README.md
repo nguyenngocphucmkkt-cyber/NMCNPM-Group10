@@ -4,12 +4,12 @@ Phạm vi theo [bàn giao Template3](../../docs/TEMPLATE3-HANDOFF.md): tài kho�
 
 ## Bản hiện tại
 
-- Hợp đồng [root.yaml](../../contracts/openapi/root.yaml), [common.yaml](../../contracts/openapi/common.yaml), [auth.yaml](../../contracts/openapi/auth.yaml). Phần tài khoản/nền có 13 endpoint kèm ví dụ thành công và lỗi. Mười một endpoint đã có handler, gồm đăng ký/gửi lại mã/xác minh, login, refresh, logout, me, tra request, SSE, liveness và readiness. Hai endpoint Google mới có đặc tả, đánh dấu `x-implementation-status: planned`, chờ Quân review.
+- Hợp đồng [root.yaml](../../contracts/openapi/root.yaml), [common.yaml](../../contracts/openapi/common.yaml), [auth.yaml](../../contracts/openapi/auth.yaml). Cả 13 endpoint tài khoản/nền đã có handler và ví dụ thành công, lỗi, gồm đăng ký/gửi lại mã/xác minh, đăng nhập email/Google, liên kết Google, refresh, logout, me, tra request, SSE và health.
 - Backend giữ phiên của ứng dụng. Mật khẩu Argon2id, access token tối đa 15 phút, refresh token xoay trong phiên tối đa 7 ngày. DB chỉ giữ hash token. Dùng lại refresh token đã xoay sẽ thu hồi cả phiên, kể cả khi API trả lỗi.
 - Migration `001` tạo extension và bảng tài khoản; `002` tạo request, cursor SSE và mapping mã yêu cầu thay thế. Runner có khóa, giao dịch riêng cho từng migration và checksum không phụ thuộc LF/CRLF.
 - Có seed A/B chạy lại được, không ghi đè mật khẩu cũ; quota và mật khẩu đọc từ cấu hình local. Script kiểm tra/tạo bucket riêng tư chỉ chạy khi có `-EnsureBucket`.
 
-Đăng ký và xác minh email đã có handler; cần cấu hình Resend để nhận mã thật. Khôi phục/đổi mật khẩu và Google chưa có handler. Không dùng Supabase Auth thay BackendAuthAdapter. Các bằng chứng 03–11/12 bên dưới thuộc từng lượt chạy trước khi bổ sung đăng ký; không suy ra chúng đã kiểm chức năng mới.
+Đăng ký và xác minh email cần cấu hình Resend để nhận mã thật. Google đã có Backend và Android; người dùng đã thử trên điện thoại với Backend/Supabase thật và xác nhận không gặp lỗi. Luồng trùng email/liên kết chưa được xác nhận trên điện thoại thật. Khôi phục/đổi mật khẩu chưa có handler. Không dùng Supabase Auth thay BackendAuthAdapter. Các bằng chứng 03–11/12 bên dưới thuộc từng lượt chạy trước khi bổ sung đăng ký/Google; không suy ra chúng đã kiểm chức năng mới.
 
 ### Đăng ký bằng email
 
@@ -17,22 +17,40 @@ Phạm vi theo [bàn giao Template3](../../docs/TEMPLATE3-HANDOFF.md): tài kho�
 - Thông tin chờ nằm trong `email_verifications` với purpose `REGISTER`. Chưa có dòng `users` hoặc phiên trước xác minh; `pending_registration` giữ tên và Argon2id password hash. Mã sáu chữ số được dẫn xuất bằng HMAC từ bí mật máy chủ và nonce ngẫu nhiên; DB chỉ giữ HMAC kiểm chứng, nonce và trạng thái gửi. Điều này cho phép thử lại đúng email sau restart mà không lưu mã thô. Resend nhận idempotency key theo nonce; lời gọi email không giữ connection/giao dịch DB.
 - `POST /v1/auth/register/resend`: nhận `challengeId`, `requestId`; gửi mới cách ít nhất 60 giây, thay mã và đặt hạn mới 5 phút, giữ nguyên số lần nhập sai trong challenge. Giữ requestId khi thử lại vì mất phản hồi; dùng requestId mới cho lượt gửi lại mới. Challenge đã hết hạn yêu cầu đăng ký lại.
 - `POST /v1/auth/register/verify`: nhận `challengeId` và mã. Sai mã lưu số lần dù phản hồi lỗi; đủ 5 lần thì vô hiệu. Đúng mã ghi user/credential và tiêu thụ mã trong cùng giao dịch. Không tự cấp phiên; người dùng trở về đăng nhập.
-- `payload` bổ sung `delivery_nonce`, `delivery_request_id`, `delivery_state` (`PENDING`/`SENT`). Chỉ chấp nhận xác minh sau khi xác nhận gửi thành công. Hết hạn được vô hiệu khi truy cập và dọn nền mỗi 60 giây; payload/code hash được xóa. Không sửa migration đã áp dụng.
+- `payload` bổ sung `delivery_nonce`, `delivery_request_id`, `delivery_request_ids`, `delivery_state` (`PENDING`/`SENT`). Danh sách `delivery_request_ids` giữ các mã yêu cầu đã xử lý trong challenge, kể cả sau restart. Phát lại lượt cũ trả trạng thái hiện tại, không đổi mã, gia hạn hoặc gửi thêm email; nếu lượt mới chưa gửi xong, trả `REGISTRATION_EMAIL_PENDING`. Chỉ chấp nhận xác minh sau khi xác nhận gửi thành công. Hết hạn được vô hiệu khi truy cập và dọn nền mỗi 60 giây; payload/code hash được xóa. Không sửa migration đã áp dụng.
 - Tài khoản mới dùng `REGISTRATION_PLAN_ID`, mặc định là gói Demo đã seed; Backend không tự tạo hoặc thay hạn mức gói. Khi dùng profile demo đã chốt, hạn mức là 100 MiB. Bộ test dùng gói fixture riêng.
 
 Cấu hình trong `.env` local: `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_CODE_SECRET` (bí mật ngẫu nhiên ít nhất 32 byte, giữ ổn định qua restart). Không đặt bí mật vào Android. Thiếu cấu hình trả 503, không báo đăng ký thành công giả. Nếu đổi bí mật HMAC, các mã đang chờ sẽ không xác minh được; dọn challenge và yêu cầu đăng ký lại. Định dạng request gửi email theo [Resend Send Email](https://resend.com/docs/api-reference/emails/send-email).
 
 Kiểm thử: `services/backend/.venv/bin/python -m pytest -c services/backend/pyproject.toml services/backend/tests/auth/test_registration.py -q`. Test dùng PostgreSQL trong schema tạm và mailbox giả; không gửi email thật. Xem [hồ sơ đăng ký](../../reports/Template3/evidence/account-registration/README.md) để biết kết quả và phạm vi đã kiểm.
 
-### Hợp đồng Google và liên kết tài khoản
+### Đăng nhập Google và liên kết tài khoản
 
 - `POST /v1/auth/google` nhận `idToken`. Backend xác minh bằng chứng Google rồi cấp phiên ứng dụng. Khi email đã có tài khoản nhưng chưa liên kết Google, trả `409 LINK_REQUIRED` kèm `linkChallengeId`, `maskedEmail`, `expiresAt`; chưa tạo liên kết hoặc cấp phiên.
 - `POST /v1/auth/google/link` nhận `linkChallengeId` và mật khẩu tài khoản hiện có. Thành công mới liên kết và cấp phiên. Challenge hạn tối đa 5 phút, không vượt hạn ID token, tối đa 5 lần sai và dùng một lần; việc ghi liên kết, tiêu thụ challenge và tạo phiên phải cùng giao dịch.
 - Hai API không nhận email, ownerId hoặc Google sub do client tự khai. Hợp đồng có ví dụ token Google sai, mật khẩu sai, challenge hết hạn/không hợp lệ/đủ số lần sai và danh tính đã thuộc tài khoản khác. `LINK_REQUIRED` dùng schema riêng vì có thêm dữ liệu challenge ngoài lỗi chung; không chứa token phiên.
 
-Đây là hợp đồng để Android và Backend cùng triển khai, chưa phải bằng chứng đăng nhập Google chạy được. Khi thêm handler, bỏ dấu `planned` để harness bắt đầu đối chiếu API đó với FastAPI.
+Backend dùng `google-auth` để xác minh chữ ký, issuer, audience, hạn dùng và `email_verified=true`. Danh sách audience lấy từ `GOOGLE_OAUTH_CLIENT_IDS` (Web client ID, phân cách bằng dấu phẩy). Chứng chỉ Google được cache theo HTTP; mỗi lời gọi lấy chứng chỉ có timeout 10 giây, thực hiện ngoài giao dịch DB. Không dùng `tokeninfo` cho luồng đăng nhập.
+
+Tài khoản mới dùng cùng `REGISTRATION_PLAN_ID` với đăng ký email và không có mật khẩu. Nếu có đăng ký email chưa xác minh, vô hiệu dữ liệu chờ đó, không lấy mật khẩu của lần đăng ký chưa xác minh gắn vào tài khoản Google. Danh tính đã liên kết luôn được tra bằng `sub`, không đổi email tài khoản theo claim mới.
+
+Challenge dùng purpose `LINK_GOOGLE`, lưu `google_sub`, `google_email`, `google_verified_at`, `proof_expires_at` trong JSONB; không lưu ID token. Khóa theo Google sub → email → tài khoản → challenge để xử lý đồng thời. Mật khẩu sai vẫn ghi bộ đếm trước khi trả lỗi; hết hạn, đủ số lần sai hoặc dùng xong thì xóa payload. Tác vụ dọn mỗi 60 giây xử lý cả challenge đăng ký và liên kết. Không sửa migration cũ.
+
+Android dùng Credential Manager và Google ID SDK. Hướng dẫn OAuth client/package/SHA-1 ở [README tài khoản Android](../../android/app/src/main/java/vn/group10/photos/feature/auth/README.md). [Hồ sơ Google](../../reports/Template3/evidence/google-auth/README.md) tách kiểm thử bằng fixture khỏi lượt thử Google thật do người dùng xác nhận trên điện thoại. Tham khảo [xác minh Google ID token phía Backend](https://developers.google.com/identity/sign-in/android/backend-auth).
 
 ## Profile demo đã chốt
+
+### Giới hạn thử đăng nhập theo IP
+
+`POST /v1/auth/login`, `/v1/auth/google` và `/v1/auth/google/link` dùng chung một hạn mức cho mỗi IP: mặc định **10 lượt trong 60 giây**. Hai biến cấu hình là `AUTH_LOGIN_RATE_LIMIT` và `AUTH_LOGIN_RATE_WINDOW_SECONDS`. Tính mọi lượt gửi, kể cả thành công hoặc sai đầu vào; không đặt lại bộ đếm khi đổi email, tạo challenge Google mới hoặc đăng nhập thành công. Khi hết hạn mức, trả HTTP 429 với `AUTH_LOGIN_RATE_LIMITED`, `retryable=true`, `Retry-After` tính bằng giây và `Cache-Control: no-store`. Lượt bị chặn không gia hạn thời gian chờ.
+
+Middleware chạy trước khi đọc/kiểm tra biểu mẫu, băm mật khẩu hoặc xác minh Google. Refresh, logout, `/me` và các API nghiệp vụ không dùng hạn mức này. Bộ đếm dùng cửa sổ trượt, đồng hồ monotonic và khóa thread; tối đa 4.096 IP còn hoạt động. Khi bộ nhớ đã đủ, IP mới nhận 429 cho đến khi có chỗ, không xóa hạn mức của IP đang hoạt động để nhận IP mới.
+
+IP lấy từ kết nối ASGI sau xử lý proxy của Uvicorn; code không tự đọc `X-Forwarded-For` do client gửi. Với ngrok trên cùng máy, chỉ tin proxy loopback theo cấu hình Uvicorn (`--proxy-headers --forwarded-allow-ips 127.0.0.1`); proxy phải cung cấp IP thật. Các thiết bị dùng chung IP/NAT cùng chia hạn mức, còn kết nối USB có thể cùng hiện là loopback. Tham khảo [FastAPI về trusted proxy](https://fastapi.tiangolo.com/advanced/behind-a-proxy/).
+
+Bộ đếm nằm trong RAM của **một API worker** theo kiến trúc demo hiện tại. Restart API đặt lại bộ đếm. Khi chuyển sang nhiều worker hoặc nhiều máy, cần chuyển hạn mức sang kho dùng chung trước khi coi đây là giới hạn toàn hệ thống.
+
+### Cấu hình môi trường
 
 | Mục | Cấu hình |
 |---|---|
@@ -135,7 +153,7 @@ Bốn ảnh gốc dùng tổng 1.975 byte, có 4 thumbnail và 12 job chờ; wor
 
 Đây là lệnh chạy chung Backend và contract; giữ `-c services/backend/pyproject.toml` khi đổi thứ tự các đường dẫn. Helper của trợ lý/thư viện đã tách khỏi `conftest.py` để test không import nhầm fixture của nhau. Ca hồi quy `tests/contract/test_collection.py` kiểm cả thứ tự đảo ngược và chạy từ thư mục Backend; hướng dẫn ở [tests/README.md](../../tests/README.md).
 
-Harness đọc cấu hình test từ `.env` hoặc biến môi trường. Mỗi lượt tạo schema `test_group10_<mã ngẫu nhiên>` rồi dọn đúng schema đó; search path không chứa `public`. Quota fixture dùng 10 MiB để kiểm tra biên, độc lập với quota demo 100 MiB. Thiếu DSN thì các ca DB được đánh dấu skip, không thay bằng SQLite và không suy ra Passed. Kiểm tra schema và ví dụ chạy cho cả 10 endpoint; riêng đối chiếu handler của hai API Google được skip rõ lý do. Các API đã triển khai vẫn phải khớp FastAPI. Bucket adapter dùng HTTP mock trong unit test; kết quả đó không chứng minh kết nối Supabase thật. Test dùng tài khoản tổng hợp A/B, không in mật khẩu hoặc chuỗi kết nối.
+Harness đọc cấu hình test từ `.env` hoặc biến môi trường. Mỗi lượt tạo schema `test_group10_<mã ngẫu nhiên>` rồi dọn đúng schema đó; search path không chứa `public`. Quota fixture dùng 10 MiB để kiểm tra biên, độc lập với quota demo 100 MiB. Thiếu DSN thì các ca DB được đánh dấu skip, không thay bằng SQLite và không suy ra Passed. Kiểm tra schema và ví dụ chạy cho cả 13 endpoint tài khoản/nền; cả hai API Google đã được đối chiếu với handler FastAPI, không còn skip vì chưa triển khai. Bucket adapter dùng HTTP mock trong unit test; kết quả đó không chứng minh kết nối Supabase thật. Test dùng tài khoản tổng hợp A/B, không in mật khẩu hoặc chuỗi kết nối.
 
 Lượt rà soát cuối ngày 03/12/2026: **104 ca đạt, 2 ca skip** trên Supabase PostgreSQL 17.12, PostGIS 3.3.7 và pgvector 0.8.2 qua Direct IPv6 và TLS `verify-full`, thời gian 233,19 giây. Hai ca skip là đối chiếu handler Google chưa triển khai. Đã kiểm tra chọn bucket theo profile, từ chối bucket test trùng demo và chạy các ca auth/request/migration trên schema tạm. Kiểm tra sau test xác nhận schema tạm đã được dọn, schema `test_group10` còn nguyên và `public` chưa có bảng ứng dụng demo. Đã bổ sung kiểm tra lỗi cấu hình không in dữ liệu đầu vào. Ruff lint/format và kiểm tra tương thích bộ phụ thuộc đạt; còn cảnh báo deprecation của Starlette về test adapter httpx. Kết quả này chưa bao gồm đọc/ghi tệp qua Storage API.
 
@@ -221,7 +239,7 @@ Các router miền hiện được ghép qua `api/composition.py` và xuất t�
 | RateLimiter | Đã có `AccountBudget` dùng chung U016/U017 và `SharedTurnLimiter` truyền permit vào tìm nội bộ. Bộ đếm ở RAM, phù hợp cấu hình một API worker; restart xóa bộ đếm. Cần bàn lại nếu chạy nhiều worker hoặc cần hạn mức bền vững. | Cương, Huy, Quân |
 | Backend dừng giữa tác vụ | Worker có lease; quy tắc phát hiện request/upload bị bỏ dở, dọn tệp và trả quota sau restart còn cần thống nhất. Không tự chạy lại request RUNNING chỉ vì client gửi lại. | Cương, Phúc, Quân |
 | FK liên miền | Migration 007 đã ghép; app tích hợp yêu cầu đủ 001–007 và runner tài khoản đã kiểm checksum. Nếu sửa cấu trúc tiếp, thêm migration mới, không sửa các migration đã áp dụng. | Cương và owner từng migration |
-| Email và Google | Đăng ký/gửi lại mã/xác minh đã có API và Android; còn cấu hình Resend và nghiệm thu nhận mã thật. Hai API Google vẫn `planned`; khôi phục/đổi mật khẩu chưa triển khai. Các luồng này là phần bổ sung sau demo chính. | Cương, Phúc, Huy, Quân |
+| Email và Google | Đăng ký/gửi lại mã/xác minh và Google/liên kết đã có API và Android. Người dùng xác nhận lượt thử Google thật trên điện thoại không gặp lỗi; liên kết trùng email trên điện thoại còn chờ. Email thật chờ Resend; khôi phục/đổi mật khẩu chưa triển khai. | Cương, Phúc, Huy, Quân |
 | Android và giao diện | Đã có bằng chứng HTTP/Supabase trên emulator và kiểm thử điện thoại 09–10/12; xem README feature để phân biệt kết quả tự động/thủ công. Giao diện tài khoản mới có bảng màu riêng; cần Huy thống nhất với theme và app bar chung, rồi thử lại trên máy demo qua HTTPS. | Cương, Huy |
 
 ## Thiết lập Supabase khi làm tiếp

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -85,7 +86,8 @@ class AuthViewModel(
 }
 
 @Composable
-fun LoginScreen(vm: AuthViewModel = viewModel()) {
+fun LoginScreen(vm: AuthViewModel = viewModel(), google: GoogleAuthViewModel = viewModel(),
+    acquireGoogleToken: (suspend () -> String?)? = null) {
     var registering by remember { mutableStateOf(false) }
     var registrationComplete by remember { mutableStateOf(false) }
     if (registering) {
@@ -99,8 +101,26 @@ fun LoginScreen(vm: AuthViewModel = viewModel()) {
         return
     }
     val focus = LocalFocusManager.current
+    val context = LocalContext.current
+    DisposableEffect(vm) { onDispose { vm.updatePassword("") } }
     var showPassword by remember { mutableStateOf(false) }
-    fun submit() { focus.clearFocus(); vm.login() }
+    fun submit() { if (!google.blocksEmail) { focus.clearFocus(); vm.login() } }
+    google.challenge?.let { pending ->
+        AlertDialog(onDismissRequest = google::cancelLink,
+            title = { Text("Liên kết tài khoản Google") },
+            text = {
+                Column {
+                    Text("${pending.maskedEmail} đã có tài khoản. Nhập mật khẩu của tài khoản đó để liên kết Google.")
+                    OutlinedTextField(google.password, google::updatePassword, label = { Text("Mật khẩu tài khoản hiện có") },
+                        singleLine = true, enabled = !google.busy, visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { google.link() }))
+                    if (google.error.isNotBlank()) Text(google.error, color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = { TextButton(onClick = google::link, enabled = !google.busy) { Text("Liên kết và đăng nhập") } },
+            dismissButton = { TextButton(onClick = google::cancelLink, enabled = !google.busy) { Text("Hủy") } })
+    }
     AuthScreenSurface {
         Column(
             Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -123,7 +143,7 @@ fun LoginScreen(vm: AuthViewModel = viewModel()) {
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                         isError = vm.missingEmail,
                         supportingText = if (vm.missingEmail) ({ Text("Vui lòng nhập email.") }) else null,
-                        enabled = !vm.busy, shape = RoundedCornerShape(20.dp),
+                        enabled = !vm.busy && !google.blocksEmail, shape = RoundedCornerShape(20.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
                         modifier = Modifier.fillMaxWidth(),
@@ -133,14 +153,14 @@ fun LoginScreen(vm: AuthViewModel = viewModel()) {
                         label = { Text("Mật khẩu") }, singleLine = true,
                         leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                         trailingIcon = {
-                            TextButton(onClick = { showPassword = !showPassword }, enabled = !vm.busy,
+                            TextButton(onClick = { showPassword = !showPassword }, enabled = !vm.busy && !google.blocksEmail,
                                 modifier = Modifier.semantics {
                                     contentDescription = if (showPassword) "Ẩn mật khẩu" else "Hiện mật khẩu"
                                 }) { Text(if (showPassword) "Ẩn" else "Hiện") }
                         },
                         isError = vm.missingPassword,
                         supportingText = if (vm.missingPassword) ({ Text("Vui lòng nhập mật khẩu.") }) else null,
-                        enabled = !vm.busy, shape = RoundedCornerShape(20.dp),
+                        enabled = !vm.busy && !google.blocksEmail, shape = RoundedCornerShape(20.dp),
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submit() }),
@@ -148,8 +168,16 @@ fun LoginScreen(vm: AuthViewModel = viewModel()) {
                     )
                     if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    AuthPrimaryButton(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập", vm.busy, ::submit)
-                    TextButton(onClick = { registering = true; registrationComplete = false }, enabled = !vm.busy) { Text("Tạo tài khoản") }
+                    AuthPrimaryButton(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập", vm.busy, enabled = !google.blocksEmail, onClick = ::submit)
+                    OutlinedButton(onClick = {
+                        focus.clearFocus()
+                        google.login(acquireGoogleToken ?: { requestGoogleIdToken(context) })
+                    }, enabled = !vm.busy && !google.blocksEmail, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (google.busy) "Đang kết nối Google…" else "Tiếp tục với Google")
+                    }
+                    if (google.error.isNotBlank() && google.challenge == null) Text(google.error,
+                        color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    TextButton(onClick = { registering = true; registrationComplete = false }, enabled = !vm.busy && !google.blocksEmail) { Text("Tạo tài khoản") }
                 }
                 Spacer(Modifier.height(24.dp))
             }

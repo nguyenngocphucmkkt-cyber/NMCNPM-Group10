@@ -9,6 +9,9 @@ from starlette.responses import JSONResponse
 
 from api.adapters import PoolHandle
 from api.auth.email import EmailSender, ResendEmailSender
+from api.auth.google import GoogleAuthService
+from api.auth.google_identity import GoogleIdTokenVerifier, GoogleTokenVerifier
+from api.auth.rate_limit import LoginRateLimiter, LoginRateLimitMiddleware
 from api.auth.registration import RegistrationCleanup, RegistrationService
 from api.auth.router import router as auth_router
 from api.composition import Gateways, build_modules
@@ -28,6 +31,7 @@ def create_app(
     routers: tuple[APIRouter, ...] = (),
     gateways: Gateways | None = None,
     email_sender: EmailSender | None = None,
+    google_verifier: GoogleTokenVerifier | None = None,
     required_migrations: frozenset[str] = REQUIRED_MIGRATIONS,
 ) -> FastAPI:
     """routers bổ sung được đăng ký trước router mặc định nên thay được route cùng đường dẫn."""
@@ -44,6 +48,8 @@ def create_app(
         app.state.registration = RegistrationService(
             app.state.pool, settings, email_sender or ResendEmailSender(settings)
         )
+        verifier = google_verifier or GoogleIdTokenVerifier(settings)
+        app.state.google_auth = GoogleAuthService(app.state.pool, settings, verifier)
         if owned:
             app.state.pool.open(wait=False)
         registration_cleanup = RegistrationCleanup(app.state.registration)
@@ -52,11 +58,19 @@ def create_app(
             yield
         finally:
             registration_cleanup.close()
+            if google_verifier is None:
+                verifier.close()
             modules.close()
             if owned:
                 app.state.pool.close()
 
     app = FastAPI(title="Group10 Photos API", version="1.0.0", lifespan=lifespan)
+    app.add_middleware(
+        LoginRateLimitMiddleware,
+        limiter=LoginRateLimiter(
+            settings.auth_login_rate_limit, settings.auth_login_rate_window_seconds
+        ),
+    )
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request, exc):

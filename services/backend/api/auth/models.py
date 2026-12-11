@@ -111,3 +111,23 @@ class RegistrationChallenge(BaseModel):
 
 class RegistrationComplete(BaseModel):
     registered: Literal[True] = True
+
+
+class GoogleLoginInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idToken: SecretStr = Field(min_length=1, max_length=16384)
+
+
+class GoogleLinkInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    linkChallengeId: UUID
+    password: SecretStr = Field(min_length=1, max_length=1024)
+
+
+class LinkRequiredResponse(BaseModel):
+    code: Literal["LINK_REQUIRED"] = "LINK_REQUIRED"
+    message: str = "Email này đã có tài khoản. Nhập mật khẩu để liên kết Google."
+    retryable: Literal[False] = False
+    linkChallengeId: UUID
+    maskedEmail: str
+    expiresAt: datetime

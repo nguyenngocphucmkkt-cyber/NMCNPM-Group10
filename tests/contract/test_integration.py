@@ -9,11 +9,13 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import psycopg
 import pytest
 import uvicorn
+from api.auth.google_identity import GoogleIdentity
 from api.auth.seed import seed_accounts
 from api.composition import Gateways
 from api.integrations.llm.gateway import LlmError
@@ -34,6 +36,37 @@ from image_worker.steps import StepRunner  # noqa: E402
 from local_worker import DiskReader  # noqa: E402
 
 PASSWORDS = {"a": "TestOnlyA2026!", "b": "TestOnlyB2026!"}
+
+
+def test_google_account_and_link_keep_private_library_and_quota(system, library):
+    class Proof:
+        email = "new.google@example.com"
+
+        def verify(self, token):
+            assert token == "fixture-google-token"
+            return GoogleIdentity("sub:" + self.email, self.email, "Google Member", datetime.now(UTC) + timedelta(minutes=30))
+
+    proof = Proof()
+    system.http.app.state.google_auth.verifier = proof
+    reply = system.http.post("/v1/auth/google", json={"idToken": "fixture-google-token"})
+    assert reply.status_code == 200
+    headers = {"Authorization": "Bearer " + reply.json()["accessToken"]}
+    assert system.get("photos", headers)["items"] == []
+    quota = system.get("me/quota", headers)
+    assert quota["usedBytes"] == quota["reservedBytes"] == 0
+    assert quota["availableBytes"] == quota["limitBytes"] > 0
+    owner_headers, photos = library
+    system.get("photos/" + photos[0], headers, expected=404)
+    before = system.get("me/quota", owner_headers)
+    proof.email = "demo.a@example.com"
+    pending = system.http.post("/v1/auth/google", json={"idToken": "fixture-google-token"})
+    assert pending.status_code == 409 and pending.json()["code"] == "LINK_REQUIRED"
+    linked = system.http.post("/v1/auth/google/link", json={"linkChallengeId": pending.json()["linkChallengeId"], "password": PASSWORDS["a"]})
+    assert linked.status_code == 200
+    linked_headers = {"Authorization": "Bearer " + linked.json()["accessToken"]}
+    assert system.get("me/quota", linked_headers) == before
+    assert {item["photoId"] for item in system.get("photos", linked_headers)["items"]} == set(photos)
+    assert system.get("me", linked_headers)["googleLinked"]
 
 
 def test_registered_account_has_private_empty_library_and_own_quota(system, library):

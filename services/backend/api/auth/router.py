@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
 
 from api.auth import service
 from api.auth.models import (
+    GoogleLinkInput,
+    GoogleLoginInput,
+    LinkRequiredResponse,
     LoginInput,
     LogoutResponse,
     MeResponse,
@@ -22,7 +26,12 @@ router = APIRouter(
 )
 
 
-@router.post("/auth/login", response_model=TokenResponse, operation_id="loginEmail")
+@router.post(
+    "/auth/login",
+    response_model=TokenResponse,
+    operation_id="loginEmail",
+    responses={429: {"model": ErrorBody}},
+)
 def login(body: LoginInput, request: Request):
     with request.app.state.pool.connection() as conn:
         return service.login(conn, body.email, body.password.get_secret_value())
@@ -68,3 +77,26 @@ def resend_registration(body: RegistrationResendInput, request: Request):
 )
 def verify_registration(body: RegistrationVerifyInput, request: Request):
     return request.app.state.registration.verify(body)
+
+
+@router.post(
+    "/auth/google",
+    response_model=TokenResponse,
+    operation_id="loginGoogle",
+    responses={409: {"model": LinkRequiredResponse | ErrorBody}, 429: {"model": ErrorBody}},
+)
+def google_login(body: GoogleLoginInput, request: Request):
+    result = request.app.state.google_auth.login(body.idToken.get_secret_value())
+    if isinstance(result, LinkRequiredResponse):
+        return JSONResponse(result.model_dump(mode="json"), status_code=409)
+    return result
+
+
+@router.post(
+    "/auth/google/link",
+    response_model=TokenResponse,
+    operation_id="linkGoogleIdentity",
+    responses={409: {"model": ErrorBody}, 429: {"model": ErrorBody}},
+)
+def google_link(body: GoogleLinkInput, request: Request):
+    return request.app.state.google_auth.link(body)
