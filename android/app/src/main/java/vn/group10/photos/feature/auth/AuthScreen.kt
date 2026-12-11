@@ -2,18 +2,30 @@ package vn.group10.photos.feature.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -75,58 +87,58 @@ class AuthViewModel(
 @Composable
 fun LoginScreen(vm: AuthViewModel = viewModel()) {
     val focus = LocalFocusManager.current
+    var showPassword by remember { mutableStateOf(false) }
     fun submit() { focus.clearFocus(); vm.login() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Đăng nhập để xem và tìm ảnh của bạn.")
-        OutlinedTextField(vm.email, vm::updateEmail, label = { Text("Email") }, singleLine = true,
-            isError = vm.missingEmail, supportingText = if (vm.missingEmail) ({ Text("Vui lòng nhập email.") }) else null,
-            enabled = !vm.busy, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }), modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(vm.password, vm::updatePassword, label = { Text("Mật khẩu") }, singleLine = true,
-            isError = vm.missingPassword, supportingText = if (vm.missingPassword) ({ Text("Vui lòng nhập mật khẩu.") }) else null,
-            enabled = !vm.busy, visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { submit() }), modifier = Modifier.fillMaxWidth())
-        if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error)
-        Button(onClick = ::submit, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) { Text(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập") }
-    }
-}
-
-class AccountViewModel(
-    private val repo: AuthRepository = AuthRepository(ApiTransport()),
-    private val sessions: SessionState = Network.sessions,
-) : ViewModel() {
-    var name by mutableStateOf(sessions.value?.displayName.orEmpty()); private set
-    var email by mutableStateOf(sessions.value?.email.orEmpty()); private set
-    var error by mutableStateOf(""); private set
-    var busy by mutableStateOf(false); private set
-    private val scope = sessions.value?.scope
-    fun load() = viewModelScope.launch {
-        error = ""
-        try { val me = repo.account(); name = me.getString("displayName"); email = me.getString("email") }
-        catch (e: CancellationException) { throw e }
-        catch (e: Exception) { error = e.userMessage() }
-    }
-    fun logout() {
-        if (busy) return
-        busy = true
-        viewModelScope.launch {
-            try { repo.logout() }
-            catch (e: CancellationException) { throw e }
-            catch (_: Exception) { /* Local logout must also work without a connection. */ }
-            finally { scope?.let { sessions.replace(it, null) }; busy = false }
+    AuthScreenSurface {
+        Column(
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(Modifier.widthIn(max = 520.dp).fillMaxWidth()) {
+                Spacer(Modifier.height(16.dp))
+                Text("Thư viện ảnh", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(36.dp))
+                Text("Lưu giữ điều", fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.SemiBold)
+                Text("bạn muốn nhớ.", fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(28.dp))
+                AuthCard {
+                    Text("Chào mừng trở lại", style = MaterialTheme.typography.headlineSmall)
+                    OutlinedTextField(
+                        value = vm.email, onValueChange = vm::updateEmail,
+                        label = { Text("Email") }, singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                        isError = vm.missingEmail,
+                        supportingText = if (vm.missingEmail) ({ Text("Vui lòng nhập email.") }) else null,
+                        enabled = !vm.busy, shape = RoundedCornerShape(20.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = vm.password, onValueChange = vm::updatePassword,
+                        label = { Text("Mật khẩu") }, singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                        trailingIcon = {
+                            TextButton(onClick = { showPassword = !showPassword }, enabled = !vm.busy,
+                                modifier = Modifier.semantics {
+                                    contentDescription = if (showPassword) "Ẩn mật khẩu" else "Hiện mật khẩu"
+                                }) { Text(if (showPassword) "Ẩn" else "Hiện") }
+                        },
+                        isError = vm.missingPassword,
+                        supportingText = if (vm.missingPassword) ({ Text("Vui lòng nhập mật khẩu.") }) else null,
+                        enabled = !vm.busy, shape = RoundedCornerShape(20.dp),
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { submit() }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    AuthPrimaryButton(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập", vm.busy, ::submit)
+                }
+                Spacer(Modifier.height(24.dp))
+            }
         }
-    }
-}
-
-@Composable
-fun AccountScreen() {
-    val vm: AccountViewModel = viewModel()
-    LaunchedEffect(Unit) { vm.load() }
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(vm.name.ifBlank { "Tài khoản của bạn" }, style = MaterialTheme.typography.titleLarge)
-        Text(vm.email)
-        if (vm.error.isNotBlank()) { Text(vm.error); TextButton(onClick = { vm.load() }) { Text("Tải lại") } }
-        Button(onClick = vm::logout, enabled = !vm.busy) { Text(if (vm.busy) "Đang đăng xuất…" else "Đăng xuất") }
     }
 }

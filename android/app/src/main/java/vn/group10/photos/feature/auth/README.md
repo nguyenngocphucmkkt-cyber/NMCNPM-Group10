@@ -1,13 +1,22 @@
 # Đăng nhập và tài khoản
 
-Màn đăng nhập gửi email/mật khẩu tới `POST auth/login`. Mỗi trường báo thiếu riêng và bỏ thông báo đó khi người dùng nhập lại. Phím Next chuyển từ email sang mật khẩu; bàn phím mật khẩu dùng chế độ Password, phím Done gửi đăng nhập. Trong lúc gửi, hai trường và nút đăng nhập bị khóa để tránh gửi trùng.
+Màn đăng nhập gửi email/mật khẩu tới `POST auth/login`. Mỗi trường báo thiếu riêng và bỏ thông báo đó khi người dùng nhập lại. Phím Next chuyển từ email sang mật khẩu; bàn phím mật khẩu dùng chế độ Password, phím Done gửi đăng nhập. Có nút Hiện/Ẩn mật khẩu; mặc định mật khẩu được che. Trong lúc gửi, hai trường và nút đăng nhập bị khóa để tránh gửi trùng.
 
 - HTTP 401: “Email hoặc mật khẩu không đúng.”; HTTP 429: đề nghị thử lại sau.
 - Mất kết nối: giữ nội dung nhập và cho thử lại, không mở thư viện. Sửa thông tin sẽ xóa thông báo lỗi cũ.
 - Thành công: xóa mật khẩu khỏi trạng thái trước khi công bố phiên và mở tab Thư viện. Token nằm trong RAM; tiến trình bị hủy thì đăng nhập lại. Không có nút Google vì Backend chưa triển khai.
-- Tài khoản đọc tên/email từ `GET me`. Đăng xuất gọi `POST auth/logout`, sau đó xóa đúng phiên hiện tại kể cả khi mất mạng. Phản hồi đăng xuất muộn của A không xóa phiên B mới.
+- Tài khoản đọc tên/email từ `GET me`, dung lượng từ `GET me/quota`. Hiển thị phần đã dùng, hạn mức, còn lại và phần đang giữ cho upload. Tải quota lỗi vẫn giữ số liệu cũ; khi chưa có dữ liệu thì hiện trạng thái chưa tải được, không thay bằng 0.
+- Có nút tải lại thông tin. Lỗi hồ sơ không chặn tải quota; phản hồi muộn của phiên A không được ghi vào màn của B. Đăng xuất gọi `POST auth/logout`, sau đó xóa đúng phiên hiện tại kể cả khi mất mạng. Phản hồi đăng xuất muộn của A không xóa phiên B mới.
 
-## Kết quả review giai đoạn 3
+## Giao diện cho mốc tích hợp 11/12
+
+Hai màn tham khảo prototype Đăng nhập và Tài khoản trong Template2 §5.2.1/§5.2.6: nền xanh–tím nhạt, khối nhập liệu bo góc, nút đăng nhập chuyển màu và thẻ hồ sơ. Có bảng màu tối theo thiết bị; nội dung cuộn được khi mở bàn phím hoặc màn hình nhỏ. `AuthAppearance.kt` áp dụng màu trong feature tài khoản, không đổi theme, app bar hoặc thanh điều hướng chung.
+
+Hồ sơ và quota dùng dữ liệu API. API hiện chưa trả tổng số ảnh nên màn này chưa hiển thị số ảnh; các thao tác sửa hồ sơ, mật khẩu và Google vẫn nằm ngoài lát cắt demo hiện tại.
+
+Đã build app/test APK, chạy đạt **86 unit test** và **11 ca Compose** trên `Group10_API36`; hai ca có ảnh chạy lại ở chế độ tối cũng đạt. Các ca dùng dữ liệu tổng hợp/MockWebServer, chưa thay thế kiểm tra điện thoại và Supabase thật của đợt 4. Ảnh sáng/tối, phạm vi và ghi nhận môi trường nằm ở [bằng chứng giao diện](../../../../../../../../../../reports/Template3/evidence/android-auth-ui/README.md).
+
+## Kết quả kiểm thử trước đợt hoàn thiện giao diện (09–10/12)
 
 Đã build APK app/test và chạy đạt **67 unit test** bằng Gradle Windows/JBR 25.0.3, compileSdk 36. Trong đó có 11 ca AuthViewModel, 4 ca AccountViewModel, 1 ca repository và 6 ca interceptor phiên. Các ca JVM dùng phản hồi mẫu/MockWebServer; không thay bằng chứng UI hoặc Supabase thật.
 
@@ -23,10 +32,10 @@ Từ thư mục `android` trên máy có JDK/SDK phù hợp:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug assembleDebugAndroidTest
-.\gradlew.bat connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=vn.group10.photos.feature.auth.AuthScreenTest'
+.\gradlew.bat connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=vn.group10.photos.feature.auth.AuthScreenTest,vn.group10.photos.feature.auth.AccountScreenTest'
 ```
 
-`AuthScreenTest` kiểm các điều khiển Compose thật với phản hồi đăng nhập mẫu: thông báo trường trống, lỗi 401, mất mạng/thử lại, trạng thái đang gửi và thao tác bàn phím. Mặc định `AuthSupabaseTest` bỏ qua các ca chưa bật cờ môi trường.
+`AuthScreenTest` gồm 7 ca Compose với phản hồi đăng nhập mẫu: thông báo trường trống, lỗi 401, mất mạng/thử lại, trạng thái đang gửi, thao tác bàn phím và ẩn/hiện mật khẩu. `AccountScreenTest` gồm 4 ca với dữ liệu tổng hợp: thiếu quota không hiện 0, giữ quota cũ khi lỗi, thử lại và đăng xuất. Thêm instrumentation argument `captureAuthUi=1` để hai ca tương ứng chụp ảnh dữ liệu tổng hợp vào thư mục riêng của app. Mặc định `AuthSupabaseTest` bỏ qua các ca chưa bật cờ môi trường.
 
 ### Android với Backend/Supabase thật
 
