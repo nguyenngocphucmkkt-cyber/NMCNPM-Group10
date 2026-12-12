@@ -69,7 +69,6 @@ fun AssistantScreen(openPhoto: (String) -> Unit, openAlbum: (String) -> Unit) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(if (bubble.user) "Bạn" else "Trợ lý", style = MaterialTheme.typography.labelMedium)
                             Text(bubble.text)
-                            if (bubble.partial) Text("Kết quả một phần · Một số nguồn phân tích chưa sẵn sàng.")
                             NumberedPhotos(bubble.photos, bubble.unavailable, openPhoto = openPhoto)
                         }
                     }

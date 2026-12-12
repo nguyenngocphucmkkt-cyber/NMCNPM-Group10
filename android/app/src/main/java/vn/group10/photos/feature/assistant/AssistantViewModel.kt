@@ -204,6 +204,16 @@ fun conditionLabel(value: String): String = when (value) {
 }
 
 private fun friendlyReply(content: String, kind: String): String {
+    if (kind == "SEARCH_RESULT" && content.startsWith("Kết quả chưa đầy đủ:")) {
+        val explanations = content.substringAfter(":").split(",").mapNotNull {
+            when (it.trim()) {
+                "indexing" -> "Một số ảnh đang được phân tích."
+                "contentText" -> "Chưa tìm được theo mô tả ảnh."
+                else -> null
+            }
+        }
+        return (listOf("Kết quả hiện có.") + explanations).joinToString(" ")
+    }
     if (kind == "CLARIFICATION" && content.startsWith("Cần bổ sung:")) {
         val missing = content.substringAfter("Cần bổ sung:").substringBefore(". Điều kiện").trim()
         return "Cần bổ sung: " + missing.split(",").joinToString(", ") { conditionLabel(it.trim()) } + "."

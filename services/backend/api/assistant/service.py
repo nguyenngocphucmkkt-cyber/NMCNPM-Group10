@@ -308,7 +308,12 @@ class AgentService:
                             focus_status = result.status
                         kind = "SEARCH_RESULT" if result.status != "FAILED" else "ERROR"
                         content = {"COMPLETE": f"Tìm thấy {len(photos)} ảnh.", "EMPTY": "Không có ảnh phù hợp.",
-                                   "PARTIAL": "Kết quả chưa đầy đủ: " + ", ".join(result.incomplete_sources),
+                                   "PARTIAL": f"Tìm thấy {len(photos)} ảnh trong phần đã xử lý. " + " ".join(
+                                       message for key, message in (
+                                           ("indexing", "Một số ảnh đang được phân tích."),
+                                           ("contentText", "Chưa tìm được theo mô tả ảnh."),
+                                       ) if key in result.incomplete_sources
+                                   ),
                                    "FAILED": "Tìm kiếm thất bại; chưa có kết quả hợp lệ."}[result.status]
                     elif self.proposals and state.currentTask in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM", "ADD_PHOTOS", "REMOVE_PHOTOS"}:
                         proposal, photos = self.proposals.prepare(
