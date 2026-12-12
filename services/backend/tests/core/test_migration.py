@@ -34,7 +34,7 @@ def test_bad_migration_rolls_back_ddl_and_ledger(pool, tmp_path):
 
 def test_modified_migration_is_rejected_but_crlf_is_portable(pool, tmp_path):
     for path in (ROOT / "db/migrations").glob("00[12]_*.sql"):
-        (tmp_path / path.name).write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        (tmp_path / path.name).write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     with pool.connection() as conn:
         assert migration.apply(conn, tmp_path) == []
         path = tmp_path / "001_auth.sql"
