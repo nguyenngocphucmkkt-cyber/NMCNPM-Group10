@@ -1,6 +1,7 @@
 package vn.group10.photos
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -34,7 +35,9 @@ class PhotoAppE2eTest {
         instrumentation.uiAutomation.waitForIdle(350, 3_000)
         val dir = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "ui-review")
         dir.mkdirs()
-        val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+        ui.mainClock.advanceTimeBy(400)
+        ui.waitForIdle()
+        val bitmap = ui.onRoot().captureToImage().asAndroidBitmap()
         try {
             java.io.File(dir, "$name.png").outputStream().use { out ->
                 check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out))
@@ -66,6 +69,7 @@ class PhotoAppE2eTest {
         ui.runOnUiThread { ui.activity.currentFocus?.clearFocus() }
         ui.onNodeWithText("Tìm ảnh").performScrollTo().performClick()
         waitFor(hasText("Tìm thấy", substring = true))
+        waitFor(hasText("Kết quả tìm kiếm"))
         capture("03-search-results")
         tab("Trợ lý")
         chat("Tìm ảnh biển")

@@ -115,14 +115,15 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
     }
     val showingFilters = vm.page == null && vm.history == null
     androidx.activity.compose.BackHandler(!showingFilters && !vm.busy) { vm.edit(vm.fields) }
+    Column(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2), modifier = Modifier.fillMaxSize().testTag("search-results"),
+        columns = GridCells.Fixed(2), modifier = Modifier.weight(1f).testTag("search-results"),
         contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (showingFilters) {
+                if (vm.page == null && vm.history == null) {
                 CriteriaFields(vm.fields, !vm.busy, vm::edit)
                 if (!vm.fields.validDates) Text("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.", color = MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -139,8 +140,8 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
                             Text(historyLabel(HistoryItem("", "", vm.fields), catalog), Modifier.fillMaxWidth().padding(16.dp))
                         }
                     }
-                    OutlinedButton(onClick = { vm.edit(vm.fields) }, enabled = !vm.busy) {
-                        Text(if (vm.page != null) "Sửa điều kiện tìm kiếm" else "Về điều kiện tìm kiếm")
+                    if (vm.history != null) TextButton(onClick = { vm.edit(vm.fields) }, enabled = !vm.busy) {
+                        Text("Về điều kiện tìm kiếm")
                     }
                 }
                 if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error)
@@ -188,5 +189,10 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
                 OutlinedButton(enabled = !vm.busy, onClick = { vm.more(repo) }) { Text("Xem thêm ảnh") }
             }
         }
+    }
+    if (vm.page != null) FilledTonalButton(onClick = { vm.edit(vm.fields) }, enabled = !vm.busy,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text("Sửa điều kiện tìm kiếm")
+    }
     }
 }
