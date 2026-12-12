@@ -4,7 +4,7 @@
 
 **Template:** T03 – Kiểm thử và demo
 
-**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 12/12/2026 22:21:35 (UTC+7)
+**Thời gian ghi nhận:** 01/12/2026 20:17:43 – 12/12/2026 23:10:29 (UTC+7)
 
 ## W07 – 30/11/2026 đến 06/12/2026
 
@@ -101,4 +101,4 @@
 | T03-20261212-006 | 12/12/2026 22:01:05 | `docs/ai-usage/AI-Usage-T03.md`; hồ sơ local `../submission/Template3/AI/` | Đông Quân | Hỗ trợ tổng hợp AI Log và AI Usage cho Template3 theo hồ sơ các Template trước, chú trọng thẩm mỹ và khả năng truy vết nguồn. |
 | T03-20261212-007 | 12/12/2026 22:21:35 | `docs/ai-usage/AI-Usage-T03.md`; hồ sơ local `../submission/Template3/HoSo-Nop/` | Đông Quân | Hỗ trợ chỉnh văn phong Template3, trích AI Log từ nhật ký AI Usage và cập nhật Commit Log, bỏ phần diễn đạt gượng và ghi chú nội bộ trong hồ sơ nộp. |
 | T03-20261212-012 | 12/12/2026 23:03:38 | `reports/Template3/`<br>`tools/templates/template3-figures.css`<br>`docs/ai-usage/AI-Usage-T03.md` | Đông Quân | Hỗ trợ kiểm tra và lưu bản Template3 mới nhất lên GitHub để các thành viên có thể xem lại. |
-| T03-20261212-013 | 12/12/2026 23:10:29 | `docs/ai-usage/AI-Usage-T03.md`<br>PR #36; nhánh `docs/template3-final` và `dev` | Đông Quân | Đang xử lý: Hỗ trợ giải quyết xung đột nhật ký AI và hợp nhất bản Template3 mới nhất vào nhánh phát triển chung. |
+| T03-20261212-013 | 12/12/2026 23:10:29 | `docs/ai-usage/AI-Usage-T03.md`<br>PR #36; nhánh `docs/template3-final` và `dev` | Đông Quân | Hỗ trợ giải quyết xung đột nhật ký AI và hợp nhất bản Template3 mới nhất vào nhánh phát triển chung. |
