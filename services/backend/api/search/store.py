@@ -8,6 +8,17 @@ from .types import Criteria, Failure
 VN = timezone(timedelta(hours=7))
 
 
+def indexing_in_progress(db, owner):
+    return db.execute(
+        """SELECT EXISTS (SELECT 1 FROM library_search_photos
+            WHERE owner_id=%s AND lifecycle='ACTIVE'
+            AND (metadata_status IN ('PENDING','RUNNING') OR ocr_status IN ('PENDING','RUNNING')
+                 OR embedding_status IN ('PENDING','RUNNING'))
+            AND metadata_status <> 'FAILED' AND ocr_status <> 'FAILED' AND embedding_status <> 'FAILED')""",
+        (owner,),
+    ).fetchone()[0]
+
+
 def rank(db, owner, criteria, embedding, model, revision):
     """Filter before assigning ranks. All user values are bound parameters."""
     stamp = "captured_at" if criteria.timeType == "CAPTURED" else "uploaded_at"
@@ -60,12 +71,18 @@ def rank(db, owner, criteria, embedding, model, revision):
             [*args, term, term],
         )
         lists.append([row[0] for row in rows])
+    return fuse_rankings(lists, cap)
+
+
+def fuse_rankings(lists, cap):
     scores = {}
+    matches = {}
     k = int(os.getenv("SEARCH_RRF_K", 60))
     for ids in lists:
         for position, photo_id in enumerate(ids, 1):
+            matches[photo_id] = matches.get(photo_id, 0) + 1
             scores[photo_id] = scores.get(photo_id, 0) + 1 / (k + position)
-    return sorted(scores, key=lambda p: (-scores[p], p))[:cap]
+    return sorted(scores, key=lambda p: (-matches[p], -scores[p], p))[:cap]
 
 
 def save(db, owner, search_id, criteria, status, missing, ids):

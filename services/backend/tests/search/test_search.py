@@ -19,7 +19,10 @@ def send(http, criteria, rid=None, **kwargs):
 
 @pytest.mark.parametrize("case", LABELS, ids=lambda case: case["id"])
 def test_labels(api, case):
-    http, _ = api
+    http, svc = api
+    # This table checks fully indexed results. Indexing in progress has a separate test.
+    with svc.connect() as db:
+        db.execute("UPDATE library_search_photos SET lifecycle='DELETING' WHERE photo_id=%s", (photo(6),))
     resp = send(http, case["criteria"])
     assert resp.status_code == 200, resp.text
     data = resp.json()
@@ -69,7 +72,7 @@ def test_partial_and_token_limit(api):
     c = {"contentText": "mất kết nối", "ocrKeyword": "Đà Nẵng"}
     assert send(http, c).json()["code"] == "PARTIAL_CONSENT_REQUIRED"
     res = send(http, c, allowPartial=True).json()
-    assert (res["status"], res["missing"], res["total"]) == ("PARTIAL", ["contentText"], 1)
+    assert (res["status"], res["missing"], res["total"]) == ("PARTIAL", ["contentText", "indexing"], 1)
     assert send(http, {"contentText": "mất kết nối"}, allowPartial=True).status_code == 503
     assert send(http, {"contentText": "quá dài"}, allowPartial=True).json()["code"] == "QUERY_TOO_LONG"
 
@@ -122,3 +125,22 @@ def test_paging_cap(api):
             "/v1/searches/" + first["searchId"], headers=AUTH, params={"offset": page["nextOffset"]}
         ).json()
     assert first["total"] == len(set(ids)) == 100
+
+
+def test_pending_is_private_and_distinct_from_an_empty_library(api):
+    http, svc = api
+    criteria = {"ocrKeyword": "unmatched"}
+    pending = send(http, criteria).json()
+    assert (pending["status"], pending["missing"], pending["total"]) == ("PARTIAL", ["indexing"], 0)
+    assert send(http, {"ocrKeyword": "đà nẵng"}).json()["status"] == "PARTIAL"
+    with svc.connect() as db:
+        db.execute("UPDATE library_search_photos SET owner_id=%s WHERE photo_id=%s",
+                   ("10000000-0000-4000-8000-000000000002", photo(6)))
+    assert send(http, criteria).json()["status"] == "EMPTY"
+
+
+def test_two_independent_matches_precede_single_channel_hits():
+    from services.backend.api.search.store import fuse_rankings
+    first = [f"a{i}" for i in range(100)] + ["both"]
+    second = [f"b{i}" for i in range(100)] + ["both"]
+    assert fuse_rankings([first, second], 2) == ["both", "a0"]

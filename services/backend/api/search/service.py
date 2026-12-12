@@ -86,4 +86,6 @@ class SearchService:
                     ) from exc
                 missing.append("contentText")
         ids = store.rank(db, owner, criteria, embedding, self.model.model, self.model.revision)
+        if store.indexing_in_progress(db, owner):
+            missing.append("indexing")
         return ids, ("PARTIAL" if missing else "COMPLETE" if ids else "EMPTY"), missing

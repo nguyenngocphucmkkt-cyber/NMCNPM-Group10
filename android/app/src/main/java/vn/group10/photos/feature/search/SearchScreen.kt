@@ -116,8 +116,9 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
         vm.page?.let { page ->
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (page.partial) Text("Kết quả một phần · Chưa tìm theo mô tả.")
-                    Text(if (page.total == 0) "Không có ảnh phù hợp." else "Tìm thấy ${page.total} ảnh", style = MaterialTheme.typography.titleMedium)
+                    if ("indexing" in page.missing) Text("Một số ảnh đang được phân tích. Bạn có thể tìm lại khi ảnh sẵn sàng.")
+                    if ("contentText" in page.missing) Text("Chưa tìm theo mô tả ảnh.")
+                    Text(if (page.partial && page.total == 0) "Chưa tìm thấy ảnh trong phần đã xử lý." else if (page.total == 0) "Không có ảnh phù hợp." else "Tìm thấy ${page.total} ảnh", style = MaterialTheme.typography.titleMedium)
                 }
             }
             items(page.hits, key = { "hit-${it.id}-${it.position}" }) { hit ->
