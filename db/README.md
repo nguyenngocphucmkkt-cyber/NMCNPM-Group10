@@ -22,6 +22,7 @@ Cương cấp số trước khi chia nhánh. Chủ của từng số viết file
 | `005` | search_records, search_results | Huy |
 | `006` | conversations, messages, conversation_results, action_proposals, proposal_items | Quân |
 | `007` | FK liên miền sau khi đủ bảng | Cương |
+| `008` | Giữ đường dẫn schema cho hàm kiểm đề xuất khi phục hồi từ pg_dump | Tích hợp |
 
 ## Quy ước
 

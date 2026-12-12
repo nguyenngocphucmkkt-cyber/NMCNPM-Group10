@@ -195,7 +195,7 @@ def run(output):
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
             created = True
             report["migrations"] = migration.apply(
-                conn, ROOT / "db/migrations", through="007"
+                conn, ROOT / "db/migrations", through="008"
             )
             seed_accounts(conn, settings)
             tls = conn.execute(
@@ -216,7 +216,7 @@ def run(output):
             check(
                 "http.ready",
                 client.get("/health/ready").status_code == 200,
-                "integrated migrations 001–007",
+                "integrated migrations 001–008",
             )
             a, b = login(client), login(client, 1)
             for suffix in ("", "/events"):

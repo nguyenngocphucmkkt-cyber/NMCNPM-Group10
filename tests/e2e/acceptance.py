@@ -734,7 +734,7 @@ def main():
         "finishedAt": datetime.now(VN).isoformat(timespec="seconds"),
         "database": f"PostgreSQL {env.db.execute('SHOW server_version').fetchone()[0]}, "
         + ", ".join(" ".join(row) for row in extensions),
-        "real": ["FastAPI qua HTTP", "PostgreSQL 001-007", "worker", "PaddleOCR"],
+        "real": ["FastAPI qua HTTP", "PostgreSQL 001-008", "worker", "PaddleOCR"],
         "provinceCount": env.db.execute("SELECT count(*) FROM provinces").fetchone()[0],
         "substituted": {
             "Storage": "thư mục trên đĩa thay Supabase Storage",

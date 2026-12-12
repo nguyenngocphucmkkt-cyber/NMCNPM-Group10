@@ -1,6 +1,6 @@
 """Chạy cả hệ thống trên một máy không có GPU và khóa Supabase/OpenAI, để thử app Android và smoke.
 
-Thật: FastAPI, PostgreSQL + pgvector + PostGIS với 001-007, worker, PaddleOCR, ranh giới tỉnh (nếu đã
+Thật: FastAPI, PostgreSQL + pgvector + PostGIS với 001-008, worker, PaddleOCR, ranh giới tỉnh (nếu đã
 chuẩn bị). Thay thế, xem fixture_services.py: Storage trên đĩa, LLM theo mẫu câu, encoder màu.
 --real-model-url kết nối PE-Core trên máy thay encoder màu; --translations dùng bản dịch đã ghi.
 

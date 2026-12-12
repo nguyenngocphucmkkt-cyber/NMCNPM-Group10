@@ -1,4 +1,4 @@
-"""Cả bốn module trên một app, PostgreSQL thật với 001-007 và worker thật.
+"""Cả bốn module trên một app, PostgreSQL thật với 001-008 và worker thật.
 
 Thay thế có nhãn (tests/e2e/fixture_services.py): Storage trên đĩa, LLM theo mẫu câu, encoder màu
 sau đúng hợp đồng HTTP của dịch vụ mô hình, OCR tra bảng. Không chứng minh Supabase/OpenAI/PE-Core.
@@ -119,7 +119,7 @@ def model_url():
 
 @pytest.fixture(scope="module")
 def database(test_settings):
-    """Schema riêng với đủ 001-007, dùng chung cho API và worker."""
+    """Schema riêng với đủ 001-008, dùng chung cho API và worker."""
     schema = "test_full_" + uuid4().hex[:12]
     options = test_settings.connection_kwargs()
     with psycopg.connect(**options, autocommit=True) as admin:

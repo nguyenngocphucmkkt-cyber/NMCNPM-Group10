@@ -55,7 +55,7 @@ def main():
         with psycopg.connect(**options, autocommit=True, row_factory=dict_row) as conn:
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
             created = True
-            migration.apply(conn, ROOT / "db/migrations", through="007")
+            migration.apply(conn, ROOT / "db/migrations", through="008")
             seed_accounts(conn, settings)
         manifest = json.loads(
             (ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8")

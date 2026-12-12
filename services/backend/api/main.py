@@ -21,7 +21,7 @@ from api.core.errors import ApiError
 from api.core.router import router as request_router
 from api.search.types import Failure
 
-REQUIRED_MIGRATIONS = frozenset({"001", "002", "003", "004", "005", "006", "007"})
+REQUIRED_MIGRATIONS = frozenset({"001", "002", "003", "004", "005", "006", "007", "008"})
 
 
 def create_app(
