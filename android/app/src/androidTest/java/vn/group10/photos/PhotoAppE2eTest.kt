@@ -26,8 +26,12 @@ class PhotoAppE2eTest {
         if (name in listOf("02-library", "03-search-results", "05-album")) {
             ui.waitUntil(30_000) {
                 val ready = ui.onAllNodesWithTag("loaded-photo", useUnmergedTree = true).fetchSemanticsNodes().size
-                val tiles = if (name == "02-library") ui.onAllNodesWithTag("library-photo").fetchSemanticsNodes().size else 0
-                ready >= if (tiles > 0) tiles else 1
+                val expected = when (name) {
+                    "02-library" -> 1 + ui.onAllNodesWithTag("library-photo").fetchSemanticsNodes().size
+                    "05-album" -> 1 + ui.onAllNodesWithTag("album-photo").fetchSemanticsNodes().size
+                    else -> 1
+                }
+                ready >= expected
             }
         }
         ui.waitForIdle()
