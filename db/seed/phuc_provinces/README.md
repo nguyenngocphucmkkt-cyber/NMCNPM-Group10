@@ -1,14 +1,12 @@
 # Seed tỉnh/thành cho migration 003 · Ngọc Phúc
 
-Đã chuẩn bị **34 ranh giới tỉnh/thành thật** từ GSO/OCHA/HDX, COD-AB v02, valid_on 2025-09-25. Đã kiểm checksum, số tỉnh, mã duy nhất, cấu trúc Polygon/MultiPolygon, vòng khép kín và tọa độ WGS 84 bằng importer. Ngày 08/12/2026 đã nạp đủ 34 tỉnh vào PostgreSQL 17/PostGIS 3.3.7 cục bộ; riêng An Giang có một vòng tự chạm nên importer sửa bằng `ST_MakeValid` (diện tích không đổi). Chưa nạp vào Supabase. Khi bảng provinces còn rỗng, worker vẫn ghi GPS nhưng province_code = NULL.
+Bản seed chứa ranh giới của 34 tỉnh/thành trong danh mục tìm kiếm. Worker dùng tọa độ EXIF và PostGIS để xác định tỉnh cho ảnh.
 
 ## Nguồn, giấy phép và mã tỉnh
 
-- [Nguồn chính thức](https://data.humdata.org/dataset/cod-ab-vnm): General Statistics Office of Vietnam (GSO); OCHA ROAP/OCHA FIS; Humanitarian Data Exchange (HDX).
-- Metadata HDX trả giấy phép **CC BY-IGO 3.0**. URL giấy phép, attribution, phiên bản, thời điểm lấy, resource ID và SHA-256 được ghim trong `hdx-vnm-adm1-v02.source.json`; giữ attribution khi dùng/chia sẻ dữ liệu.
-- Chỉ dùng lớp vnm_admin1.geojson, giữ nguyên hình học và tên tiếng Việt. Không dùng lớp điểm/đường hoặc suy đa giác từ tọa độ trung tâm.
-- P-code nguồn VN48 được chuyển thành chuỗi `48`, khớp fixture tìm kiếm Huy; VN01 thành `01`, giữ số 0 đầu. Chỉ chấp nhận mẫu VN + hai chữ số, không suy mã theo tên. Danh mục 34 mã/tên ở `provinces.catalog.json`.
-- GeoJSON đầy đủ khoảng 42 MB được chuẩn bị tại demo/private/provinces, đã gitignore. Git chỉ lưu công cụ, danh mục và thông tin nguồn/checksum.
+- Bản mặc định dùng dữ liệu của cơ quan đo đạc, bản đồ và thông tin địa lý Việt Nam do HDX phân phối. Giấy phép CC BY-IGO 3.0, thông tin ghi công, mã tài nguyên và SHA-256 của ZIP và lớp ADM1 nằm trong `hdx-vnm-adm1-2026.source.json`. [Danh mục chính thức trên HDX](https://data.humdata.org/dataset/cod-ab-vnm)
+- Lớp ADM1 có 36 đối tượng. Công cụ đối chiếu mã và tên của 34 tỉnh/thành với `provinces.catalog.json`, giữ nguyên hình học và mã quốc gia hai chữ số. Hai đối tượng XPI và XSI nằm ngoài danh mục của ứng dụng. Mã lạ, mã lặp, sai tên hoặc thiếu một đối tượng đều làm bước chuẩn bị thất bại.
+- Bản v02 năm 2025 dùng mã dạng VN48. Để tái lập từ ZIP đã lưu, thêm `--source db/seed/phuc_provinces/hdx-vnm-adm1-v02.source.json --archive <zip-v02>`. Tệp GeoJSON lớn nằm trong `demo/private/provinces`.
 
 ## Chuẩn bị lại không cần DB
 
