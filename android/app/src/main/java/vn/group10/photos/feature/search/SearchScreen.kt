@@ -58,8 +58,16 @@ class SearchViewModel : ViewModel() {
         consent=false
         page=null
         page=repo.search(attempt)
-        pending=null
+        if (page?.historySaved == true) pending=null
         history=null
+    }
+    fun retryHistory(repo: SearchRepository) = load {
+        val attempt = pending ?: return@load
+        val result = repo.search(attempt)
+        if (result.historySaved) {
+            page = page?.copy(historySaved = true)
+            pending = null
+        }
     }
     fun showHistory(repo: SearchRepository) = load {
         val rows = repo.history()
@@ -155,6 +163,10 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
         vm.page?.let { page ->
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (!page.historySaved) {
+                        Text("Chưa lưu được lượt này vào lịch sử.")
+                        TextButton(onClick = { vm.retryHistory(repo) }, enabled = !vm.busy) { Text("Thử lưu lại") }
+                    }
                     if ("indexing" in page.missing) {
                         Text("Một số ảnh đang được phân tích.")
                         TextButton(onClick = { vm.submit(repo) }, enabled = !vm.busy) { Text("Tìm lại") }

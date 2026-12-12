@@ -31,7 +31,7 @@ data class Conditions(val description: String = "", val ocr: String = "", val pr
 data class SearchAttempt(val fields: Conditions, val partial: Boolean = false, val id: UUID = UUID.randomUUID())
 data class Hit(val id: String, val position: Int, val available: Boolean)
 data class SearchPage(val id: String, val hits: List<Hit>, val next: Int?, val partial: Boolean, val total: Int,
-    val missing: Set<String> = emptySet())
+    val missing: Set<String> = emptySet(), val historySaved: Boolean = true)
 data class HistoryItem(val id: String, val label: String, val criteria: Conditions? = null)
 class ApiFailure(val code: String, message: String): IOException(message)
 interface SearchApi {
@@ -67,7 +67,8 @@ class SearchRepository(token: String, private val api: SearchApi = Network.api.c
         }
         return SearchPage(data.getString("searchId"),hits,if (data.isNull("nextOffset")) null else data.getInt("nextOffset"),
             data.getString("status")=="PARTIAL", data.getInt("total"),
-            data.optJSONArray("missing")?.let { values -> (0 until values.length()).map(values::getString).toSet() }.orEmpty())
+            data.optJSONArray("missing")?.let { values -> (0 until values.length()).map(values::getString).toSet() }.orEmpty(),
+            data.optBoolean("historySaved", true))
     }
     suspend fun search(attempt: SearchAttempt): SearchPage {
         val body=JSONObject().put("requestId",attempt.id.toString()).put("criteria",attempt.fields.json())

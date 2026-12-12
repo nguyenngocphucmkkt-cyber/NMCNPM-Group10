@@ -45,3 +45,25 @@ def test_photo_id_history_cannot_be_rewritten(api):
         db.execute(
             "UPDATE search_results SET photo_id=NULL,photo_id_history=%s WHERE search_id=%s", (uuid4(), sid)
         )
+
+
+def test_history_failure_preserves_rank_and_replay_saves_once(api, monkeypatch):
+    import psycopg
+    from services.backend.api.search import store
+    from .test_search import AUTH, OTHER, send
+    http, service = api
+    rid = uuid4()
+    with monkeypatch.context() as patch:
+        def unavailable(*args):
+            raise psycopg.errors.LockNotAvailable("history storage busy")
+        patch.setattr(store, "save", unavailable)
+        first = send(http, {"ocrKeyword": "hội an"}, rid).json()
+        assert not first["historySaved"] and first["items"]
+        path = "/v1/searches/" + first["searchId"]
+        assert http.get(path, headers=AUTH).json()["items"] == first["items"]
+        assert http.get(path, headers=OTHER).status_code == 404
+    monkeypatch.setattr(service, "_rank", lambda *args: pytest.fail("ranked a second time"))
+    for _ in range(2):
+        again = send(http, {"ocrKeyword": "hội an"}, rid).json()
+        assert again["historySaved"] and again["searchId"] == first["searchId"] and again["items"] == first["items"]
+    assert len(http.get("/v1/searches", headers=AUTH).json()) == 1

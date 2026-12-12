@@ -1,5 +1,7 @@
 import math
 import os
+import logging
+import psycopg
 from collections import deque
 from contextlib import contextmanager
 from threading import Lock
@@ -53,14 +55,46 @@ class SearchService:
             with self.budget.turn(owner):
                 ids, status, missing = self._rank(db, owner, body.criteria, body.allowPartial)
                 search_id = uuid4()
-                store.save(db, owner, search_id, body.criteria, status, missing, ids)
-                return store.page(db, owner, search_id)
+                return save(db, dict(searchId=str(search_id), status=status, missing=missing,
+                                     ranked=[str(i) for i in ids]))
+
+        def save(db, ranked):
+            try:
+                with db.transaction():
+                    store.save(db, owner, ranked["searchId"], body.criteria, ranked["status"],
+                               ranked["missing"], ranked["ranked"])
+            except psycopg.Error as exc:
+                if db.closed or isinstance(exc, (psycopg.ProgrammingError, psycopg.IntegrityError)):
+                    raise
+                logging.getLogger(__name__).warning("Search history write deferred (%s)", type(exc).__name__)
+                return ranked
+            return store.page(db, owner, ranked["searchId"])
 
         snapshot = self.requests.run(
-            owner, body.requestId, {"source": "DIRECT", **body.model_dump(mode="json")}, execute
+            owner, body.requestId, {"source": "DIRECT", **body.model_dump(mode="json")}, execute, save
         )
         with self.connect() as db:
-            return store.current_availability(db, owner, snapshot)
+            return self.visible_page(db, owner, snapshot)
+
+    @staticmethod
+    def visible_page(db, owner, snapshot, offset=0):
+        if "ranked" in snapshot:
+            rows = [(photo, pos, True) for pos, photo in enumerate(snapshot["ranked"], 1)]
+            snapshot = store.partition(snapshot["searchId"], snapshot["status"], snapshot["missing"], rows, offset)
+            snapshot["historySaved"] = False
+        return store.current_availability(db, owner, snapshot)
+
+    def read_page(self, owner, search_id, offset):
+        with self.connect() as db:
+            try:
+                return store.page(db, owner, search_id, offset)
+            except Failure as exc:
+                if exc.status != 404:
+                    raise
+                pending = self.requests.pending_page(db, owner, search_id)
+                if pending is None:
+                    raise
+                return self.visible_page(db, owner, pending, offset)
 
     def for_agent(self, db, owner, criteria, allow_partial=False):
         # The outer chat turn owns the budget, transaction, requestId and conversation snapshot.

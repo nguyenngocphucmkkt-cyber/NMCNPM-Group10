@@ -41,7 +41,14 @@ class FixtureRequests:
     def __init__(self, connect):
         self.connect = connect
 
-    def run(self, owner, request_id, payload, execute):
+    @staticmethod
+    def pending_page(db, owner, search_id):
+        row = db.execute("SELECT answer->'result' FROM fixture_requests WHERE owner_id=%s"
+                         " AND answer->'result'->>'searchId'=%s AND (answer->'result') ? 'ranked'",
+                         (owner, str(search_id))).fetchone()
+        return row[0] if row else None
+
+    def run(self, owner, request_id, payload, execute, restore):
         with self.connect() as db:
             db.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (str(owner) + str(request_id),)
@@ -54,6 +61,10 @@ class FixtureRequests:
                 if row[0] != payload:
                     raise Failure("REQUEST_CONFLICT", "Mã yêu cầu đã dùng cho đầu vào khác.", 409)
                 outcome = row[1]
+                if "ranked" in outcome.get("result", {}):
+                    outcome = {"result": restore(db, outcome["result"])}
+                    db.execute("UPDATE fixture_requests SET answer=%s WHERE owner_id=%s AND request_id=%s",
+                               (Jsonb(outcome), owner, request_id))
             else:
                 try:
                     with db.transaction():

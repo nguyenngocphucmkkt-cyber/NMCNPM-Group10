@@ -37,8 +37,7 @@ def create_router(service, authenticated_owner):
     def page(
         searchId: UUID, offset: int = Query(0, ge=0, le=100), owner: UUID = Depends(authenticated_owner)
     ):
-        with service.connect() as db:
-            return store.page(db, owner, searchId, offset)
+        return service.read_page(owner, searchId, offset)
 
     @router.delete("/{searchId}", operation_id="deleteSearchRecord")
     def delete(searchId: UUID, owner: UUID = Depends(authenticated_owner)):

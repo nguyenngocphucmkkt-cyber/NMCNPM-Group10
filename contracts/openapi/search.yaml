@@ -306,6 +306,10 @@ components:
     Page:
       additionalProperties: false
       properties:
+        historySaved:
+          type: boolean
+          default: true
+          description: Khi false, gửi lại đúng requestId và điều kiện để thử lưu lượt đã xếp hạng.
         searchId:
           anyOf:
           - format: uuid
