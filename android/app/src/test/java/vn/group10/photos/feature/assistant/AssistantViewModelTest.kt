@@ -38,23 +38,22 @@ class AssistantViewModelTest {
         assertNotNull(model.proposal); server.takeRequest(); server.takeRequest()
     }
 
-    @Test fun lostMessageResponseKeepsRequestAndDoesNotDuplicateBubbles() = runBlocking {
+    @Test fun lostMessageResponseRecoversOriginalTurnWithoutDuplicatingBubbles() = runBlocking {
         server.enqueue(MockResponse().setBody(example("assistant/createConversation.success")))
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        server.enqueue(MockResponse().setBody("""{"status":"SUCCEEDED"}"""))
         server.enqueue(MockResponse().setBody(example("assistant/sendMessage.success")))
         vm.input = "Tìm ảnh biển"; vm.send(); idle()
-        assertNotNull(vm.pending)
-        val id = vm.pending!!.requestId
-        vm.newConversation()
-        assertEquals(id, vm.pending!!.requestId)
-        vm.resend(); idle()
         assertNull(vm.pending); assertEquals(2, vm.bubbles.size)
         server.takeRequest()
-        val first = server.takeRequest(); val replay = server.takeRequest()
-        val originalBody = first.body.readUtf8()
-        assertEquals(originalBody, replay.body.readUtf8())
-        assertEquals(id, JSONObject(originalBody).getString("requestId"))
-        assertEquals(3, server.requestCount)
+        val first = server.takeRequest()
+        val lookup = server.takeRequest()
+        val replay = server.takeRequest()
+        val body = first.body.readUtf8()
+        assertEquals("/v1/requests/" + JSONObject(body).getString("requestId"), lookup.path)
+        assertEquals("GET", lookup.method)
+        assertEquals(body, replay.body.readUtf8())
+        assertEquals(4, server.requestCount)
     }
 
     @Test fun newConversationResetsUiAndCreatesOnlyOnItsFirstMessage() = runBlocking<Unit> {
@@ -164,6 +163,7 @@ class AssistantViewModelTest {
         val a = ViewModelProvider(ownerA, modelFactory { AssistantViewModel(repo) })[AssistantViewModel::class.java]
         prepare(a)
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        server.enqueue(MockResponse().setResponseCode(503).setBody("""{"code":"OFFLINE","message":"Tạm ngắt kết nối.","retryable":true}"""))
         a.input = "Ảnh riêng của A"; a.send(); idle(a)
         assertNotNull(a.conversationId); assertNotNull(a.pending); assertTrue(a.bubbles.isNotEmpty())
         Network.update(Session("A", "refreshed"))

@@ -150,7 +150,7 @@ private fun NumberedPhotos(ids: List<String>, unavailable: Set<String> = emptySe
                     val position = row * columns + column + 1
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small)) {
                         if (id in unavailable) Text("Ảnh không còn khả dụng")
-                        else SignedPhoto(id, Modifier.fillMaxSize(), onClick = { openPhoto(id) })
+                        else SignedPhoto(id, Modifier.fillMaxSize(), onClick = { openPhoto(id) }, description = "Ảnh số $position")
                         if (selected != null) Checkbox(id in selected, { toggle(id) }, enabled = selectionEnabled,
                             modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(36.dp)
                                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), CircleShape)

@@ -81,6 +81,7 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
             if (conversationId == null) conversationId = repo.create(createId)
             action = action.copy(path = "conversations/$conversationId/messages")
             pending = action
+            uncertain = false  // The chat POST starts only after conversation creation succeeds.
         }
         val json = repo.execute(action, uncertain)
         accept(action, json)
