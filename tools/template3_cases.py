@@ -75,14 +75,15 @@ def summary(cases):
         lines.append(f"| {code} {name} | {sum(counts.values())} | " + " | ".join(str(counts[r]) for r in results) + " |")
     total = Counter(case["result"] for case in cases)
     lines.append(f"| **Tổng** | **{len(cases)}** | " + " | ".join(f"**{total[r]}**" for r in results) + " |")
-    return "::: {.spec-table .case-summary}\n\n" + "\n".join(lines) + "\n\n:::"
+    verdict = f"{total['Passed']}/{len(cases)} ca đạt trong các lượt chạy có bằng chứng."
+    return verdict + "\n\n::: {.spec-table .case-summary}\n\n" + "\n".join(lines) + "\n\n:::"
 
 
 def environment(data):
     finished = datetime.fromisoformat(data["finishedAt"])
     changed = f" và các bản sửa lỗi ngày {finished:%d/%m/%Y}" if data["uncommittedChanges"] else ""
     rows = [
-        ("Phiên bản mã", f"Nhánh dev, commit `{data['baseCommit'][:7]}`{changed}"),
+        ("Phiên bản mã", f"Commit `{data['baseCommit'][:7]}`{changed}"),
         ("Thời gian chạy", f"{finished:%d/%m/%Y, %H:%M}"),
         ("Cơ sở dữ liệu", "PostgreSQL {}, PostGIS {}, pgvector {}".format(*re.findall(r"\d[\d.]+", data["database"]))),
         ("Thành phần thật", "API Backend, cơ sở dữ liệu, tiến trình phân tích ảnh, PaddleOCR, ranh giới 34 tỉnh"),
@@ -101,7 +102,16 @@ def apply_reruns(cases, path):
     if unknown:
         raise SystemExit(f"Ca chạy lại không có trong kết quả: {sorted(unknown)}")
     fields = ("context", "input", "steps", "actual", "result", "ranAt")
-    return [{**case, **{k: v for k, v in reruns.get(case["id"], {}).items() if k in fields}} for case in cases]
+    merged = []
+    for case in cases:
+        rerun = reruns.get(case["id"])
+        if rerun and case["result"] in {"Passed", "Failed"}:
+            newer = datetime.fromisoformat(case["ranAt"]) > datetime.fromisoformat(rerun["ranAt"])
+            tied_failure = case["ranAt"] == rerun["ranAt"] and case["result"] == "Failed"
+            if newer or tied_failure:
+                rerun = None
+        merged.append({**case, **{k: v for k, v in (rerun or {}).items() if k in fields}})
+    return merged
 
 
 def main():

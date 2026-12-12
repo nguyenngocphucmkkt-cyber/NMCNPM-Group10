@@ -425,7 +425,7 @@ p:has(> strong:only-child) { break-after: avoid; }
 <tbody>
 <tr>
 <td><div class="table-cell-content">Phiên bản mã</div></td>
-<td><div class="table-cell-content">Nhánh dev, commit <code>da60c4c</code> và các bản sửa lỗi ngày 11/12/2026</div></td>
+<td><div class="table-cell-content">Commit <code>da60c4c</code> và các bản sửa lỗi ngày 11/12/2026</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Thời gian chạy</div></td>
@@ -1581,11 +1581,11 @@ p:has(> strong:only-child) { break-after: avoid; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Context</div></td>
-<td><div class="table-cell-content">A có năm ảnh không có thông tin ngày chụp, đều tải lên ngày 10/12/2026.</div></td>
+<td><div class="table-cell-content">A có ảnh không có EXIF, vừa tải hôm nay.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Input Data</div></td>
-<td><div class="table-cell-content">Ngày 10/12/2026, lần lượt theo ngày tải lên và theo ngày chụp.</div></td>
+<td><div class="table-cell-content">Ngày hôm nay, lần lượt theo ngày tải lên và theo ngày chụp.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Expected Output</div></td>
@@ -1593,11 +1593,11 @@ p:has(> strong:only-child) { break-after: avoid; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Test steps</div></td>
-<td><div class="table-cell-content">1. Mở màn hình Tìm kiếm.<br/>2. Lọc theo ngày tải lên.<br/>3. Lọc theo ngày chụp.<br/>4. So hai kết quả.</div></td>
+<td><div class="table-cell-content">1. Tải ảnh thiếu EXIF.<br/>2. Chờ worker.<br/>3. Tìm theo hai loại ngày.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Theo ngày tải lên: có đủ 5 ảnh. Theo ngày chụp: báo “Không có ảnh phù hợp”.</div></td>
+<td><div class="table-cell-content">Có trong kết quả theo ngày tải lên, không có trong kết quả theo ngày chụp.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1656,10 +1656,6 @@ p:has(> strong:only-child) { break-after: avoid; }
 </div>
 <div class="spec-table case-spec">
 <table>
-<colgroup>
-<col style="width: 50%"/>
-<col style="width: 50%"/>
-</colgroup>
 <thead>
 <tr>
 <th><div class="table-cell-content">Mục</div></th>
@@ -1681,7 +1677,7 @@ p:has(> strong:only-child) { break-after: avoid; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Input Data</div></td>
-<td><div class="table-cell-content">Từ khóa chữ “zqxjvkw90417”.</div></td>
+<td><div class="table-cell-content">Một chuỗi ngẫu nhiên làm từ khóa chữ.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Expected Output</div></td>
@@ -1689,11 +1685,11 @@ p:has(> strong:only-child) { break-after: avoid; }
 </tr>
 <tr>
 <td><div class="table-cell-content">Test steps</div></td>
-<td><div class="table-cell-content">1. Mở màn hình Tìm kiếm.<br/>2. Nhập từ khóa.<br/>3. Bấm Tìm.<br/>4. Đọc thông báo.</div></td>
+<td><div class="table-cell-content">1. Tìm bằng chuỗi ngẫu nhiên.<br/>2. Đọc trạng thái.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Actual Output</div></td>
-<td><div class="table-cell-content">Màn hình báo “Không có ảnh phù hợp”. API trả HTTP 200, trạng thái EMPTY, 0 ảnh.</div></td>
+<td><div class="table-cell-content">HTTP 200, trạng thái EMPTY, 0 ảnh.</div></td>
 </tr>
 <tr>
 <td><div class="table-cell-content">Result</div></td>
@@ -1946,8 +1942,8 @@ p:has(> strong:only-child) { break-after: avoid; }
 <!-- /cases:specs -->
 <h2 id="kết-quả-kiểm-thử">5. Kết quả kiểm thử</h2>
 <h3 id="kết-quả-tổng-hợp">5.1. Kết quả tổng hợp</h3>
-<p>Cả 25 test case đều đạt.</p>
 <!-- cases:summary -->
+<p>25/25 ca đạt trong các lượt chạy có bằng chứng.</p>
 <div class="spec-table case-summary">
 <table>
 <thead>

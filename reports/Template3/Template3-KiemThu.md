@@ -76,7 +76,7 @@ Nhóm kiểm thử trên hai môi trường. Môi trường tích hợp chạy t
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản mã | Nhánh dev, commit `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Phiên bản mã | Commit `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
 | Thời gian chạy | 11/12/2026, 19:04 |
 | Cơ sở dữ liệu | PostgreSQL 17.6, PostGIS 3.3.7, pgvector 0.8.2 |
 | Thành phần thật | API Backend, cơ sở dữ liệu, tiến trình phân tích ảnh, PaddleOCR, ranh giới 34 tỉnh |
@@ -444,11 +444,11 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 |---|---|
 | Test case | **TC-U016-03** – Lọc ngày chụp với ảnh thiếu EXIF |
 | Related Use case | U016 – Tìm kiếm trực tiếp |
-| Context | A có năm ảnh không có thông tin ngày chụp, đều tải lên ngày 10/12/2026. |
-| Input Data | Ngày 10/12/2026, lần lượt theo ngày tải lên và theo ngày chụp. |
+| Context | A có ảnh không có EXIF, vừa tải hôm nay. |
+| Input Data | Ngày hôm nay, lần lượt theo ngày tải lên và theo ngày chụp. |
 | Expected Output | Có trong kết quả theo ngày tải lên; bị loại khi lọc theo ngày chụp. |
-| Test steps | 1. Mở màn hình Tìm kiếm.<br>2. Lọc theo ngày tải lên.<br>3. Lọc theo ngày chụp.<br>4. So hai kết quả. |
-| Actual Output | Theo ngày tải lên: có đủ 5 ảnh. Theo ngày chụp: báo “Không có ảnh phù hợp”. |
+| Test steps | 1. Tải ảnh thiếu EXIF.<br>2. Chờ worker.<br>3. Tìm theo hai loại ngày. |
+| Actual Output | Có trong kết quả theo ngày tải lên, không có trong kết quả theo ngày chụp. |
 | Result | **Passed** |
 
 :::
@@ -475,10 +475,10 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Test case | **TC-U016-05** – Không có ảnh phù hợp |
 | Related Use case | U016 – Tìm kiếm trực tiếp |
 | Context | A có ảnh đã phân tích; không ảnh nào có chữ cần tìm. |
-| Input Data | Từ khóa chữ “zqxjvkw90417”. |
+| Input Data | Một chuỗi ngẫu nhiên làm từ khóa chữ. |
 | Expected Output | Kết quả rỗng hợp lệ, không phải lỗi dịch vụ. |
-| Test steps | 1. Mở màn hình Tìm kiếm.<br>2. Nhập từ khóa.<br>3. Bấm Tìm.<br>4. Đọc thông báo. |
-| Actual Output | Màn hình báo “Không có ảnh phù hợp”. API trả HTTP 200, trạng thái EMPTY, 0 ảnh. |
+| Test steps | 1. Tìm bằng chuỗi ngẫu nhiên.<br>2. Đọc trạng thái. |
+| Actual Output | HTTP 200, trạng thái EMPTY, 0 ảnh. |
 | Result | **Passed** |
 
 :::
@@ -566,9 +566,9 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 
 ### 5.1. Kết quả tổng hợp
 
-Cả 25 test case đều đạt.
-
 <!-- cases:summary -->
+
+25/25 ca đạt trong các lượt chạy có bằng chứng.
 
 ::: {.spec-table .case-summary}
 
