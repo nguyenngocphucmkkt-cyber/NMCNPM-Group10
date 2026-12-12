@@ -78,7 +78,7 @@ def isolated():
     if target.hostname not in ("127.0.0.1", "localhost", "::1") or target.path != "/group10_test":
         raise RuntimeError("Sandbox requires local group10_test")
     schema = "huy_" + uuid4().hex
-    opts = "-csearch_path=" + schema + ",public -cTimeZone=UTC"
+    opts = "-csearch_path=" + schema + ",extensions,public -cTimeZone=UTC"
 
     def connect():
         return psycopg.connect(url, options=opts)
