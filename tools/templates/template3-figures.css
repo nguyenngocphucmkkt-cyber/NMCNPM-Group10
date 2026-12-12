@@ -31,3 +31,10 @@ h2 ~ h2 { break-before: page; }
 .regression-table th:nth-child(4), .regression-table col:nth-child(4) { width: 36% !important; }
 .regression-table .table-cell-content, .case-summary .table-cell-content { padding-top: 3pt; padding-bottom: 3pt; }
 p:has(> strong:only-child) { break-after: avoid; }
+
+.concurrency-table th:nth-child(1), .concurrency-table col:nth-child(1) { width: 28% !important; }
+.concurrency-table th:nth-child(2), .concurrency-table col:nth-child(2) { width: 16% !important; }
+.concurrency-table th:nth-child(n+3), .concurrency-table col:nth-child(n+3) { width: 14% !important; }
+.concurrency-table th, .concurrency-table td { text-align: center; }
+.concurrency-table .table-cell-content { padding: 5pt 4pt; }
+.assignment-section { break-inside: avoid; }
