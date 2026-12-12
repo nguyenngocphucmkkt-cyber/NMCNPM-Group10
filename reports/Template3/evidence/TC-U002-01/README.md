@@ -7,11 +7,11 @@
 | Context | Tài khoản A và B đã được tạo; B vừa tải một ảnh. |
 | Input Data | Email và mật khẩu đúng của A. |
 | Expected Output | Cấp phiên mới; thư viện mở ra là của A, không có ảnh của B. |
-| Actual Output | Chưa chạy trên máy demo |
-| Result | Chưa chạy trên máy demo |
-| SHA đã chạy | Chưa chạy |
-| Ngày chạy (UTC+7) | Chưa chạy |
-| Profile / phụ thuộc | Dự kiến: Supabase, PE-Core và app Android trên máy demo. |
+| Actual Output | HTTP 200; /me là Demo A; thư viện có 0 ảnh, không có ảnh của B. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
 
 ## Test steps
 
@@ -19,5 +19,3 @@
 2. Đăng nhập A.
 3. Đọc /me.
 4. Mở toàn bộ thư viện và đối chiếu.
-
-Kết quả trên stack cục bộ, có thành phần thay thế: [local-stack](../local-stack/README.md).

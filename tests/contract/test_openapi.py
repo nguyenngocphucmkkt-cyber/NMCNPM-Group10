@@ -12,10 +12,6 @@ from openapi_spec_validator import validate
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "contracts/openapi/root.yaml"
 HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
-PLANNED_OPERATIONS = {
-    ("post", "/auth/google"): "loginGoogle",
-    ("post", "/auth/google/link"): "linkGoogleIdentity",
-}
 
 
 @cache
@@ -107,12 +103,7 @@ def test_every_endpoint_has_success_and_error_examples(path, method, operation, 
 def test_fastapi_exposes_exact_contract_operations(path, method, operation, item):
     runtime = runtime_paths()
     prefix = "" if item.get("servers") == [{"url": "/"}] else "/v1"
-    if operation.get("x-implementation-status") == "planned":
-        assert PLANNED_OPERATIONS.get((method, path)) == operation["operationId"]
-        assert method not in runtime.get(prefix + path, {}), (
-            "Remove the planned marker and enable runtime checks once implemented."
-        )
-        pytest.skip("Google contract only; runtime handler is not implemented yet.")
+    assert operation.get("x-implementation-status") != "planned"
     assert runtime[prefix + path][method]["operationId"] == operation["operationId"]
 
 
@@ -233,6 +224,39 @@ def test_real_auth_responses_match_contract(client, pool):
             str(response.status_code)
         ]["content"]["application/json"]["schema"]
         validate_body(schema, response.json())
+
+
+@pytest.mark.integration
+def test_real_google_responses_match_contract(client):
+    from datetime import UTC, datetime, timedelta
+
+    from api.auth.google_identity import GoogleIdentity
+    from api.core.errors import ApiError
+
+    class Proof:
+        def verify(self, token):
+            if token != "fixture-google-token":
+                raise ApiError(401, "INVALID_GOOGLE_TOKEN", "Thông tin Google không hợp lệ.")
+            return GoogleIdentity("fixture-sub", "demo.a@example.com", "Member",
+                                  datetime.now(UTC) + timedelta(minutes=30))
+
+    client.app.state.google_auth.verifier = Proof()
+    document = dereference(read(SPEC))
+    pending = client.post("/v1/auth/google", json={"idToken": "fixture-google-token"})
+    assert pending.status_code == 409
+    body = {"linkChallengeId": pending.json()["linkChallengeId"], "password": "wrong"}
+    rejected = client.post("/v1/auth/google/link", json=body)
+    assert rejected.status_code == 401
+    linked = client.post("/v1/auth/google/link", json={**body, "password": "TestOnlyA2026!"})
+    assert linked.status_code == 200
+    invalid = client.post("/v1/auth/google", json={"idToken": "invalid"})
+    assert invalid.status_code == 401
+    for path, response in [("/auth/google", pending), ("/auth/google/link", rejected),
+                           ("/auth/google/link", linked), ("/auth/google", invalid)]:
+        schema = document["paths"][path]["post"]["responses"][str(response.status_code)][
+            "content"]["application/json"]["schema"]
+        validate_body(schema, response.json())
+        assert response.headers["cache-control"] == "no-store"
 
 
 @pytest.mark.integration

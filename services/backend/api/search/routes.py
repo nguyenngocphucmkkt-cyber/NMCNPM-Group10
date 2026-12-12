@@ -37,7 +37,17 @@ def create_router(service, authenticated_owner):
     def page(
         searchId: UUID, offset: int = Query(0, ge=0, le=100), owner: UUID = Depends(authenticated_owner)
     ):
+        return service.read_page(owner, searchId, offset)
+
+    @router.delete("/{searchId}", operation_id="deleteSearchRecord")
+    def delete(searchId: UUID, owner: UUID = Depends(authenticated_owner)):
         with service.connect() as db:
-            return store.page(db, owner, searchId, offset)
+            row = db.execute(
+                "DELETE FROM search_records WHERE owner_id=%s AND search_id=%s RETURNING search_id",
+                (owner, searchId),
+            ).fetchone()
+            if row is None:
+                raise Failure("NOT_FOUND", "Không tìm thấy lượt tìm kiếm.", 404)
+        return {"searchId": searchId}
 
     return router

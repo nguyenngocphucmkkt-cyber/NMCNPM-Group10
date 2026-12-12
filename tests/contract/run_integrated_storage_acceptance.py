@@ -129,7 +129,7 @@ def run(output: Path) -> dict:
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
             created = True
             report["appliedMigrations"] = migration.apply(
-                conn, ROOT / "db/migrations", through="007"
+                conn, ROOT / "db/migrations", through="008"
             )
             check(
                 "database.migrations",

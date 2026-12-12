@@ -39,6 +39,7 @@ class Item(Wire):
 
 class Page(Wire):
     searchId: UUID | None
+    historySaved: bool = True
     status: Literal["COMPLETE", "PARTIAL", "EMPTY"]
     missing: list[str]
     items: list[Item]

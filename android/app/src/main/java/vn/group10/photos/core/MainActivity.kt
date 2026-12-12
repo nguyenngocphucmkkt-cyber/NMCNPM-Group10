@@ -1,6 +1,12 @@
-﻿package vn.group10.photos.core
+package vn.group10.photos.core
 
 import android.os.Bundle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import vn.group10.photos.R
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -10,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -97,7 +103,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
     val canGoBack = signedIn && (photo != null || upload || albumChild || tab != Destination.LIBRARY)
     fun back() {
         when {
-            photo != null -> photo = null
+            photo != null -> { photo = null; library.refresh() }
             upload -> { upload = false; library.refresh() }
             albumChild && !albums.busy && albums.pending == null -> albums.back()
             else -> tab = Destination.LIBRARY
@@ -114,14 +120,22 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
         tab == Destination.ALBUMS && albums.album != null -> albums.album!!.name
         else -> tab.title
     }
+    val dark = isSystemInDarkTheme()
     Scaffold(
-        modifier = Modifier.fillMaxSize().imePadding(),
+        containerColor = Color.Transparent,
+        modifier = Modifier.fillMaxSize().photoBackdrop().imePadding(),
         topBar = {
-            TopAppBar(title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
+            if (signedIn) TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent), title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
                 if (canGoBack) IconButton(onClick = { back() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                 }
             }, actions = {
+                if (signedIn && tab == Destination.LIBRARY && photo == null && !upload) {
+                    TextButton(onClick = { tab = Destination.AUTH }) {
+                        Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                        Text("Tài khoản")
+                    }
+                }
                 if (signedIn && tab == Destination.ASSISTANT && photo == null && !upload) {
                     TextButton(onClick = assistant::newConversation,
                         enabled = !assistant.busy && assistant.pending == null && assistant.execution?.status != "RUNNING") {
@@ -131,20 +145,22 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
             })
         },
         bottomBar = {
-            if (signedIn) NavigationBar(Modifier.testTag("bottom-navigation")) {
-                Destination.entries.forEach { destination ->
+            if (signedIn) NavigationBar(Modifier.testTag("bottom-navigation"), containerColor = if (dark) MaterialTheme.colorScheme.surface else Color.White) {
+                listOf(Destination.LIBRARY, Destination.ALBUMS, Destination.SEARCH, Destination.ASSISTANT).forEach { destination ->
                     NavigationBarItem(selected = tab == destination,
                         onClick = {
                             if (upload) libraryNeedsRefresh = true
                             tab = destination; photo = null; upload = false
                         },
-                        icon = { Icon(when (destination) {
-                            Destination.LIBRARY -> Icons.Filled.Home
-                            Destination.SEARCH -> Icons.Filled.Search
-                            Destination.ALBUMS -> Icons.Filled.Favorite
-                            Destination.ASSISTANT -> Icons.AutoMirrored.Filled.Send
-                            Destination.AUTH -> Icons.Filled.AccountCircle
-                        }, contentDescription = null) },
+                        icon = { Icon(painterResource(when (destination) {
+                            Destination.LIBRARY -> R.drawable.nav_library
+                            Destination.ALBUMS -> R.drawable.nav_albums
+                            Destination.SEARCH -> R.drawable.nav_search
+                            Destination.ASSISTANT -> R.drawable.nav_assistant
+                            Destination.AUTH -> error("Account is opened from the library header")
+                        }), contentDescription = null) },
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.primary),
                         label = { Text(destination.label, maxLines = 1, softWrap = false) })
                 }
             }
@@ -156,7 +172,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
                 photo != null -> {
                     val id = photo!!
                     val vm: PhotoDetailViewModel = viewModel(key = "photo-$id", factory = modelFactory { feature.photoDetailViewModel(id) })
-                    PhotoDetailScreen(vm)
+                    PhotoDetailScreen(vm) { photo = null; library.refresh() }
                 }
                 upload -> {
                     val vm: UploadViewModel = viewModel(factory = modelFactory { feature.uploadViewModel(context.contentResolver) })
@@ -168,7 +184,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
                     if (custom != null) custom()
                     else when (tab) {
                         Destination.LIBRARY -> LibraryScreen(library, { photo = it }, { upload = true }, thumbnail = { item ->
-                            key(item.thumbnailAvailable) { SignedPhoto(item.photoId, Modifier.fillMaxWidth().aspectRatio(1f)) }
+                            key(item.thumbnailAvailable) { SignedPhoto(item.photoId, Modifier.fillMaxWidth().aspectRatio(1f), description = item.name) }
                         })
                         Destination.SEARCH -> SearchScreen(openPhoto = { photo = it })
                         Destination.ALBUMS -> AlbumsScreen(openPhoto = { photo = it }, vm = albums)

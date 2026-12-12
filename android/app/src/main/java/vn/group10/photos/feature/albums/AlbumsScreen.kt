@@ -60,22 +60,42 @@ fun AlbumsScreen(openPhoto: (String) -> Unit, initialAlbum: String? = null, vm: 
             }
             if (vm.hasMore) OutlinedButton(onClick = { vm.load(true) }, enabled = editable) { Text("Xem thêm album") }
         } else {
-            Text("${album.count} ảnh · ${displayDate(album.createdAt)}")
+            var selecting by androidx.compose.runtime.saveable.rememberSaveable(album.id) { mutableStateOf(false) }
+            fun leaveSelection() { vm.clearSelection(); selecting = false }
+            androidx.activity.compose.BackHandler(selecting && editable) { leaveSelection() }
+            val cover = album.cover.ifBlank { album.photos.firstOrNull().orEmpty() }
+            if (cover.isNotBlank()) {
+                SignedPhoto(cover, Modifier.fillMaxWidth().heightIn(max = 188.dp).aspectRatio(2.1f)
+                    .clip(MaterialTheme.shapes.extraLarge), onClick = { openPhoto(cover) }, description = "Ảnh bìa ${album.name}")
+            }
+            Text("${album.count} ảnh · ${displayDate(album.createdAt)}", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { vm.startForm("rename") }, enabled = editable) { Text("Đổi tên") }
-                TextButton(onClick = { vm.startForm("add") }, enabled = editable) { Text("Thêm ảnh") }
-                TextButton(onClick = { vm.deleteDialog = true }, enabled = editable) { Text("Xóa album") }
+                listOf("Thêm ảnh" to "add", "Đổi tên" to "rename", "Xóa album" to "delete").forEach { (label, action) ->
+                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                        TextButton(onClick = { if (action == "delete") vm.deleteDialog = true else vm.startForm(action) },
+                            enabled = editable) { Text(label) }
+                    }
+                }
             }
             if (album.photos.isEmpty()) Text("Album chưa có ảnh.")
             LazyVerticalGrid(GridCells.Adaptive(110.dp), Modifier.weight(1f)) {
-                items(album.photos, key = { it }) { id -> Column(Modifier.padding(4.dp).testTag("album-photo")) {
-                    SignedPhoto(id, Modifier.fillMaxWidth().aspectRatio(1f), onClick = { openPhoto(id) })
-                    Row { Checkbox(id in vm.selected, { vm.select(id) }, enabled = editable); Text("Chọn", Modifier.clickable(enabled = editable) { vm.select(id) }) }
-                } }
+                items(album.photos, key = { it }) { id ->
+                    Box(Modifier.padding(3.dp).testTag("album-photo")) {
+                        SignedPhoto(id, Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.medium),
+                            onClick = { if (selecting) { if (editable) vm.select(id) } else openPhoto(id) })
+                        if (selecting) Checkbox(id in vm.selected, { vm.select(id) },
+                            enabled = editable, modifier = Modifier.align(Alignment.TopEnd))
+                    }
+                }
             }
-            if (vm.selected.isNotEmpty()) OutlinedButton(onClick = vm::save, enabled = editable) { Text("Gỡ ${vm.selected.size} ảnh khỏi album") }
             if (album.hasMore) TextButton(onClick = vm::morePhotos, enabled = editable) { Text("Xem thêm ảnh") }
-            TextButton(onClick = { vm.back() }, enabled = editable) { Text("Danh sách album") }
+            if (selecting) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = ::leaveSelection, enabled = editable) { Text("Hủy") }
+                Button(onClick = { vm.save(); selecting = false }, enabled = editable && vm.selected.isNotEmpty(),
+                    modifier = Modifier.weight(1f)) { Text("Gỡ ${vm.selected.size} ảnh") }
+            } else if (album.photos.isNotEmpty()) FilledTonalButton(onClick = { selecting = true },
+                enabled = editable, modifier = Modifier.fillMaxWidth()) { Text("Chọn ảnh để gỡ khỏi album") }
         }
     }
     if (vm.deleteDialog) AlertDialog(onDismissRequest = { vm.deleteDialog = false }, title = { Text("Xóa album?") },

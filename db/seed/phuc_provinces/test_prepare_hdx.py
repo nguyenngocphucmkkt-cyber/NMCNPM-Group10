@@ -2,7 +2,7 @@
 
 import pytest
 
-from prepare_hdx import prepare, transform
+from prepare_hdx import assign_provider_codes, prepare, transform
 
 
 def test_provider_codes_match_search_and_keep_leading_zeroes():
@@ -28,3 +28,24 @@ def test_changed_archive_is_rejected_before_any_output(tmp_path):
     with pytest.raises(ValueError, match="SHA-256"):
         prepare(b"bad", source, tmp_path / "output")
     assert not (tmp_path / "output").exists()
+
+
+@pytest.mark.parametrize("codes,error", [
+    (["A"], "missing"), (["A", "X", "Z"], "Unexpected"), (["A", "A", "X"], "Unexpected"),
+    (["B", "X"], "Unexpected"),
+])
+def test_pinned_provider_layer_rejects_drift(codes, error):
+    source = {"provider_codes": {"A": {"code": "01", "name": "Hà Nội"}}, "excluded_codes": ["X"], "name_property": "name"}
+    collection = {"features": [{"properties": {"adm1_pcode": key, "name": "Hà Nội"}} for key in codes]}
+    with pytest.raises(ValueError, match=error):
+        assign_provider_codes(collection, source)
+
+
+def test_pinned_provider_layer_keeps_catalog_and_checks_name():
+    source = {"provider_codes": {"A": {"code": "01", "name": "Hà Nội"}}, "excluded_codes": ["X"], "name_property": "name"}
+    collection = {"features": [{"properties": {"adm1_pcode": "A", "name": "Hà Nội"}}, {"properties": {"adm1_pcode": "X"}}]}
+    assign_provider_codes(collection, source)
+    assert [f["properties"]["province_code"] for f in collection["features"]] == ["01"]
+    collection["features"][0]["properties"]["name"] = "Changed"
+    with pytest.raises(ValueError, match="name differs"):
+        assign_provider_codes(collection, source)

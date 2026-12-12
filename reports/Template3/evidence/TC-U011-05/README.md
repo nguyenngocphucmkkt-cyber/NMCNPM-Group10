@@ -1,27 +1,22 @@
-# TC-U011-05 — Gửi lại sau mất phản hồi
+# TC-U011-05 — Mất phản hồi sau khi đã tạo, gửi lại cùng mã
 
 | Field | Specification |
 |---|---|
 | Test case | TC-U011-05 |
 | Related Use case | U011 |
-| Context | Ngắt kết nối sau DB commit; client đã giữ RAlbum trước lần gửi đầu. |
-| Input Data | [Fixture](../../../../demo/fixtures/conversations/tc-u011-05.json); UUID theo ids.json. |
-| Expected Output | Gửi lại cùng mã/đầu vào trả cùng A1; khác đầu vào trả 409; chỉ một album và hai liên kết. |
-| Actual Output | Chưa chạy |
-| Result | Chưa chạy |
-| SHA đã chạy | Chưa chạy |
-| Ngày chạy (UTC+7) | Chưa chạy |
-| Profile / phụ thuộc | Dự kiến: DB test riêng; identity/ảnh/SearchPort/IntentParser giả, không gọi LLM thật. Chưa thực thi. |
+| Context | A đã đăng nhập; phản hồi lần đầu bị bỏ. |
+| Input Data | Cùng mã yêu cầu và cùng nội dung, gửi hai lần. |
+| Expected Output | Cùng một album; không có album thứ hai. |
+| Actual Output | Hai lần trả cùng một album; số album tăng đúng 1. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
 
 ## Test steps
 
-1. Tạo DB/schema test biệt lập, áp dụng migration của nhóm và seed hai tài khoản/ảnh theo fixture. Giữ số album, liên kết, byte và quota trước chạy.
-2. Nạp clock/UUID source cố định và các preset/fault adapter trong fixture vào app test chỉ gắn router module; không dùng endpoint để gây lỗi trên môi trường thật.
-3. Tiêm lỗi `DROP_RESPONSE` tại `http.afterCommit` đúng 1 lần.
-4. Gửi `POST /v1/albums` bằng phiên A, body theo fixture; kỳ vọng HTTP 201, mô phỏng mất phản hồi sau commit.
-5. Gửi `POST /v1/albums` bằng phiên A, body theo fixture; kỳ vọng HTTP 201.
-6. Gửi `POST /v1/albums` bằng phiên A, body theo fixture; kỳ vọng HTTP 409.
-7. Đối chiếu trong DB/spy port: `newAlbumCount == 1`; `albumPhotoCount(A1) == 2`.
-8. Đối chiếu HTTP body với hợp đồng và oracle trong fixture; chụp kết quả đã che thông tin phiên. Ghi SHA, profile, ngày, Actual Output/Result sau khi chạy thực tế.
+1. Gửi yêu cầu, bỏ phản hồi.
+2. Gửi lại nguyên yêu cầu.
+3. Đếm album.
 
-Không coi kiểm tra cấu trúc fixture hoặc pytest unit với fake là bằng chứng ca tích hợp DB/Android đã đạt.
+Kịch bản thiết kế ban đầu: [tc-u011-05.json](../../../../demo/fixtures/conversations/tc-u011-05.json).

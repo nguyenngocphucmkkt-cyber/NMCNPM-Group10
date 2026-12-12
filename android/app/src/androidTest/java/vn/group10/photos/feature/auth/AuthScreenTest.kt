@@ -3,6 +3,7 @@ package vn.group10.photos.feature.auth
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
@@ -53,6 +54,7 @@ class AuthScreenTest {
 
     @Test fun missingPasswordDoesNotMarkACompletedEmail() {
         screen()
+        compose.captureAuthUi("auth-ui-login.png")
         compose.onNodeWithText("Email").performTextInput("demo.a@example.com")
         submit()
         compose.onNodeWithText("Vui lòng nhập mật khẩu.").assertIsDisplayed()
@@ -106,5 +108,18 @@ class AuthScreenTest {
         compose.onNodeWithText("Mật khẩu").assertIsFocused().performTextInput("ExamplePassword1")
         compose.onNodeWithText("Mật khẩu").performImeAction()
         compose.runOnIdle { assertEquals(session, signedIn) }
+    }
+
+    @Test fun passwordCanBeShownAndHiddenWithoutChangingItsValue() {
+        screen()
+        fill()
+        compose.onNodeWithText("Mật khẩu").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        compose.onNodeWithContentDescription("Hiện mật khẩu").performClick()
+        compose.onNodeWithText("Mật khẩu").assert(SemanticsMatcher("Mật khẩu đang hiển thị") {
+            !it.config.contains(SemanticsProperties.Password)
+        })
+        compose.runOnIdle { assertEquals("ExamplePassword1", vm.password) }
+        compose.onNodeWithContentDescription("Ẩn mật khẩu").performClick()
+        compose.onNodeWithText("Mật khẩu").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
     }
 }

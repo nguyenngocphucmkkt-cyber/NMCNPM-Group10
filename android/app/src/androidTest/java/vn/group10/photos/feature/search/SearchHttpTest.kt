@@ -34,12 +34,14 @@ class SearchHttpTest {
         val field=ui.onNodeWithText("Chữ trong ảnh")
         fun query(text:String, expected:String) {
             ui.onNodeWithTag("search-results").performScrollToIndex(0)
+            val edit = ui.onAllNodesWithText("Sửa điều kiện tìm kiếm")
+            if (edit.fetchSemanticsNodes().isNotEmpty()) edit[0].performScrollTo().performClick()
             field.performScrollTo().performTextReplacement(text)
             ui.onNodeWithText("Tìm ảnh").performScrollTo().performClick()
             ui.waitUntil(12000) { ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText(expected).performScrollTo().assertIsDisplayed()
         }
         query("da nang","Tìm thấy 1 ảnh")
-        query("vườn sao băng","Không có ảnh phù hợp.")
+        query("vườn sao băng","Chưa tìm thấy ảnh trong phần đã xử lý.")
     }
 }

@@ -73,7 +73,9 @@ def create_app(factory=Encoder):
         def process():
             try:
                 with Image.open(buf) as img:
-                    if Image.MIME.get(img.format) != media or img.width * img.height > 40_000_000:
+                    # MPO là tệp JPEG kèm ảnh phụ; Pillow mặc định đọc ảnh chính.
+                    kind = "JPEG" if img.format == "MPO" else img.format
+                    if Image.MIME.get(kind) != media or img.width * img.height > 40_000_000:
                         raise ModelError("INVALID_IMAGE", "Định dạng hoặc kích thước ảnh không hợp lệ.")
                     img.load()
                     return app.state.encoder.encode(img, image=True)

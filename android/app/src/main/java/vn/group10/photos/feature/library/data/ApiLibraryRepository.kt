@@ -114,18 +114,29 @@ class ApiLibraryRepository(
         }
     }
 
-    override suspend fun listPhotos(cursor: String?, limit: Int): LibraryResult<PhotoPage> =
-        call(Request.Builder().url(url("photos", mapOf("cursor" to cursor, "limit" to limit.toString()))).build()) {
+    override suspend fun listPhotos(cursor: String?, limit: Int, collection: String): LibraryResult<PhotoPage> =
+        call(Request.Builder().url(url("photos", mapOf("cursor" to cursor, "limit" to limit.toString(), "collection" to collection.takeUnless { it == "all" }))).build()) {
             val array = it.getJSONArray("items")
             PhotoPage((0 until array.length()).map { i -> parsePhoto(array.getJSONObject(i)) }, it.optStringOrNull("nextCursor"))
         }
+
+    override suspend fun editPhoto(photoId: String, name: String?, favorite: Boolean?): LibraryResult<Photo> {
+        val body = JSONObject().apply {
+            if (name != null) put("name", name)
+            if (favorite != null) put("isFavorite", favorite)
+        }.toString().toRequestBody(json)
+        return call(Request.Builder().url(url("photos/$photoId")).patch(body).build(), ::parsePhoto)
+    }
+
+    override suspend fun deletePhoto(photoId: String, requestId: String): LibraryResult<Unit> =
+        call(Request.Builder().url(url("photos/$photoId", mapOf("requestId" to requestId))).delete().build()) { Unit }
 
     override suspend fun getPhoto(photoId: String): LibraryResult<Photo> =
         call(Request.Builder().url(url("photos/$photoId")).build(), ::parsePhoto)
 
     override suspend fun photoUrl(photoId: String, variant: String): LibraryResult<SignedUrl> =
         call(Request.Builder().url(url("photos/$photoId/url", mapOf("variant" to variant))).build()) {
-            SignedUrl(it.getString("photoId"), it.getString("variant"), it.getString("url"), it.getString("expiresAt"))
+            SignedUrl(it.getString("photoId"), it.getString("variant"), it.getString("url"), it.getString("expiresAt"), it.optString("name"))
         }
 
     override suspend fun quota(): LibraryResult<Quota> =
@@ -174,6 +185,7 @@ class ApiLibraryRepository(
         fun parsePhoto(o: JSONObject) = Photo(
             photoId = o.getString("photoId"),
             name = o.getString("name"),
+            isFavorite = o.optBoolean("isFavorite", false),
             sizeBytes = o.getLong("sizeBytes"),
             metadataStatus = ProcessingStatus.valueOf(o.getString("metadataStatus")),
             ocrStatus = ProcessingStatus.valueOf(o.getString("ocrStatus")),

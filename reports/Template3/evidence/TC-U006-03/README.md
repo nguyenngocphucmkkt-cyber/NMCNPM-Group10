@@ -1,6 +1,26 @@
 # TC-U006-03 · U006 · Hai ảnh cùng tên → giữ cả hai, tên thứ hai có ` (1)`
 
-> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
+| Field | Specification |
+|---|---|
+| Test case | TC-U006-03 |
+| Related Use case | U006 |
+| Context | A đã đăng nhập; tên thử chưa có trong thư viện. |
+| Input Data | Hai JPEG khác byte, cùng tên. |
+| Expected Output | Hai mã ảnh khác nhau; ảnh sau có “ (1)” trước đuôi; dung lượng tăng bằng tổng hai tệp. |
+| Actual Output | Hai mã khác nhau; tên “bien 430867.jpg” và “bien 430867 (1).jpg”; dung lượng tăng 3662 byte, bằng tổng hai tệp. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
+
+## Test steps
+
+1. Tải lần lượt hai tệp cùng tên.
+2. Đọc tên, mã ảnh và dung lượng.
+
+## Lượt tiền kiểm 04/12/2026
+
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Không dùng để kết luận nghiệm thu Android/Supabase.
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 
@@ -24,4 +44,3 @@
 | Expected Output | Hai photoId khác nhau, tên `bien.jpg` và `bien (1).jpg`, usedBytes = tổng byte hai tệp. |
 | Actual Output (tiền kiểm) | Tên/ID: `bien.jpg` (8406c416…), `bien (1).jpg` (369f68a9…); usedBytes 1308 = tổng 1308. |
 | Result (tiền kiểm API/DB, Storage giả) | Passed — test tự động `test_tc_u006_03_same_name_keeps_both` |
-| Result (nghiệm thu hệ thống thật) | NOT RUN — chờ ghép nền Cương, Storage thật, Android; người chạy chéo: Cương |

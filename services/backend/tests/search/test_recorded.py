@@ -1,12 +1,13 @@
 import numpy as np
-from fastapi.testclient import TestClient
-from .sandbox import A, ROOT, isolated, photo
+
+from .sandbox import ROOT, A, photo
 from .test_search import send
 
 
-def test_real_checkpoint_vectors_through_postgres():
+def test_real_checkpoint_vectors_through_postgres(api):
     tr = ROOT / "demo/fixtures/queries/pe-core-shapes.npz"
-    with np.load(tr, allow_pickle=False) as bundle, isolated() as (app, service), TestClient(app) as http:
+    http, service = api
+    with np.load(tr, allow_pickle=False) as bundle:
         images, texts = bundle["images"], bundle["texts"]
         assert images.shape == texts.shape == (3, 1024)
         assert np.isfinite(images).all() and np.isfinite(texts).all()

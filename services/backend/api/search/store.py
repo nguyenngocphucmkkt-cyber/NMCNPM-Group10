@@ -3,9 +3,21 @@ import unicodedata
 import json
 import os
 from psycopg.types.json import Jsonb
+from api.core.config import DEFAULT_SEARCH_MIN_COSINE
 from .types import Criteria, Failure
 
 VN = timezone(timedelta(hours=7))
+
+
+def indexing_in_progress(db, owner):
+    return db.execute(
+        """SELECT EXISTS (SELECT 1 FROM library_search_photos
+            WHERE owner_id=%s AND lifecycle='ACTIVE'
+            AND (metadata_status IN ('PENDING','RUNNING') OR ocr_status IN ('PENDING','RUNNING')
+                 OR embedding_status IN ('PENDING','RUNNING'))
+            AND metadata_status <> 'FAILED' AND ocr_status <> 'FAILED' AND embedding_status <> 'FAILED')""",
+        (owner,),
+    ).fetchone()[0]
 
 
 def rank(db, owner, criteria, embedding, model, revision):
@@ -48,24 +60,32 @@ def rank(db, owner, criteria, embedding, model, revision):
             + eligible
             + " AND model_name=%s AND model_version=%s AND vector_norm(embedding)>0"
             " AND 1-(embedding <=> %s::vector) >= %s ORDER BY sim DESC, photo_id",
-            [vec, *args, model, revision, vec, float(os.getenv("SEARCH_MIN_COSINE", 0.20))],
+            [vec, *args, model, revision, vec, float(os.getenv("SEARCH_MIN_COSINE", DEFAULT_SEARCH_MIN_COSINE))],
         )
         lists.append([row[0] for row in rows])
     if criteria.ocrKeyword:
-        term = unicodedata.normalize("NFD", criteria.ocrKeyword.casefold()).replace("đ", "d")
-        term = "".join(c for c in term if not unicodedata.combining(c))
+        term = unicodedata.normalize("NFKD", criteria.ocrKeyword.casefold().replace("đ", "d"))
+        term = " ".join("".join(c for c in term if not unicodedata.combining(c)).split())
+        if not term:
+            return fuse_rankings(lists, cap)
         rows = db.execute(
             "SELECT photo_id" + eligible + " AND strpos(ocr_normalized, %s)>0 ORDER BY"
             " (length(ocr_normalized)-length(replace(ocr_normalized,%s,''))) DESC, photo_id",
             [*args, term, term],
         )
         lists.append([row[0] for row in rows])
+    return fuse_rankings(lists, cap)
+
+
+def fuse_rankings(lists, cap):
     scores = {}
+    matches = {}
     k = int(os.getenv("SEARCH_RRF_K", 60))
     for ids in lists:
         for position, photo_id in enumerate(ids, 1):
+            matches[photo_id] = matches.get(photo_id, 0) + 1
             scores[photo_id] = scores.get(photo_id, 0) + 1 / (k + position)
-    return sorted(scores, key=lambda p: (-scores[p], p))[:cap]
+    return sorted(scores, key=lambda p: (-matches[p], -scores[p], p))[:cap]
 
 
 def save(db, owner, search_id, criteria, status, missing, ids):

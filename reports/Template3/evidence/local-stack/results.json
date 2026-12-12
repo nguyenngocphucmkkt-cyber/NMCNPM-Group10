@@ -1,7 +1,7 @@
 {
-  "baseCommit": "e15c8362a4ee2ae58ab585165194600824caa458",
+  "baseCommit": "da60c4c285cb29d8991f0aaf3b5ad21014d28818",
   "uncommittedChanges": true,
-  "finishedAt": "2026-12-08T03:00:48+07:00",
+  "finishedAt": "2026-12-11T19:04:41+07:00",
   "database": "PostgreSQL 17.6, postgis 3.3.7, vector 0.8.2",
   "real": [
     "FastAPI qua HTTP",
@@ -23,9 +23,9 @@
       "input": "Email và mật khẩu đúng của A.",
       "expected": "Cấp phiên mới; thư viện mở ra là của A, không có ảnh của B.",
       "steps": "B tải một ảnh → đăng nhập A → đọc /me → mở toàn bộ thư viện và đối chiếu.",
-      "actual": "HTTP 200; /me là Demo A; thư viện có 72 ảnh, không có ảnh của B.",
+      "actual": "HTTP 200; /me là Demo A; thư viện có 0 ảnh, không có ảnh của B.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:10+07:00"
+      "ranAt": "2026-12-11T19:02:42+07:00"
     },
     {
       "id": "TC-U002-02",
@@ -36,7 +36,7 @@
       "steps": "Đếm phiên trong CSDL → đăng nhập với mật khẩu sai → đếm lại.",
       "actual": "HTTP 401 INVALID_CREDENTIALS: “Email hoặc mật khẩu không đúng.”; số phiên không đổi.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:12+07:00"
+      "ranAt": "2026-12-11T19:02:44+07:00"
     },
     {
       "id": "TC-U002-03",
@@ -47,7 +47,7 @@
       "steps": "Đăng nhập bằng email lạ → so phản hồi với ca sai mật khẩu → đếm người dùng.",
       "actual": "HTTP 401 INVALID_CREDENTIALS, nội dung giống hệt ca sai mật khẩu; số người dùng không đổi.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:12+07:00"
+      "ranAt": "2026-12-11T19:02:44+07:00"
     },
     {
       "id": "TC-U002-04",
@@ -78,9 +78,9 @@
       "input": "Một tệp JPEG hợp lệ tạo ngay trước khi chạy.",
       "expected": "Lưu một ảnh; dung lượng đã dùng tăng đúng số byte; tải về đúng byte gốc.",
       "steps": "Ghi hạn mức → tải ảnh → ghi lại hạn mức → mở URL ký và so byte.",
-      "actual": "Đã dùng tăng 1831 byte, bằng kích thước tệp; byte tải về khớp bản gốc.",
+      "actual": "Đã dùng tăng 1833 byte, bằng kích thước tệp; byte tải về khớp bản gốc.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:12+07:00"
+      "ranAt": "2026-12-11T19:02:44+07:00"
     },
     {
       "id": "TC-U006-02",
@@ -91,7 +91,7 @@
       "steps": "Ghi dung lượng và số ảnh → giữ chỗ, gửi tệp hỏng → đọc lại.",
       "actual": "HTTP 422 INVALID_IMAGE: “Không nhận dạng được ảnh JPEG/PNG.”; số ảnh và dung lượng đã dùng không đổi.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:15+07:00"
+      "ranAt": "2026-12-11T19:02:47+07:00"
     },
     {
       "id": "TC-U006-03",
@@ -100,9 +100,9 @@
       "input": "Hai JPEG khác byte, cùng tên.",
       "expected": "Hai mã ảnh khác nhau; ảnh sau có “ (1)” trước đuôi; dung lượng tăng bằng tổng hai tệp.",
       "steps": "Tải lần lượt hai tệp cùng tên → đọc tên, mã ảnh và dung lượng.",
-      "actual": "Hai mã khác nhau; tên “bien be5403.jpg” và “bien be5403 (1).jpg”; dung lượng tăng 3665 byte, bằng tổng hai tệp.",
+      "actual": "Hai mã khác nhau; tên “bien 430867.jpg” và “bien 430867 (1).jpg”; dung lượng tăng 3662 byte, bằng tổng hai tệp.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:15+07:00"
+      "ranAt": "2026-12-11T19:02:47+07:00"
     },
     {
       "id": "TC-U006-04",
@@ -111,9 +111,9 @@
       "input": "Hai lô gửi cùng lúc, mỗi lô chiếm khoảng 60% phần còn lại.",
       "expected": "Một lô được nhận, lô kia bị từ chối; đã dùng + giữ chỗ không vượt hạn mức.",
       "steps": "Đọc hạn mức → hai luồng giữ chỗ cùng lúc → đọc lại hạn mức.",
-      "actual": "HTTP 200 và 507; đã dùng + giữ chỗ = 62919688 ≤ 104857600 byte.",
+      "actual": "HTTP 200 và 507; đã dùng + giữ chỗ = 62915292 ≤ 104857600 byte.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:15+07:00"
+      "ranAt": "2026-12-11T19:02:48+07:00"
     },
     {
       "id": "TC-U006-05",
@@ -122,9 +122,9 @@
       "input": "Lô gồm hai JPEG.",
       "expected": "Mục một giữ nguyên mã ảnh; thử lại mục hai thành công; mỗi ảnh chỉ tính dung lượng một lần.",
       "steps": "Giữ chỗ → gửi mục một → gửi mục hai khi bị lỗi → gửi lại cả hai mục.",
-      "actual": "Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3665 byte, bằng tổng hai tệp.",
+      "actual": "Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3664 byte, bằng tổng hai tệp.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:17+07:00"
+      "ranAt": "2026-12-11T19:02:50+07:00"
     },
     {
       "id": "TC-U011-01",
@@ -135,7 +135,7 @@
       "steps": "Tải hai ảnh → ghi dung lượng → tạo album → mở album.",
       "actual": "HTTP 201; album đúng tên, đúng 2 ảnh đã chọn; dung lượng không đổi.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:18+07:00"
+      "ranAt": "2026-12-11T19:02:50+07:00"
     },
     {
       "id": "TC-U011-02",
@@ -146,7 +146,7 @@
       "steps": "Đếm album → gửi tên toàn khoảng trắng → đếm lại.",
       "actual": "HTTP 422 INVALID_ALBUM_NAME: “Tên album phải có 1–255 ký tự sau trim.”; số album không đổi.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:18+07:00"
+      "ranAt": "2026-12-11T19:02:51+07:00"
     },
     {
       "id": "TC-U011-03",
@@ -157,7 +157,7 @@
       "steps": "Tạo album → gửi tên có khoảng trắng thừa bằng mã yêu cầu mới → đếm album.",
       "actual": "HTTP 409 ALBUM_NAME_EXISTS: “Tên album đã tồn tại.”; số album không đổi.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:18+07:00"
+      "ranAt": "2026-12-11T19:02:51+07:00"
     },
     {
       "id": "TC-U011-04",
@@ -168,7 +168,7 @@
       "steps": "Tải ảnh cho A và B → A tạo album với cả hai mã → so với mã không tồn tại → đếm.",
       "actual": "HTTP 404 PHOTO_UNAVAILABLE, giống hệt phản hồi với mã ảnh không tồn tại; không thêm album hay liên kết.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:18+07:00"
+      "ranAt": "2026-12-11T19:02:51+07:00"
     },
     {
       "id": "TC-U011-05",
@@ -179,7 +179,7 @@
       "steps": "Gửi yêu cầu, bỏ phản hồi → gửi lại nguyên yêu cầu → đếm album.",
       "actual": "Hai lần trả cùng một album; số album tăng đúng 1.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:18+07:00"
+      "ranAt": "2026-12-11T19:02:51+07:00"
     },
     {
       "id": "TC-U016-01",
@@ -188,9 +188,9 @@
       "input": "Mô tả “biển”.",
       "expected": "Ảnh biển đứng trước ảnh thác.",
       "steps": "Tải hai ảnh thật → chờ worker → tìm → ghi hạng từng ảnh.",
-      "actual": "Ảnh biển hạng 55/58; ảnh thác không có trong kết quả.",
+      "actual": "Ảnh biển hạng 7/7; ảnh thác không có trong kết quả.",
       "result": "Chờ PE-Core",
-      "ranAt": "2026-12-08T02:59:18+07:00"
+      "ranAt": "2026-12-11T19:02:51+07:00"
     },
     {
       "id": "TC-U016-02",
@@ -201,7 +201,7 @@
       "steps": "Tải hai ảnh → chờ OCR và tra tỉnh từ GPS → tìm ba lượt.",
       "actual": "Từ khóa: có ảnh chữ, không có ảnh biển. Tỉnh và ngày: có ảnh biển, không có ảnh chữ. Kết hợp: 0 ảnh.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:29+07:00"
+      "ranAt": "2026-12-11T19:03:15+07:00"
     },
     {
       "id": "TC-U016-03",
@@ -212,7 +212,7 @@
       "steps": "Tải ảnh thiếu EXIF → chờ worker → tìm theo hai loại ngày.",
       "actual": "Có trong kết quả theo ngày tải lên, không có trong kết quả theo ngày chụp.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:42+07:00"
+      "ranAt": "2026-12-11T19:03:34+07:00"
     },
     {
       "id": "TC-U016-04",
@@ -223,7 +223,7 @@
       "steps": "Tìm với hai mô tả → so phản hồi.",
       "actual": "Theo bộ đếm thay thế: 32 token HTTP 200; 33 token HTTP 422 QUERY_TOO_LONG: “Hãy rút gọn mô tả.”.",
       "result": "Chờ PE-Core",
-      "ranAt": "2026-12-08T02:59:46+07:00"
+      "ranAt": "2026-12-11T19:03:41+07:00"
     },
     {
       "id": "TC-U016-05",
@@ -234,7 +234,7 @@
       "steps": "Tìm bằng chuỗi ngẫu nhiên → đọc trạng thái.",
       "actual": "HTTP 200, trạng thái EMPTY, 0 ảnh.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:46+07:00"
+      "ranAt": "2026-12-11T19:03:41+07:00"
     },
     {
       "id": "TC-U018-01",
@@ -245,7 +245,7 @@
       "steps": "Nhắn trợ lý → đếm album → xác nhận → mở album.",
       "actual": "Trước xác nhận: không có album mới. Sau xác nhận: SUCCEEDED, đúng tên và 2 ảnh đã duyệt.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:46+07:00"
+      "ranAt": "2026-12-11T19:03:41+07:00"
     },
     {
       "id": "TC-U018-02",
@@ -256,7 +256,7 @@
       "steps": "Lập đề xuất → hủy → thử xác nhận → đếm album.",
       "actual": "Đề xuất CANCELLED; xác nhận sau đó bị từ chối (HTTP 409 PROPOSAL_NOT_PENDING); không có album mới.",
       "result": "Passed",
-      "ranAt": "2026-12-08T02:59:47+07:00"
+      "ranAt": "2026-12-11T19:03:43+07:00"
     },
     {
       "id": "TC-U018-03",
@@ -267,7 +267,7 @@
       "steps": "Lập đề xuất → sửa → xác nhận bản cũ → xác nhận bản mới → mở album.",
       "actual": "Phiên bản 1 bị từ chối (HTTP 409 PROPOSAL_VERSION_CONFLICT), chưa có album. Phiên bản 2: album có đúng 1 ảnh đã giữ.",
       "result": "Passed",
-      "ranAt": "2026-12-08T03:00:32+07:00"
+      "ranAt": "2026-12-11T19:04:18+07:00"
     },
     {
       "id": "TC-U018-04",
@@ -278,7 +278,7 @@
       "steps": "Gắn lỗi → xác nhận → gỡ lỗi → thử lại → đếm album và ảnh.",
       "actual": "PARTIAL: ảnh 1 xong, ảnh 2 lỗi. Thử lại: SUCCEEDED, cùng album, đủ 2 ảnh; số album tăng đúng 1.",
       "result": "Passed",
-      "ranAt": "2026-12-08T03:00:45+07:00"
+      "ranAt": "2026-12-11T19:04:38+07:00"
     },
     {
       "id": "TC-U018-05",
@@ -289,7 +289,7 @@
       "steps": "Hai luồng xác nhận cùng lúc → tra từng mã → gửi lại → đếm album.",
       "actual": "Hai mã tra ra cùng yêu cầu và cùng album, SUCCEEDED; gửi lại không đổi; số album tăng đúng 1.",
       "result": "Passed",
-      "ranAt": "2026-12-08T03:00:46+07:00"
+      "ranAt": "2026-12-11T19:04:38+07:00"
     }
   ]
 }

@@ -15,6 +15,6 @@ Chạy bằng local_checks.tests với cấu hình riêng trong demo/private/loc
 
 Migration 003 thật, prerequisite 001/002 là fixture subset chỉ cho test. Các ca tích hợp sử dụng Storage/danh tính/OCR/model giả theo fixture. Worker bỏ qua hai ca live OCR/model; Backend bỏ qua core wiring và live Storage. Bao gồm test_tc_u006_05_retry_only_failed_item_counts_quota_once, các hồi quy upload tiếp quản/commit/quota/dọn tệp và các ca lease trên PostgreSQL thật.
 
-Đây là bảng tổng kết từ đầu ra pytest, không phải bản chép đầy đủ stdout từng ca. Không dùng nó để khẳng định đã ghép nền Cương, chạy OCR/model thật, build Android hay nghiệm thu hệ thống thật. Trạng thái NOT RUN của nghiệm thu TC-U006-05 trong README vẫn giữ nguyên. Python 3.11 là môi trường chẩn đoán, chưa thay cho dải phiên bản và toàn bộ dependency ghim của dự án.
+Đây là bảng tổng kết từ đầu ra pytest, không phải bản chép đầy đủ stdout từng ca. Không dùng nó để khẳng định đã ghép nền Cương, chạy OCR/model thật, build Android hay nghiệm thu hệ thống thật. Kết quả nghiệm thu TC-U006-05 xem [README](README.md). Python 3.11 là môi trường chẩn đoán, chưa thay cho dải phiên bản và toàn bộ dependency ghim của dự án.
 
 Lệnh dùng cho lượt này: `python services/backend/tests/library/local_checks.py start-and-test`, cấu hình riêng tại `demo/private/local-db`. Bảng trên giữ nguyên kết quả lịch sử ngày 04/12. Cách vận hành bản ghép hiện tại ở [runbook](../../../../docs/demo-runbook-phuc.md).

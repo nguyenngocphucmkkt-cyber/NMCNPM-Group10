@@ -1,0 +1,11 @@
+{
+  "databaseTables": 23,
+  "activePhotos": 34,
+  "storageObjects": 68,
+  "restoreAndVerifySeconds": [
+    2.31,
+    2.55
+  ],
+  "verified": true,
+  "environment": "Local PostgreSQL and local demo Storage; two empty target databases"
+}

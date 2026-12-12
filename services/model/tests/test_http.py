@@ -45,3 +45,13 @@ def test_binary_media(endpoint):
             http.post("/encode/image", content=content, headers={"Content-Type": media}).status_code
             == expected
         )
+
+
+def test_phone_jpeg_with_embedded_second_image_is_accepted(endpoint):
+    http, _ = endpoint
+    img = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(img, "MPO", save_all=True, append_images=[Image.new("RGB", (4, 4))])
+    assert Image.open(img).format == "MPO"
+    for media, expected in [("image/jpeg", 200), ("image/png", 422)]:
+        reply = http.post("/encode/image", content=img.getvalue(), headers={"Content-Type": media})
+        assert reply.status_code == expected

@@ -1,6 +1,27 @@
 # TC-U006-04 · U006 · Hai yêu cầu đồng thời vượt phần còn lại → used + reserved không vượt quota
 
-> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
+| Field | Specification |
+|---|---|
+| Test case | TC-U006-04 |
+| Related Use case | U006 |
+| Context | B đã đăng nhập; phần còn lại đủ cho một lô, không đủ cho hai. |
+| Input Data | Hai lô gửi cùng lúc, mỗi lô chiếm khoảng 60% phần còn lại. |
+| Expected Output | Một lô được nhận, lô kia bị từ chối; đã dùng + giữ chỗ không vượt hạn mức. |
+| Actual Output | HTTP 200 và 507; đã dùng + giữ chỗ = 62915292 ≤ 104857600 byte. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
+
+## Test steps
+
+1. Đọc hạn mức.
+2. Hai luồng giữ chỗ cùng lúc.
+3. Đọc lại hạn mức.
+
+## Lượt tiền kiểm 04/12/2026
+
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Không dùng để kết luận nghiệm thu Android/Supabase.
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 
@@ -24,4 +45,3 @@
 | Expected Output | Một lô 200, một lô 507 `QUOTA_EXCEEDED`; used + reserved ≤ limit. |
 | Actual Output (tiền kiểm) | HTTP [200, 507]; used 0 + reserved 600000 = 600000 ≤ 1000000. |
 | Result (tiền kiểm API/DB, Storage giả) | Passed — test tự động `test_tc_u006_04_concurrent_reservations_never_exceed_quota, test_quota_boundary_exact_and_one_byte_over` |
-| Result (nghiệm thu hệ thống thật) | NOT RUN — chờ ghép nền Cương, Storage thật, Android; người chạy chéo: Cương |

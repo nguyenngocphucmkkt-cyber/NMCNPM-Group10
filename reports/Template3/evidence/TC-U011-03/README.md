@@ -1,24 +1,22 @@
-# TC-U011-03 — Trùng tên sau trim trong cùng chủ
+# TC-U011-03 — Trùng tên sau khi bỏ khoảng trắng
 
 | Field | Specification |
 |---|---|
 | Test case | TC-U011-03 |
 | Related Use case | U011 |
-| Context | A đã có album tên Du lịch; B có thể dùng cùng tên. So sánh phân biệt hoa/thường. |
-| Input Data | [Fixture](../../../../demo/fixtures/conversations/tc-u011-03.json); UUID theo ids.json. |
-| Expected Output | Báo trùng cho A; album cũ và ảnh không đổi. |
-| Actual Output | Chưa chạy |
-| Result | Chưa chạy |
-| SHA đã chạy | Chưa chạy |
-| Ngày chạy (UTC+7) | Chưa chạy |
-| Profile / phụ thuộc | Dự kiến: DB test riêng; identity/ảnh/SearchPort/IntentParser giả, không gọi LLM thật. Chưa thực thi. |
+| Context | A có sẵn một album. |
+| Input Data | Cùng tên, thêm dấu cách ở đầu và cuối. |
+| Expected Output | Báo trùng tên; không tạo album thứ hai. |
+| Actual Output | HTTP 409 ALBUM_NAME_EXISTS: “Tên album đã tồn tại.”; số album không đổi. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
 
 ## Test steps
 
-1. Tạo DB/schema test biệt lập, áp dụng migration của nhóm và seed hai tài khoản/ảnh theo fixture. Giữ số album, liên kết, byte và quota trước chạy.
-2. Nạp clock/UUID source cố định và các preset/fault adapter trong fixture vào app test chỉ gắn router module; không dùng endpoint để gây lỗi trên môi trường thật.
-3. Gửi `POST /v1/albums` bằng phiên A, body theo fixture; kỳ vọng HTTP 409.
-4. Đối chiếu trong DB/spy port: `newAlbumCount == 0`; `existingAlbumUnchanged == true`.
-5. Đối chiếu HTTP body với hợp đồng và oracle trong fixture; chụp kết quả đã che thông tin phiên. Ghi SHA, profile, ngày, Actual Output/Result sau khi chạy thực tế.
+1. Tạo album.
+2. Gửi tên có khoảng trắng thừa bằng mã yêu cầu mới.
+3. Đếm album.
 
-Không coi kiểm tra cấu trúc fixture hoặc pytest unit với fake là bằng chứng ca tích hợp DB/Android đã đạt.
+Kịch bản thiết kế ban đầu: [tc-u011-03.json](../../../../demo/fixtures/conversations/tc-u011-03.json).

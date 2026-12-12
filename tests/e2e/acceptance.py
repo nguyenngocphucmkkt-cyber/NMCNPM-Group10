@@ -1,7 +1,7 @@
 """Chạy 25 ca của Template3 §6 qua HTTP trên local_stack.py và ghi kết quả quan sát được.
 
-Mỗi ca tự khẳng định điều kiện đạt; sai thì ghi Failed kèm giá trị thật. Ca phụ thuộc chất lượng
-PE-Core vẫn chạy nhưng không được kết luận, vì encoder ở đây là bản thay thế theo màu.
+Mỗi ca kiểm điều kiện đạt và ghi kết quả quan sát. Với encoder màu, các ca PE-Core giữ trạng thái chờ.
+Dùng --model-url cùng stack PE-Core để kiểm đúng revision, kết quả xếp hạng và bộ đếm token.
 TC-U002-04 và TC-U002-05 chỉ có ý nghĩa trên giao diện: chạy tay trên emulator, ghi quan sát vào
 evidence/local-stack/ui.json và script đưa nguyên văn vào kết quả.
 
@@ -10,6 +10,7 @@ Dùng cùng ba biến môi trường với local_stack.py:
 """
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -74,12 +75,14 @@ def code(reply):
 
 
 class Env:
-    def __init__(self, base, database, storage):
+    def __init__(self, base, database, storage, model_url=None):
         self.http = httpx.Client(base_url=base.rstrip("/") + "/", timeout=60)
         self.db = psycopg.connect(database, autocommit=True, options="-c search_path=public,extensions")
         self.storage = storage
         self.passwords = {w: os.environ[f"DEMO_ACCOUNT_{w.upper()}_PASSWORD"] for w in "ab"}
         self.tokens = {}
+        self.sample_ids = {}
+        self.model_url = model_url
 
     def login(self, who, password=None, email=None):
         body = {"email": email or f"demo.{who}@example.com", "password": password or self.passwords[who]}
@@ -123,6 +126,23 @@ class Env:
         if wait:
             self.wait_analyzed(ids)
         return ids
+
+    def prepared_sample(self, path):
+        if path not in self.sample_ids:
+            data = sample(path)
+            saved = self.db.execute(
+                "SELECT p.photo_id FROM upload_items i JOIN photos p ON p.photo_id=i.photo_id"
+                " JOIN users u ON u.user_id=p.owner_id WHERE u.email=%s AND p.lifecycle='ACTIVE'"
+                " AND i.content_sha256=%s LIMIT 1",
+                ("demo.a@example.com", hashlib.sha256(data).hexdigest()),
+            ).fetchone()
+            if saved:
+                photo_id = str(saved[0])
+                self.wait_analyzed([photo_id])
+            else:
+                (photo_id,) = self.upload((Path(path).name, data), wait=True)
+            self.sample_ids[path] = photo_id
+        return self.sample_ids[path]
 
     def wait_analyzed(self, ids):
         deadline = time.monotonic() + 900
@@ -446,15 +466,22 @@ def album_replay(env):
     "Tìm bằng mô tả tiếng Việt",
     "A có ảnh biển Nha Trang và ảnh thác Datanla đã phân tích xong.",
     "Mô tả “biển”.",
-    "Ảnh biển đứng trước ảnh thác.",
+    "Trả ảnh biển; nếu ảnh thác vượt ngưỡng thì ảnh biển phải xếp trước.",
     "Tải hai ảnh thật → chờ worker → tìm → ghi hạng từng ảnh.",
     needs=PE_CORE,
 )
 def search_content(env):
     names = ("bien_nha_trang.jpg", "thac_datanla.jpg")
-    sea, fall = env.upload(*[(name, sample("natural/" + name)) for name in names], wait=True)
+    sea, fall = (env.prepared_sample("natural/" + name) for name in names)
     ids = env.found(contentText="biển")
     check(sea in ids and (fall not in ids or ids.index(sea) < ids.index(fall)), f"{len(ids)} kết quả")
+    if env.model_url:
+        from services.model.encoder import MODEL, REVISION
+        stamps = env.db.execute(
+            "SELECT model_name, model_version FROM photos WHERE photo_id IN (%s,%s)",
+            (sea, fall),
+        ).fetchall()
+        check(stamps == [(MODEL, REVISION)] * 2, "Hai ảnh chưa được lập chỉ mục bằng đúng PE-Core")
     other = "không có trong kết quả" if fall not in ids else f"hạng {ids.index(fall) + 1}"
     return f"Ảnh biển hạng {ids.index(sea) + 1}/{len(ids)}; ảnh thác {other}."
 
@@ -465,21 +492,26 @@ def search_content(env):
     "A có ảnh chữ “ĐÀ LẠT 2026” không GPS và ảnh biển có GPS ở Khánh Hòa, chụp ngày 27/01/2024.",
     "Từ khóa “Đà Lạt”; rồi tỉnh Khánh Hòa với ngày chụp 27/01/2024; rồi cả hai.",
     "Mỗi bộ lọc chỉ trả ảnh thỏa điều kiện; khi kết hợp không tự bỏ điều kiện nào.",
-    "Tải hai ảnh → chờ OCR và tra tỉnh từ GPS → tìm ba lượt.",
+    "Tải hai ảnh → tìm riêng và kết hợp → thêm ảnh có chữ, tọa độ và ngày chụp → kiểm tra giao dương.",
 )
 def search_filters(env):
-    text, sea = env.upload(
-        ("chu.png", sample("controlled/ocr_vietnamese_lines.png")),
-        ("gps.jpg", sample("natural/bien_nha_trang.jpg")),
-        wait=True,
-    )
+    text = env.prepared_sample("controlled/ocr_vietnamese_lines.png")
+    sea = env.prepared_sample("natural/bien_nha_trang.jpg")
     place = dict(provinceCode="56", timeType="CAPTURED", dateFrom="2024-01-27", dateTo="2024-01-27")
     by_text, by_place = env.found(ocrKeyword="Đà Lạt"), env.found(**place)
     both = env.found(ocrKeyword="Đà Lạt", **place)
     check(text in by_text and sea not in by_text, "Lọc chữ sai")
     check(sea in by_place and text not in by_place, "Lọc tỉnh và ngày sai")
     check(both == [], f"Kết hợp trả {len(both)} ảnh")
-    return "Từ khóa: có ảnh chữ, không có ảnh biển. Tỉnh và ngày: có ảnh biển, không có ảnh chữ. Kết hợp: 0 ảnh."
+    combined = io.BytesIO()
+    with Image.open(IMAGES / "controlled/ocr_vietnamese_lines.png") as image, Image.open(
+        IMAGES / "natural/bien_nha_trang.jpg"
+    ) as metadata:
+        image.convert("RGB").save(combined, "JPEG", quality=96, exif=metadata.getexif().tobytes())
+    (match,) = env.upload(("chu-co-gps.jpg", combined.getvalue()), wait=True)
+    hits = env.found(ocrKeyword="Đà Lạt", **place)
+    check(hits == [match], f"Phải trả đúng ảnh có chữ, tỉnh và ngày, thực tế {hits}")
+    return "Từng bộ lọc trả đúng ảnh. Khi chưa có ảnh đủ ba điều kiện, kết quả rỗng. Sau khi tải ảnh có cả chữ, tỉnh và ngày, chỉ trả đúng ảnh vừa tải."
 
 
 @case(
@@ -514,7 +546,16 @@ def search_tokens(env):
         ok.status_code == 200 and long.status_code == 422 and long.json().get("code") == "QUERY_TOO_LONG",
         f"{code(ok)} / {code(long)}",
     )
-    return f"Theo bộ đếm thay thế: 32 token HTTP 200; 33 token {code(long)}: “{long.json()['message']}”."
+    counter = "bộ đếm thay thế"
+    if env.model_url:
+        from services.model.encoder import REVISION
+        for words, expected in ((30, 32), (31, 33)):
+            response = httpx.post(env.model_url.rstrip("/") + "/tokenize", json={"text": " ".join(["beach"] * words)})
+            response.raise_for_status()
+            output = response.json()
+            check(output["revision"] == REVISION and output["tokenCount"] == expected, "Sai revision hoặc số token")
+        counter = "tokenizer PE-Core"
+    return f"Theo {counter}: 32 token HTTP 200; 33 token {code(long)}: “{long.json()['message']}”."
 
 
 @case(
@@ -649,8 +690,8 @@ def agent_double(env):
 # --- Chạy và ghi ------------------------------------------------------------------------------
 
 
-def run(env):
-    ui_file = OUTPUT / "ui.json"
+def run(env, evidence_dir=OUTPUT):
+    ui_file = evidence_dir / "ui.json"
     ui = json.loads(ui_file.read_text(encoding="utf-8")) if ui_file.is_file() else {}
     results = []
     for spec, needs, function in sorted(CASES, key=lambda item: item[0]["id"]):
@@ -659,7 +700,7 @@ def run(env):
         else:
             started = datetime.now(VN)
             try:
-                observed = {"actual": function(env), "result": needs or "Passed"}
+                observed = {"actual": function(env), "result": "Passed" if needs == PE_CORE and env.model_url else (needs or "Passed")}
             except Exception as error:  # noqa: BLE001 - một ca hỏng không chặn các ca sau.
                 observed = {"actual": f"{type(error).__name__}: {error}"[:500], "result": "Failed"}
             row = spec | observed | {"ranAt": started.isoformat(timespec="seconds")}
@@ -679,9 +720,11 @@ def main():
     )
     parser.add_argument("--base", default="http://localhost:8000/v1")
     parser.add_argument("--storage", type=Path, default=ROOT / "demo/private/local-stack")
+    parser.add_argument("--output", type=Path, default=OUTPUT, help="Thư mục kết quả của lần chạy")
+    parser.add_argument("--model-url", help="URL PE-Core đã cấu hình cho API và worker; xác minh revision và số token")
     args = parser.parse_args()
-    env = Env(args.base, os.environ["LOCAL_STACK_DATABASE_URL"], args.storage)
-    results = run(env)
+    env = Env(args.base, os.environ["LOCAL_STACK_DATABASE_URL"], args.storage, args.model_url)
+    results = run(env, args.output)
     extensions = env.db.execute(
         "SELECT extname, extversion FROM pg_extension WHERE extname IN ('vector', 'postgis') ORDER BY 1"
     ).fetchall()
@@ -691,7 +734,8 @@ def main():
         "finishedAt": datetime.now(VN).isoformat(timespec="seconds"),
         "database": f"PostgreSQL {env.db.execute('SHOW server_version').fetchone()[0]}, "
         + ", ".join(" ".join(row) for row in extensions),
-        "real": ["FastAPI qua HTTP", "PostgreSQL 001-007", "worker", "PaddleOCR", "ranh giới 34 tỉnh HDX"],
+        "real": ["FastAPI qua HTTP", "PostgreSQL 001-008", "worker", "PaddleOCR"],
+        "provinceCount": env.db.execute("SELECT count(*) FROM provinces").fetchone()[0],
         "substituted": {
             "Storage": "thư mục trên đĩa thay Supabase Storage",
             "LLM": "mẫu câu cố định thay OpenAI",
@@ -699,9 +743,12 @@ def main():
         },
         "cases": results,
     }
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    if args.model_url:
+        report["real"].append("PE-Core-L14-336")
+        del report["substituted"]["Encoder"]
+    args.output.mkdir(parents=True, exist_ok=True)
     text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    (OUTPUT / "results.json").write_text(text, encoding="utf-8", newline="\n")
+    (args.output / "results.json").write_text(text, encoding="utf-8", newline="\n")
     return 1 if any(row["result"] == "Failed" for row in results) else 0
 
 

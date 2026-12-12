@@ -76,7 +76,8 @@ def test_fixture_http_requests_follow_owned_contract_inventory(path):
             UUID(call["body"]["requestId"])
 
 
-def test_all_ten_evidence_cases_remain_explicitly_unrun():
+def test_all_ten_evidence_cases_match_recorded_results():
+    recorded = {case["id"]: case for case in load(ROOT / "reports/Template3/evidence/local-stack/results.json")["cases"]}
     for use_case in ("U011", "U018"):
         for number in range(1, 6):
             case_id = f"TC-{use_case}-{number:02}"
@@ -85,6 +86,6 @@ def test_all_ten_evidence_cases_remain_explicitly_unrun():
             evidence = (ROOT / "reports/Template3/evidence" / case_id / "README.md").read_text(encoding="utf-8")
             for field in ("Test case", "Related Use case", "Context", "Input Data", "Expected Output", "Test steps"):
                 assert field in evidence
-            assert "| Actual Output | Chưa chạy |" in evidence
-            assert "| Result | Chưa chạy |" in evidence
+            assert f"| Actual Output | {recorded[case_id]['actual']} |" in evidence
+            assert f"| Result | {recorded[case_id]['result']} |" in evidence
             assert f"{case_id.lower()}.json" in evidence

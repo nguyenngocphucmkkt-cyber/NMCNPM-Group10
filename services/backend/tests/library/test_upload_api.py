@@ -14,7 +14,7 @@ from uuid import uuid4
 import psycopg
 import pytest
 import yaml
-from conftest import jpeg, png
+from services.backend.tests.library.helpers import jpeg, png
 from jsonschema import Draft202012Validator
 
 pytestmark = pytest.mark.integration
@@ -317,6 +317,7 @@ def test_failed_analysis_still_viewable_and_missing_thumbnail(client, db, storag
     original = client.get(f"/v1/photos/{photo_id}/url", headers=h(owner))
     assert original.status_code == 200
     assert_schema(original.json(), "LibrarySignedUrl")
+    assert original.json()["name"] == client.get(f"/v1/photos/{photo_id}", headers=h(owner)).json()["name"]
     assert client.get(f"/v1/photos/{photo_id}/url?variant=thumbnail", headers=h(owner)).status_code == 404
 
 
@@ -411,3 +412,99 @@ def test_responses_do_not_leak_storage_keys(client, db):
     listing = client.get("/v1/photos", headers=h(owner)).json()
     text = json.dumps([body, listing])
     assert "original.jpg" not in text and "storage" not in text.lower()
+
+
+def test_new_uploads_deduplicate_by_bytes_only_within_an_owner(client, db, storage):
+    from concurrent.futures import ThreadPoolExecutor
+    owner, other = db.seed_owner(), db.seed_owner()
+    data = jpeg()
+    def upload(user, name):
+        item = uuid4()
+        response, batch = reserve(client, user, [(item, name, data)])
+        assert response.status_code == 200
+        return put(client, user, batch, item, data)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda name: upload(owner, name), ["one.jpg", "two.jpg"]))
+    assert sorted(r.status_code for r in results) == [200, 409]
+    failure = next(r for r in results if r.status_code == 409)
+    assert failure.json()["code"] == "DUPLICATE_IMAGE" and not failure.json()["retryable"]
+    assert quota(client, owner)["usedBytes"] == len(data)
+    assert quota(client, owner)["reservedBytes"] == 0
+    assert len(storage.objects) == 2
+    assert upload(other, "three.jpg").status_code == 200
+
+
+def test_photo_edits_delete_recovery_and_owner_isolation(client, db, storage, service):
+    owner, other = db.seed_owner(), db.seed_owner()
+    image = jpeg()
+    item = uuid4()
+    _, batch = reserve(client, owner, [(item, "bien.jpg", image)])
+    photo = put(client, owner, batch, item, image).json()["photo"]
+    path = "/v1/photos/" + photo["photoId"]
+    assert not photo["isFavorite"]
+    assert client.patch(path, headers=h(other), json={"name": "mine.jpg"}).status_code == 404
+    assert client.patch(path, headers=h(owner), json={"name": "   "}).status_code == 422
+    edited = client.patch(path, headers=h(owner), json={"name": "Nha Trang", "isFavorite": True}).json()
+    assert edited["name"] == "Nha Trang" and edited["isFavorite"]
+    request = {"requestId": str(uuid4())}
+    assert client.delete(path, headers=h(other), params=request).status_code == 404
+    original_delete = storage.delete
+    storage.delete = lambda key: False
+    try:
+        assert client.delete(path, headers=h(owner), params=request).status_code == 503
+        assert client.get(path, headers=h(owner)).status_code == 404
+        assert quota(client, owner)["usedBytes"] == len(image)
+    finally:
+        storage.delete = original_delete
+    service.resume_deletions()
+    for _ in range(2):
+        assert client.delete(path, headers=h(owner), params=request).status_code == 200
+    assert not storage.objects
+    assert quota(client, owner)["usedBytes"] == 0
+
+
+def test_demo_file_limit_accepts_exact_size_separately_from_quota(client, db, service, storage):
+    from dataclasses import replace
+    limit = 20 * 1024 * 1024
+    service.config = replace(service.config, upload_max_file_bytes=limit)
+    owner = db.seed_owner(limit_bytes=3 * limit)
+    base = jpeg()
+    # Valid JPEG COM segments, each within the format's 16-bit segment length.
+    length = limit - len(base)
+    padding = bytearray()
+    while length:
+        count = min(65530, length)
+        padding.extend(b"\xff\xfe" + (count - 2).to_bytes(2, "big") + bytes(count - 4))
+        length -= count
+    data = base[:2] + padding + base[2:]
+    item = uuid4()
+    response, batch = reserve(client, owner, [(item, "dung-bien.jpg", data)])
+    assert response.status_code == 200 and len(data) == limit
+    assert put(client, owner, batch, item, data).status_code == 200
+    actual_count = len(storage.objects)
+    over, _ = reserve(client, owner, [(uuid4(), "qua-bien.jpg", data + b"x")])
+    assert over.status_code == 413 and over.json()["code"] == "UPLOAD_TOO_LARGE"
+    assert quota(client, owner)["usedBytes"] == limit and quota(client, owner)["reservedBytes"] == 0
+    assert len(storage.objects) == actual_count
+
+
+def test_collection_pages_stay_private_and_bound_to_the_selected_filter(client, db):
+    owner, other = db.seed_owner(), db.seed_owner()
+    ids = []
+    for account, color in ((owner, "red"), (owner, "blue"), (owner, "green"), (other, "orange")):
+        data, item = jpeg(color=color), uuid4()
+        _, rid = reserve(client, account, [(item, color + ".jpg", data)])
+        ids.append(put(client, account, rid, item, data).json()["photo"]["photoId"])
+    with db.connect() as conn:
+        for index in (0, 1, 3):
+            conn.execute("UPDATE photos SET is_favorite=true WHERE photo_id=%s", (ids[index],))
+        conn.execute("UPDATE photos SET captured_at=current_timestamp - interval '1 year' WHERE photo_id=%s", (ids[2],))
+    def page(collection, **params):
+        return client.get("/v1/photos", params={"collection": collection, **params}, headers=h(owner))
+    first = page("favorites", limit=1).json()
+    second = page("favorites", cursor=first["nextCursor"]).json()
+    assert {row["photoId"] for row in first["items"] + second["items"]} == set(ids[:2])
+    invalid = page("memories", cursor=first["nextCursor"])
+    assert invalid.status_code == 422 and invalid.json()["code"] == "INVALID_CURSOR"
+    assert [row["photoId"] for row in page("memories").json()["items"]] == [ids[2]]
+    assert page("unknown").status_code == 422

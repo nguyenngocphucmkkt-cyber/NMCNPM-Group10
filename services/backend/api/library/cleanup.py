@@ -239,8 +239,9 @@ class CleanupScheduler:
     """Luồng nền gọi reaper.run_once theo chu kỳ; dừng gọn khi app tắt. Việc nằm trong DB nên
     khởi động lại tiến trình sẽ tiếp tục các việc còn dở."""
 
-    def __init__(self, reaper: CleanupReaper, interval_seconds: float):
+    def __init__(self, reaper: CleanupReaper, interval_seconds: float, resume_deletions=None):
         self.reaper = reaper
+        self.resume_deletions = resume_deletions
         self.interval = interval_seconds
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -261,6 +262,8 @@ class CleanupScheduler:
         while not self._stop.is_set():
             try:
                 self.reaper.run_once()
+                if self.resume_deletions:
+                    self.resume_deletions()
             except Exception as exc:  # noqa: BLE001 - mất DB tạm thời: thử lại ở chu kỳ sau.
                 log.warning("Dọn Storage lỗi tạm thời: %s", type(exc).__name__)
             self._stop.wait(self.interval)

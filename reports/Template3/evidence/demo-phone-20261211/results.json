@@ -1,0 +1,524 @@
+{
+ "date": "2026-12-11",
+ "environment": {
+  "client": "Android app (debug APK, 0d9b942) on OPPO CPH2743, Android 16",
+  "api": "Backend on Phúc's laptop via ngrok HTTPS",
+  "database": "Supabase PostgreSQL (demo account A, 5 photos, none with capturedAt or province)",
+  "llm": "OpenAI (real)",
+  "model": "PE-Core-L14-336 on RTX 2050",
+  "serverCommit": "not recorded; follow-up results suggest a build before PR #35"
+ },
+ "phone": [
+  {
+   "case": "TC-U016-05",
+   "input": {
+    "ocrKeyword": "zqxjvkw90417"
+   },
+   "actual": "Không có ảnh phù hợp.",
+   "screenshot": "tc-u016-05-khong-co-anh.png"
+  },
+  {
+   "case": "TC-U016-03",
+   "input": {
+    "timeType": "UPLOADED",
+    "date": "2026-12-10"
+   },
+   "actual": "Tìm thấy 5 ảnh",
+   "screenshot": "tc-u016-03-ngay-tai-len.png"
+  },
+  {
+   "case": "TC-U016-03",
+   "input": {
+    "timeType": "CAPTURED",
+    "date": "2026-12-10"
+   },
+   "actual": "Không có ảnh phù hợp.",
+   "screenshot": "tc-u016-03-ngay-chup.png"
+  },
+  {
+   "case": "assistant",
+   "input": "Tìm ảnh biển",
+   "actual": "Tìm thấy 1 ảnh (ảnh biển)",
+   "screenshot": "tro-ly-tim-anh-bien.png"
+  }
+ ],
+ "apiSearches": [
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:39:39+07:00",
+   "http": 200,
+   "searchId": "98f1f113-a102-4a44-9c2d-896ab0e71935",
+   "status": "EMPTY",
+   "total": 0
+  },
+  {
+   "input": {
+    "timeType": "UPLOADED",
+    "dateFrom": "2026-12-10",
+    "dateTo": "2026-12-10"
+   },
+   "at": "2026-12-11T17:39:49+07:00",
+   "http": 200,
+   "searchId": "3208f5f5-4ec7-4a89-b485-ea1533439e9f",
+   "status": "COMPLETE",
+   "total": 5
+  },
+  {
+   "input": {
+    "timeType": "CAPTURED",
+    "dateFrom": "2026-12-10",
+    "dateTo": "2026-12-10"
+   },
+   "at": "2026-12-11T17:39:59+07:00",
+   "http": 200,
+   "searchId": "05f00813-2c3d-4fa7-9fac-18ee5585c1ed",
+   "status": "EMPTY",
+   "total": 0
+  },
+  {
+   "input": {
+    "ocrKeyword": "ad6916a1b82346dabc2bbe2c25e70246"
+   },
+   "at": "2026-12-11T17:40:09+07:00",
+   "http": 200,
+   "searchId": "930c0294-3d22-4c34-a351-21f2873412e0",
+   "status": "EMPTY",
+   "total": 0
+  },
+  {
+   "input": {
+    "ocrKeyword": "PHỞ"
+   },
+   "at": "2026-12-11T17:40:19+07:00",
+   "http": 200,
+   "searchId": "f17df1ab-aba0-4874-a032-387a4a73774b",
+   "status": "EMPTY",
+   "total": 0
+  },
+  {
+   "input": {
+    "provinceCode": "56"
+   },
+   "at": "2026-12-11T17:40:29+07:00",
+   "http": 200,
+   "searchId": "41811cf8-47af-4d75-90a2-3700fa90b534",
+   "status": "EMPTY",
+   "total": 0
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:40:55+07:00",
+   "http": 200,
+   "searchId": "72aec094-72bf-44d7-85ee-68ecbfef61db",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:41:07+07:00",
+   "http": 200,
+   "searchId": "a018dd7b-c290-4561-8fd9-177ee9750888",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:41:19+07:00",
+   "http": 200,
+   "searchId": "55e60497-1436-42b3-ac3c-23b6b2a8e50b",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:41:31+07:00",
+   "http": 200,
+   "searchId": "a2f3334d-d961-48a8-a19e-f5ee0e7e1032",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:41:43+07:00",
+   "http": 200,
+   "searchId": "b1d41a7a-1dc1-47e0-8a9b-43e14e7b370b",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:41:55+07:00",
+   "http": 200,
+   "searchId": "a37f7478-8041-4da1-a1ab-e884b31fb70e",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:42:06+07:00",
+   "http": 200,
+   "searchId": "2a4e6c24-1042-415d-a020-81891e03a57e",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "biển"
+   },
+   "at": "2026-12-11T17:42:19+07:00",
+   "http": 200,
+   "searchId": "5a5843c9-b883-428d-8b90-2d30532ba0f6",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "bãi biển"
+   },
+   "at": "2026-12-11T17:42:30+07:00",
+   "http": 200,
+   "searchId": "bbf577a7-4ede-480c-980f-9d75fe36a25f",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "bãi biển"
+   },
+   "at": "2026-12-11T17:42:42+07:00",
+   "http": 200,
+   "searchId": "cf9ef457-3127-4960-bfca-b154318663be",
+   "status": "COMPLETE",
+   "total": 1
+  },
+  {
+   "input": {
+    "contentText": "đồ ăn"
+   },
+   "at": "2026-12-11T17:42:54+07:00",
+   "http": 200,
+   "searchId": "5f81e8da-a54c-42f5-91d2-6fac3bc33e76",
+   "status": "COMPLETE",
+   "total": 2
+  },
+  {
+   "input": {
+    "contentText": "đồ ăn",
+    "ocrKeyword": "PHỞ"
+   },
+   "at": "2026-12-11T17:43:06+07:00",
+   "http": 200,
+   "searchId": "533f10f1-a4c9-458d-b573-2ab16af4b1c9",
+   "status": "COMPLETE",
+   "total": 2
+  },
+  {
+   "input": {
+    "contentText": "đồ ăn",
+    "ocrKeyword": "PHỞ"
+   },
+   "at": "2026-12-11T17:43:18+07:00",
+   "http": 200,
+   "searchId": "b9c31d27-1352-48b7-9dd1-e31e9b0e430b",
+   "status": "COMPLETE",
+   "total": 2
+  },
+  {
+   "input": {
+    "contentText": "đồ ăn",
+    "ocrKeyword": "zqxjv"
+   },
+   "at": "2026-12-11T17:43:30+07:00",
+   "http": 200,
+   "searchId": "b6035c54-6eda-45e0-86e4-47f17f928bf2",
+   "status": "COMPLETE",
+   "total": 2
+  }
+ ],
+ "apiChat": [
+  {
+   "conversation": "7ed6c05f",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:36:19+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "7ed6c05f",
+   "text": "chỉ lấy ảnh có chữ",
+   "at": "2026-12-11T17:36:26+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "452cfd3f",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:36:37+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "452cfd3f",
+   "text": "chỉ lấy ảnh có chữ",
+   "at": "2026-12-11T17:36:42+07:00",
+   "http": 200,
+   "kind": "CLARIFICATION",
+   "photos": 0,
+   "missingInfo": [
+    "DESCRIPTION"
+   ],
+   "criteria": {
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "4e2f04f0",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:36:50+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "4e2f04f0",
+   "text": "chỉ lấy ảnh có chữ",
+   "at": "2026-12-11T17:36:58+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "e23fc3ee",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:37:06+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "e23fc3ee",
+   "text": "chỉ lấy ảnh có chữ",
+   "at": "2026-12-11T17:37:13+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "6a3e816a",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:37:21+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "6a3e816a",
+   "text": "chỉ lấy ảnh có chữ",
+   "at": "2026-12-11T17:37:26+07:00",
+   "http": 200,
+   "kind": "CLARIFICATION",
+   "photos": 0,
+   "missingInfo": [
+    "DESCRIPTION"
+   ],
+   "criteria": {
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "7c7bb401",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:37:36+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "7c7bb401",
+   "text": "chỉ lấy ảnh có chữ PHỞ",
+   "at": "2026-12-11T17:37:45+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "ocrKeyword": "PHỞ",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "e6619c64",
+   "text": "tìm giúp tôi ảnh có đồ ăn",
+   "at": "2026-12-11T17:37:53+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "e6619c64",
+   "text": "chỉ lấy ảnh tải lên ngày 10/12",
+   "at": "2026-12-11T17:38:02+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED",
+    "dateFrom": "2026-12-10",
+    "dateTo": "2026-12-10"
+   }
+  },
+  {
+   "conversation": "8dee402d",
+   "text": "tìm ảnh hôm đó",
+   "at": "2026-12-11T17:38:09+07:00",
+   "http": 200,
+   "kind": "CLARIFICATION",
+   "photos": 0,
+   "missingInfo": [
+    "TIME",
+    "DESCRIPTION"
+   ],
+   "criteria": {
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "8dee402d",
+   "text": "cái hôm ấy đó",
+   "at": "2026-12-11T17:38:16+07:00",
+   "http": 200,
+   "kind": "CLARIFICATION",
+   "photos": 0,
+   "missingInfo": [
+    "TIME",
+    "DESCRIPTION"
+   ],
+   "criteria": {
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "8dee402d",
+   "text": "thì hôm đó đó",
+   "at": "2026-12-11T17:38:23+07:00",
+   "http": 200,
+   "kind": "CLARIFICATION",
+   "photos": 0,
+   "missingInfo": [
+    "TIME",
+    "DESCRIPTION"
+   ],
+   "criteria": {
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "34c5baef",
+   "text": "thời tiết hôm nay thế nào?",
+   "at": "2026-12-11T17:38:30+07:00",
+   "http": 200,
+   "kind": "TEXT",
+   "photos": 0,
+   "missingInfo": [],
+   "criteria": {}
+  },
+  {
+   "conversation": "f0a67f3e",
+   "text": "tim giup toi anh co do an",
+   "at": "2026-12-11T17:38:39+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  },
+  {
+   "conversation": "72795585",
+   "text": "tim giup toi anh co do an",
+   "at": "2026-12-11T17:38:48+07:00",
+   "http": 200,
+   "kind": "SEARCH_RESULT",
+   "photos": 2,
+   "missingInfo": [],
+   "criteria": {
+    "contentText": "đồ ăn",
+    "timeType": "UPLOADED"
+   }
+  }
+ ]
+}

@@ -22,7 +22,7 @@ fun PhotoSelection(selected: Set<String>, onSelect: (String) -> Unit, enabled: B
         Text("Đã chọn ${selected.size} ảnh")
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         state.error?.let { Text(it.message); TextButton(onClick = vm::refresh) { Text("Tải lại") } }
-        if (!state.loading && state.photos.isEmpty()) Text("Chưa có ảnh để chọn.")
+        if (!state.loading && state.error == null && state.photos.isEmpty()) Text("Chưa có ảnh để chọn.")
         LazyVerticalGrid(GridCells.Adaptive(100.dp), Modifier.weight(1f)) {
             items(state.photos, key = { it.photoId }) { photo ->
                 Column(Modifier.padding(4.dp).clickable(enabled = enabled) { onSelect(photo.photoId) }) {

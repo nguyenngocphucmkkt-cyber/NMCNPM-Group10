@@ -1,0 +1,160 @@
+{
+  "dataset_url": "https://data.humdata.org/dataset/cod-ab-vnm",
+  "metadata_url": "https://data.humdata.org/api/3/action/package_show?id=cod-ab-vnm",
+  "resource_url": "https://data.humdata.org/dataset/3cb544a9-9d04-4f54-94e2-93230efd8ceb/resource/cbba8fa0-277c-483e-a0eb-41f01519318d/download/vnm_admin_boundaries.geojson.zip",
+  "resource_id": "cbba8fa0-277c-483e-a0eb-41f01519318d",
+  "version": "HDX 2026-12-08T03:29:01.621576; ADM1 valid_from 2026-02-18",
+  "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+  "license_id": "cc-by-igo",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/igo/legalcode",
+  "attribution": "Vietnam Department of Surveying, Mapping and Geographic Information - Ministry of Agriculture and Environment; Humanitarian Data Exchange (HDX). Viet Nam - Subnational Administrative Boundaries.",
+  "retrieved_at": "2026-12-12T14:05:35.489084+00:00",
+  "layer": "vnm_admin1.geojson",
+  "feature_count": 34,
+  "archive_size_bytes": 77346328,
+  "archive_sha256": "ef42287d4795e4a7ab13bf0ae214442445bf3ef641b8b5652de6510f95179024",
+  "layer_sha256": "380b0ed711ef3d549bc5f785e4499d9487973d6cd027ddc4d69b19497ff064f2",
+  "name_property": "adm1_name",
+  "provider_codes": {
+    "VNM.001": {
+      "code": "04",
+      "name": "Cao Bằng"
+    },
+    "VNM.002": {
+      "code": "11",
+      "name": "Điện Biên"
+    },
+    "VNM.003": {
+      "code": "01",
+      "name": "Hà Nội"
+    },
+    "VNM.004": {
+      "code": "42",
+      "name": "Hà Tĩnh"
+    },
+    "VNM.005": {
+      "code": "12",
+      "name": "Lai Châu"
+    },
+    "VNM.006": {
+      "code": "20",
+      "name": "Lạng Sơn"
+    },
+    "VNM.007": {
+      "code": "40",
+      "name": "Nghệ An"
+    },
+    "VNM.008": {
+      "code": "22",
+      "name": "Quảng Ninh"
+    },
+    "VNM.009": {
+      "code": "14",
+      "name": "Sơn La"
+    },
+    "VNM.010": {
+      "code": "38",
+      "name": "Thanh Hóa"
+    },
+    "VNM.011": {
+      "code": "46",
+      "name": "Huế"
+    },
+    "VNM.012": {
+      "code": "91",
+      "name": "An Giang"
+    },
+    "VNM.013": {
+      "code": "24",
+      "name": "Bắc Ninh"
+    },
+    "VNM.014": {
+      "code": "96",
+      "name": "Cà Mau"
+    },
+    "VNM.015": {
+      "code": "92",
+      "name": "Cần Thơ"
+    },
+    "VNM.016": {
+      "code": "48",
+      "name": "Đà Nẵng"
+    },
+    "VNM.017": {
+      "code": "66",
+      "name": "Đắk Lắk"
+    },
+    "VNM.018": {
+      "code": "75",
+      "name": "Đồng Nai"
+    },
+    "VNM.019": {
+      "code": "82",
+      "name": "Đồng Tháp"
+    },
+    "VNM.020": {
+      "code": "52",
+      "name": "Gia Lai"
+    },
+    "VNM.021": {
+      "code": "31",
+      "name": "Hải Phòng"
+    },
+    "VNM.022": {
+      "code": "33",
+      "name": "Hưng Yên"
+    },
+    "VNM.023": {
+      "code": "56",
+      "name": "Khánh Hòa"
+    },
+    "VNM.024": {
+      "code": "68",
+      "name": "Lâm Đồng"
+    },
+    "VNM.025": {
+      "code": "15",
+      "name": "Lào Cai"
+    },
+    "VNM.026": {
+      "code": "37",
+      "name": "Ninh Bình"
+    },
+    "VNM.027": {
+      "code": "25",
+      "name": "Phú Thọ"
+    },
+    "VNM.028": {
+      "code": "51",
+      "name": "Quảng Ngãi"
+    },
+    "VNM.029": {
+      "code": "44",
+      "name": "Quảng Trị"
+    },
+    "VNM.030": {
+      "code": "80",
+      "name": "Tây Ninh"
+    },
+    "VNM.031": {
+      "code": "19",
+      "name": "Thái Nguyên"
+    },
+    "VNM.032": {
+      "code": "79",
+      "name": "TP. Hồ Chí Minh"
+    },
+    "VNM.033": {
+      "code": "08",
+      "name": "Tuyên Quang"
+    },
+    "VNM.034": {
+      "code": "86",
+      "name": "Vĩnh Long"
+    }
+  },
+  "excluded_codes": [
+    "XPI",
+    "XSI"
+  ]
+}

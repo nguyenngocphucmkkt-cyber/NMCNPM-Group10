@@ -1,0 +1,5 @@
+{
+  "code": "REGISTRATION_RESEND_TOO_SOON",
+  "message": "Vui lòng đợi 60 giây giữa hai lần gửi mã.",
+  "retryable": true
+}

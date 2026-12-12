@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from uuid import UUID
 
 from psycopg.rows import tuple_row
+from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from api.assistant.domain import AssistantError
@@ -75,7 +76,7 @@ class SearchRequests:
     def __init__(self, uow, budget):
         self.uow, self.budget = uow, budget
 
-    def run(self, owner, request_id, payload, execute):
+    def run(self, owner, request_id, payload, execute, restore):
         # Giao dịch của lượt đang chạy giữ khóa tài khoản; từ chối sớm thay vì xếp hàng sau khóa.
         if self.budget.busy(owner) and not self._known(owner, request_id):
             raise rate_limited()
@@ -85,12 +86,30 @@ class SearchRequests:
                 response = self._execute(connection, owner, request_id, execute)
             else:
                 response = row["result"].get("http_response")
+                if response and "ranked" in response["body"]:
+                    with tuple_rows(connection):
+                        restored = restore(connection, response["body"])
+                    response = {"status": 200, "body": restored}
+                    if "ranked" not in restored:
+                        connection.execute(
+                            "UPDATE processing_requests SET result=jsonb_set(result,'{http_response}',%s)"
+                            " WHERE owner_id=%s AND request_id=%s", (Jsonb(response), owner, request_id),
+                        )
         if response is None:
             raise ApiError(409, "REQUEST_IN_PROGRESS", "Yêu cầu đã được nhận.", True)
         body = response["body"]
         if response["status"] != 200:
             raise Failure(body["code"], body["message"], response["status"], body["retryable"])
         return body
+
+    @staticmethod
+    def pending_page(db, owner, search_id):
+        row = db.execute(
+            "SELECT result->'http_response'->'body' FROM processing_requests"
+            " WHERE owner_id=%s AND request_type='SEARCH' AND result_ref=%s"
+            " AND (result->'http_response'->'body') ? 'ranked'", (owner, search_id),
+        ).fetchone()
+        return row[0] if row else None
 
     def _known(self, owner, request_id):
         with self.uow.transaction(read_only=True) as connection:

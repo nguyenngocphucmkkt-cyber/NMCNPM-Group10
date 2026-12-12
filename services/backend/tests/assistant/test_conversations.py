@@ -8,7 +8,7 @@ from api.assistant.context import ContextBuilder
 from api.assistant.ports import SearchResult
 from api.integrations.llm.gateway import LlmError
 from api.integrations.llm.models import IntentState
-from conftest import OWNER_A, OWNER_B, PHOTO_A, PHOTO_A2, PHOTO_B, Counter, intent
+from services.backend.tests.assistant.helpers import OWNER_A, OWNER_B, PHOTO_A, PHOTO_A2, PHOTO_B, Counter, intent
 
 
 def send(rig, value, text="Tìm ảnh", request_id=None, **kwargs):

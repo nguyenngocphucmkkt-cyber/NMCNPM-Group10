@@ -1,6 +1,27 @@
 # TC-U006-02 · U006 · Tệp đuôi JPG hỏng → báo mục lỗi, không ghi ảnh hoàn tất
 
-> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Trạng thái NOT RUN bên dưới thuộc lượt này; không dùng để kết luận nghiệm thu Android/Supabase. Kết quả bản ghép hiện tại xem [báo cáo Template3](../../Template3-KiemThu.md).
+| Field | Specification |
+|---|---|
+| Test case | TC-U006-02 |
+| Related Use case | U006 |
+| Context | A đã đăng nhập, còn hạn mức. |
+| Input Data | `demo/fixtures/images/invalid/corrupt.jpg`. |
+| Expected Output | Báo lỗi ở mục đó; không có ảnh hoàn tất; dung lượng đã dùng không đổi. |
+| Actual Output | HTTP 422 INVALID_IMAGE: “Không nhận dạng được ảnh JPEG/PNG.”; số ảnh và dung lượng đã dùng không đổi. |
+| Result | Passed |
+| SHA đã chạy | `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
+| Ngày chạy (UTC+7) | 11/12/2026 19:02 |
+| Profile / phụ thuộc | [Môi trường tích hợp](../local-stack/README.md): API, PostgreSQL, worker và PaddleOCR thật; lưu ảnh, LLM và mã hóa ảnh giả lập. |
+
+## Test steps
+
+1. Ghi dung lượng và số ảnh.
+2. Giữ chỗ, gửi tệp hỏng.
+3. Đọc lại.
+
+## Lượt tiền kiểm 04/12/2026
+
+> Bằng chứng lịch sử của lượt **tiền kiểm API + PostgreSQL ngày 04/12/2026**, với Storage và danh tính giả. Không dùng để kết luận nghiệm thu Android/Supabase.
 
 **Ngày chạy:** 04/12/2026 khoảng 01:40 (UTC+7), do AI agent chạy trong môi trường làm việc riêng (Linux), không phải máy demo.
 
@@ -24,4 +45,3 @@
 | Expected Output | 422 `INVALID_IMAGE` retryable=false; 0 ảnh; giữ chỗ được trả (reserved 0, used 0); Storage không có tệp. |
 | Actual Output (tiền kiểm) | HTTP 422, `INVALID_IMAGE` retryable=false, số ảnh 0, used 0, reserved 0. |
 | Result (tiền kiểm API/DB, Storage giả) | Passed — test tự động `test_tc_u006_02_corrupt_jpg_reported_and_reservation_released` |
-| Result (nghiệm thu hệ thống thật) | NOT RUN — chờ ghép nền Cương, Storage thật, Android; người chạy chéo: Cương |

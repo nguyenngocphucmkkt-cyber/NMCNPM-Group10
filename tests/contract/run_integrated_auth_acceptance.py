@@ -53,10 +53,10 @@ def main():
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
             created = True
             bootstrap["applied"] = migration.apply(
-                conn, ROOT / "db/migrations", through="007"
+                conn, ROOT / "db/migrations", through="008"
             )
             bootstrap["appliedOnRepeat"] = migration.apply(
-                conn, ROOT / "db/migrations", through="007"
+                conn, ROOT / "db/migrations", through="008"
             )
             seed_accounts(conn, settings)
             before = conn.execute(

@@ -28,12 +28,23 @@ data class Session(
 
 class SessionState {
     private val mutable = MutableStateFlow<Session?>(null)
+    private var storage: SessionStorage? = null
+
+    @Synchronized fun initialize(store: SessionStorage) {
+        if (storage != null) return
+        mutable.value = store.read()
+        storage = store
+    }
     val flow = mutable.asStateFlow()
     val value get() = mutable.value
 
     @Synchronized fun update(value: Session?) {
         val before = mutable.value
-        mutable.value = if (before != null && before.owner == value?.owner) value.copy(scope = before.scope) else value
+        val next = if (before != null && before.owner == value?.owner) value.copy(scope = before.scope) else value
+        if (before != next) {
+            storage?.write(next?.takeIf { it.refreshToken.isNotBlank() })
+            mutable.value = next
+        }
     }
 
     @Synchronized fun replace(scope: UUID, value: Session?) {
@@ -55,7 +66,9 @@ class SessionInterceptor(private val baseUrl: HttpUrl, private val sessions: Ses
         val start = sessions.value
         val bound = original.tag(SessionScope::class.java)
         if (bound != null && start?.scope != bound.value) throw java.io.IOException("Phiên đã thay đổi.")
-        val publicAuth = original.url.encodedPath.endsWith("/auth/login") || original.url.encodedPath.endsWith("/auth/refresh")
+        val publicAuth = listOf("auth/login", "auth/refresh", "auth/google", "auth/google/link",
+            "auth/register", "auth/register/resend", "auth/register/verify")
+            .any { original.url == baseUrl.resolve(it) }
         fun authorized(token: String?) = original.newBuilder().header("ngrok-skip-browser-warning", "true").apply {
             if (publicAuth) removeHeader("Authorization")
             else if (token != null) header("Authorization", "Bearer $token")

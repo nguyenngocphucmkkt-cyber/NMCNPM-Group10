@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-12T01:53:50+07:00",
+  "deviceModel": "23113RKC6C",
+  "apkInstalled": true,
+  "appOpened": true,
+  "apkSha256": "f611fb8041fae6a798d271c78bd3e41fe8c4c74b1b9dd2fb7dd173a785ef7529",
+  "backendPort": 8008,
+  "deviceApiPort": 8000,
+  "adbReverse": "tcp:8000 -> tcp:8008",
+  "livenessHttp": 200,
+  "readinessHttp": 200,
+  "windowsCanReachBackend": true,
+  "supabaseSchema": "test_google_phone_5c6e60c4d253",
+  "schemaRetained": true,
+  "googleVerifier": "real google-auth verifier, no injected Google fixture",
+  "androidClientSetup": "client ID supplied by user; cloud settings not inspected directly",
+  "realGoogleSignIn": "pending user interaction",
+  "priorDemoData": "preserved"
+}

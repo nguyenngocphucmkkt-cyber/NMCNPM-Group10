@@ -27,6 +27,7 @@ data class Photo(
     val capturedAt: String?,
     val provinceCode: String?,
     val thumbnailAvailable: Boolean,
+    val isFavorite: Boolean = false,
 ) {
     private val steps: List<ProcessingStatus> get() = listOf(metadataStatus, ocrStatus, embeddingStatus)
 
@@ -68,7 +69,7 @@ data class UploadBatch(
     val quota: Quota,
 )
 
-data class SignedUrl(val photoId: String, val variant: String, val url: String, val expiresAt: String)
+data class SignedUrl(val photoId: String, val variant: String, val url: String, val expiresAt: String, val name: String = "")
 
 /** Kết quả gọi API: thành công hoặc lỗi theo hợp đồng {code,message,retryable}. */
 sealed interface LibraryResult<out T> {

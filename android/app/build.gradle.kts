@@ -9,6 +9,10 @@ val local = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 val baseUrl = local.getProperty("API_BASE_URL", "https://localhost/v1/")
+val googleClientId = local.getProperty("GOOGLE_WEB_CLIENT_ID", "").trim()
+require(googleClientId.isEmpty() || googleClientId.matches(Regex("[A-Za-z0-9_-]+\\.apps\\.googleusercontent\\.com"))) {
+    "GOOGLE_WEB_CLIENT_ID must be an OAuth Web client ID"
+}
 val uri = URI(baseUrl)
 require((uri.scheme == "https" || (uri.scheme == "http" && uri.host == "localhost" && uri.port in 1..65535)) &&
     uri.host != null && uri.userInfo == null && uri.query == null &&
@@ -25,10 +29,14 @@ android {
         versionCode = 1
         versionName = "0.1"
         buildConfigField("String", "API_BASE_URL", "\"" + uri.toASCIIString() + "\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleClientId\"")
     }
     buildFeatures { compose = true; buildConfig = true }
 }
 dependencies {
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.material3:material3")

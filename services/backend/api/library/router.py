@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from starlette.concurrency import run_in_threadpool
 
 from .errors import invalid_image, too_large, unsupported_media
@@ -28,6 +28,12 @@ class UploadItemIn(BaseModel):
     itemId: UUID
     name: str = Field(min_length=1, max_length=255)
     sizeBytes: int = Field(ge=1)
+
+
+class PhotoEditIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    isFavorite: StrictBool | None = None
 
 
 class UploadRequestIn(BaseModel):
@@ -89,12 +95,22 @@ def create_router(deps: LibraryDeps) -> APIRouter:
             )
 
     @router.get("/photos", operation_id="libraryListPhotos")
-    async def list_photos(owner: Owner, cursor: str | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 30):
-        return await run_in_threadpool(service.list_photos, owner, cursor, limit)
+    async def list_photos(owner: Owner, cursor: str | None = None,
+                          limit: Annotated[int, Query(ge=1, le=100)] = 30,
+                          collection: Literal["all", "favorites", "memories"] = "all"):
+        return await run_in_threadpool(service.list_photos, owner, cursor, limit, collection)
 
     @router.get("/photos/{id}", operation_id="libraryGetPhoto")
     async def get_photo(id: UUID, owner: Owner):
         return await run_in_threadpool(service.get_photo, owner, id)
+
+    @router.patch("/photos/{id}", operation_id="libraryEditPhoto")
+    async def edit_photo(id: UUID, body: PhotoEditIn, owner: Owner):
+        return await run_in_threadpool(service.edit_photo, owner, id, body.name, body.isFavorite)
+
+    @router.delete("/photos/{id}", operation_id="libraryDeletePhoto")
+    async def delete_photo(id: UUID, requestId: UUID, owner: Owner):
+        return await run_in_threadpool(service.delete_photo, owner, id, requestId)
 
     @router.get("/photos/{id}/url", operation_id="libraryGetPhotoUrl")
     async def get_photo_url(

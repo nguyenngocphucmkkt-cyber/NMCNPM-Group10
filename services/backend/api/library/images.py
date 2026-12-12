@@ -33,7 +33,8 @@ def check_image(source: BinaryIO, *, declared_name: str, max_pixels: int) -> Che
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(source) as image:
                 kind = image.format
-                if kind not in ("JPEG", "PNG"):
+                # MPO là tệp JPEG kèm ảnh phụ (ảnh .jpg của nhiều điện thoại); dùng ảnh chính.
+                if kind not in ("JPEG", "MPO", "PNG"):
                     raise unsupported_media()
                 width, height = image.size
                 if width <= 0 or height <= 0 or width * height > max_pixels:

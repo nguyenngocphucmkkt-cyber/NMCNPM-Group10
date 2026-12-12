@@ -360,7 +360,7 @@ def execute(config, worker_python_path, timeout):
         "modelRevision": REVISION,
         "configuredRealAdapters": [
             "API via TestClient",
-            "PostgreSQL migrations 001-007",
+            "PostgreSQL migrations 001-008",
             "worker",
             "PaddleOCR",
             "PE-Core GPU",
@@ -405,7 +405,7 @@ def execute(config, worker_python_path, timeout):
                 migrate.apply(db, ROOT / "db/migrations")
                 seed_accounts(db, settings)
                 report["databaseVersion"] = db.execute("SHOW server_version").fetchone()["server_version"]
-                report["verified"].append("Fresh PostgreSQL database, migrations 001-007 and accounts")
+                report["verified"].append("Fresh PostgreSQL database, migrations 001-008 and accounts")
             run_dir.mkdir(parents=True)
             storage = disk_storage(run_dir / "storage")
             app = create_app(

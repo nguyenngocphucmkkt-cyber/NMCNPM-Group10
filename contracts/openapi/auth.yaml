@@ -2,8 +2,9 @@ openapi: 3.1.0
 info:
   title: Group10 Auth API
   version: 1.0.0
-  description: Đề xuất v1 cho email login/refresh/logout/me và hợp đồng Google/liên kết tài khoản. Hai
-    API Google mới có đặc tả, chưa có handler; chờ Quân review trước khi khóa.
+  description: API đăng ký email/xác minh, đăng nhập email/Google, liên kết Google và quản lý phiên.
+    Các endpoint đã có handler. Đăng nhập email, Google và liên kết dùng chung giới hạn theo IP,
+    mặc định 10 lượt trong 60 giây, tính cả thành công và sai đầu vào. Quá giới hạn trả 429 với Retry-After.
 servers:
 - url: /v1
 security:
@@ -15,6 +16,8 @@ paths:
       - auth
       operationId: loginEmail
       responses:
+        '429':
+          $ref: '#/components/responses/LoginRateLimited'
         '200':
           description: Thành công
           content:
@@ -47,7 +50,7 @@ paths:
             examples:
               example:
                 externalValue: ../examples/auth/loginEmail.input.json
-      description: Email trim và chuyển về chữ thường. Luồng hiện tại dùng tài khoản demo đã seed. Token
+      description: Email trim và chuyển về chữ thường. Dùng tài khoản đã xác minh hoặc tài khoản demo đã seed. Token
         chỉ trả trong phản hồi cấp phiên, DB lưu hash; không dùng replay requestId để cấp lại token.
   /auth/refresh:
     post:
@@ -135,7 +138,6 @@ paths:
       tags:
       - auth
       operationId: loginGoogle
-      x-implementation-status: planned
       security: []
       summary: Đăng nhập bằng Google
       description: Android gửi Google ID token qua HTTPS. Backend dùng thư viện Google xác minh chữ ký,
@@ -159,6 +161,8 @@ paths:
               example:
                 externalValue: ../examples/auth/google.input.json
       responses:
+        '429':
+          $ref: '#/components/responses/LoginRateLimited'
         '200':
           description: Cấp phiên của ứng dụng sau khi xác minh Google.
           content:
@@ -178,14 +182,18 @@ paths:
                 invalidGoogleToken:
                   externalValue: ../examples/auth/google.error.json
         '409':
-          description: Cần chứng minh quyền sở hữu tài khoản hiện có; chưa cấp phiên.
+          description: Cần xác nhận liên kết hoặc tài khoản đã liên kết với danh tính Google khác; chưa cấp phiên.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LinkRequiredResponse'
+                oneOf:
+                - $ref: '#/components/schemas/LinkRequiredResponse'
+                - $ref: ./common.yaml#/components/schemas/Error
               examples:
                 linkRequired:
                   externalValue: ../examples/auth/google.link-required.json
+                identityInUse:
+                  externalValue: ../examples/auth/google-link.conflict.json
         '422':
           $ref: ./common.yaml#/components/responses/InvalidInput
         '503':
@@ -195,7 +203,6 @@ paths:
       tags:
       - auth
       operationId: linkGoogleIdentity
-      x-implementation-status: planned
       security: []
       summary: Liên kết Google với tài khoản đã có
       description: Ứng dụng giữ linkChallengeId từ phản hồi LINK_REQUIRED; người dùng nhập mật khẩu của
@@ -221,6 +228,8 @@ paths:
               example:
                 externalValue: ../examples/auth/google-link.input.json
       responses:
+        '429':
+          $ref: '#/components/responses/LoginRateLimited'
         '200':
           description: Liên kết vào tài khoản hiện có và cấp phiên ứng dụng.
           content:
@@ -258,7 +267,210 @@ paths:
           $ref: ./common.yaml#/components/responses/InvalidInput
         '503':
           $ref: ./common.yaml#/components/responses/Unavailable
+  /auth/register:
+    post:
+      tags:
+      - auth
+      operationId: registerEmail
+      security: []
+      description: Tên và email được trim; email chuyển chữ thường. Mật khẩu ít nhất 8 ký tự có hoa, thường
+        và số, xác nhận khớp. Lưu tên/passwordHash chờ xác minh, chưa tạo users hoặc phiên. Mã 6 chữ số
+        hạn 5 phút, gửi email bằng Resend ngoài giao dịch DB. Cùng requestId/đầu vào trả cùng challenge;
+        khác đầu vào trả 409. Không trả mã hoặc mật khẩu. Mỗi email gửi mã cách ít nhất 60 giây.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RegisterInput
+            examples:
+              input:
+                externalValue: ../examples/auth/register.input.json
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/RegistrationChallenge
+              examples:
+                register.challenge:
+                  externalValue: ../examples/auth/register.challenge.json
+        '503':
+          description: Email hoặc DB chưa sẵn sàng
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-failed:
+                  externalValue: ../examples/auth/register.email-failed.json
+        '409':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-used:
+                  externalValue: ../examples/auth/register.email-used.json
+                inputconflict.error:
+                  externalValue: ../examples/auth/inputconflict.error.json
+        '429':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.resend-too-soon:
+                  externalValue: ../examples/auth/register.resend-too-soon.json
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+  /auth/register/resend:
+    post:
+      tags:
+      - auth
+      operationId: resendRegistrationCode
+      security: []
+      description: Gửi lại cho challenge đăng ký còn hiệu lực sau ít nhất 60 giây. Dùng requestId mới
+        cho lần gửi mới; giữ requestId khi thử lại vì mất phản hồi. Mã mới vô hiệu mã trước, hạn mới 5
+        phút, giữ nguyên số lần nhập sai của challenge. Không gia hạn hoặc gửi thêm khi phát lại cùng requestId.
+        Nếu requestId thuộc lượt cũ đã bị thay thế, trả trạng thái challenge hiện tại, không đổi mã;
+        nếu email mới còn chờ gửi thì trả 409 REGISTRATION_EMAIL_PENDING. Challenge
+        hết hạn phải đăng ký lại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RegistrationResendInput
+            examples:
+              input:
+                externalValue: ../examples/auth/register.resend.input.json
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/RegistrationChallenge
+              examples:
+                register.challenge:
+                  externalValue: ../examples/auth/register.challenge.json
+        '503':
+          description: Email hoặc DB chưa sẵn sàng
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-failed:
+                  externalValue: ../examples/auth/register.email-failed.json
+        '409':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.code-expired:
+                  externalValue: ../examples/auth/register.code-expired.json
+                register.code-invalid:
+                  externalValue: ../examples/auth/register.code-invalid.json
+        '429':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.resend-too-soon:
+                  externalValue: ../examples/auth/register.resend-too-soon.json
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+  /auth/register/verify:
+    post:
+      tags:
+      - auth
+      operationId: verifyRegistrationCode
+      security: []
+      description: Kiểm tra đúng purpose REGISTER, chưa dùng và còn hạn theo giờ DB. Sai mã tăng số lần
+        và phải commit dù trả lỗi; đủ 5 lần thì vô hiệu và dọn dữ liệu chờ. Đúng mã tạo users/login_credentials
+        và tiêu thụ challenge nguyên tử. Gán REGISTRATION_PLAN_ID đã cấu hình, used_bytes=0; không tự
+        tạo gói hoặc cấp phiên. Sau thành công trở về đăng nhập. Gửi lại mã đã dùng bị từ chối, không
+        tạo thêm tài khoản.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./auth.yaml#/components/schemas/RegistrationVerifyInput
+            examples:
+              input:
+                externalValue: ../examples/auth/register.verify.input.json
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./auth.yaml#/components/schemas/RegistrationComplete
+              examples:
+                register.complete:
+                  externalValue: ../examples/auth/register.complete.json
+        '503':
+          description: Email hoặc DB chưa sẵn sàng
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.email-failed:
+                  externalValue: ../examples/auth/register.email-failed.json
+        '409':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.code-expired:
+                  externalValue: ../examples/auth/register.code-expired.json
+                register.code-invalid:
+                  externalValue: ../examples/auth/register.code-invalid.json
+                register.attempts-exceeded:
+                  externalValue: ../examples/auth/register.attempts-exceeded.json
+                register.email-used:
+                  externalValue: ../examples/auth/register.email-used.json
+        '422':
+          description: Thông tin hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+              examples:
+                register.code-incorrect:
+                  externalValue: ../examples/auth/register.code-incorrect.json
+                invalidinput.error:
+                  externalValue: ../examples/auth/invalidinput.error.json
 components:
+  responses:
+    LoginRateLimited:
+      description: Quá số lượt thử đăng nhập theo IP; Retry-After là số giây cần chờ.
+      headers:
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            loginRateLimited:
+              externalValue: ../examples/auth/login-rate-limited.error.json
   schemas:
     LoginInput:
       type: object
@@ -357,6 +569,7 @@ components:
         idToken:
           type: string
           minLength: 1
+          maxLength: 16384
           writeOnly: true
           description: Google ID token do Android lấy từ Google Identity; không phải access token của
             ứng dụng.
@@ -407,6 +620,96 @@ components:
           format: date-time
           description: Hạn challenge theo ISO 8601 với UTC+7, tối đa 5 phút và không vượt hạn Google ID
             token.
+    RegisterInput:
+      type: object
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 1024
+          writeOnly: true
+        passwordConfirmation:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          writeOnly: true
+      required:
+      - requestId
+      - displayName
+      - email
+      - password
+      - passwordConfirmation
+    RegistrationResendInput:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        requestId:
+          type: string
+          format: uuid
+      required:
+      - challengeId
+      - requestId
+    RegistrationVerifyInput:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+      required:
+      - challengeId
+      - code
+    RegistrationChallenge:
+      type: object
+      additionalProperties: false
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        expiresAt:
+          type: string
+          format: date-time
+        resendAvailableAt:
+          type: string
+          format: date-time
+      required:
+      - challengeId
+      - email
+      - expiresAt
+      - resendAvailableAt
+    RegistrationComplete:
+      type: object
+      additionalProperties: false
+      properties:
+        registered:
+          type: boolean
+          const: true
+      required:
+      - registered
   securitySchemes:
     bearerAuth:
       $ref: ./common.yaml#/components/securitySchemes/bearerAuth

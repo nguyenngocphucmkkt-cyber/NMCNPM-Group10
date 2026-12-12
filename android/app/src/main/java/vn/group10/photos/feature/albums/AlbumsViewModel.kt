@@ -41,6 +41,7 @@ class AlbumsViewModel(private val repo: AlbumsRepository = AlbumsRepository()) :
         val extra = repo.detail(old.id, old.page + 1)
         album = extra.copy(photos = old.photos + extra.photos)
     }
+    fun clearSelection() { selected = emptySet() }
     fun startForm(value: String) {
         if (busy || pending != null) return
         form = value; name = if (value == "rename") album?.name.orEmpty() else ""; selected = emptySet(); error = ""

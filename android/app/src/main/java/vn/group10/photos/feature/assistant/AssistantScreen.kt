@@ -69,7 +69,6 @@ fun AssistantScreen(openPhoto: (String) -> Unit, openAlbum: (String) -> Unit) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(if (bubble.user) "Bạn" else "Trợ lý", style = MaterialTheme.typography.labelMedium)
                             Text(bubble.text)
-                            if (bubble.partial) Text("Kết quả một phần · Một số nguồn phân tích chưa sẵn sàng.")
                             NumberedPhotos(bubble.photos, bubble.unavailable, openPhoto = openPhoto)
                         }
                     }
@@ -142,14 +141,15 @@ fun AssistantScreen(openPhoto: (String) -> Unit, openAlbum: (String) -> Unit) {
 @Composable
 private fun NumberedPhotos(ids: List<String>, unavailable: Set<String> = emptySet(), openPhoto: (String) -> Unit,
     selected: Set<String>? = null, selectionEnabled: Boolean = true, toggle: (String) -> Unit = {}) {
-    ids.chunked(3).forEachIndexed { row, photos ->
+    val columns = if (ids.size == 1) 1 else 2
+    ids.chunked(columns).forEachIndexed { row, photos ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             photos.forEachIndexed { column, id ->
                 Column(Modifier.weight(1f)) {
-                    val position = row * 3 + column + 1
+                    val position = row * columns + column + 1
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small)) {
                         if (id in unavailable) Text("Ảnh không còn khả dụng")
-                        else SignedPhoto(id, Modifier.fillMaxSize(), onClick = { openPhoto(id) })
+                        else SignedPhoto(id, Modifier.fillMaxSize(), onClick = { openPhoto(id) }, description = "Ảnh số $position")
                         if (selected != null) Checkbox(id in selected, { toggle(id) }, enabled = selectionEnabled,
                             modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(36.dp)
                                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), CircleShape)
@@ -158,7 +158,7 @@ private fun NumberedPhotos(ids: List<String>, unavailable: Set<String> = emptySe
                     Text("số $position", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            repeat(3 - photos.size) { Spacer(Modifier.weight(1f)) }
+            repeat(columns - photos.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
