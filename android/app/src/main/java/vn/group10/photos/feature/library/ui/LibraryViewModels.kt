@@ -88,6 +88,23 @@ class UploadViewModel(repository: LibraryRepository, source: UploadSource) : Vie
     private val _selectionNotice = MutableStateFlow<String?>(null)
     val selectionNotice: StateFlow<String?> = _selectionNotice.asStateFlow()
 
+    private val selected = MutableStateFlow<List<SelectedFile>>(emptyList())
+    val selection = selected.asStateFlow()
+
+    fun selectFiles(files: List<SelectedFile>, skippedCount: Int) {
+        if (state.value.running) return
+        selected.value = (selected.value + files).distinctBy { it.sourceKey }
+        _selectionNotice.value = if (skippedCount > 0) "Không đọc được $skippedCount ảnh đã chọn." else null
+    }
+
+    fun removeFile(key: String) { selected.value = selected.value.filterNot { it.sourceKey == key } }
+    fun clearSelection() { selected.value = emptyList() }
+    fun confirmSelection() {
+        val files = selected.value
+        clearSelection()
+        upload(files)
+    }
+
     fun upload(files: List<SelectedFile>, skippedCount: Int = 0) {
         if (coordinator.state.value.running) return
         _selectionNotice.value = if (skippedCount > 0) {

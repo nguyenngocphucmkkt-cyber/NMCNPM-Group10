@@ -3,6 +3,10 @@ package vn.group10.photos.feature.library.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,13 +69,13 @@ fun LibraryScreen(
             Button(onClick = onUpload) { Text("Tải ảnh") }
         }
         state.error?.let { Text("Không tải được thư viện: ${it.message}", color = MaterialTheme.colorScheme.error) }
-        if (state.error != null) TextButton(onClick = viewModel::refresh) { Text("Tải lại thư viện") }
+        if (state.error != null) TextButton(onClick = { if (state.photos.isNotEmpty() && state.nextCursor != null) viewModel.loadMore() else viewModel.refresh() }) { Text("Tải lại thư viện") }
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (!state.loading && state.photos.isEmpty() && state.error == null) Text("Chưa có ảnh nào.")
-        LazyVerticalGrid(columns = GridCells.Adaptive(110.dp), modifier = Modifier.weight(1f).testTag("library-photos")) {
+        LazyVerticalGrid(columns = GridCells.Adaptive(152.dp), modifier = Modifier.weight(1f).testTag("library-photos")) {
             items(state.photos, key = { it.photoId }) { photo ->
                 Column(Modifier.padding(4.dp).testTag("library-photo").clickable { onOpenPhoto(photo.photoId) }) {
-                    thumbnail(photo)
+                    Box(Modifier.clip(RoundedCornerShape(16.dp))) { thumbnail(photo) }
                     Text(photo.name, maxLines = 1, style = MaterialTheme.typography.bodySmall)
                     Text(photo.analysis.label, maxLines = 2, style = MaterialTheme.typography.labelSmall)
                 }
@@ -106,10 +110,10 @@ fun FakeDataBanner() {
 fun UploadScreen(viewModel: UploadViewModel, describe: (android.net.Uri) -> SelectedFile?, onDone: () -> Unit) {
     val state by viewModel.state.collectAsState()
     val selectionNotice by viewModel.selectionNotice.collectAsState()
-    // Chọn bằng trình chọn tệp của hệ thống.
+    val selected by viewModel.selection.collectAsState()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         val files = uris.mapNotNull(describe)
-        viewModel.upload(files, skippedCount = uris.size - files.size)
+        viewModel.selectFiles(files, uris.size - files.size)
     }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         Button(enabled = !state.running, onClick = {
@@ -118,7 +122,22 @@ fun UploadScreen(viewModel: UploadViewModel, describe: (android.net.Uri) -> Sele
         selectionNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.batchError?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
         if (state.summary.isNotEmpty()) Text(state.summary, modifier = Modifier.padding(vertical = 8.dp))
-        LazyColumn(Modifier.weight(1f)) {
+        if (selected.isNotEmpty()) {
+            Text("Đã chọn ${selected.size} ảnh · ${formatBytes(selected.sumOf { it.sizeBytes })}",
+                style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
+            LazyVerticalGrid(GridCells.Adaptive(100.dp), Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(selected, key = { it.sourceKey }) { file ->
+                    androidx.compose.material3.OutlinedCard(onClick = { viewModel.removeFile(file.sourceKey) }) {
+                        AsyncImage(model = android.net.Uri.parse(file.sourceKey), contentDescription = "Bỏ chọn ${file.name}",
+                            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f))
+                        Text(file.name, Modifier.padding(6.dp), maxLines = 2)
+                    }
+                }
+            }
+            Button(onClick = viewModel::confirmSelection, modifier = Modifier.fillMaxWidth()) { Text("Tải ${selected.size} ảnh lên") }
+            TextButton(onClick = viewModel::clearSelection, modifier = Modifier.fillMaxWidth()) { Text("Hủy chọn") }
+        } else LazyColumn(Modifier.weight(1f)) {
             items(state.rows, key = { it.itemId }) { row ->
                 val status = when (row.status) {
                     UploadItemStatus.PENDING -> "Chờ tải"
