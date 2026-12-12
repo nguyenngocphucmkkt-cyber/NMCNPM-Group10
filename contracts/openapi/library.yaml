@@ -334,6 +334,10 @@ paths:
                     message: Phiên đăng nhập không còn hiệu lực.
                     retryable: false
       parameters:
+      - name: collection
+        in: query
+        schema: {type: string, enum: [all, favorites, memories], default: all}
+        description: Kỷ niệm gồm ảnh có ngày chụp đúng ngày tháng hôm nay tại Việt Nam cách 1, 2, 5 hoặc 10 năm.
       - name: cursor
         in: query
         required: false

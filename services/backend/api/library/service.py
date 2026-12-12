@@ -531,12 +531,12 @@ class LibraryService:
                 if not exc.retryable:
                     raise
 
-    def list_photos(self, owner_id: UUID, cursor: str | None, limit: int) -> dict:
-        after = _decode_cursor(cursor, owner_id) if cursor else None
+    def list_photos(self, owner_id: UUID, cursor: str | None, limit: int, collection="all") -> dict:
+        after = _decode_cursor(cursor, owner_id, collection) if cursor else None
         with self.uow.transaction(read_only=True) as conn:
-            rows = repo.list_photos(conn, owner_id, limit + 1, after)
+            rows = repo.list_photos(conn, owner_id, limit + 1, after, collection)
         page = rows[:limit]
-        next_cursor = _encode_cursor(owner_id, page[-1]) if len(rows) > limit else None
+        next_cursor = _encode_cursor(owner_id, page[-1], collection) if len(rows) > limit else None
         return {"items": [photo_view(row) for row in page], "nextCursor": next_cursor}
 
     def photo_url(self, owner_id: UUID, photo_id: UUID, variant: str) -> dict:
@@ -606,16 +606,16 @@ def _json(value: dict):
     return Jsonb(value)
 
 
-def _encode_cursor(owner_id: UUID, row: dict) -> str:
-    raw = json.dumps({"o": str(owner_id), "t": row["uploaded_at"].isoformat(), "p": str(row["photo_id"])})
+def _encode_cursor(owner_id: UUID, row: dict, collection="all") -> str:
+    raw = json.dumps({"o": str(owner_id), "c": collection, "t": row["uploaded_at"].isoformat(), "p": str(row["photo_id"])})
     return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
 
 
-def _decode_cursor(cursor: str, owner_id: UUID) -> tuple[datetime, UUID]:
+def _decode_cursor(cursor: str, owner_id: UUID, collection="all") -> tuple[datetime, UUID]:
     try:
         padded = cursor + "=" * (-len(cursor) % 4)
         data = json.loads(base64.urlsafe_b64decode(padded.encode()))
-        if data["o"] != str(owner_id):
+        if data["o"] != str(owner_id) or data.get("c", "all") != collection:
             raise ValueError
         return datetime.fromisoformat(data["t"]), UUID(data["p"])
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):

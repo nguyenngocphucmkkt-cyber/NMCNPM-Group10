@@ -34,7 +34,7 @@ class LibraryViewModelsTest {
         var quotaCalls = 0
         var urlCalls = 0
         var failRead = false
-        override suspend fun listPhotos(cursor: String?, limit: Int): LibraryResult<PhotoPage> =
+        override suspend fun listPhotos(cursor: String?, limit: Int, collection: String): LibraryResult<PhotoPage> =
             LibraryResult.Ok(PhotoPage(if (cursor == null) photos else emptyList(), if (cursor == null) "next" else null))
         override suspend fun getPhoto(photoId: String): LibraryResult<Photo> {
             reads += photoId

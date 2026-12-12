@@ -156,8 +156,19 @@ class FakeLibraryRepository(
         return LibraryResult.Ok(stored)
     }
 
-    override suspend fun listPhotos(cursor: String?, limit: Int): LibraryResult<PhotoPage> =
-        LibraryResult.Ok(PhotoPage(photos.values.reversed().take(limit), null))
+    override suspend fun listPhotos(cursor: String?, limit: Int, collection: String): LibraryResult<PhotoPage> =
+        LibraryResult.Ok(PhotoPage(photos.values.reversed().filter { photo ->
+            when (collection) {
+                "favorites" -> photo.isFavorite
+                "memories" -> photo.capturedAt?.let { captured ->
+                    val zone = java.time.ZoneId.of("Asia/Ho_Chi_Minh")
+                    val date = java.time.OffsetDateTime.parse(captured).atZoneSameInstant(zone).toLocalDate()
+                    val now = java.time.LocalDate.now(zone)
+                    now.month == date.month && now.dayOfMonth == date.dayOfMonth && now.year - date.year in listOf(1, 2, 5, 10)
+                } == true
+                else -> true
+            }
+        }.take(limit), null))
 
     override suspend fun editPhoto(photoId: String, name: String?, favorite: Boolean?): LibraryResult<Photo> {
         val result = getPhoto(photoId)

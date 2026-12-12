@@ -114,8 +114,8 @@ class ApiLibraryRepository(
         }
     }
 
-    override suspend fun listPhotos(cursor: String?, limit: Int): LibraryResult<PhotoPage> =
-        call(Request.Builder().url(url("photos", mapOf("cursor" to cursor, "limit" to limit.toString()))).build()) {
+    override suspend fun listPhotos(cursor: String?, limit: Int, collection: String): LibraryResult<PhotoPage> =
+        call(Request.Builder().url(url("photos", mapOf("cursor" to cursor, "limit" to limit.toString(), "collection" to collection.takeUnless { it == "all" }))).build()) {
             val array = it.getJSONArray("items")
             PhotoPage((0 until array.length()).map { i -> parsePhoto(array.getJSONObject(i)) }, it.optStringOrNull("nextCursor"))
         }

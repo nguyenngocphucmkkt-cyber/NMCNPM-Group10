@@ -485,3 +485,25 @@ def test_demo_file_limit_accepts_exact_size_separately_from_quota(client, db, se
     assert over.status_code == 413 and over.json()["code"] == "UPLOAD_TOO_LARGE"
     assert quota(client, owner)["usedBytes"] == limit and quota(client, owner)["reservedBytes"] == 0
     assert len(storage.objects) == actual_count
+
+
+def test_collection_pages_stay_private_and_bound_to_the_selected_filter(client, db):
+    owner, other = db.seed_owner(), db.seed_owner()
+    ids = []
+    for account, color in ((owner, "red"), (owner, "blue"), (owner, "green"), (other, "orange")):
+        data, item = jpeg(color=color), uuid4()
+        _, rid = reserve(client, account, [(item, color + ".jpg", data)])
+        ids.append(put(client, account, rid, item, data).json()["photo"]["photoId"])
+    with db.connect() as conn:
+        for index in (0, 1, 3):
+            conn.execute("UPDATE photos SET is_favorite=true WHERE photo_id=%s", (ids[index],))
+        conn.execute("UPDATE photos SET captured_at=current_timestamp - interval '1 year' WHERE photo_id=%s", (ids[2],))
+    def page(collection, **params):
+        return client.get("/v1/photos", params={"collection": collection, **params}, headers=h(owner))
+    first = page("favorites", limit=1).json()
+    second = page("favorites", cursor=first["nextCursor"]).json()
+    assert {row["photoId"] for row in first["items"] + second["items"]} == set(ids[:2])
+    invalid = page("memories", cursor=first["nextCursor"])
+    assert invalid.status_code == 422 and invalid.json()["code"] == "INVALID_CURSOR"
+    assert [row["photoId"] for row in page("memories").json()["items"]] == [ids[2]]
+    assert page("unknown").status_code == 422

@@ -162,19 +162,21 @@ def get_photo(conn, owner_id: UUID, photo_id: UUID, *, lock_share: bool = False)
     ).fetchone()
 
 
-def list_photos(conn, owner_id: UUID, limit: int, after: tuple | None) -> list[dict]:
-    if after is None:
-        return conn.execute(
-            """SELECT * FROM photos WHERE owner_id = %s AND lifecycle = 'ACTIVE'
-               ORDER BY uploaded_at DESC, photo_id DESC LIMIT %s""",
-            (owner_id, limit),
-        ).fetchall()
-    return conn.execute(
-        """SELECT * FROM photos WHERE owner_id = %s AND lifecycle = 'ACTIVE'
-             AND (uploaded_at, photo_id) < (%s, %s)
-           ORDER BY uploaded_at DESC, photo_id DESC LIMIT %s""",
-        (owner_id, after[0], after[1], limit),
-    ).fetchall()
+def list_photos(conn, owner_id: UUID, limit: int, after: tuple | None, collection="all") -> list[dict]:
+    clauses = ["owner_id=%s", "lifecycle='ACTIVE'"]
+    params = [owner_id]
+    if collection == "favorites":
+        clauses.append("is_favorite")
+    elif collection == "memories":
+        captured = "(captured_at AT TIME ZONE 'Asia/Ho_Chi_Minh')"
+        today = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')"
+        clauses += [f"TO_CHAR({captured}, 'MMDD') = TO_CHAR({today}, 'MMDD')",
+                    f"EXTRACT(YEAR FROM {today}) - EXTRACT(YEAR FROM {captured}) IN (1,2,5,10)"]
+    if after:
+        clauses.append("(uploaded_at,photo_id)<(%s,%s)")
+        params.extend(after)
+    return conn.execute("SELECT * FROM photos WHERE " + " AND ".join(clauses)
+                        + " ORDER BY uploaded_at DESC,photo_id DESC LIMIT %s", [*params, limit]).fetchall()
 
 
 def active_ids(conn, owner_id: UUID, photo_ids: list[UUID], *, lock: bool) -> set[UUID]:

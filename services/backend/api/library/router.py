@@ -95,8 +95,10 @@ def create_router(deps: LibraryDeps) -> APIRouter:
             )
 
     @router.get("/photos", operation_id="libraryListPhotos")
-    async def list_photos(owner: Owner, cursor: str | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 30):
-        return await run_in_threadpool(service.list_photos, owner, cursor, limit)
+    async def list_photos(owner: Owner, cursor: str | None = None,
+                          limit: Annotated[int, Query(ge=1, le=100)] = 30,
+                          collection: Literal["all", "favorites", "memories"] = "all"):
+        return await run_in_threadpool(service.list_photos, owner, cursor, limit, collection)
 
     @router.get("/photos/{id}", operation_id="libraryGetPhoto")
     async def get_photo(id: UUID, owner: Owner):

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -60,29 +61,73 @@ fun LibraryScreen(
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) { if (state.quota == null && state.photos.isEmpty() && !state.loading) viewModel.refresh() }
     VisiblePolling { viewModel.refreshPending() }
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
-        if (viewModel.usingFake) FakeDataBanner()
-        state.quota?.let { quota ->
-            Text("Đã dùng ${formatBytes(quota.usedBytes)} / ${formatBytes(quota.limitBytes)}")
-            LinearProgressIndicator(progress = { quota.usedFraction }, modifier = Modifier.fillMaxWidth())
-        }
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-            Button(onClick = onUpload) { Text("Tải ảnh") }
-        }
-        state.error?.let { Text("Không tải được thư viện: ${it.message}", color = MaterialTheme.colorScheme.error) }
-        if (state.error != null) TextButton(onClick = { if (state.photos.isNotEmpty() && state.nextCursor != null) viewModel.loadMore() else viewModel.refresh() }) { Text("Tải lại thư viện") }
-        if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (!state.loading && state.photos.isEmpty() && state.error == null) Text("Chưa có ảnh nào.")
-        LazyVerticalGrid(columns = GridCells.Adaptive(152.dp), modifier = Modifier.weight(1f).testTag("library-photos")) {
-            items(state.photos, key = { it.photoId }) { photo ->
-                Column(Modifier.padding(4.dp).testTag("library-photo").clickable { onOpenPhoto(photo.photoId) }) {
-                    Box(Modifier.clip(RoundedCornerShape(16.dp))) { thumbnail(photo) }
-                    Text(photo.name, maxLines = 1, style = MaterialTheme.typography.bodySmall)
-                    Text(photo.analysis.label, maxLines = 2, style = MaterialTheme.typography.labelSmall)
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    LaunchedEffect(state.collection) { gridState.scrollToItem(0) }
+    LazyVerticalGrid(
+        state = gridState, columns = GridCells.Adaptive(100.dp), modifier = Modifier.fillMaxSize().testTag("library-photos"),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (viewModel.usingFake) FakeDataBanner()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    state.quota?.let { Text("Đã dùng ${formatBytes(it.usedBytes)} / ${formatBytes(it.limitBytes)}",
+                        Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    androidx.compose.material3.FilledTonalButton(onClick = onUpload) { Text("Tải ảnh") }
+                }
+                if (state.photos.isNotEmpty() && state.collection != "favorites") {
+                    val cover = state.photos.firstOrNull { it.capturedAt != null } ?: state.photos.first()
+                    Box(Modifier.fillMaxWidth().aspectRatio(1.85f).clip(RoundedCornerShape(22.dp))
+                        .clickable { onOpenPhoto(cover.photoId) }) {
+                        Box(Modifier.matchParentSize(), propagateMinConstraints = true) { thumbnail(cover) }
+                        Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.66f)))))
+                        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                            Text(cover.name, color = androidx.compose.ui.graphics.Color.White,
+                                style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                            cover.capturedAt?.let { Text(displayDate(it).substringBefore(" "),
+                                color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.labelMedium) }
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("favorites" to "Yêu thích", "memories" to "Kỷ niệm").forEach { (id, label) ->
+                        androidx.compose.material3.FilterChip(selected = state.collection == id, enabled = !state.loading,
+                            onClick = { viewModel.select(if (state.collection == id) "all" else id) }, label = { Text(label) })
+                    }
+                }
+                Text(when (state.collection) { "favorites" -> "Ảnh yêu thích"; "memories" -> "Ngày này năm trước"; else -> "Ảnh gần đây" },
+                    style = MaterialTheme.typography.titleLarge)
+                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.error?.let { error ->
+                    Text(error.message, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = viewModel::retryPage) { Text("Tải lại") }
+                }
+                if (!state.loading && state.photos.isEmpty() && state.error == null) {
+                    Text(when (state.collection) { "favorites" -> "Chưa có ảnh yêu thích."; "memories" -> "Chưa có kỷ niệm."; else -> "Chưa có ảnh nào." })
                 }
             }
         }
-        if (state.nextCursor != null) OutlinedButton(onClick = viewModel::loadMore) { Text("Xem thêm") }
+        items(state.photos, key = { it.photoId }) { photo ->
+            Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(14.dp)).testTag("library-photo")
+                .clickable { onOpenPhoto(photo.photoId) }, propagateMinConstraints = true) {
+                thumbnail(photo)
+                if (photo.hasPendingAnalysis || photo.isFavorite || photo.analysis == vn.group10.photos.feature.library.model.AnalysisState.ANALYSIS_FAILED) {
+                    Box(Modifier.wrapContentSize(Alignment.BottomStart).padding(4.dp)) {
+                        androidx.compose.material3.Surface(shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)) {
+                            Text(if (photo.isFavorite) "♥" else photo.analysis.label, Modifier.padding(horizontal = 5.dp),
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+        if (state.nextCursor != null && state.error == null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+            LaunchedEffect(state.nextCursor) { viewModel.loadMore() }
+        }
     }
 }
 

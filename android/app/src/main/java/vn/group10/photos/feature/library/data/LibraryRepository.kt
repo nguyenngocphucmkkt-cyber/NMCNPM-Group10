@@ -26,7 +26,7 @@ interface LibraryRepository {
         source: UploadSource,
     ): LibraryResult<UploadItem>
 
-    suspend fun listPhotos(cursor: String?, limit: Int = 30): LibraryResult<PhotoPage>
+    suspend fun listPhotos(cursor: String?, limit: Int = 30, collection: String = "all"): LibraryResult<PhotoPage>
 
     suspend fun editPhoto(photoId: String, name: String? = null, favorite: Boolean? = null): LibraryResult<Photo>
     suspend fun deletePhoto(photoId: String, requestId: String): LibraryResult<Unit>

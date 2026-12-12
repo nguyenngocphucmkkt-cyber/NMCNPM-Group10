@@ -21,6 +21,8 @@ class LibraryViewModel(private val repository: LibraryRepository, val usingFake:
     data class UiState(
         val photos: List<Photo> = emptyList(),
         val nextCursor: String? = null,
+        val collection: String = "all",
+        val failedCursor: String? = null,
         val quota: Quota? = null,
         val loading: Boolean = false,
         val error: ApiError? = null,
@@ -36,6 +38,14 @@ class LibraryViewModel(private val repository: LibraryRepository, val usingFake:
     }
 
     fun refresh() = load(cursor = null)
+
+    fun select(collection: String) {
+        if (_state.value.loading || _state.value.collection == collection) return
+        _state.value = UiState(quota = _state.value.quota, collection = collection)
+        refresh()
+    }
+
+    fun retryPage() = load(_state.value.failedCursor)
 
     suspend fun refreshPending() {
         if (_state.value.loading || refreshingPending) return
@@ -66,7 +76,7 @@ class LibraryViewModel(private val repository: LibraryRepository, val usingFake:
         if (_state.value.loading) return
         _state.value = _state.value.copy(loading = true, error = null)
         viewModelScope.launch {
-            val page = repository.listPhotos(cursor)
+            val page = repository.listPhotos(cursor, collection = _state.value.collection)
             val quota = if (cursor == null && page is LibraryResult.Ok) repository.quota() else null
             _state.value = when (page) {
                 is LibraryResult.Ok -> _state.value.copy(
@@ -75,7 +85,7 @@ class LibraryViewModel(private val repository: LibraryRepository, val usingFake:
                     quota = (quota as? LibraryResult.Ok)?.value ?: _state.value.quota,
                     loading = false,
                 )
-                is LibraryResult.Failure -> _state.value.copy(loading = false, error = page.error)
+                is LibraryResult.Failure -> _state.value.copy(loading = false, error = page.error, failedCursor = cursor)
             }
         }
     }
