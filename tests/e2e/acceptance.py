@@ -465,7 +465,7 @@ def search_content(env):
     "A có ảnh chữ “ĐÀ LẠT 2026” không GPS và ảnh biển có GPS ở Khánh Hòa, chụp ngày 27/01/2024.",
     "Từ khóa “Đà Lạt”; rồi tỉnh Khánh Hòa với ngày chụp 27/01/2024; rồi cả hai.",
     "Mỗi bộ lọc chỉ trả ảnh thỏa điều kiện; khi kết hợp không tự bỏ điều kiện nào.",
-    "Tải hai ảnh → chờ OCR và tra tỉnh từ GPS → tìm ba lượt.",
+    "Tải hai ảnh → tìm riêng và kết hợp → thêm ảnh có chữ, tọa độ và ngày chụp → kiểm tra giao dương.",
 )
 def search_filters(env):
     text, sea = env.upload(
@@ -479,7 +479,15 @@ def search_filters(env):
     check(text in by_text and sea not in by_text, "Lọc chữ sai")
     check(sea in by_place and text not in by_place, "Lọc tỉnh và ngày sai")
     check(both == [], f"Kết hợp trả {len(both)} ảnh")
-    return "Từ khóa: có ảnh chữ, không có ảnh biển. Tỉnh và ngày: có ảnh biển, không có ảnh chữ. Kết hợp: 0 ảnh."
+    combined = io.BytesIO()
+    with Image.open(IMAGES / "controlled/ocr_vietnamese_lines.png") as image, Image.open(
+        IMAGES / "natural/bien_nha_trang.jpg"
+    ) as metadata:
+        image.convert("RGB").save(combined, "JPEG", quality=96, exif=metadata.getexif().tobytes())
+    (match,) = env.upload(("chu-co-gps.jpg", combined.getvalue()), wait=True)
+    hits = env.found(ocrKeyword="Đà Lạt", **place)
+    check(hits == [match], f"Phải trả đúng ảnh có chữ, tỉnh và ngày, thực tế {hits}")
+    return "Từng bộ lọc trả đúng ảnh. Khi chưa có ảnh đủ ba điều kiện, kết quả rỗng. Sau khi tải ảnh có cả chữ, tỉnh và ngày, chỉ trả đúng ảnh vừa tải."
 
 
 @case(
