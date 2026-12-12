@@ -27,6 +27,24 @@ def _insert_refresh(conn, tokens: TokenResponse) -> None:
     )
 
 
+def create_session(conn, user_id) -> TokenResponse:
+    """Caller holds the users lock and owns the transaction; return tokens after commit only."""
+    tokens = _tokens(conn, uuid4())
+    conn.execute(
+        "INSERT INTO sessions(session_id,user_id,access_token_hash,access_expires_at,refresh_expires_at) "
+        "VALUES(%s,%s,%s,%s,%s)",
+        (
+            tokens.sessionId,
+            user_id,
+            token_hash(tokens.accessToken),
+            tokens.accessExpiresAt,
+            tokens.refreshExpiresAt,
+        ),
+    )
+    _insert_refresh(conn, tokens)
+    return tokens
+
+
 def login(conn, email: str, password: str) -> TokenResponse:
     with conn.transaction():
         user = conn.execute(
@@ -41,20 +59,7 @@ def login(conn, email: str, password: str) -> TokenResponse:
         encoded = credential["password_hash"] if credential else None
         if not verify_password(encoded, password):
             raise ApiError(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.")
-        tokens = _tokens(conn, uuid4())
-        conn.execute(
-            """INSERT INTO sessions
-               (session_id, user_id, access_token_hash, access_expires_at, refresh_expires_at)
-               VALUES (%s, %s, %s, %s, %s)""",
-            (
-                tokens.sessionId,
-                user["user_id"],
-                token_hash(tokens.accessToken),
-                tokens.accessExpiresAt,
-                tokens.refreshExpiresAt,
-            ),
-        )
-        _insert_refresh(conn, tokens)
+        tokens = create_session(conn, user["user_id"])
     return tokens
 
 

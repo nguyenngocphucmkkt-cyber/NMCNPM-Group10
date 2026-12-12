@@ -1,0 +1,103 @@
+{
+  "recordedAt": "2026-12-12T00:20:33.575131+07:00",
+  "baseCommit": "5c42c68661fb17e84a272838dc77cd656e9813c6",
+  "branch": "feature/cuong-auth-account-completion",
+  "workingTreeDirty": true,
+  "result": "PASSED_WITH_EXTERNAL_EMAIL_PENDING",
+  "scope": "Backend registration with real PostgreSQL in disposable schemas; mocked mailbox/Resend HTTP. Android JVM/Compose use fixtures; no live email, physical phone, or ngrok registration acceptance.",
+  "backendRuns": [
+    {
+      "scope": "auth/core/OpenAPI/collection regression before the final resend-attempt-budget tightening",
+      "passed": 215,
+      "skipped": 2,
+      "durationSeconds": 297.77
+    },
+    {
+      "scope": "final registration (25 cases) and OpenAPI",
+      "passed": 123,
+      "skipped": 2,
+      "durationSeconds": 104.61
+    },
+    {
+      "scope": "registered account login, private empty library, own quota and cross-owner photo denial; complete migrations 001–007; fixture email/Storage/model/OCR",
+      "passed": 1,
+      "deselected": 13,
+      "durationSeconds": 55.76
+    }
+  ],
+  "skipReason": "Two planned Google handlers are not implemented.",
+  "android": {
+    "buildResult": "PASSED",
+    "host": "Windows Gradle/JBR on NTFS source copy",
+    "sourceCopyVerified": true,
+    "apiBaseUrl": "http://localhost:8000/v1/",
+    "jvm": {
+      "tests": 99,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulator": "Group10_API36",
+    "apiLevel": 36,
+    "uniqueComposeTestsPassed": 18,
+    "registrationComposeTests": 7,
+    "authAndAccountRegressionComposeTests": 11,
+    "composeDurationSeconds": 79.182
+  },
+  "email": {
+    "provider": "Resend",
+    "adapterVerifiedWithHttpMock": true,
+    "realEmailNotConfigured": true,
+    "realEmailSent": false,
+    "setupDeferredByUser": true
+  },
+  "cleanup": {
+    "database": "pytest fixtures create/drop their own temporary schemas; no demo-user or Storage writes",
+    "emulatorStartedForThisRunStopped": true,
+    "adbReverseCreatedForThisRun": false,
+    "privateEmailCredentialFixtureCreated": false
+  },
+  "notVerified": [
+    "receiving/resending registration codes through real Resend",
+    "registration on a physical phone via HTTPS/ngrok"
+  ],
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthAppearance.kt": "67914c4818272e18f2f4c9e8d36d731bf5a7c652c9339500a7aaf84e33b84cec",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "96d47991b0754215a471746d5c79aed4a32df4809fce51c5ea2a8a24c771afe5",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/RegistrationRepository.kt": "210da503393f200d82d7a55446a4053ba9f3443dc05c24eac859c5311bf7ea8c",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AccountScreen.kt": "fe0ee7b240fcf93968d58d0fb4719ed422f01934d9075e6ec58961521d2789c8",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthRepository.kt": "82cbfffccc2a54d9234d65214d8046fc34cfb3e846a530018e3361fd1e2ad299",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/RegistrationScreen.kt": "5065f8cfe3e19c85d084702262fde3cc3215d9e55f5e3c8e49bde89d6d153557",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/RegistrationViewModel.kt": "4152df75e95eaed31467701aa1a5c39cc9549789c80c155d68dca3194cd4d5a3",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AccountViewModelTest.kt": "89a052af0083f1fb8ed0d08ded7bf14b986ae9a9fad0dca30a7009c4c849ad06",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/RegistrationViewModelTest.kt": "70cba9f38ea8a5eed75e4ed573212036bdb4fb430a8858450018556f308344ed",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/RegistrationRepositoryTest.kt": "3e917d4afc7cde7f370dd9de83a1d9bffca75b56e519d5dbb152654a693111f0",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AuthViewModelTest.kt": "e3ee0b5a24c2b21dc605c3a22405f8604c96a4cf709fb1e717b304703d741af3",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AuthRepositoryTest.kt": "cdc6156a3c1087f470d12cd8de93660f67d4d35f21eec6d0f42abb2272b34fd5",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AccountScreenTest.kt": "c821aeec221d51261c19b20601b287304b6aeb02aac584e32d28e2f9a4f18106",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "48243029b434030650cdaa414d3dee42a3a2b884ae19b7694e183b9b9ac1d358",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/RegistrationScreenTest.kt": "1f2839b766421b4c0a2402495cc9e05ebe518463dedad5d4db3468e8002b4ae4",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthSupabaseTest.kt": "b98ddc411b3ad7d6d8981514c97e0e89714a47214abdaa38616051f021e7355b",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthUiCapture.kt": "e298cb3196c0ba9742176b5d5953b7c2ae5ca701b295d345af5434efca4dd0e6",
+    "services/backend/api/auth/registration.py": "4e14e74ccb9af7467b5fc349f8e5599b996b1ae0c2d9a3f48f31ad5f48b49a19",
+    "services/backend/api/auth/email.py": "f44d0c0e8ebbce71a294f1a3064b588f18ad0f5ef8742f0111f0d3931103da7e",
+    "services/backend/api/auth/models.py": "a742bb769b241de5a5a76d12002b890320ac9c7197e3eb5612254a007e84f734",
+    "services/backend/api/auth/router.py": "e3a560e27c95f97137e6757d9171f0e0e553b236fa517820a03799a453e68db8",
+    "services/backend/api/core/config.py": "5b16f096987d5fd17f600a80243692b119992b10776646a250119667f4bdc91c",
+    "services/backend/api/main.py": "22aaf1b64c07ee62ec6f3d6e66a265455de7f5f7682b11655f0bbf4e4f9ed0a7",
+    "services/backend/tests/auth/test_registration.py": "7478a35943bc47ecf76ace7e201268f9c8298996dbc9b911e9d6f0a15bc360b3",
+    "tests/contract/test_integration.py": "0a418945396947d14b661fd019b72adeedc5b8e0377e9ce58aa23878bdc7237d",
+    "contracts/openapi/auth.yaml": "23812e2f924dff5944aee4ce2a9683f1faa2b76758911251a6e4c7bf15164f0b",
+    "contracts/openapi/root.yaml": "6d18bd0bf7da010316697c5957a9bfaae661635be1405402f13b8e4e3b01c72b"
+  },
+  "apks": {
+    "app": {
+      "sizeBytes": 10226672,
+      "sha256": "f94d77d212a80c6ab72112605d5ec915f535ae1dffe31842f328c9433f0f6e8d"
+    },
+    "androidTest": {
+      "sizeBytes": 1068260,
+      "sha256": "304cb0de8b160f4b6e185101c49bc4a21dbc4c7b40d6a1564c89800498ffe863"
+    }
+  }
+}

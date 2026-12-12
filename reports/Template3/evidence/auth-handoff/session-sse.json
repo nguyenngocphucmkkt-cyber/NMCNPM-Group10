@@ -1,0 +1,200 @@
+{
+  "recordedAt": "2026-12-11T19:43:57.915396+07:00",
+  "baseCommit": "c78bbfa086786566321e1f30715028236baf15ff",
+  "workingTreeDirty": true,
+  "scope": "real Uvicorn/HTTP/SSE and Supabase PostgreSQL; synthetic request progress written through core primitives; no Android/Storage/worker/model/LLM/ngrok",
+  "schema": "test_session_sse_afebd25b33fa48ae8146",
+  "ssePollSeconds": 0.25,
+  "sseHeartbeatSeconds": 1.0,
+  "expirySimulation": "set only the temporary session's access expiry to created_at + 1 microsecond; no production clock changes",
+  "checks": [
+    {
+      "id": "database.verify_full",
+      "passed": true,
+      "actual": "verify-full"
+    },
+    {
+      "id": "database.tls",
+      "passed": true,
+      "actual": "TLSv1.3"
+    },
+    {
+      "id": "http.ready",
+      "passed": true,
+      "actual": "integrated migrations 001–007"
+    },
+    {
+      "id": "owner_b.denied",
+      "passed": true,
+      "actual": 404
+    },
+    {
+      "id": "owner_b.denied.events",
+      "passed": true,
+      "actual": 404
+    },
+    {
+      "id": "sse.headers",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "sse.initial_progress",
+      "passed": true,
+      "actual": {
+        "id": 1,
+        "event": "progress"
+      }
+    },
+    {
+      "id": "sse.heartbeat",
+      "passed": true,
+      "actual": "comment without event ID"
+    },
+    {
+      "id": "sse.reconnect_latest",
+      "passed": true,
+      "actual": {
+        "previous": 1,
+        "current": 2
+      }
+    },
+    {
+      "id": "refresh.success",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "refresh.same_session_deadline",
+      "passed": true,
+      "actual": "same session and absolute refresh deadline"
+    },
+    {
+      "id": "refresh.old_stream_closed",
+      "passed": true,
+      "actual": {
+        "closedWithinSeconds": 0.529
+      }
+    },
+    {
+      "id": "refresh.old_access_rejected",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "refresh.resume_cursor",
+      "passed": true,
+      "actual": {
+        "id": 3
+      }
+    },
+    {
+      "id": "logout.success",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "logout.stream_closed",
+      "passed": true,
+      "actual": {
+        "closedWithinSeconds": 0.268
+      }
+    },
+    {
+      "id": "logout.reconnect_denied",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "logout.reconnect_denied.events",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "expiry.stream_closed",
+      "passed": true,
+      "actual": {
+        "closedWithinSeconds": 0.567
+      }
+    },
+    {
+      "id": "expiry.reconnect_denied",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "expiry.refresh_recovers",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "expiry.request_preserved",
+      "passed": true,
+      "actual": "RUNNING"
+    },
+    {
+      "id": "reuse.rejected",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "reuse.stream_closed",
+      "passed": true,
+      "actual": {
+        "closedWithinSeconds": 0.589
+      }
+    },
+    {
+      "id": "reuse.rotated_access_revoked",
+      "passed": true,
+      "actual": 401
+    },
+    {
+      "id": "restart.request_preserved",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "restart.completed",
+      "passed": true,
+      "actual": {
+        "id": 4,
+        "event": "completed"
+      }
+    },
+    {
+      "id": "terminal.stream_closed",
+      "passed": true,
+      "actual": {
+        "closedWithinSeconds": 0.0
+      }
+    },
+    {
+      "id": "terminal.no_duplicate",
+      "passed": true,
+      "actual": 200
+    },
+    {
+      "id": "cursor.negative_rejected",
+      "passed": true,
+      "actual": 422
+    }
+  ],
+  "result": "PASSED",
+  "schemaRemoved": true,
+  "sourceSha256": {
+    "tests/contract/run_session_sse_acceptance.py": "4dfe38d6a30af4cd0b05ec532f730b65a9cce1991a717d8b9ff6bfa054f44f6f",
+    "services/backend/api/core/router.py": "f15f10c786fd197258275042785a5d284ae7ac3eaf810837a7ffcdbd9507687b",
+    "services/backend/api/core/security.py": "3f05043ef06caaf69de4971fdf6004b7d7b50885f4bbcf4fadc31a6022b63737",
+    "services/backend/api/auth/service.py": "cdd6cfedd2c1fab3ab55dee5756e6861850b2db2817291d743308e66732b4b4c"
+  },
+  "migrations": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ]
+}

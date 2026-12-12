@@ -1,0 +1,200 @@
+{
+  "recordedAt": "2026-12-11T19:13:47+07:00",
+  "baseCommit": "330723ebf109c789edd7729a56f5f28b498194df",
+  "workingTreeDirty": true,
+  "scope": "Authentication/account UI with synthetic data; no real Supabase, Google or phone E2E acceptance in this run.",
+  "build": {
+    "result": "PASSED",
+    "gradle": "9.6.0",
+    "compileSdk": 36,
+    "sourceCopy": "NTFS temporary copy; all 11 auth Kotlin files matched workspace",
+    "apks": {
+      "app": {
+        "sha256": "97bd913b9ab7bb97cbfddb745d659d758f3496e43b5d095a30560f4cd483a26a",
+        "sizeBytes": 10130427
+      },
+      "androidTest": {
+        "sha256": "0cdf01c62a37885fb2dbb9e24bcafb0486acb63fbf2a8075aefca12168371051",
+        "sizeBytes": 1061030
+      }
+    },
+    "apiBaseUrl": "http://localhost:8000/v1/"
+  },
+  "jvm": {
+    "passed": 86,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "vn.group10.photos.core.SessionInterceptorTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.albums.AlbumsRepositoryTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.assistant.AssistantRepositoryTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.assistant.AssistantViewModelTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.auth.AccountViewModelTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.auth.AuthRepositoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.auth.AuthViewModelTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.library.ApiLibraryRepositoryTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.library.LibraryViewModelsTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.library.UnsupportedSelectionRegressionTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.library.UploadCoordinatorTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.library.UploadRetryRegressionTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.search.SearchPresentationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "vn.group10.photos.feature.search.SearchStateTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "compose": {
+    "device": "Group10_API36",
+    "serial": "emulator-5580",
+    "lightPassed": 11,
+    "darkRerunsPassed": 2,
+    "uniqueCases": 11,
+    "lightCases": [
+      "vn.group10.photos.feature.auth.AuthScreenTest#invalidCredentialsAreShownAndClearedWhenEdited",
+      "vn.group10.photos.feature.auth.AuthScreenTest#missingPasswordDoesNotMarkACompletedEmail",
+      "vn.group10.photos.feature.auth.AuthScreenTest#passwordCanBeShownAndHiddenWithoutChangingItsValue",
+      "vn.group10.photos.feature.auth.AuthScreenTest#keyboardNextFocusesPasswordAndDoneSubmits",
+      "vn.group10.photos.feature.auth.AuthScreenTest#offlineLoginKeepsInputAndAllowsRetry",
+      "vn.group10.photos.feature.auth.AuthScreenTest#loadingDisablesSubmitAndBothFields",
+      "vn.group10.photos.feature.auth.AuthScreenTest#missingMessagesDisappearAsTheirFieldsAreFilled",
+      "vn.group10.photos.feature.auth.AccountScreenTest#quotaFailureWithoutDataDoesNotShowZeroUsage",
+      "vn.group10.photos.feature.auth.AccountScreenTest#cachedQuotaRemainsVisibleAlongsideTheRetryMessage",
+      "vn.group10.photos.feature.auth.AccountScreenTest#loadingDisablesRefreshAndSigningOutDisablesLogout",
+      "vn.group10.photos.feature.auth.AccountScreenTest#logoutIsAvailableWhenQuotaCannotBeLoaded"
+    ],
+    "darkRerunCases": [
+      "vn.group10.photos.feature.auth.AuthScreenTest#missingPasswordDoesNotMarkACompletedEmail",
+      "vn.group10.photos.feature.auth.AccountScreenTest#cachedQuotaRemainsVisibleAlongsideTheRetryMessage"
+    ],
+    "api": 36,
+    "resolution": "1080x2340"
+  },
+  "screenshots": {
+    "login-light.png": {
+      "sha256": "806e750c0067b6722117201b188c6fc56e92c551d5338362be13043893c55d7a",
+      "mode": "Compose fixture; account picture includes cached quota and simulated connection error"
+    },
+    "account-light.png": {
+      "sha256": "5d22b38d3270c8b3a8116f318a5635524a16e3b9a87efeb141a7efde0a47d71d",
+      "mode": "Compose fixture; account picture includes cached quota and simulated connection error"
+    },
+    "login-dark.png": {
+      "sha256": "9b5ad2091fdadf9ea092c76a80e87511624a63b304ee1ee58a109fc24a5cc611",
+      "mode": "Compose fixture; account picture includes cached quota and simulated connection error"
+    },
+    "account-dark.png": {
+      "sha256": "aea1c139bc1068ca9f5a26a5c55b72bdb4f9c2d90bc55dfcafb92e32db25c1b8",
+      "mode": "Compose fixture; account picture includes cached quota and simulated connection error"
+    },
+    "login-shell.png": {
+      "sha256": "4154a04725e011e9fcecfbf712505d7fb9a3c806017532baec711dea11dbc981",
+      "mode": "Guest app shell after selecting Wait in the emulator System UI ANR dialog; no backend login performed"
+    }
+  },
+  "sourceSha256": {
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AccountScreenTest.kt": "c821aeec221d51261c19b20601b287304b6aeb02aac584e32d28e2f9a4f18106",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "48243029b434030650cdaa414d3dee42a3a2b884ae19b7694e183b9b9ac1d358",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthSupabaseTest.kt": "9967634be1a9a89f455724a1b6fce627c5c405f22b1a1ed7aa2d4bd4511666ff",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthUiCapture.kt": "e298cb3196c0ba9742176b5d5953b7c2ae5ca701b295d345af5434efca4dd0e6",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AccountScreen.kt": "fe0ee7b240fcf93968d58d0fb4719ed422f01934d9075e6ec58961521d2789c8",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthAppearance.kt": "67914c4818272e18f2f4c9e8d36d731bf5a7c652c9339500a7aaf84e33b84cec",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthRepository.kt": "82cbfffccc2a54d9234d65214d8046fc34cfb3e846a530018e3361fd1e2ad299",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "5f9ef7bc8f3234adb3a6dd9d346e346da09c6de5265986541651117c7b540c65",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AccountViewModelTest.kt": "89a052af0083f1fb8ed0d08ded7bf14b986ae9a9fad0dca30a7009c4c849ad06",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AuthRepositoryTest.kt": "cdc6156a3c1087f470d12cd8de93660f67d4d35f21eec6d0f42abb2272b34fd5",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/AuthViewModelTest.kt": "e3ee0b5a24c2b21dc605c3a22405f8604c96a4cf709fb1e717b304703d741af3"
+  },
+  "remaining": "Real phone login/refresh/logout and integrated backend/Supabase checks remain for phase 4; shared app theme/navigation was not changed.",
+  "environmentNote": "After dark-mode reruns, the emulator displayed a System UI not responding dialog. Wait dismissed it; the guest app shell was then captured successfully. This is separate from the 11 passing Compose cases.",
+  "cleanup": {
+    "fixtureCaptureFilesRemoved": true,
+    "nightModeRestored": "no",
+    "emulatorStopped": true,
+    "avdDeleted": false,
+    "adbReverseChanged": false,
+    "cloudDataTouched": false,
+    "temporaryNtfsBuildPreserved": true
+  }
+}

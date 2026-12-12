@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import psycopg
 import pytest
-from conftest import TestUnitOfWork, build_app, jpeg
+from services.backend.tests.library.helpers import TestUnitOfWork, build_app, jpeg
 from fastapi.testclient import TestClient
 
 from api.library.errors import LibraryError

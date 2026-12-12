@@ -14,7 +14,7 @@ from uuid import uuid4
 import psycopg
 import pytest
 import yaml
-from conftest import jpeg, png
+from services.backend.tests.library.helpers import jpeg, png
 from jsonschema import Draft202012Validator
 
 pytestmark = pytest.mark.integration

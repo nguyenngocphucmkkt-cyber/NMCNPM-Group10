@@ -2,7 +2,7 @@
 
 Kotlin, Jetpack Compose Material 3, MVVM/Repository. compileSdk 36, minSdk 26, targetSdk 35. Hợp đồng ở `contracts/openapi/`, ví dụ ở `contracts/examples/`; hành vi thực tế đối chiếu `services/backend/api/`.
 
-Sau đăng nhập, app mở tab Thư viện. Material 3 NavigationBar có năm mục kèm icon: Thư viện, Tìm kiếm, Album, Trợ lý, Tài khoản. Mỗi tab giữ ViewModel, dữ liệu đang nhập và vị trí cuộn khi chuyển tab. Back và mũi tên trên app bar đóng chi tiết ảnh/tải ảnh hoặc màn con album trước, sau đó về Thư viện; Back ở Thư viện rời app. Màn đăng nhập chỉ có email/mật khẩu, không có lối vào Tìm kiếm. Một app bar chung hiển thị tiêu đề hiện tại.
+Sau đăng nhập, app mở tab Thư viện. Material 3 NavigationBar có năm mục kèm icon: Thư viện, Tìm kiếm, Album, Trợ lý, Tài khoản. Mỗi tab giữ ViewModel, dữ liệu đang nhập và vị trí cuộn khi chuyển tab. Back và mũi tên trên app bar đóng chi tiết ảnh/tải ảnh hoặc màn con album trước, sau đó về Thư viện; Back ở Thư viện rời app. Màn đăng nhập hỗ trợ email/mật khẩu, tạo tài khoản và Google; không có lối vào Tìm kiếm trước đăng nhập. Một app bar chung hiển thị tiêu đề hiện tại.
 
 ## Cấu hình và chạy
 
@@ -11,9 +11,12 @@ Tạo `android/local.properties` trên máy chạy, không đưa tài khoản ha
 ```properties
 sdk.dir=C:/Users/<user>/AppData/Local/Android/Sdk
 API_BASE_URL=https://<api-host>/v1/
+GOOGLE_WEB_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
 ```
 
 Chấp nhận HTTPS hoặc `http://localhost:<port>/v1/`. Mọi host HTTP khác bị từ chối khi cấu hình Gradle. Cleartext chỉ được mở cho localhost trong manifest debug; bản release vẫn chặn HTTP. Không dùng `10.0.2.2`.
+
+Google cần OAuth client Android theo package và SHA-1 khóa ký APK, cùng project với Web client ID. Xem [hướng dẫn Google và liên kết](app/src/main/java/vn/group10/photos/feature/auth/README.md#google). Thiếu Web client ID vẫn build được nhưng nút Google sẽ báo chưa cấu hình.
 
 ```powershell
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'

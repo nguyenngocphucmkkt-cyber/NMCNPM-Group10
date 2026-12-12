@@ -61,6 +61,7 @@ def main():
             (ROOT / "demo/fixtures/accounts/accounts.json").read_text(encoding="utf-8")
         )
         fixture = {
+            "quotaBytes": settings.demo_storage_limit_bytes,
             "accounts": [
                 {
                     "email": account["email"],

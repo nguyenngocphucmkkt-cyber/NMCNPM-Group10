@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-12-12T01:56:06+07:00",
+  "deviceModel": "23113RKC6C",
+  "userReport": "User reported no errors after the requested Google sign-in, account/library check, sign-out and sign-in-again flow.",
+  "verificationType": "manual user confirmation plus aggregate read-only DB observation; not an automated phone E2E test",
+  "databaseObservation": {
+    "google_accounts": 2,
+    "also_has_password": 0,
+    "total_sessions": 2,
+    "revoked_sessions": 2,
+    "active_access_sessions": 0
+  },
+  "scope": "dedicated Supabase test schema and real Google verifier",
+  "googleLinkCollisionOnPhone": "not confirmed; fixture tests only",
+  "emailRegistrationWithRealDelivery": "not tested in this flow"
+}

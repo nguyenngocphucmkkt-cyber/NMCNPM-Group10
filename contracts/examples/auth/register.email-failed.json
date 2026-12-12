@@ -1,0 +1,5 @@
+{
+  "code": "EMAIL_DELIVERY_FAILED",
+  "message": "Chưa gửi được mã xác thực. Vui lòng thử lại.",
+  "retryable": true
+}

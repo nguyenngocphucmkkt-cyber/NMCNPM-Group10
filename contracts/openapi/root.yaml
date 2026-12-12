@@ -25,6 +25,12 @@ paths:
     $ref: ./common.yaml#/paths/HealthLive
   /health/ready:
     $ref: ./common.yaml#/paths/HealthReady
+  /auth/register:
+    $ref: ./auth.yaml#/paths/~1auth~1register
+  /auth/register/resend:
+    $ref: ./auth.yaml#/paths/~1auth~1register~1resend
+  /auth/register/verify:
+    $ref: ./auth.yaml#/paths/~1auth~1register~1verify
   /auth/google:
     $ref: ./auth.yaml#/paths/~1auth~1google
   /auth/google/link:

@@ -1,12 +1,22 @@
+import os
 import re
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 from psycopg.conninfo import conninfo_to_dict
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _database_target(options: dict) -> tuple[str, str, str]:
+    return (
+        options.get("host", "").lower().rstrip("."),
+        options.get("port") or "5432",
+        options.get("dbname") or "",
+    )
 
 
 class Settings(BaseSettings):
@@ -31,6 +41,13 @@ class Settings(BaseSettings):
     demo_storage_limit_bytes: int | None = Field(default=None, gt=0)
     demo_account_a_password: SecretStr | None = None
     demo_account_b_password: SecretStr | None = None
+    resend_api_key: SecretStr | None = None
+    email_from: str | None = None
+    email_code_secret: SecretStr | None = None
+    google_oauth_client_ids: str = ""
+    auth_login_rate_limit: int = Field(default=10, ge=1, le=1000)
+    auth_login_rate_window_seconds: int = Field(default=60, ge=1, le=3600)
+    registration_plan_id: UUID = UUID("00000000-0000-4000-8000-000000000201")
     supabase_url: str | None = None
     supabase_service_role_key: SecretStr | None = None
     storage_bucket: str = "photos"
@@ -69,12 +86,10 @@ class Settings(BaseSettings):
         options = conninfo_to_dict(configured.get_secret_value())
         if self.app_env == "test" and self.database_url:
             live = conninfo_to_dict(self.database_url.get_secret_value())
-            same_target = (
-                options.get("host"),
-                options.get("port", "5432"),
-                options.get("dbname"),
-            ) == (live.get("host"), live.get("port", "5432"), live.get("dbname"))
-            if same_target and not self.test_database_schema:
+            if (
+                _database_target(options) == _database_target(live)
+                and not self.test_database_schema
+            ):
                 raise ValueError("DB test phải tách khỏi DB demo/live.")
         schema = "public"
         if self.app_env == "test" and self.test_database_schema:
@@ -99,3 +114,28 @@ class Settings(BaseSettings):
         options["connect_timeout"] = "5"
         options["options"] = f"-c timezone=Asia/Ho_Chi_Minh -c search_path={schema},extensions"
         return options
+
+
+class SearchRuntimeSettings(BaseSettings):
+    """Cấu hình cho các module tìm kiếm còn đọc os.getenv; nạp một lần khi dựng app mặc định."""
+
+    model_config = Settings.model_config
+
+    search_max_query_tokens: int = Field(default=32, ge=1, le=32)
+    search_rrf_k: int = Field(default=60, gt=0)
+    search_min_cosine: float = Field(default=0.20, ge=-1, le=1, allow_inf_nan=False)
+    search_max_results: int = Field(default=100, ge=1, le=100)
+    search_page_size: int = Field(default=30, ge=1, le=30)
+    search_history_limit: int = Field(default=10, ge=1, le=10)
+    request_rate_limit_per_minute: int = Field(default=10, gt=0)
+    request_max_running: int = Field(default=1, ge=1, le=1)
+
+
+def load_settings(*, env_file: Path | None = None) -> Settings:
+    """Ưu tiên biến môi trường, rồi .env, rồi mặc định; chỉ đồng bộ cấu hình tìm kiếm công khai."""
+    env_file = REPO_ROOT / ".env" if env_file is None else env_file
+    settings = Settings(_env_file=env_file)
+    runtime = SearchRuntimeSettings(_env_file=env_file)
+    # Các consumer hiện dùng môi trường của tiến trình. Không xuất mật khẩu, token hoặc DSN.
+    os.environ.update({name.upper(): str(value) for name, value in runtime.model_dump().items()})
+    return settings

@@ -7,7 +7,7 @@ import pytest
 
 from api.assistant.domain import AssistantError
 from api.assistant.ports import SearchResult
-from conftest import OWNER_A, OWNER_B, PHOTO_A, PHOTO_A2, PHOTO_B, intent
+from services.backend.tests.assistant.helpers import OWNER_A, OWNER_B, PHOTO_A, PHOTO_A2, PHOTO_B, intent
 
 
 def prepare(rig, *, photos=None, name=" Du lịch "):

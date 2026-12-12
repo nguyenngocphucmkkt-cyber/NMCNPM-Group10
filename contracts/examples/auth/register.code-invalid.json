@@ -1,0 +1,5 @@
+{
+  "code": "REGISTRATION_CODE_INVALID",
+  "message": "Mã xác thực không còn hiệu lực. Vui lòng đăng ký lại.",
+  "retryable": false
+}
