@@ -136,7 +136,7 @@ class ApiLibraryRepository(
 
     override suspend fun photoUrl(photoId: String, variant: String): LibraryResult<SignedUrl> =
         call(Request.Builder().url(url("photos/$photoId/url", mapOf("variant" to variant))).build()) {
-            SignedUrl(it.getString("photoId"), it.getString("variant"), it.getString("url"), it.getString("expiresAt"))
+            SignedUrl(it.getString("photoId"), it.getString("variant"), it.getString("url"), it.getString("expiresAt"), it.optString("name"))
         }
 
     override suspend fun quota(): LibraryResult<Quota> =

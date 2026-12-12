@@ -30,7 +30,7 @@ private object AppImages {
 
 @Composable
 fun SignedPhoto(photoId: String, modifier: Modifier = Modifier, variant: String = "thumbnail", onClick: (() -> Unit)? = null,
-    naturalAspect: Boolean = false, description: String = "Ảnh") {
+    naturalAspect: Boolean = false, description: String = "Ảnh", onName: ((String) -> Unit)? = null) {
     val session by Network.session.collectAsState()
     val scope = session?.scope
     val context = LocalContext.current
@@ -43,7 +43,10 @@ fun SignedPhoto(photoId: String, modifier: Modifier = Modifier, variant: String 
     LaunchedEffect(scope, photoId, variant, attempt) {
         url = null; error = ""
         when (val result = repo.photoUrl(photoId, variant)) {
-            is LibraryResult.Ok -> url = result.value.url
+            is LibraryResult.Ok -> {
+                url = result.value.url
+                onName?.invoke(result.value.name)
+            }
             is LibraryResult.Failure -> error = result.error.message
         }
     }

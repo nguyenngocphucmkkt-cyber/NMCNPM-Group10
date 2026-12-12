@@ -554,6 +554,7 @@ class LibraryService:
             "photoId": str(photo_id),
             "variant": variant,
             "url": url,
+            "name": row["name"],
             "expiresAt": expires_at.replace(microsecond=0).isoformat(),
         }
 

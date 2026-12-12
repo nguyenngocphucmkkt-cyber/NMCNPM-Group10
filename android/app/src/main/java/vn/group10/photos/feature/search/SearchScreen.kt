@@ -97,7 +97,7 @@ class SearchViewModel : ViewModel() {
 
 @Composable
 fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> SearchRepository = { SearchRepository(it) },
-    thumbnail: @Composable (String) -> Unit = { SignedPhoto(it, Modifier.fillMaxWidth().aspectRatio(1f)) }) {
+    thumbnail: (@Composable (String) -> Unit)? = null) {
     val session by Network.session.collectAsState()
     val current = session
     if (current == null) { Text("Đăng nhập để tìm trong thư viện của bạn."); return }
@@ -177,12 +177,16 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
                 }
             }
             items(page.hits, key = { "hit-${it.id}-${it.position}" }) { hit ->
+                var photoName by remember(current.scope, hit.id) { mutableStateOf("") }
                 Card(onClick = { openPhoto?.invoke(hit.id) }, enabled = hit.available && openPhoto != null) {
-                    if (hit.available) thumbnail(hit.id)
-                    else Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                    if (hit.available) {
+                        if (thumbnail != null) thumbnail(hit.id)
+                        else SignedPhoto(hit.id, Modifier.fillMaxWidth().aspectRatio(1.15f),
+                            description = photoName.ifBlank { "Ảnh ${hit.position}" }, onName = { photoName = it })
+                    } else Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
                         Text("Ảnh không còn khả dụng", Modifier.padding(4.dp), style = MaterialTheme.typography.labelSmall)
                     }
-                    Text("Ảnh ${hit.position}", Modifier.padding(8.dp), style = MaterialTheme.typography.labelMedium)
+                    Text(if (hit.available && photoName.isNotBlank()) photoName else "Ảnh ${hit.position}", Modifier.padding(8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
                 }
             }
             if (page.next != null) item(span = { GridItemSpan(maxLineSpan) }) {

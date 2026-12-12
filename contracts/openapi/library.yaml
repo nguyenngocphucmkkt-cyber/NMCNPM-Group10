@@ -844,6 +844,9 @@ components:
       - expiresAt
       properties:
         photoId: *id001
+        name:
+          type: string
+          maxLength: 255
         variant:
           type: string
           enum:

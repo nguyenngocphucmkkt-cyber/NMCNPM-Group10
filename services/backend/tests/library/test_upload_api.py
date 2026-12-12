@@ -317,6 +317,7 @@ def test_failed_analysis_still_viewable_and_missing_thumbnail(client, db, storag
     original = client.get(f"/v1/photos/{photo_id}/url", headers=h(owner))
     assert original.status_code == 200
     assert_schema(original.json(), "LibrarySignedUrl")
+    assert original.json()["name"] == client.get(f"/v1/photos/{photo_id}", headers=h(owner)).json()["name"]
     assert client.get(f"/v1/photos/{photo_id}/url?variant=thumbnail", headers=h(owner)).status_code == 404
 
 
