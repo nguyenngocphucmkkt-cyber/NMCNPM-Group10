@@ -10,7 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -122,6 +122,12 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                 }
             }, actions = {
+                if (signedIn && tab == Destination.LIBRARY && photo == null && !upload) {
+                    TextButton(onClick = { tab = Destination.AUTH }) {
+                        Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                        Text("Tài khoản")
+                    }
+                }
                 if (signedIn && tab == Destination.ASSISTANT && photo == null && !upload) {
                     TextButton(onClick = assistant::newConversation,
                         enabled = !assistant.busy && assistant.pending == null && assistant.execution?.status != "RUNNING") {
@@ -132,7 +138,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
         },
         bottomBar = {
             if (signedIn) NavigationBar(Modifier.testTag("bottom-navigation")) {
-                Destination.entries.forEach { destination ->
+                listOf(Destination.LIBRARY, Destination.ALBUMS, Destination.SEARCH, Destination.ASSISTANT).forEach { destination ->
                     NavigationBarItem(selected = tab == destination,
                         onClick = {
                             if (upload) libraryNeedsRefresh = true
@@ -141,7 +147,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
                         icon = { Icon(when (destination) {
                             Destination.LIBRARY -> Icons.Filled.Home
                             Destination.SEARCH -> Icons.Filled.Search
-                            Destination.ALBUMS -> Icons.Filled.Favorite
+                            Destination.ALBUMS -> Icons.Filled.List
                             Destination.ASSISTANT -> Icons.AutoMirrored.Filled.Send
                             Destination.AUTH -> Icons.Filled.AccountCircle
                         }, contentDescription = null) },

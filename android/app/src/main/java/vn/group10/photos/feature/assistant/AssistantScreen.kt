@@ -142,11 +142,12 @@ fun AssistantScreen(openPhoto: (String) -> Unit, openAlbum: (String) -> Unit) {
 @Composable
 private fun NumberedPhotos(ids: List<String>, unavailable: Set<String> = emptySet(), openPhoto: (String) -> Unit,
     selected: Set<String>? = null, selectionEnabled: Boolean = true, toggle: (String) -> Unit = {}) {
-    ids.chunked(3).forEachIndexed { row, photos ->
+    val columns = if (ids.size == 1) 1 else 2
+    ids.chunked(columns).forEachIndexed { row, photos ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             photos.forEachIndexed { column, id ->
                 Column(Modifier.weight(1f)) {
-                    val position = row * 3 + column + 1
+                    val position = row * columns + column + 1
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small)) {
                         if (id in unavailable) Text("Ảnh không còn khả dụng")
                         else SignedPhoto(id, Modifier.fillMaxSize(), onClick = { openPhoto(id) })
@@ -158,7 +159,7 @@ private fun NumberedPhotos(ids: List<String>, unavailable: Set<String> = emptySe
                     Text("số $position", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            repeat(3 - photos.size) { Spacer(Modifier.weight(1f)) }
+            repeat(columns - photos.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }

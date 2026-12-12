@@ -60,6 +60,7 @@ class PhotoAppE2eTest {
         ui.onNodeWithText("Mở album").performScrollTo().performClick()
         waitFor(hasTestTag("album-photo"))
         ui.onNodeWithText(name).assertExists()
+        tab("Thư viện")
         tab("Tài khoản")
         ui.onNodeWithText("Đăng xuất").performClick()
         waitFor(hasText("Đăng nhập", substring = false))
