@@ -142,7 +142,8 @@ def model_app():
 class RuleLlm:
     """Thay LLM bằng vài mẫu câu cố định, đủ để chạy các luồng tìm ảnh và tạo album."""
 
-    def __init__(self, provinces=()):
+    def __init__(self, provinces=(), translations=None):
+        self.translations = translations
         self.provinces = tuple((name, plain(name)) for _, name in provinces)
         self.calls = 0
         self.error = None
@@ -153,6 +154,10 @@ class RuleLlm:
     def translateDescription(self, text):
         if self.error:
             raise self.error
+        if self.translations is not None:
+            if text not in self.translations:
+                raise ValueError("Thiếu bản dịch thử nghiệm cho mô tả này.")
+            return self.translations[text]
         return text
 
     def parseIntent(self, context):
