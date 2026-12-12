@@ -44,6 +44,34 @@ _REMOVE_CRITERION = re.compile(
     re.IGNORECASE)
 
 
+_PHOTO_QUERY = re.compile(
+    r"^(?:tìm|tìm kiếm|cho (?:tôi|mình|tui) xem)\s+(?:(?:những|các|mấy)\s+)?"
+    r"(?:tấm|ảnh|hình)(?:\s+(?:ảnh|hình))?\s+(.+?)[?.!]*$", re.IGNORECASE,
+)
+_CONTEXTUAL = re.compile(
+    r"\b(?:hôm đó|hôm qua|hôm nay|năm|tháng|ngày|vừa rồi|ảnh này|ảnh đó|chụp ở|chụp tại|"
+    r"chỉ giữ|chỉ lấy|gần đây|tuần|lúc đó|như trên|vừa nói|ở đó)\b", re.IGNORECASE,
+)
+
+
+def complete_search_description(data, text):
+    """Recover a literal subject only when the parsed search lost every condition."""
+    if data["task"] != "SEARCH" or data["criteriaChanges"] or data["references"]:
+        return
+    match = _PHOTO_QUERY.fullmatch(text.strip())
+    if not match or _CONTEXTUAL.search(match[1]):
+        return
+    subject = match[1].strip()
+    lettering = re.fullmatch(r"(?:có|ghi|chứa) chữ\s+(.+)", subject, re.IGNORECASE)
+    if lettering:
+        field, value = "ocrKeyword", lettering[1].strip(' “”…"')
+    else:
+        field, value = "contentText", subject
+    if value:
+        data["criteriaChanges"] = [{"field": field, "value": value}]
+        data["missingInfo"] = [item for item in data["missingInfo"] if item != "DESCRIPTION"]
+
+
 def normalize_intent(intent, text, state):
     """Sửa các lỗi phân loại đã gặp khi chạy với LLM thật, dựa trên chính câu người dùng.
 
@@ -56,6 +84,7 @@ def normalize_intent(intent, text, state):
     data = intent.model_dump()
     if not _REMOVE_CRITERION.search(text):
         data["criteriaChanges"] = [c for c in data["criteriaChanges"] if c["value"] is not None]
+    complete_search_description(data, text)
     creating = bool(_CREATE_ALBUM.search(text))
     if creating and data["task"] not in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM"} and not (
             data["task"] is None and state.currentTask in {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM"}):

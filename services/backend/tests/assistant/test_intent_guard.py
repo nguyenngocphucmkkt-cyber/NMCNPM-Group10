@@ -93,3 +93,10 @@ def test_add_photos_to_existing_album_is_left_alone():
 def test_out_of_scope_is_left_alone():
     value = intent(task=None, out=True)
     assert normalize_intent(value, "tạo album thời tiết hôm nay?", IntentState()) == value
+
+
+def test_empty_parse_retains_literal_subject_and_quoted_text(rig):
+    reply = send(rig, intent(missing=["DESCRIPTION"]), "Tìm mấy tấm chụp ngoài biển")
+    assert "biển" in reply["state"]["criteria"]["contentText"]
+    reply = send(rig, intent(), "Tìm ảnh có chữ “Đà Lạt”")
+    assert reply["state"]["criteria"]["ocrKeyword"] == "Đà Lạt"
