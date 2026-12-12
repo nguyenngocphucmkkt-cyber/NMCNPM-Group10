@@ -18,11 +18,11 @@ import vn.group10.photos.core.ProvincePicker
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CriteriaFields(f: Conditions, enabled: Boolean, edit: (Conditions) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(f.description, { edit(f.copy(description = it)) }, enabled = enabled,
-            label = { Text("Mô tả ảnh") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            shape = MaterialTheme.shapes.large, label = { Text("Mô tả ảnh") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(f.ocr, { edit(f.copy(ocr = it)) }, enabled = enabled,
-            label = { Text("Chữ trong ảnh") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            shape = MaterialTheme.shapes.large, label = { Text("Chữ trong ảnh") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         ProvincePicker(f.province, enabled) { edit(f.copy(province = it)) }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf("Ngày tải lên", "Ngày chụp").forEachIndexed { index, label ->

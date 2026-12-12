@@ -29,6 +29,7 @@ class SearchViewModel : ViewModel() {
     var consent by mutableStateOf(false); private set
     private var pending: SearchAttempt? = null
     fun edit(value: Conditions) {
+        history=null
         fields=value
         pending=null
         page=null
@@ -60,9 +61,17 @@ class SearchViewModel : ViewModel() {
         pending=null
         history=null
     }
-    fun showHistory(repo: SearchRepository) = load { history=repo.history() }
+    fun showHistory(repo: SearchRepository) = load {
+        val rows = repo.history()
+        history = rows
+        page = null
+        consent = false
+    }
     fun open(repo: SearchRepository,id:String) = load {
-        page=repo.page(id,0)
+        val row = history?.firstOrNull { it.id == id }
+        page = repo.page(id, 0)
+        fields = row?.criteria ?: fields
+        history = null
         consent=false
         pending=null
     }
@@ -85,19 +94,35 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
     val context = LocalContext.current
     val catalog = remember { provinces(context) }
     val keyboard = LocalSoftwareKeyboardController.current
+    val showingFilters = vm.page == null && vm.history == null
+    androidx.activity.compose.BackHandler(!showingFilters && !vm.busy) { vm.edit(vm.fields) }
     LazyVerticalGrid(
-        columns = GridCells.Fixed(3), modifier = Modifier.fillMaxSize().testTag("search-results"),
+        columns = GridCells.Fixed(if (vm.page?.total == 1) 1 else 2), modifier = Modifier.fillMaxSize().testTag("search-results"),
         contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (showingFilters) {
                 CriteriaFields(vm.fields, !vm.busy, vm::edit)
+                if (!vm.fields.validDates) Text("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.", color = MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Button(enabled = !vm.busy && vm.fields.ready(), onClick = { vm.submit(repo); keyboard?.hide() }) {
                         Text(if (vm.busy) "Đang xử lý…" else "Tìm ảnh")
                     }
                     TextButton(enabled = !vm.busy, onClick = { vm.showHistory(repo) }) { Text("Lịch sử tìm kiếm") }
+                }
+                } else {
+                    Text(if (vm.history != null) "Lịch sử tìm kiếm" else "Kết quả tìm kiếm",
+                        style = MaterialTheme.typography.headlineSmall)
+                    if (vm.page != null) {
+                        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                            Text(historyLabel(HistoryItem("", "", vm.fields), catalog), Modifier.fillMaxWidth().padding(16.dp))
+                        }
+                    }
+                    OutlinedButton(onClick = { vm.edit(vm.fields) }, enabled = !vm.busy) {
+                        Text(if (vm.page != null) "Sửa điều kiện tìm kiếm" else "Về điều kiện tìm kiếm")
+                    }
                 }
                 if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error)
                 if (vm.consent) OutlinedButton(enabled = !vm.busy, onClick = { vm.submit(repo, true) }) {
@@ -116,7 +141,10 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
         vm.page?.let { page ->
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if ("indexing" in page.missing) Text("Một số ảnh đang được phân tích. Bạn có thể tìm lại khi ảnh sẵn sàng.")
+                    if ("indexing" in page.missing) {
+                        Text("Một số ảnh đang được phân tích.")
+                        TextButton(onClick = { vm.submit(repo) }, enabled = !vm.busy) { Text("Tìm lại") }
+                    }
                     if ("contentText" in page.missing) Text("Chưa tìm theo mô tả ảnh.")
                     Text(if (page.partial && page.total == 0) "Chưa tìm thấy ảnh trong phần đã xử lý." else if (page.total == 0) "Không có ảnh phù hợp." else "Tìm thấy ${page.total} ảnh", style = MaterialTheme.typography.titleMedium)
                 }

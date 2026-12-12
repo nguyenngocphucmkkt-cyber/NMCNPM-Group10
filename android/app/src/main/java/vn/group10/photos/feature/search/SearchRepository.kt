@@ -17,7 +17,8 @@ import vn.group10.photos.core.text
 
 data class Conditions(val description: String = "", val ocr: String = "", val province: String = "",
     val from: String = "", val to: String = "", val captured: Boolean = false) {
-    fun ready() = listOf(description, ocr, province, from, to).any { it.isNotBlank() }
+    val validDates get() = from.isBlank() || to.isBlank() || from <= to
+    fun ready() = validDates && listOf(description, ocr, province, from, to).any { it.isNotBlank() }
     fun json() = JSONObject().apply {
         put("timeType", if (captured) "CAPTURED" else "UPLOADED")
         mapOf("contentText" to description, "ocrKeyword" to ocr, "provinceCode" to province,
@@ -47,8 +48,11 @@ class SearchRepository(token: String, private val api: SearchApi = Network.api.c
     private fun read(response: Response<ResponseBody>): String {
         if (!response.isSuccessful) {
             val error = response.errorBody()?.use { runCatching { JSONObject(it.string()) }.getOrNull() }
-            throw ApiFailure(error?.optString("code").orEmpty(), error?.optString("message")?.takeIf { it.isNotBlank() }
-                ?: "Không đọc được dữ liệu (HTTP "+response.code()+").")
+            val wait = response.headers()["Retry-After"]?.toLongOrNull()
+            val message = error?.optString("message")?.takeIf { it.isNotBlank() }
+                ?: "Không đọc được dữ liệu (HTTP ${response.code()})."
+            throw ApiFailure(error?.optString("code").orEmpty(),
+                if (response.code() == 429 && wait != null) "$message Thử lại sau $wait giây." else message)
         }
         return response.body()?.use { it.string() } ?: throw IOException("Phản hồi trống.")
     }
