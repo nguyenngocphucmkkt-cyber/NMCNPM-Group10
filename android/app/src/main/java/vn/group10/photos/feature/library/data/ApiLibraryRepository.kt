@@ -120,6 +120,17 @@ class ApiLibraryRepository(
             PhotoPage((0 until array.length()).map { i -> parsePhoto(array.getJSONObject(i)) }, it.optStringOrNull("nextCursor"))
         }
 
+    override suspend fun editPhoto(photoId: String, name: String?, favorite: Boolean?): LibraryResult<Photo> {
+        val body = JSONObject().apply {
+            if (name != null) put("name", name)
+            if (favorite != null) put("isFavorite", favorite)
+        }.toString().toRequestBody(json)
+        return call(Request.Builder().url(url("photos/$photoId")).patch(body).build(), ::parsePhoto)
+    }
+
+    override suspend fun deletePhoto(photoId: String, requestId: String): LibraryResult<Unit> =
+        call(Request.Builder().url(url("photos/$photoId", mapOf("requestId" to requestId))).delete().build()) { Unit }
+
     override suspend fun getPhoto(photoId: String): LibraryResult<Photo> =
         call(Request.Builder().url(url("photos/$photoId")).build(), ::parsePhoto)
 
@@ -174,6 +185,7 @@ class ApiLibraryRepository(
         fun parsePhoto(o: JSONObject) = Photo(
             photoId = o.getString("photoId"),
             name = o.getString("name"),
+            isFavorite = o.optBoolean("isFavorite", false),
             sizeBytes = o.getLong("sizeBytes"),
             metadataStatus = ProcessingStatus.valueOf(o.getString("metadataStatus")),
             ocrStatus = ProcessingStatus.valueOf(o.getString("ocrStatus")),

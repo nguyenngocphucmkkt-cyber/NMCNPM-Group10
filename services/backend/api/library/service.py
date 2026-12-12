@@ -21,6 +21,7 @@ from uuid import UUID, uuid4
 
 import psycopg
 
+from api.core.requests import begin_request, update_request
 from . import repository as repo
 from .cleanup import DEFAULT_BACKOFF_SECONDS, CleanupReaper, CleanupScheduler
 from .errors import (
@@ -99,6 +100,7 @@ def photo_view(row: dict) -> dict:
         "capturedAt": _iso(row["captured_at"]),
         "provinceCode": row["province_code"],
         "thumbnailAvailable": row["thumbnail_key"] is not None,
+        "isFavorite": row["is_favorite"],
     }
 
 
@@ -440,7 +442,7 @@ class LibraryService:
 
     def start_cleanup(self) -> CleanupScheduler:
         """Luồng nền dọn CLEANUP_PENDING/lượt bị bỏ dở; router tự gọi qua lifespan."""
-        scheduler = CleanupScheduler(self.cleanup, self.config.cleanup_interval_seconds)
+        scheduler = CleanupScheduler(self.cleanup, self.config.cleanup_interval_seconds, self.resume_deletions)
         scheduler.start()
         return scheduler
 
@@ -455,6 +457,79 @@ class LibraryService:
         if row is None:
             raise photo_not_found()
         return photo_view(row)
+
+    def edit_photo(self, owner_id, photo_id, name, favorite):
+        if name is None and favorite is None:
+            raise invalid_upload("Chọn tên ảnh hoặc trạng thái yêu thích.")
+        if name is not None:
+            name = name.strip()
+            if not name or _BAD_NAME.search(name) or name in (".", ".."):
+                raise invalid_upload("Tên ảnh không hợp lệ.")
+        with self.uow.transaction() as conn:
+            repo.lock_owner(conn, owner_id)
+            current = repo.get_photo(conn, owner_id, photo_id)
+            if current is None:
+                raise photo_not_found()
+            if name is not None and current["name"] != name and conn.execute(
+                "SELECT 1 FROM photos WHERE owner_id=%s AND name=%s", (owner_id, name)
+            ).fetchone():
+                raise LibraryError(409, "PHOTO_NAME_TAKEN", "Đã có ảnh mang tên này.")
+            row = conn.execute(
+                "UPDATE photos SET name=COALESCE(%s,name), is_favorite=COALESCE(%s,is_favorite)"
+                " WHERE owner_id=%s AND photo_id=%s AND lifecycle='ACTIVE' RETURNING *",
+                (name, favorite, owner_id, photo_id),
+            ).fetchone()
+            if row is None:
+                raise photo_not_found()
+            return photo_view(row)
+
+    def delete_photo(self, owner_id, photo_id, request_id):
+        with self.uow.transaction() as conn:
+            request, _ = begin_request(conn, owner_id, request_id, "DELETE_PHOTO", {"photoId": str(photo_id)})
+            if request["status"] == "SUCCEEDED":
+                return {"photoId": str(photo_id)}
+            row = conn.execute("SELECT lifecycle,deletion_request_id FROM photos WHERE owner_id=%s"
+                               " AND photo_id=%s FOR UPDATE", (owner_id, photo_id)).fetchone()
+            if not row:
+                raise photo_not_found()
+            if row["lifecycle"] == "DELETING" and row["deletion_request_id"] != request_id:
+                raise LibraryError(409, "DELETE_IN_PROGRESS", "Ảnh đang được xóa.", True)
+            conn.execute("UPDATE photos SET lifecycle='DELETING', deletion_request_id=%s,"
+                         " delete_progress=COALESCE(delete_progress,'{}'::jsonb) WHERE photo_id=%s",
+                         (request_id, photo_id))
+        self.finish_delete(owner_id, photo_id, request_id)
+        return {"photoId": str(photo_id)}
+
+    def finish_delete(self, owner_id, photo_id, request_id):
+        with self.uow.transaction(read_only=True) as conn:
+            row = conn.execute("SELECT storage_key,thumbnail_key FROM photos WHERE owner_id=%s"
+                               " AND photo_id=%s AND deletion_request_id=%s",
+                               (owner_id, photo_id, request_id)).fetchone()
+        if not row:
+            return  # Another caller completed the same deletion.
+        for key in (row["storage_key"], row["thumbnail_key"]):
+            if key and not self.storage.delete(key):
+                raise storage_unavailable("Ảnh đang được xóa. Hệ thống sẽ kiểm tra và tiếp tục.")
+        with self.uow.transaction() as conn:
+            repo.lock_owner(conn, owner_id)
+            removed = conn.execute("DELETE FROM photos WHERE owner_id=%s AND photo_id=%s"
+                                   " AND deletion_request_id=%s RETURNING size_bytes",
+                                   (owner_id, photo_id, request_id)).fetchone()
+            if removed:
+                conn.execute("UPDATE users SET used_bytes=used_bytes-%s WHERE user_id=%s",
+                             (removed["size_bytes"], owner_id))
+                update_request(conn, owner_id, request_id, status="SUCCEEDED")
+
+    def resume_deletions(self):
+        with self.uow.transaction(read_only=True) as conn:
+            pending = conn.execute("SELECT owner_id,photo_id,deletion_request_id FROM photos"
+                                   " WHERE lifecycle='DELETING' ORDER BY photo_id").fetchall()
+        for row in pending:
+            try:
+                self.finish_delete(row["owner_id"], row["photo_id"], row["deletion_request_id"])
+            except LibraryError as exc:
+                if not exc.retryable:
+                    raise
 
     def list_photos(self, owner_id: UUID, cursor: str | None, limit: int) -> dict:
         after = _decode_cursor(cursor, owner_id) if cursor else None

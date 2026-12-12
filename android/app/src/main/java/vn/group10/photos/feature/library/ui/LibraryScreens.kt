@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -155,9 +156,28 @@ fun UploadScreen(viewModel: UploadViewModel, describe: (android.net.Uri) -> Sele
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun PhotoDetailScreen(viewModel: PhotoDetailViewModel) {
+fun PhotoDetailScreen(viewModel: PhotoDetailViewModel, onDeleted: () -> Unit = {}) {
     val state by viewModel.state.collectAsState()
+    var dialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var newName by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
+    if (dialog.isNotEmpty()) {
+        val rename = dialog == "rename"
+        androidx.compose.material3.AlertDialog(onDismissRequest = { dialog = "" },
+            title = { Text(if (rename) "Đổi tên ảnh" else "Xóa ảnh này?") },
+            text = {
+                if (rename) androidx.compose.material3.OutlinedTextField(newName, { newName = it }, singleLine = true,
+                    label = { Text("Tên ảnh") }, isError = newName.length > 255)
+                else Text("Ảnh sẽ được xóa khỏi thư viện và các album.")
+            },
+            confirmButton = { TextButton(enabled = !rename || newName.isNotBlank() && newName.length <= 255,
+                onClick = { dialog = ""; if (rename) viewModel.edit(name = newName.trim()) else viewModel.delete() }) {
+                Text(if (rename) "Lưu" else "Xóa ảnh")
+            } },
+            dismissButton = { TextButton(onClick = { dialog = "" }) { Text("Hủy") } })
+    }
     LaunchedEffect(viewModel) { viewModel.load() }
     VisiblePolling { viewModel.refreshPending() }
     val context = LocalContext.current
@@ -167,10 +187,22 @@ fun PhotoDetailScreen(viewModel: PhotoDetailViewModel) {
         if (state.photo == null && state.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.error != null) TextButton(onClick = viewModel::load) { Text("Tải lại ảnh") }
         state.photo?.let { photo ->
-            SignedPhoto(photo.photoId, Modifier.fillMaxWidth(), variant = "original", naturalAspect = true)
+            SignedPhoto(photo.photoId, Modifier.fillMaxWidth(), variant = "original", naturalAspect = true, description = photo.name)
+            if (state.deletePending) {
+                Text("Đang kiểm tra việc xóa ảnh.")
+                if (!state.saving) OutlinedButton(onClick = viewModel::delete) { Text("Kiểm tra lại") }
+            } else {
+                androidx.compose.foundation.layout.FlowRow {
+                    TextButton(enabled = !state.saving, onClick = { viewModel.edit(favorite = !photo.isFavorite) }) {
+                        Text(if (photo.isFavorite) "♥ Đã yêu thích" else "♡ Yêu thích")
+                    }
+                    TextButton(enabled = !state.saving, onClick = { newName = photo.name; dialog = "rename" }) { Text("Đổi tên") }
+                    TextButton(enabled = !state.saving, onClick = { dialog = "delete" }) { Text("Xóa ảnh", color = MaterialTheme.colorScheme.error) }
+                }
+            }
             state.refreshError?.let {
                 Text("Chưa cập nhật được thông tin: ${it.message}", color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = viewModel::load) { Text("Cập nhật thông tin") }
+                if (!state.deletePending) TextButton(onClick = viewModel::load) { Text("Cập nhật thông tin") }
             }
             Column(Modifier.padding(top = 16.dp)) {
                 PhotoInfoRow("Tên ảnh", photo.name)

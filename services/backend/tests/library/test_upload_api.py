@@ -431,3 +431,57 @@ def test_new_uploads_deduplicate_by_bytes_only_within_an_owner(client, db, stora
     assert quota(client, owner)["reservedBytes"] == 0
     assert len(storage.objects) == 2
     assert upload(other, "three.jpg").status_code == 200
+
+
+def test_photo_edits_delete_recovery_and_owner_isolation(client, db, storage, service):
+    owner, other = db.seed_owner(), db.seed_owner()
+    image = jpeg()
+    item = uuid4()
+    _, batch = reserve(client, owner, [(item, "bien.jpg", image)])
+    photo = put(client, owner, batch, item, image).json()["photo"]
+    path = "/v1/photos/" + photo["photoId"]
+    assert not photo["isFavorite"]
+    assert client.patch(path, headers=h(other), json={"name": "mine.jpg"}).status_code == 404
+    assert client.patch(path, headers=h(owner), json={"name": "   "}).status_code == 422
+    edited = client.patch(path, headers=h(owner), json={"name": "Nha Trang", "isFavorite": True}).json()
+    assert edited["name"] == "Nha Trang" and edited["isFavorite"]
+    request = {"requestId": str(uuid4())}
+    assert client.delete(path, headers=h(other), params=request).status_code == 404
+    original_delete = storage.delete
+    storage.delete = lambda key: False
+    try:
+        assert client.delete(path, headers=h(owner), params=request).status_code == 503
+        assert client.get(path, headers=h(owner)).status_code == 404
+        assert quota(client, owner)["usedBytes"] == len(image)
+    finally:
+        storage.delete = original_delete
+    service.resume_deletions()
+    for _ in range(2):
+        assert client.delete(path, headers=h(owner), params=request).status_code == 200
+    assert not storage.objects
+    assert quota(client, owner)["usedBytes"] == 0
+
+
+def test_demo_file_limit_accepts_exact_size_separately_from_quota(client, db, service, storage):
+    from dataclasses import replace
+    limit = 20 * 1024 * 1024
+    service.config = replace(service.config, upload_max_file_bytes=limit)
+    owner = db.seed_owner(limit_bytes=3 * limit)
+    base = jpeg()
+    # Valid JPEG COM segments, each within the format's 16-bit segment length.
+    length = limit - len(base)
+    padding = bytearray()
+    while length:
+        count = min(65530, length)
+        padding.extend(b"\xff\xfe" + (count - 2).to_bytes(2, "big") + bytes(count - 4))
+        length -= count
+    data = base[:2] + padding + base[2:]
+    item = uuid4()
+    response, batch = reserve(client, owner, [(item, "dung-bien.jpg", data)])
+    assert response.status_code == 200 and len(data) == limit
+    assert put(client, owner, batch, item, data).status_code == 200
+    actual_count = len(storage.objects)
+    over, _ = reserve(client, owner, [(uuid4(), "qua-bien.jpg", data + b"x")])
+    assert over.status_code == 413 and over.json()["code"] == "UPLOAD_TOO_LARGE"
+    assert quota(client, owner)["usedBytes"] == limit and quota(client, owner)["reservedBytes"] == 0
+    assert len(storage.objects) == actual_count

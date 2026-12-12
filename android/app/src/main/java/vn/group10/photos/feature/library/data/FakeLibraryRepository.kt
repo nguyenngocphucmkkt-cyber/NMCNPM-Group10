@@ -159,6 +159,19 @@ class FakeLibraryRepository(
     override suspend fun listPhotos(cursor: String?, limit: Int): LibraryResult<PhotoPage> =
         LibraryResult.Ok(PhotoPage(photos.values.reversed().take(limit), null))
 
+    override suspend fun editPhoto(photoId: String, name: String?, favorite: Boolean?): LibraryResult<Photo> {
+        val result = getPhoto(photoId)
+        if (result !is LibraryResult.Ok) return result
+        val photo = result.value.copy(name = name ?: result.value.name, isFavorite = favorite ?: result.value.isFavorite)
+        photos[photoId] = photo
+        return LibraryResult.Ok(photo)
+    }
+
+    override suspend fun deletePhoto(photoId: String, requestId: String): LibraryResult<Unit> {
+        photos.remove(photoId)
+        return LibraryResult.Ok(Unit)
+    }
+
     override suspend fun getPhoto(photoId: String): LibraryResult<Photo> = photos[photoId]?.let { LibraryResult.Ok(it) }
         ?: LibraryResult.Failure(ApiError("PHOTO_NOT_FOUND", "Không tìm thấy ảnh có thể truy cập.", false), 404)
 

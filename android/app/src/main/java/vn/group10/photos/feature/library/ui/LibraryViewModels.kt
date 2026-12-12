@@ -123,14 +123,44 @@ class UploadViewModel(repository: LibraryRepository, source: UploadSource) : Vie
 
 /** Tải thông tin ảnh; SignedPhoto trên màn hình tự quản lý URL có hạn. */
 class PhotoDetailViewModel(private val repository: LibraryRepository, private val photoId: String) : ViewModel() {
-    data class UiState(val photo: Photo? = null, val error: ApiError? = null, val refreshError: ApiError? = null)
+    data class UiState(val photo: Photo? = null, val error: ApiError? = null, val refreshError: ApiError? = null,
+        val saving: Boolean = false, val deleted: Boolean = false, val deletePending: Boolean = false)
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    private val deleteId = java.util.UUID.randomUUID().toString()
+
+    fun edit(name: String? = null, favorite: Boolean? = null) {
+        if (_state.value.saving || _state.value.deletePending) return
+        _state.value = _state.value.copy(saving = true, refreshError = null)
+        viewModelScope.launch {
+            _state.value = when (val result = repository.editPhoto(photoId, name, favorite)) {
+                is LibraryResult.Ok -> UiState(photo = result.value)
+                is LibraryResult.Failure -> _state.value.copy(saving = false, refreshError = result.error)
+            }
+        }
+    }
+
+    fun delete() {
+        if (_state.value.saving) return
+        _state.value = _state.value.copy(saving = true, deletePending = true, refreshError = null)
+        viewModelScope.launch {
+            _state.value = when (val result = repository.deletePhoto(photoId, deleteId)) {
+                is LibraryResult.Ok -> UiState(deleted = true)
+                is LibraryResult.Failure -> _state.value.copy(saving = false, deletePending = result.error.retryable,
+                    refreshError = result.error)
+            }
+        }
+    }
+
     suspend fun refreshPending() {
         val current = _state.value.photo ?: return
-        if (current.hasPendingAnalysis) when (val result = repository.getPhoto(photoId)) {
+        if (!current.hasPendingAnalysis || _state.value.saving || _state.value.deletePending) return
+        val initial = _state.value
+        val result = repository.getPhoto(photoId)
+        if (_state.value !== initial) return
+        when (result) {
             is LibraryResult.Ok -> _state.value = _state.value.copy(photo = result.value, refreshError = null)
             is LibraryResult.Failure -> _state.value = _state.value.copy(refreshError = result.error)
         }

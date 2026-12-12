@@ -27,6 +27,7 @@ data class Photo(
     val capturedAt: String?,
     val provinceCode: String?,
     val thumbnailAvailable: Boolean,
+    val isFavorite: Boolean = false,
 ) {
     private val steps: List<ProcessingStatus> get() = listOf(metadataStatus, ocrStatus, embeddingStatus)
 

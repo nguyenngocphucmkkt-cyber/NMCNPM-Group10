@@ -1,4 +1,4 @@
-﻿package vn.group10.photos.core
+package vn.group10.photos.core
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -162,7 +162,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
                 photo != null -> {
                     val id = photo!!
                     val vm: PhotoDetailViewModel = viewModel(key = "photo-$id", factory = modelFactory { feature.photoDetailViewModel(id) })
-                    PhotoDetailScreen(vm)
+                    PhotoDetailScreen(vm) { photo = null; library.refresh() }
                 }
                 upload -> {
                     val vm: UploadViewModel = viewModel(factory = modelFactory { feature.uploadViewModel(context.contentResolver) })
@@ -174,7 +174,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
                     if (custom != null) custom()
                     else when (tab) {
                         Destination.LIBRARY -> LibraryScreen(library, { photo = it }, { upload = true }, thumbnail = { item ->
-                            key(item.thumbnailAvailable) { SignedPhoto(item.photoId, Modifier.fillMaxWidth().aspectRatio(1f)) }
+                            key(item.thumbnailAvailable) { SignedPhoto(item.photoId, Modifier.fillMaxWidth().aspectRatio(1f), description = item.name) }
                         })
                         Destination.SEARCH -> SearchScreen(openPhoto = { photo = it })
                         Destination.ALBUMS -> AlbumsScreen(openPhoto = { photo = it }, vm = albums)

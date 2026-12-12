@@ -397,6 +397,120 @@ paths:
         schema: *id001
       description: Trả 404 cho ID không tồn tại, ảnh owner khác hoặc ảnh DELETING. Thiếu EXIF/GPS hoặc
         không có chữ là dữ liệu thiếu hợp lệ, vẫn có thể SUCCEEDED. Không trả object key hay khóa Storage.
+    patch:
+      operationId: libraryEditPhoto
+      summary: Đổi tên hoặc đặt trạng thái yêu thích
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name: {type: string, minLength: 1, maxLength: 255}
+                isFavorite: {type: boolean}
+            example: {isFavorite: true}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryPhoto'
+              examples:
+                example:
+                  value: *id002
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: PHOTO_NOT_FOUND
+                    message: Không tìm thấy ảnh có thể truy cập.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+        '409':
+          description: Tên ảnh trùng hoặc đang xóa bằng yêu cầu khác.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryError'}
+              example: {code: PHOTO_NAME_TAKEN, message: Đã có ảnh mang tên này., retryable: false}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+    delete:
+      operationId: libraryDeletePhoto
+      summary: Xóa ảnh gốc và ảnh thu nhỏ, giải phóng dung lượng một lần
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [photoId]
+                properties: {photoId: {type: string, format: uuid}}
+              examples:
+                example:
+                  value: {photoId: 00000000-0000-4000-8000-000000000001}
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: PHOTO_NOT_FOUND
+                    message: Không tìm thấy ảnh có thể truy cập.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+        '503':
+          description: Tệp đang được dọn. Thử lại cùng requestId.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryError'}
+              example: {code: STORAGE_UNAVAILABLE, message: Ảnh đang được xóa., retryable: true}
+      parameters:
+      - name: requestId
+        in: query
+        required: true
+        schema: *id001
+      - name: id
+        in: path
+        required: true
+        schema: *id001
   /photos/{id}/url:
     get:
       operationId: libraryGetPhotoUrl
@@ -559,6 +673,7 @@ components:
       - thumbnailAvailable
       properties:
         photoId: *id001
+        isFavorite: {type: boolean, default: false}
         name: &id005
           type: string
           minLength: 1

@@ -29,7 +29,7 @@ private object AppImages {
 
 @Composable
 fun SignedPhoto(photoId: String, modifier: Modifier = Modifier, variant: String = "thumbnail", onClick: (() -> Unit)? = null,
-    naturalAspect: Boolean = false) {
+    naturalAspect: Boolean = false, description: String = "Ảnh") {
     val session by Network.session.collectAsState()
     val scope = session?.scope
     val context = LocalContext.current
@@ -50,7 +50,7 @@ fun SignedPhoto(photoId: String, modifier: Modifier = Modifier, variant: String 
         if (url != null && error.isEmpty()) AsyncImage(
             model = ImageRequest.Builder(context).data(url).memoryCacheKey("$scope:$photoId:$variant:$attempt")
                 .diskCachePolicy(CachePolicy.DISABLED).build(),
-            imageLoader = AppImages.get(context), contentDescription = "Ảnh", contentScale = if (variant == "original") ContentScale.Fit else ContentScale.Crop,
+            imageLoader = AppImages.get(context), contentDescription = description, contentScale = if (variant == "original") ContentScale.Fit else ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
             onSuccess = { result ->
                 val size = result.painter.intrinsicSize
