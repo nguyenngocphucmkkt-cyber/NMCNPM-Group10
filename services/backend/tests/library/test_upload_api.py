@@ -411,3 +411,23 @@ def test_responses_do_not_leak_storage_keys(client, db):
     listing = client.get("/v1/photos", headers=h(owner)).json()
     text = json.dumps([body, listing])
     assert "original.jpg" not in text and "storage" not in text.lower()
+
+
+def test_new_uploads_deduplicate_by_bytes_only_within_an_owner(client, db, storage):
+    from concurrent.futures import ThreadPoolExecutor
+    owner, other = db.seed_owner(), db.seed_owner()
+    data = jpeg()
+    def upload(user, name):
+        item = uuid4()
+        response, batch = reserve(client, user, [(item, name, data)])
+        assert response.status_code == 200
+        return put(client, user, batch, item, data)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda name: upload(owner, name), ["one.jpg", "two.jpg"]))
+    assert sorted(r.status_code for r in results) == [200, 409]
+    failure = next(r for r in results if r.status_code == 409)
+    assert failure.json()["code"] == "DUPLICATE_IMAGE" and not failure.json()["retryable"]
+    assert quota(client, owner)["usedBytes"] == len(data)
+    assert quota(client, owner)["reservedBytes"] == 0
+    assert len(storage.objects) == 2
+    assert upload(other, "three.jpg").status_code == 200

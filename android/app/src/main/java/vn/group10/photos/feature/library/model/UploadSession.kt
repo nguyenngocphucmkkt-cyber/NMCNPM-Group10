@@ -35,8 +35,8 @@ data class UploadRow(
 ) {
     /** Cho đối chiếu lại lỗi server sau khi người dùng xử lý quota hoặc lượt truyền khác đã kết thúc. */
     val canRetry: Boolean get() = status != UploadItemStatus.STORED && when (error?.code) {
-        "SOURCE_UNAVAILABLE", "SESSION_CHANGED", "UNSUPPORTED_MEDIA_TYPE" -> false
-        else -> true
+        null, "QUOTA_EXCEEDED", "UPLOAD_ITEM_CONFLICT" -> true
+        else -> error?.retryable == true
     }
 }
 

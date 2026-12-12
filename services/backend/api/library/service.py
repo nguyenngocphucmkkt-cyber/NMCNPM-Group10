@@ -220,7 +220,9 @@ class LibraryService:
                     "status": "SUCCEEDED" if stored else "FAILED" if failed else "PENDING",
                     "error": item["error"] if failed else None,
                     "error_code": item["error"]["code"] if failed and item["error"] else None,
-                    "can_retry": not stored,
+                    "can_retry": not stored and (
+                        not failed or bool(item["error"] and item["error"]["retryable"])
+                    ),
                 }
             )
         self.requests.update(conn, owner_id, request_id, batch["status"], items, retry=retry)
@@ -251,6 +253,8 @@ class LibraryService:
             thumbnail_key = None
         try:
             return self._commit_item(owner_id, request_id, item, attempt, checked, thumbnail_key, sha256)
+        except LibraryError as error:
+            self._fail_item(owner_id, request_id, item, attempt, error, written=True)
         except psycopg.Error:
             return self._resolve_commit_error(owner_id, request_id, item, attempt)
 
@@ -334,6 +338,9 @@ class LibraryService:
             if current is None or current["status"] != "UPLOADING" or current["attempt_id"] != attempt:
                 lost = True
             else:
+                # All photo commits for this owner already hold the user-row lock.
+                if repo.has_content(conn, owner_id, sha256):
+                    raise LibraryError(409, "DUPLICATE_IMAGE", "Ảnh này đã có trong thư viện của bạn.")
                 name = repo.unique_name(conn, owner_id, current["stored_name"])
                 photo = repo.insert_photo_and_jobs(
                     conn,

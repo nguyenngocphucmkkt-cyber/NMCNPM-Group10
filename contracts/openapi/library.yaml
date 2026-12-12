@@ -183,6 +183,11 @@ paths:
                     code: UPLOAD_ITEM_CONFLICT
                     message: Mục đang được truyền hoặc đã lưu với byte khác.
                     retryable: false
+                duplicate:
+                  value:
+                    code: DUPLICATE_IMAGE
+                    message: Ảnh này đã có trong thư viện của bạn.
+                    retryable: false
         '413':
           description: Error
           content:

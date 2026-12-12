@@ -184,3 +184,12 @@ def active_ids(conn, owner_id: UUID, photo_ids: list[UUID], *, lock: bool) -> se
         (owner_id, list(photo_ids)),
     ).fetchall()
     return {row["photo_id"] for row in rows}
+
+
+def has_content(conn, owner_id, digest):
+    return conn.execute(
+        """SELECT 1 FROM upload_items i JOIN photos p ON p.photo_id = i.photo_id
+           WHERE i.owner_id = %s AND p.owner_id = %s AND p.lifecycle = 'ACTIVE'
+             AND i.status = 'STORED' AND i.content_sha256 = %s LIMIT 1""",
+        (owner_id, owner_id, digest),
+    ).fetchone() is not None
