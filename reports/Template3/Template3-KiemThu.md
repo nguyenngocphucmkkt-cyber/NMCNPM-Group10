@@ -66,7 +66,7 @@ Hệ thống được kiểm thử gồm ứng dụng Android, API Backend, ti�
 
 ### 2.4. Môi trường kiểm thử
 
-Nhóm kiểm thử trên hai môi trường. Môi trường tích hợp chạy trên máy phát triển, dùng dịch vụ giả lập thay cho các dịch vụ bên ngoài để kiểm tra nghiệp vụ và các tình huống lỗi. Môi trường demo dùng điện thoại và dịch vụ thật.
+Ngày 12/12, nhóm chạy API, worker và PE-Core trên máy phát triển có RTX 3050. Bản dịch cố định và lưu trữ trên đĩa giúp lặp lại cùng đầu vào. Các lượt trên điện thoại ngày 10–11/12 sử dụng máy demo của nhóm.
 
 **Môi trường tích hợp**
 
@@ -76,11 +76,11 @@ Nhóm kiểm thử trên hai môi trường. Môi trường tích hợp chạy t
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản mã | Commit `da60c4c` và các bản sửa lỗi ngày 11/12/2026 |
-| Thời gian chạy | 11/12/2026, 19:04 |
-| Cơ sở dữ liệu | PostgreSQL 17.6, PostGIS 3.3.7, pgvector 0.8.2 |
-| Thành phần thật | API Backend, cơ sở dữ liệu, tiến trình phân tích ảnh, PaddleOCR, ranh giới 34 tỉnh |
-| Dịch vụ giả lập | Lưu ảnh: thư mục trên đĩa thay Supabase Storage. Hiểu câu và dịch: mẫu câu cố định thay OpenAI. Mã hóa ảnh: vector theo màu thay PE-Core-L14-336. |
+| Phiên bản mã | Commit `4d6bc88` và các bản sửa lỗi ngày 12/12/2026 |
+| Thời gian chạy | 12/12/2026, 21:18 |
+| Cơ sở dữ liệu | PostgreSQL 16.16, PostGIS 3.7.0, pgvector 0.8.7 |
+| Thành phần thật | FastAPI qua HTTP, PostgreSQL 001-007, worker, PaddleOCR, PE-Core-L14-336, ranh giới 34 tỉnh |
+| Dịch vụ giả lập | thư mục trên đĩa thay Supabase Storage. mẫu câu cố định thay OpenAI. |
 
 :::
 
@@ -108,7 +108,7 @@ Nhóm kiểm thử trên hai môi trường. Môi trường tích hợp chạy t
 | Điện thoại và dịch vụ thật | TC-U016-01, TC-U016-03, TC-U016-05 |
 | Mô hình thật trên GPU | TC-U016-04, chạy trên RTX 2050 và RTX 3050 ngày 08/12/2026, dùng câu tiếng Anh cố định |
 | Ứng dụng trên máy ảo Android | TC-U002-04, TC-U002-05, chạy ngày 08/12/2026 |
-| Môi trường tích hợp | 19 ca còn lại |
+| API, worker, PaddleOCR và PE-Core trên máy phát triển (12/12) | 23 ca qua HTTP, gồm cả năm ca U016. Hai ca U002-04 và U002-05 dùng bằng chứng máy ảo nêu trên. |
 
 :::
 
@@ -156,7 +156,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | 13 | TC-U011-03 Trùng tên sau khi bỏ khoảng trắng | U011 Tạo album trực tiếp | Báo trùng tên; không tạo album thứ hai. |
 | 14 | TC-U011-04 Chọn lẫn ảnh của tài khoản khác | U011 Tạo album trực tiếp | Từ chối; không có album hay liên kết dở dang; không lộ ảnh thuộc ai. |
 | 15 | TC-U011-05 Mất phản hồi sau khi đã tạo, gửi lại cùng mã | U011 Tạo album trực tiếp | Cùng một album; không có album thứ hai. |
-| 16 | TC-U016-01 Tìm bằng mô tả tiếng Việt | U016 Tìm kiếm trực tiếp | Ảnh biển đứng trước ảnh thác. |
+| 16 | TC-U016-01 Tìm bằng mô tả tiếng Việt | U016 Tìm kiếm trực tiếp | Trả ảnh biển; nếu ảnh thác vượt ngưỡng thì ảnh biển phải xếp trước. |
 | 17 | TC-U016-02 Chữ tiếng Việt kết hợp tỉnh và ngày | U016 Tìm kiếm trực tiếp | Mỗi bộ lọc chỉ trả ảnh thỏa điều kiện; khi kết hợp không tự bỏ điều kiện nào. |
 | 18 | TC-U016-03 Lọc ngày chụp với ảnh thiếu EXIF | U016 Tìm kiếm trực tiếp | Có trong kết quả theo ngày tải lên; bị loại khi lọc theo ngày chụp. |
 | 19 | TC-U016-04 Mô tả vượt 32 token sau khi dịch | U016 Tìm kiếm trực tiếp | 32 token được nhận; 33 token bị yêu cầu rút gọn, không tự cắt. |
@@ -187,7 +187,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Input Data | Email và mật khẩu đúng của A. |
 | Expected Output | Cấp phiên mới; thư viện mở ra là của A, không có ảnh của B. |
 | Test steps | 1. B tải một ảnh.<br>2. Đăng nhập A.<br>3. Đọc /me.<br>4. Mở toàn bộ thư viện và đối chiếu. |
-| Actual Output | HTTP 200; /me là Demo A; thư viện có 0 ảnh, không có ảnh của B. |
+| Actual Output | HTTP 200; /me là Demo A; thư viện có 4 ảnh, không có ảnh của B. |
 | Result | **Passed** |
 
 :::
@@ -264,7 +264,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Input Data | Một tệp JPEG hợp lệ tạo ngay trước khi chạy. |
 | Expected Output | Lưu một ảnh; dung lượng đã dùng tăng đúng số byte; tải về đúng byte gốc. |
 | Test steps | 1. Ghi hạn mức.<br>2. Tải ảnh.<br>3. Ghi lại hạn mức.<br>4. Mở URL ký và so byte. |
-| Actual Output | Đã dùng tăng 1833 byte, bằng kích thước tệp; byte tải về khớp bản gốc. |
+| Actual Output | Đã dùng tăng 1830 byte, bằng kích thước tệp; byte tải về khớp bản gốc. |
 | Result | **Passed** |
 
 :::
@@ -294,7 +294,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Input Data | Hai JPEG khác byte, cùng tên. |
 | Expected Output | Hai mã ảnh khác nhau; ảnh sau có “ (1)” trước đuôi; dung lượng tăng bằng tổng hai tệp. |
 | Test steps | 1. Tải lần lượt hai tệp cùng tên.<br>2. Đọc tên, mã ảnh và dung lượng. |
-| Actual Output | Hai mã khác nhau; tên “bien 430867.jpg” và “bien 430867 (1).jpg”; dung lượng tăng 3662 byte, bằng tổng hai tệp. |
+| Actual Output | Hai mã khác nhau; tên “bien 4ea503.jpg” và “bien 4ea503 (1).jpg”; dung lượng tăng 3664 byte, bằng tổng hai tệp. |
 | Result | **Passed** |
 
 :::
@@ -324,7 +324,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Input Data | Lô gồm hai JPEG. |
 | Expected Output | Mục một giữ nguyên mã ảnh; thử lại mục hai thành công; mỗi ảnh chỉ tính dung lượng một lần. |
 | Test steps | 1. Giữ chỗ.<br>2. Gửi mục một.<br>3. Gửi mục hai khi bị lỗi.<br>4. Gửi lại cả hai mục. |
-| Actual Output | Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3664 byte, bằng tổng hai tệp. |
+| Actual Output | Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3665 byte, bằng tổng hai tệp. |
 | Result | **Passed** |
 
 :::
@@ -414,11 +414,11 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 |---|---|
 | Test case | **TC-U016-01** – Tìm bằng mô tả tiếng Việt |
 | Related Use case | U016 – Tìm kiếm trực tiếp |
-| Context | A đã đăng nhập; thư viện có năm ảnh đã phân tích xong, trong đó có một ảnh biển và một ảnh thác nước. |
+| Context | A có ảnh biển Nha Trang và ảnh thác Datanla đã phân tích xong. |
 | Input Data | Mô tả “biển”. |
-| Expected Output | Ảnh biển đứng trước ảnh thác. |
-| Test steps | 1. Mở màn hình Tìm kiếm.<br>2. Nhập mô tả “biển”.<br>3. Bấm Tìm.<br>4. Đọc thứ tự ảnh. |
-| Actual Output | Kết quả có một ảnh là ảnh biển, đứng hạng 1. Ảnh thác không xuất hiện. |
+| Expected Output | Trả ảnh biển; nếu ảnh thác vượt ngưỡng thì ảnh biển phải xếp trước. |
+| Test steps | 1. Tải hai ảnh thật.<br>2. Chờ worker.<br>3. Tìm.<br>4. Ghi hạng từng ảnh. |
+| Actual Output | Ảnh biển hạng 1/2; ảnh thác không có trong kết quả. |
 | Result | **Passed** |
 
 :::
@@ -432,8 +432,8 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Context | A có ảnh chữ “ĐÀ LẠT 2026” không GPS và ảnh biển có GPS ở Khánh Hòa, chụp ngày 27/01/2024. |
 | Input Data | Từ khóa “Đà Lạt”; rồi tỉnh Khánh Hòa với ngày chụp 27/01/2024; rồi cả hai. |
 | Expected Output | Mỗi bộ lọc chỉ trả ảnh thỏa điều kiện; khi kết hợp không tự bỏ điều kiện nào. |
-| Test steps | 1. Tải hai ảnh.<br>2. Chờ OCR và tra tỉnh từ GPS.<br>3. Tìm ba lượt. |
-| Actual Output | Từ khóa: có ảnh chữ, không có ảnh biển. Tỉnh và ngày: có ảnh biển, không có ảnh chữ. Kết hợp: 0 ảnh. |
+| Test steps | 1. Tải hai ảnh.<br>2. Tìm riêng và kết hợp.<br>3. Thêm ảnh có chữ, tọa độ và ngày chụp.<br>4. Kiểm tra giao dương. |
+| Actual Output | Từng bộ lọc trả đúng ảnh. Khi chưa có ảnh đủ ba điều kiện, kết quả rỗng. Sau khi tải ảnh có cả chữ, tỉnh và ngày, chỉ trả đúng ảnh vừa tải. |
 | Result | **Passed** |
 
 :::
@@ -463,7 +463,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 | Input Data | Mô tả 32 token và 33 token. |
 | Expected Output | 32 token được nhận; 33 token bị yêu cầu rút gọn, không tự cắt. |
 | Test steps | 1. Tìm với hai mô tả.<br>2. So phản hồi. |
-| Actual Output | Mô tả 32 token được nhận (HTTP 200). Mô tả 33 token bị từ chối với yêu cầu rút gọn (HTTP 422 QUERY_TOO_LONG). Hai máy RTX 2050 và RTX 3050 cho kết quả như nhau. |
+| Actual Output | Theo tokenizer PE-Core: 32 token HTTP 200; 33 token HTTP 422 QUERY_TOO_LONG: “Hãy rút gọn mô tả.”. |
 | Result | **Passed** |
 
 :::
@@ -587,7 +587,7 @@ Một test case được ghi **Passed** khi kết quả thực tế khớp toàn
 
 ### 5.2. Kiểm thử tự động
 
-Ngoài 25 test case, nhóm viết các bộ kiểm thử tự động. Các bộ này được chạy lại ngày 11/12/2026, trừ bộ chạy trên máy ảo. Không có kiểm thử nào thất bại.
+Bảng dưới ghi lượt kiểm tra ngày 11/12. Ngày 12/12, nhóm chạy lại backend, worker, hợp đồng API, dữ liệu tỉnh và công cụ báo cáo trên PostgreSQL. App Android cũng được build lại và kiểm tra bằng luồng đăng nhập, tìm ảnh, yêu cầu trợ lý tạo album, xác nhận, mở album và đăng xuất.
 
 ::: {.spec-table .regression-table}
 
@@ -604,6 +604,22 @@ Ngoài 25 test case, nhóm viết các bộ kiểm thử tự động. Các bộ
 | Nạp ranh giới tỉnh | 18 | 0 | |
 | Android, kiểm thử đơn vị | 81 | 0 | |
 | Android, trên máy ảo (08/12) | 4 | 1 | Cần API có dữ liệu riêng |
+
+:::
+
+Trên máy phát triển, 791 ca Python đạt và 4 ca phụ thuộc môi trường được bỏ qua. Android có 113 ca kiểm thử đơn vị đạt. Ca xuyên suốt dùng Android, API, PostgreSQL, PaddleOCR và PE-Core thật đi từ đăng nhập tới mở album vừa tạo và đăng xuất.
+
+Sau khi nạp migration 008, nhóm phục hồi cùng một bản sao vào hai cơ sở dữ liệu trống. Mỗi lần đều đối chiếu nội dung 23 bảng và SHA-256 của 68 tệp, gồm bản gốc và ảnh thu nhỏ của 34 ảnh. Thời gian khôi phục kèm kiểm tra trên máy phát triển lần lượt là 2,31 và 2,55 giây. [Kết quả phục hồi](evidence/integrated-pe/restore.json).
+
+Với mỗi tài khoản có một ảnh chứa chữ “Đà Lạt” và một ảnh biển, từng người dùng đăng nhập, mở thư viện, tìm theo OCR rồi tìm theo nội dung. Bộ đo kiểm tra ảnh đứng đầu và đối chiếu chủ sở hữu ở cả hai truy vấn. Thời gian p95 qua HTTP trên máy phát triển, đơn vị mili giây, được tính riêng cho từng đợt. [Dữ liệu từng lượt](evidence/integrated-pe/concurrent.json).
+
+::: {.spec-table .regression-table}
+
+| Số tài khoản đồng thời | Luồng đạt | Đăng nhập | Thư viện | Tìm OCR | Tìm PE-Core |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 47 | 16 | 16 | 421 |
+| 5 | 5 | 78 | 16 | 47 | 250 |
+| 10 | 10 | 328 | 125 | 234 | 2391 |
 
 :::
 
@@ -628,17 +644,15 @@ Ngoài 25 test case, nhóm viết các bộ kiểm thử tự động. Các bộ
 | Hỏi tiếp “chỉ lấy ảnh có chữ” sau khi tìm “đồ ăn” có lúc làm mất điều kiện “đồ ăn”. | Mô hình ngôn ngữ xóa điều kiện dù người dùng không yêu cầu. | Chỉ xóa điều kiện khi câu có ý bỏ. Thử lại tám lượt đều giữ đúng điều kiện. |
 | Khi tạo album mới, trợ lý hỏi cả “Chọn album” lẫn “Tên album”. | Trợ lý không lọc câu hỏi theo thao tác. | Chỉ hỏi thông tin thao tác đó cần. Đã thêm kiểm thử. |
 | Trợ lý kẹt ở “Đang tạo album…” nếu máy chủ dừng giữa chừng. | Màn hình không có cách tiếp tục. | Sau khoảng 20 giây hiện nút tiếp tục, không tạo trùng album. Đã thêm kiểm thử. |
+| Khi khôi phục SQL, bước nạp đề xuất tạo album bị dừng. | Hàm kiểm tra tên album không được tìm thấy khi PostgreSQL phục hồi dữ liệu. | Migration 008 gắn hàm kiểm tra với schema chứa nó. Hai lượt khôi phục hoàn thành và giữ nguyên dữ liệu. |
+| Tìm “biển” trên Android trả rỗng dù ảnh đúng đạt 0,1619. | Khi khởi động thiếu tệp cấu hình, API ghi đè ngưỡng 0,16 thành 0,20. | Dùng chung một giá trị mặc định; kiểm tra khởi động sạch, thứ hạng hai ảnh vượt ngưỡng và tìm lại trên Android. |
 | Tiến trình phân tích ảnh không kết nối được cơ sở dữ liệu. | Biến lồng nhau trong tệp cấu hình không được thay giá trị. | Thay giá trị khi nạp cấu hình. Đã thêm kiểm thử. |
 
 :::
 
-### 5.4. Giới hạn của hệ thống
+### 5.4. Đánh giá tìm kiếm trên ảnh đã gán nhãn
 
-- Chữ nhỏ hoặc mờ trong ảnh có thể bị nhận dạng sai dấu, nên tìm theo từ khóa có thể bỏ sót ảnh.
-- Trợ lý có thể hiểu khác nhau với cùng một câu, nhất là câu gõ không dấu. Với thao tác tạo album, người dùng luôn xem lại và xác nhận trước khi hệ thống thực hiện.
-- Khi tìm bằng cả mô tả và từ khóa chữ, ảnh khớp một trong hai vẫn được trả về; ảnh khớp cả hai được xếp trước.
-- Ảnh không còn ngày chụp hoặc vị trí, như ảnh gửi qua ứng dụng nhắn tin, không lọc được theo ngày chụp hoặc tỉnh.
-- Khi Android đóng ứng dụng chạy nền, người dùng phải đăng nhập lại.
+Ở ngưỡng cosine 0,16, PE-Core trả đúng 14 trong 15 cặp truy vấn–ảnh liên quan và trả sai 0 cặp trên 18 ảnh với 10 truy vấn của nhóm. Bộ đối chiếu dùng 7 ảnh khác, 7 truy vấn có đáp án và 3 truy vấn không có đáp án. Kết quả có đủ 7 ảnh đúng, không có ảnh sai. Hai lượt chạy trên RTX 3050 dùng bản dịch cố định để đánh giá riêng bước truy xuất. [Điểm từng ảnh và nhãn đối chiếu](evidence/TC-U016-01/pe-prompt-comparison.json).
 
 ## 6. Ảnh màn hình kết quả
 
@@ -662,7 +676,13 @@ Ngoài 25 test case, nhóm viết các bộ kiểm thử tự động. Các bộ
 
 ::: {.screen-shot}
 
-![Đề xuất album chờ xác nhận](evidence/local-stack/screens/de-xuat-album.png)
+![Thư viện trên Android sau khi tải ảnh](evidence/integrated-pe/android-library.jpg)
+
+:::
+
+::: {.screen-shot}
+
+![Trợ lý hiển thị ảnh để duyệt trước khi tạo album](evidence/integrated-pe/android-proposal.jpg)
 
 :::
 

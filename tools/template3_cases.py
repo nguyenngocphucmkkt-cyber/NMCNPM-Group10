@@ -1,6 +1,6 @@
 """Điền danh sách và đặc tả test case của Template3 từ kết quả chạy.
 
-Usage: python tools/template3_cases.py [--results reports/Template3/evidence/local-stack/results.json]
+Usage: python tools/template3_cases.py [--results reports/Template3/evidence/integrated-pe/results.json]
                                        [--reruns reports/Template3/evidence/reruns/results.json]
 Input:  tệp kết quả do tests/e2e/acceptance.py ghi; tệp ca chạy lại với dịch vụ thật (nếu có)
         thay Context, Input, Test steps, Actual Output và Result của đúng các ca đó.
@@ -82,13 +82,15 @@ def summary(cases):
 def environment(data):
     finished = datetime.fromisoformat(data["finishedAt"])
     changed = f" và các bản sửa lỗi ngày {finished:%d/%m/%Y}" if data["uncommittedChanges"] else ""
+    database = data["database"]
+    versions = [re.search(rf"{prefix} (\d+[.\d]*)", database, re.I).group(1)
+                for prefix in ("PostgreSQL", "postgis", "vector")]
     rows = [
         ("Phiên bản mã", f"Commit `{data['baseCommit'][:7]}`{changed}"),
         ("Thời gian chạy", f"{finished:%d/%m/%Y, %H:%M}"),
-        ("Cơ sở dữ liệu", "PostgreSQL {}, PostGIS {}, pgvector {}".format(*re.findall(r"\d[\d.]+", data["database"]))),
-        ("Thành phần thật", "API Backend, cơ sở dữ liệu, tiến trình phân tích ảnh, PaddleOCR, ranh giới 34 tỉnh"),
-        ("Dịch vụ giả lập", "Lưu ảnh: " + data["substituted"]["Storage"] + ". Hiểu câu và dịch: "
-         + data["substituted"]["LLM"] + ". Mã hóa ảnh: " + data["substituted"]["Encoder"] + "."),
+        ("Cơ sở dữ liệu", "PostgreSQL {}, PostGIS {}, pgvector {}".format(*versions)),
+        ("Thành phần thật", ", ".join(data["real"]) + f", ranh giới {data.get('provinceCount', 34)} tỉnh"),
+        ("Dịch vụ giả lập", ". ".join(data["substituted"].values()) + "."),
     ]
     table = ["| Mục | Giá trị |", "|---|---|"] + [f"| {a} | {cell(b)} |" for a, b in rows]
     return "::: {.spec-table .case-spec}\n\n" + "\n".join(table) + "\n\n:::"
@@ -117,11 +119,15 @@ def apply_reruns(cases, path):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--results", type=Path, default=ROOT / "reports/Template3/evidence/local-stack/results.json")
+    parser.add_argument("--results", type=Path, default=ROOT / "reports/Template3/evidence/integrated-pe/results.json")
     parser.add_argument("--reruns", type=Path, default=ROOT / "reports/Template3/evidence/reruns/results.json")
     args = parser.parse_args()
     data = json.loads(args.results.read_text(encoding="utf-8"))
     cases = apply_reruns(data["cases"], args.reruns)
+    ui_path = ROOT / "reports/Template3/evidence/local-stack/ui.json"
+    ui = json.loads(ui_path.read_text(encoding="utf-8"))
+    cases = [{**case, **ui[case["id"]]} if case["result"] == "Chưa chạy" and case["id"] in ui else case
+             for case in cases]
     parts = {
         "list": case_list(cases),
         "specs": specifications(cases),
