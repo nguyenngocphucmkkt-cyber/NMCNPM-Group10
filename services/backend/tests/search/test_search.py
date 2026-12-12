@@ -144,3 +144,16 @@ def test_two_independent_matches_precede_single_channel_hits():
     first = [f"a{i}" for i in range(100)] + ["both"]
     second = [f"b{i}" for i in range(100)] + ["both"]
     assert fuse_rankings([first, second], 2) == ["both", "a0"]
+
+
+def test_delete_history_is_private_and_does_not_remove_photos(api):
+    http, _ = api
+    search_id = send(http, {"ocrKeyword": "đà nẵng"}).json()["searchId"]
+    path = "/v1/searches/" + search_id
+    before = http.get(path, headers=AUTH).json()["items"]
+    assert before
+    assert http.delete(path, headers=OTHER).status_code == 404
+    assert http.delete(path, headers=AUTH).json() == {"searchId": search_id}
+    assert http.get(path, headers=AUTH).status_code == 404
+    assert http.get("/v1/searches", headers=AUTH).json() == []
+    assert send(http, {"ocrKeyword": "đà nẵng"}).json()["items"] == before

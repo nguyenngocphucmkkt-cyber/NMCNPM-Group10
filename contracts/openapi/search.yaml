@@ -106,6 +106,43 @@ paths:
                 sample:
                   externalValue: ../examples/search/listSearchHistory-401.json
   /searches/{searchId}:
+    delete:
+      operationId: deleteSearchRecord
+      summary: Xóa một lượt tìm của tài khoản hiện tại
+      parameters:
+      - name: searchId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Đã xóa lượt tìm
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [searchId]
+                properties:
+                  searchId: {type: string, format: uuid}
+              examples:
+                sample:
+                  externalValue: ../examples/search/deleteSearchRecord-200.json
+        '404':
+          description: Không tìm thấy lượt tìm trong tài khoản.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-404.json
+        '401':
+          description: Đăng nhập để xóa lượt tìm.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-401.json
     get:
       operationId: readSearchPage
       summary: Mở kết quả theo thứ tự đã lưu

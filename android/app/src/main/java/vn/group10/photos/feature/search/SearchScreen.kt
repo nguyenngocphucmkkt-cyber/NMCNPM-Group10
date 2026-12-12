@@ -75,6 +75,10 @@ class SearchViewModel : ViewModel() {
         consent=false
         pending=null
     }
+    fun remove(repo: SearchRepository, id: String) = load {
+        repo.delete(id)
+        history = history?.filterNot { it.id == id }
+    }
     fun more(repo: SearchRepository) = load {
         val old=page ?: return@load
         val next=old.next ?: return@load
@@ -94,6 +98,13 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
     val context = LocalContext.current
     val catalog = remember { provinces(context) }
     val keyboard = LocalSoftwareKeyboardController.current
+    var deleteItem by remember(current.scope) { mutableStateOf<HistoryItem?>(null) }
+    deleteItem?.let { row ->
+        AlertDialog(onDismissRequest = { deleteItem = null }, title = { Text("Xóa lượt tìm này?") },
+            text = { Text(historyLabel(row, catalog)) },
+            confirmButton = { TextButton(onClick = { deleteItem = null; vm.remove(repo, row.id) }) { Text("Xóa") } },
+            dismissButton = { TextButton(onClick = { deleteItem = null }) { Text("Hủy") } })
+    }
     val showingFilters = vm.page == null && vm.history == null
     androidx.activity.compose.BackHandler(!showingFilters && !vm.busy) { vm.edit(vm.fields) }
     LazyVerticalGrid(
@@ -134,7 +145,10 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
             if (rows.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Chưa có lượt tìm.") }
             items(rows, key = { "history-${it.id}" }, span = { GridItemSpan(maxLineSpan) }) { row ->
                 OutlinedCard(onClick = { vm.open(repo, row.id) }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(historyLabel(row, catalog), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                    Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(historyLabel(row, catalog), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { deleteItem = row }, enabled = !vm.busy) { Text("Xóa") }
+                    }
                 }
             }
         }

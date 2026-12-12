@@ -17,6 +17,7 @@ class PhotoFlowRegressionTest {
     @Test fun historyResultRestoresSavedCriteria() {
         val api = object : SearchApi {
             override suspend fun search(token:String,input:RequestBody,scope:SessionScope?):Response<ResponseBody> = error("unused")
+            override suspend fun delete(token:String,id:String,scope:SessionScope?) = Response.success("{}".toResponseBody())
             override suspend fun history(token:String,scope:SessionScope?) = Response.success("""[{"searchId":"old","criteria":{"contentText":"rừng"}}]""".toResponseBody())
             override suspend fun page(token:String,id:String,offset:Int,scope:SessionScope?) = Response.success("""{"searchId":"old","nextOffset":null,"total":1,"status":"COMPLETE","items":[{"photoId":"forest","position":1,"available":true}]}""".toResponseBody())
         }

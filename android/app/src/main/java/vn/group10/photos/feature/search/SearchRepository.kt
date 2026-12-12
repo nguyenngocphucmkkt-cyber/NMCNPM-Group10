@@ -39,6 +39,8 @@ interface SearchApi {
     suspend fun search(@Header("Authorization") token: String, @Body input: RequestBody, @Tag scope: SessionScope? = null): Response<ResponseBody>
     @GET("searches")
     suspend fun history(@Header("Authorization") token: String, @Tag scope: SessionScope? = null): Response<ResponseBody>
+    @DELETE("searches/{id}")
+    suspend fun delete(@Header("Authorization") token: String, @Path("id") id: String, @Tag scope: SessionScope? = null): Response<ResponseBody>
     @GET("searches/{id}")
     suspend fun page(@Header("Authorization") token: String, @Path("id") id: String, @Query("offset") offset: Int, @Tag scope: SessionScope? = null): Response<ResponseBody>
 }
@@ -73,6 +75,10 @@ class SearchRepository(token: String, private val api: SearchApi = Network.api.c
         return decode(read(api.search(auth,body.toString().toRequestBody("application/json".toMediaType()), scope)))
     }
     suspend fun page(id:String,offset:Int) = decode(read(api.page(auth,id,offset,scope)))
+    suspend fun delete(id: String) {
+        try { read(api.delete(auth, id, scope)) }
+        catch (e: ApiFailure) { if (e.code != "NOT_FOUND") throw e }
+    }
     suspend fun history(): List<HistoryItem> {
         val items=JSONArray(read(api.history(auth,scope)))
         return (0 until items.length()).map {
