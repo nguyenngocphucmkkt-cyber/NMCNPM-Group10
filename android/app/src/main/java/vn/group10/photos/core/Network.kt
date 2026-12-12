@@ -28,12 +28,23 @@ data class Session(
 
 class SessionState {
     private val mutable = MutableStateFlow<Session?>(null)
+    private var storage: SessionStorage? = null
+
+    @Synchronized fun initialize(store: SessionStorage) {
+        if (storage != null) return
+        mutable.value = store.read()
+        storage = store
+    }
     val flow = mutable.asStateFlow()
     val value get() = mutable.value
 
     @Synchronized fun update(value: Session?) {
         val before = mutable.value
-        mutable.value = if (before != null && before.owner == value?.owner) value.copy(scope = before.scope) else value
+        val next = if (before != null && before.owner == value?.owner) value.copy(scope = before.scope) else value
+        if (before != next) {
+            storage?.write(next?.takeIf { it.refreshToken.isNotBlank() })
+            mutable.value = next
+        }
     }
 
     @Synchronized fun replace(scope: UUID, value: Session?) {
