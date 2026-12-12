@@ -60,4 +60,15 @@ Lượt tìm “biển” qua API máy demo ngày 11/12 có tám lần ra ảnh 
 | 0,17 | 483/775 (62%) | 20/21631 |
 | 0,16 | 572/775 (74%) | 57/21631 |
 
-Chọn 0,16 làm giá trị mặc định mới của `SEARCH_MIN_COSINE`. Máy đã có `.env` ghi 0.20 phải sửa tay rồi khởi động lại API. Số liệu: [nguong-cosine-20261211.json](nguong-cosine-20261211.json); mã đo: [do-nguong-cosine.py](do-nguong-cosine.py) (cần thêm biến `IMG` chứa hai ảnh mẫu dạng base64). Chưa chạy lại trên máy demo với ngưỡng mới.
+Chọn 0,16 làm giá trị mặc định mới của `SEARCH_MIN_COSINE`. Máy đã có `.env` ghi 0.20 phải sửa tay rồi khởi động lại API. Số liệu: [nguong-cosine-20261211.json](nguong-cosine-20261211.json); mã đo: [do-nguong-cosine.py](do-nguong-cosine.py). Chưa chạy lại trên máy demo với ngưỡng mới.
+
+### Kiểm tra lại mô tả tiếng Anh trên RTX 3050
+
+Chạy PE-Core với cùng trọng số và ngưỡng 0,16 trên hai bộ ảnh độc lập theo SHA-256. Bộ đầu dùng lại bản dịch của 10 câu tiếng Việt do nhóm đã lưu. Bộ thứ hai dùng 7 ảnh đóng gói trong scikit-image 0.25.2 và 10 mô tả tiếng Anh, trong đó 3 mô tả có đáp án rỗng. Mỗi ảnh được đối chiếu với từng câu.
+
+| Bộ dữ liệu | Cặp ảnh và câu | Tìm đúng | Bỏ sót | Trả sai |
+|---|---:|---:|---:|---:|
+| 18 ảnh nhóm đã dùng để chọn ngưỡng | 180 | 14 | 1 | 0 |
+| 7 ảnh kiểm tra độc lập | 70 | 7 | 0 | 0 |
+
+Thêm cụm “a photo of” cho cùng số kết quả đúng và sai trên cả hai bộ. Giữ cách mã hóa bản dịch trực tiếp. Một ảnh biển của bộ đầu vẫn dưới ngưỡng. Điểm từng ảnh và thứ hạng nằm trong [kết quả đo](pe-prompt-comparison.json). [Chương trình so sánh](../../../../services/backend/tests/search/compare_prompts.py) nhận gói ảnh và bản dịch của nhóm, wheel scikit-image cùng đường dẫn xuất JSON. Khi chạy lại phép đo COCO, truyền đường dẫn chú thích và ảnh val2017 cho `do-nguong-cosine.py`; tham số `--project-only` chỉ chạy hai ảnh trong kho mã.
