@@ -116,6 +116,9 @@ class Settings(BaseSettings):
         return options
 
 
+DEFAULT_SEARCH_MIN_COSINE = 0.16
+
+
 class SearchRuntimeSettings(BaseSettings):
     """Cấu hình cho các module tìm kiếm còn đọc os.getenv; nạp một lần khi dựng app mặc định."""
 
@@ -123,7 +126,7 @@ class SearchRuntimeSettings(BaseSettings):
 
     search_max_query_tokens: int = Field(default=32, ge=1, le=32)
     search_rrf_k: int = Field(default=60, gt=0)
-    search_min_cosine: float = Field(default=0.20, ge=-1, le=1, allow_inf_nan=False)
+    search_min_cosine: float = Field(default=DEFAULT_SEARCH_MIN_COSINE, ge=-1, le=1, allow_inf_nan=False)
     search_max_results: int = Field(default=100, ge=1, le=100)
     search_page_size: int = Field(default=30, ge=1, le=30)
     search_history_limit: int = Field(default=10, ge=1, le=10)

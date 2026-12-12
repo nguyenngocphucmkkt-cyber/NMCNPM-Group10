@@ -154,3 +154,9 @@ def test_separate_test_database_can_use_public_schema():
     ).connection_kwargs()
     assert options["dbname"] == "test"
     assert options["options"].endswith("search_path=public,extensions")
+
+
+def test_clean_start_uses_calibrated_search_threshold(tmp_path, monkeypatch):
+    monkeypatch.delenv("SEARCH_MIN_COSINE", raising=False)
+    load_settings(env_file=tmp_path / "no-env-file")
+    assert float(os.environ["SEARCH_MIN_COSINE"]) == 0.16

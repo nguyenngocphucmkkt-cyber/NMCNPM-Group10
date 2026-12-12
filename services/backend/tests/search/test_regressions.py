@@ -67,3 +67,20 @@ def test_history_failure_preserves_rank_and_replay_saves_once(api, monkeypatch):
         again = send(http, {"ocrKeyword": "hội an"}, rid).json()
         assert again["historySaved"] and again["searchId"] == first["searchId"] and again["items"] == first["items"]
     assert len(http.get("/v1/searches", headers=AUTH).json()) == 1
+
+
+def test_two_above_threshold_are_ordered_by_cosine(api):
+    import json
+    import math
+    from .sandbox import A, photo
+    http, service = api
+    # Two candidates above 0.16 and an OCR-free distractor below the threshold.
+    # Use unit vectors with the exact cosine wanted along the query's first axis.
+    with service.connect() as db:
+        db.execute("UPDATE library_search_photos SET lifecycle='DELETING' WHERE owner_id=%s", (A,))
+        for number, score in [(1, 0.225), (2, 0.181), (3, 0.09)]:
+            vector = [score, math.sqrt(1 - score**2)] + [0.0]*1022
+            db.execute("UPDATE library_search_photos SET lifecycle='ACTIVE', embedding=%s::vector WHERE photo_id=%s",
+                       (json.dumps(vector), photo(number)))
+    response = send(http, {"contentText": "bãi biển"}).json()
+    assert [item["photoId"] for item in response["items"]] == [str(photo(1)), str(photo(2))]

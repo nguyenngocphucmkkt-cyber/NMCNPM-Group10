@@ -3,6 +3,7 @@ import unicodedata
 import json
 import os
 from psycopg.types.json import Jsonb
+from api.core.config import DEFAULT_SEARCH_MIN_COSINE
 from .types import Criteria, Failure
 
 VN = timezone(timedelta(hours=7))
@@ -59,7 +60,7 @@ def rank(db, owner, criteria, embedding, model, revision):
             + eligible
             + " AND model_name=%s AND model_version=%s AND vector_norm(embedding)>0"
             " AND 1-(embedding <=> %s::vector) >= %s ORDER BY sim DESC, photo_id",
-            [vec, *args, model, revision, vec, float(os.getenv("SEARCH_MIN_COSINE", 0.16))],
+            [vec, *args, model, revision, vec, float(os.getenv("SEARCH_MIN_COSINE", DEFAULT_SEARCH_MIN_COSINE))],
         )
         lists.append([row[0] for row in rows])
     if criteria.ocrKeyword:
