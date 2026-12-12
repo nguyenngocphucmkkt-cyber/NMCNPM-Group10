@@ -1,6 +1,12 @@
 package vn.group10.photos.core
 
 import android.os.Bundle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import vn.group10.photos.R
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -97,7 +103,7 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
     val canGoBack = signedIn && (photo != null || upload || albumChild || tab != Destination.LIBRARY)
     fun back() {
         when {
-            photo != null -> photo = null
+            photo != null -> { photo = null; library.refresh() }
             upload -> { upload = false; library.refresh() }
             albumChild && !albums.busy && albums.pending == null -> albums.back()
             else -> tab = Destination.LIBRARY
@@ -114,10 +120,12 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
         tab == Destination.ALBUMS && albums.album != null -> albums.album!!.name
         else -> tab.title
     }
+    val dark = isSystemInDarkTheme()
     Scaffold(
-        modifier = Modifier.fillMaxSize().imePadding(),
+        containerColor = Color.Transparent,
+        modifier = Modifier.fillMaxSize().photoBackdrop().imePadding(),
         topBar = {
-            TopAppBar(title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
+            if (signedIn) TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent), title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
                 if (canGoBack) IconButton(onClick = { back() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                 }
@@ -137,20 +145,22 @@ private fun SessionShell(signedIn: Boolean, screens: Map<Destination, @Composabl
             })
         },
         bottomBar = {
-            if (signedIn) NavigationBar(Modifier.testTag("bottom-navigation")) {
+            if (signedIn) NavigationBar(Modifier.testTag("bottom-navigation"), containerColor = if (dark) MaterialTheme.colorScheme.surface else Color.White) {
                 listOf(Destination.LIBRARY, Destination.ALBUMS, Destination.SEARCH, Destination.ASSISTANT).forEach { destination ->
                     NavigationBarItem(selected = tab == destination,
                         onClick = {
                             if (upload) libraryNeedsRefresh = true
                             tab = destination; photo = null; upload = false
                         },
-                        icon = { Icon(when (destination) {
-                            Destination.LIBRARY -> Icons.Filled.Home
-                            Destination.SEARCH -> Icons.Filled.Search
-                            Destination.ALBUMS -> Icons.Filled.List
-                            Destination.ASSISTANT -> Icons.AutoMirrored.Filled.Send
-                            Destination.AUTH -> Icons.Filled.AccountCircle
-                        }, contentDescription = null) },
+                        icon = { Icon(painterResource(when (destination) {
+                            Destination.LIBRARY -> R.drawable.nav_library
+                            Destination.ALBUMS -> R.drawable.nav_albums
+                            Destination.SEARCH -> R.drawable.nav_search
+                            Destination.ASSISTANT -> R.drawable.nav_assistant
+                            Destination.AUTH -> error("Account is opened from the library header")
+                        }), contentDescription = null) },
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.primary),
                         label = { Text(destination.label, maxLines = 1, softWrap = false) })
                 }
             }

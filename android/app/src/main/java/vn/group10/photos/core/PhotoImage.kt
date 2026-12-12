@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.ImageLoader
@@ -37,6 +38,7 @@ fun SignedPhoto(photoId: String, modifier: Modifier = Modifier, variant: String 
     var attempt by remember(scope, photoId, variant) { mutableIntStateOf(0) }
     var error by remember(scope, photoId, variant) { mutableStateOf("") }
     var ratio by remember(scope, photoId, variant) { mutableFloatStateOf(1f) }
+    var loaded by remember(scope, photoId, variant, attempt) { mutableStateOf(false) }
     val repo = remember(scope) { ApiLibraryRepository(Network.client, Network.baseUrl) }
     LaunchedEffect(scope, photoId, variant, attempt) {
         url = null; error = ""
@@ -49,10 +51,11 @@ fun SignedPhoto(photoId: String, modifier: Modifier = Modifier, variant: String 
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier), contentAlignment = Alignment.Center) {
         if (url != null && error.isEmpty()) AsyncImage(
             model = ImageRequest.Builder(context).data(url).memoryCacheKey("$scope:$photoId:$variant:$attempt")
-                .diskCachePolicy(CachePolicy.DISABLED).build(),
+                .diskCachePolicy(CachePolicy.DISABLED).crossfade(150).build(),
             imageLoader = AppImages.get(context), contentDescription = description, contentScale = if (variant == "original") ContentScale.Fit else ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(if (loaded) Modifier.testTag("loaded-photo") else Modifier),
             onSuccess = { result ->
+                loaded = true
                 val size = result.painter.intrinsicSize
                 if (size.width.isFinite() && size.height.isFinite() && size.width > 0 && size.height > 0) ratio = size.width / size.height
             },

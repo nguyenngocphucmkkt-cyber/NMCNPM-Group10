@@ -60,7 +60,13 @@ fun AlbumsScreen(openPhoto: (String) -> Unit, initialAlbum: String? = null, vm: 
             }
             if (vm.hasMore) OutlinedButton(onClick = { vm.load(true) }, enabled = editable) { Text("Xem thêm album") }
         } else {
-            Text("${album.count} ảnh · ${displayDate(album.createdAt)}")
+            val cover = album.cover.ifBlank { album.photos.firstOrNull().orEmpty() }
+            if (cover.isNotBlank()) {
+                SignedPhoto(cover, Modifier.fillMaxWidth().heightIn(max = 188.dp).aspectRatio(2.1f)
+                    .clip(MaterialTheme.shapes.extraLarge), onClick = { openPhoto(cover) }, description = "Ảnh bìa ${album.name}")
+            }
+            Text("${album.count} ảnh · ${displayDate(album.createdAt)}", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { vm.startForm("rename") }, enabled = editable) { Text("Đổi tên") }
                 TextButton(onClick = { vm.startForm("add") }, enabled = editable) { Text("Thêm ảnh") }
@@ -69,7 +75,7 @@ fun AlbumsScreen(openPhoto: (String) -> Unit, initialAlbum: String? = null, vm: 
             if (album.photos.isEmpty()) Text("Album chưa có ảnh.")
             LazyVerticalGrid(GridCells.Adaptive(110.dp), Modifier.weight(1f)) {
                 items(album.photos, key = { it }) { id -> Column(Modifier.padding(4.dp).testTag("album-photo")) {
-                    SignedPhoto(id, Modifier.fillMaxWidth().aspectRatio(1f), onClick = { openPhoto(id) })
+                    SignedPhoto(id, Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.medium), onClick = { openPhoto(id) })
                     Row { Checkbox(id in vm.selected, { vm.select(id) }, enabled = editable); Text("Chọn", Modifier.clickable(enabled = editable) { vm.select(id) }) }
                 } }
             }

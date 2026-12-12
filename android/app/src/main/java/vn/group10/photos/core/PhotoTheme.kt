@@ -6,9 +6,18 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import vn.group10.photos.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -40,6 +49,48 @@ private val DarkColors = darkColorScheme(
     surfaceContainer = Color(0xFF252235), surfaceContainerHigh = Color(0xFF263033), surfaceContainerHighest = Color(0xFF303B3E),
 )
 
+// Background swatches are sampled from the Figma V10 frames in reports/Template1/images/prototype.
+// Both washes are drawn in screen coordinates, so they stay fixed while the content scrolls.
+@Composable
+fun Modifier.photoBackdrop(): Modifier {
+    val dark = isSystemInDarkTheme()
+    return drawWithCache {
+        val start = if (dark) Color(0xFF171D2C) else Color(0xFFEBF6FC)
+        val end = if (dark) Color(0xFF262039) else Color(0xFFF1EAFC)
+        val base = Brush.linearGradient(listOf(start, end), Offset.Zero, Offset(size.width, size.height * .72f))
+        val lavender = if (dark) Color(0xFF332947) else Color(0xFFEBE6FE)
+        val blue = if (dark) Color(0xFF1D2C3C) else Color(0xFFECF4FC)
+        val right = Brush.radialGradient(0f to lavender, .40f to lavender.copy(alpha = .96f),
+            1f to lavender.copy(alpha = 0f), center = Offset(size.width * .92f, size.height * .29f),
+            radius = size.minDimension * .69f)
+        val left = Brush.radialGradient(0f to blue, .30f to blue.copy(alpha = .94f),
+            1f to blue.copy(alpha = 0f), center = Offset(size.width * .03f, size.height * .78f),
+            radius = size.minDimension * .68f)
+        onDrawBehind { drawRect(base); drawRect(right); drawRect(left) }
+    }
+}
+
+private val Inter = FontFamily(Font(R.font.inter_regular), Font(R.font.inter_semibold, FontWeight.SemiBold))
+private val PhotoTypography = Typography().run {
+    copy(
+        displayLarge = displayLarge.copy(fontFamily = Inter),
+        displayMedium = displayMedium.copy(fontFamily = Inter),
+        displaySmall = displaySmall.copy(fontFamily = Inter),
+        headlineLarge = headlineLarge.copy(fontFamily = Inter),
+        headlineMedium = headlineMedium.copy(fontFamily = Inter),
+        headlineSmall = headlineSmall.copy(fontFamily = Inter),
+        titleLarge = titleLarge.copy(fontFamily = Inter),
+        titleMedium = titleMedium.copy(fontFamily = Inter),
+        titleSmall = titleSmall.copy(fontFamily = Inter),
+        bodyLarge = bodyLarge.copy(fontFamily = Inter),
+        bodyMedium = bodyMedium.copy(fontFamily = Inter),
+        bodySmall = bodySmall.copy(fontFamily = Inter),
+        labelLarge = labelLarge.copy(fontFamily = Inter),
+        labelMedium = labelMedium.copy(fontFamily = Inter),
+        labelSmall = labelSmall.copy(fontFamily = Inter),
+    )
+}
+
 @Composable
 fun PhotoTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
@@ -52,7 +103,7 @@ fun PhotoTheme(content: @Composable () -> Unit) {
             }
         }
     }
-    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = PhotoTypography, content = content)
 }
 
 private tailrec fun Context.activity(): Activity? = when (this) {

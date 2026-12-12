@@ -1,6 +1,10 @@
 package vn.group10.photos.feature.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.res.painterResource
+import vn.group10.photos.R
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -128,14 +132,19 @@ fun LoginScreen(vm: AuthViewModel = viewModel(), google: GoogleAuthViewModel = v
         ) {
             Column(Modifier.widthIn(max = 520.dp).fillMaxWidth()) {
                 Spacer(Modifier.height(16.dp))
-                Text("Thư viện ảnh", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface) {
+                        Icon(painterResource(R.drawable.nav_library), null, Modifier.padding(10.dp).size(21.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
+                    Text("Thư viện ảnh", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                }
                 Spacer(Modifier.height(36.dp))
                 Text("Lưu giữ điều", fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.SemiBold)
                 Text("bạn muốn nhớ.", fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(28.dp))
                 AuthCard {
-                    Text("Chào mừng trở lại", style = MaterialTheme.typography.headlineSmall)
+                    Text("Đăng nhập", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.clearAndSetSemantics { heading() })
                     if (registrationComplete) Text("Tài khoản đã được tạo. Bạn có thể đăng nhập.")
                     OutlinedTextField(
                         value = vm.email, onValueChange = vm::updateEmail,
@@ -169,7 +178,9 @@ fun LoginScreen(vm: AuthViewModel = viewModel(), google: GoogleAuthViewModel = v
                     if (vm.error.isNotEmpty()) Text(vm.error, color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     AuthPrimaryButton(if (vm.busy) "Đang đăng nhập…" else "Đăng nhập", vm.busy, enabled = !google.blocksEmail, onClick = ::submit)
-                    OutlinedButton(onClick = {
+                    FilledTonalButton(onClick = { registering = true; registrationComplete = false },
+                        modifier = Modifier.fillMaxWidth(), enabled = !vm.busy && !google.blocksEmail) { Text("Tạo tài khoản") }
+                    FilledTonalButton(onClick = {
                         focus.clearFocus()
                         google.login(acquireGoogleToken ?: { requestGoogleIdToken(context) })
                     }, enabled = !vm.busy && !google.blocksEmail, modifier = Modifier.fillMaxWidth()) {
@@ -177,7 +188,6 @@ fun LoginScreen(vm: AuthViewModel = viewModel(), google: GoogleAuthViewModel = v
                     }
                     if (google.error.isNotBlank() && google.challenge == null) Text(google.error,
                         color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    TextButton(onClick = { registering = true; registrationComplete = false }, enabled = !vm.busy && !google.blocksEmail) { Text("Tạo tài khoản") }
                 }
                 Spacer(Modifier.height(24.dp))
             }

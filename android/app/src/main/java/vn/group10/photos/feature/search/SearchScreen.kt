@@ -116,7 +116,7 @@ fun SearchScreen(openPhoto: ((String) -> Unit)? = null, repository: (String) -> 
     val showingFilters = vm.page == null && vm.history == null
     androidx.activity.compose.BackHandler(!showingFilters && !vm.busy) { vm.edit(vm.fields) }
     LazyVerticalGrid(
-        columns = GridCells.Fixed(if (vm.page?.total == 1) 1 else 2), modifier = Modifier.fillMaxSize().testTag("search-results"),
+        columns = GridCells.Fixed(2), modifier = Modifier.fillMaxSize().testTag("search-results"),
         contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

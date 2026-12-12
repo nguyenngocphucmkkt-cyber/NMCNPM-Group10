@@ -19,6 +19,28 @@ class PhotoAppE2eTest {
     private fun waitFor(matcher: SemanticsMatcher, timeout: Long = 120_000) {
         ui.waitUntil(timeout) { ui.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
+    private fun capture(name: String) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        if (InstrumentationRegistry.getArguments().getString("screenshots") != "1") return
+        if (name in listOf("02-library", "03-search-results", "05-album")) {
+            ui.waitUntil(30_000) {
+                val ready = ui.onAllNodesWithTag("loaded-photo", useUnmergedTree = true).fetchSemanticsNodes().size
+                val tiles = if (name == "02-library") ui.onAllNodesWithTag("library-photo").fetchSemanticsNodes().size else 0
+                ready >= if (tiles > 0) tiles else 1
+            }
+        }
+        ui.waitForIdle()
+        // Wait for the emulator compositor to present the decoded images before capturing its display.
+        instrumentation.uiAutomation.waitForIdle(350, 3_000)
+        val dir = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "ui-review")
+        dir.mkdirs()
+        val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+        try {
+            java.io.File(dir, "$name.png").outputStream().use { out ->
+                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out))
+            }
+        } finally { bitmap.recycle() }
+    }
     private fun tab(label: String) { ui.onNode(hasText(label) and hasClickAction()).performClick() }
     private fun chat(text: String) {
         ui.onNodeWithText("Nhắn trợ lý").performTextReplacement(text)
@@ -31,20 +53,24 @@ class PhotoAppE2eTest {
         val email = requireNotNull(args.getString("email")) { "Thiếu instrumentation arg email" }
         val password = requireNotNull(args.getString("password")) { "Thiếu instrumentation arg password" }
         ui.runOnIdle { Network.update(null) }
+        capture("01-login")
         ui.onNodeWithText("Email").performTextReplacement(email)
         ui.onNodeWithText("Mật khẩu").performTextReplacement(password)
         ui.onNodeWithText("Đăng nhập", substring = false).performScrollTo().performClick()
         waitFor(hasText("Thư viện") and hasClickAction())
         ui.onNode(hasText("Thư viện") and hasClickAction()).assertIsSelected()
         waitFor(hasTestTag("library-photo"))
+        capture("02-library")
         tab("Tìm kiếm")
         ui.onNodeWithText("Mô tả ảnh").performTextReplacement("biển")
+        ui.runOnUiThread { ui.activity.currentFocus?.clearFocus() }
         ui.onNodeWithText("Tìm ảnh").performScrollTo().performClick()
         waitFor(hasText("Tìm thấy", substring = true))
+        capture("03-search-results")
         tab("Trợ lý")
         chat("Tìm ảnh biển")
         waitFor(hasText("Tìm thấy", substring = true))
-        val name = "Demo biển ${System.currentTimeMillis()}"
+        val name = "Ngày ở biển · ${java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH-mm-ss"))}"
         chat("Tạo album $name từ các ảnh này")
         ui.waitUntil(120_000) {
             ui.onAllNodesWithText("Xác nhận tạo album").fetchSemanticsNodes().isNotEmpty() ||
@@ -55,11 +81,13 @@ class PhotoAppE2eTest {
             waitFor(hasText("Xác nhận tạo album"))
         }
         ui.onNodeWithTag("assistant-messages").performScrollToNode(hasText("Xác nhận tạo album"))
+        capture("04-confirmation")
         ui.onNodeWithText("Xác nhận tạo album").performScrollTo().performClick()
         waitFor(hasText("Mở album"))
         ui.onNodeWithText("Mở album").performScrollTo().performClick()
         waitFor(hasTestTag("album-photo"))
         ui.onNodeWithText(name).assertExists()
+        capture("05-album")
         tab("Thư viện")
         tab("Tài khoản")
         ui.onNodeWithText("Đăng xuất").performClick()

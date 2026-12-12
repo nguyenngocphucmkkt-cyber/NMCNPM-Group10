@@ -1,5 +1,6 @@
 package vn.group10.photos.feature.auth
 
+import vn.group10.photos.core.photoBackdrop
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -29,11 +30,9 @@ internal fun AuthScreenSurface(content: @Composable () -> Unit) {
         surfaceVariant = Color(0xFFEAE5F7), onSurfaceVariant = Color(0xFF666580),
         outline = Color(0xFF9189AD), outlineVariant = Color(0xFFD8D4ED),
     )
-    val background = if (dark) listOf(Color(0xFF171D2C), Color(0xFF262039))
-        else listOf(Color(0xFFEDF7FC), Color(0xFFF0E8FC))
-    MaterialTheme(colorScheme = colors) {
+    MaterialTheme(colorScheme = colors, typography = MaterialTheme.typography) {
         CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(background))) { content() }
+            Box(Modifier.fillMaxSize().photoBackdrop()) { content() }
         }
     }
 }
