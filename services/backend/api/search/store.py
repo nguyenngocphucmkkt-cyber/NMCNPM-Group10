@@ -63,8 +63,10 @@ def rank(db, owner, criteria, embedding, model, revision):
         )
         lists.append([row[0] for row in rows])
     if criteria.ocrKeyword:
-        term = unicodedata.normalize("NFD", criteria.ocrKeyword.casefold()).replace("đ", "d")
-        term = "".join(c for c in term if not unicodedata.combining(c))
+        term = unicodedata.normalize("NFKD", criteria.ocrKeyword.casefold().replace("đ", "d"))
+        term = " ".join("".join(c for c in term if not unicodedata.combining(c)).split())
+        if not term:
+            return fuse_rankings(lists, cap)
         rows = db.execute(
             "SELECT photo_id" + eligible + " AND strpos(ocr_normalized, %s)>0 ORDER BY"
             " (length(ocr_normalized)-length(replace(ocr_normalized,%s,''))) DESC, photo_id",
