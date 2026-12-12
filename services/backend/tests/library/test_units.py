@@ -61,9 +61,11 @@ def test_photo_view_hides_keys_and_coordinates():
         "province_code": None,
         "thumbnail_key": "k",
         "storage_key": "secret/key",
+        "is_favorite": True,
         "latitude": 21.0,
     }
     view = photo_view(row)
+    assert view["isFavorite"] is True
     assert view["uploadedAt"] == "2026-12-04T01:00:00+07:00"
     assert "storage_key" not in str(view) and "latitude" not in view and view["thumbnailAvailable"] is True
 

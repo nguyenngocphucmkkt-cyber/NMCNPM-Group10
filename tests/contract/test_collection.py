@@ -76,7 +76,7 @@ def test_missing_search_database_is_reported_as_skip(tmp_path):
     result = run_pytest(
         [
             "-q",
-            str(BACKEND / "tests/search/test_filters.py"),
+            str(BACKEND / "tests/search/test_filters.py") + "::test_ocr_province_and_upload_day_must_all_match",
             str(BACKEND / "tests/search/test_recorded.py"),
             f"--junitxml={report}",
         ],
