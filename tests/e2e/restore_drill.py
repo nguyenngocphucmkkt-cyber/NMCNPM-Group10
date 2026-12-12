@@ -3,14 +3,15 @@
 Set LOCAL_STACK_DATABASE_URL and pass --container, --storage, --output. Both restore
 databases are new, disposable databases inside the specified local PostgreSQL container.
 """
+
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 from time import monotonic
 from urllib.parse import urlparse
 from uuid import uuid4
@@ -33,13 +34,19 @@ def safe_path(root, key):
 
 
 def inventory(conn):
-    tables = [row[0] for row in conn.execute(
-        "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")]
+    tables = [
+        row[0]
+        for row in conn.execute(
+            "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename"
+        )
+    ]
     fingerprints = {}
     for table in tables:
         checksum = hashlib.sha256()
         count = 0
-        query = sql.SQL("SELECT md5(to_jsonb(r)::text) FROM {} AS r ORDER BY 1").format(sql.Identifier(table))
+        query = sql.SQL("SELECT md5(to_jsonb(r)::text) FROM {} AS r ORDER BY 1").format(
+            sql.Identifier(table)
+        )
         for (row_digest,) in conn.execute(query):
             checksum.update(row_digest.encode())
             count += 1
@@ -51,8 +58,10 @@ def run(source, container, storage):
     if urlparse(source).hostname not in {"localhost", "127.0.0.1", "::1"}:
         raise ValueError("Expected a loopback test database")
     config = conninfo_to_dict(source)
+
     def postgres(*args, **io):
         subprocess.run(["docker", "exec", "-i", container, *args], check=True, **io)
+
     timings = []
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -64,8 +73,11 @@ def run(source, container, storage):
             expected = inventory(src)
             photo_rows = src.execute(
                 "SELECT p.storage_key,p.thumbnail_key,i.content_sha256 FROM photos p "
-                "JOIN upload_items i ON i.photo_id=p.photo_id WHERE p.lifecycle='ACTIVE'").fetchall()
-            count = src.execute("SELECT count(*) FROM photos WHERE lifecycle='ACTIVE'").fetchone()[0]
+                "JOIN upload_items i ON i.photo_id=p.photo_id WHERE p.lifecycle='ACTIVE'"
+            ).fetchall()
+            count = src.execute(
+                "SELECT count(*) FROM photos WHERE lifecycle='ACTIVE'"
+            ).fetchone()[0]
             if not count or count != len(photo_rows):
                 raise ValueError("Expected one stored original for each active photo")
             hashes = {}
@@ -80,8 +92,17 @@ def run(source, container, storage):
                 if hashes[original] != recorded:
                     raise ValueError("Original photo differs from the upload receipt")
             with archive.open("wb") as stream:
-                postgres("pg_dump", "-U", config["user"], "-Fc", "--no-owner",
-                         "--snapshot", snapshot, config["dbname"], stdout=stream)
+                postgres(
+                    "pg_dump",
+                    "-U",
+                    config["user"],
+                    "-Fc",
+                    "--no-owner",
+                    "--snapshot",
+                    snapshot,
+                    config["dbname"],
+                    stdout=stream,
+                )
         for _ in range(2):
             name = "ref_restore_" + uuid4().hex
             started = monotonic()
@@ -90,19 +111,35 @@ def run(source, container, storage):
                 restored = root / name
                 shutil.copytree(objects, restored)
                 with archive.open("rb") as stream:
-                    postgres("pg_restore", "-U", config["user"], "--exit-on-error", "--no-owner",
-                             "-d", name, stdin=stream)
+                    postgres(
+                        "pg_restore",
+                        "-U",
+                        config["user"],
+                        "--exit-on-error",
+                        "--no-owner",
+                        "-d",
+                        name,
+                        stdin=stream,
+                    )
                 with psycopg.connect(**(config | {"dbname": name})) as target:
                     if inventory(target) != expected:
                         raise ValueError("Restored SQL state differs")
-                if any(digest(safe_path(restored, key)) != value for key, value in hashes.items()):
+                if any(
+                    digest(safe_path(restored, key)) != value
+                    for key, value in hashes.items()
+                ):
                     raise ValueError("Restored photo bytes differ")
                 timings.append(round(monotonic() - started, 2))
             finally:
                 postgres("dropdb", "-U", config["user"], name)
-    return {"databaseTables": len(expected), "activePhotos": count, "storageObjects": len(hashes),
-            "restoreAndVerifySeconds": timings, "verified": True,
-            "environment": "Local PostgreSQL and local demo Storage; two empty target databases"}
+    return {
+        "databaseTables": len(expected),
+        "activePhotos": count,
+        "storageObjects": len(hashes),
+        "restoreAndVerifySeconds": timings,
+        "verified": True,
+        "environment": "Local PostgreSQL and local demo Storage; two empty target databases",
+    }
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ chuẩn bị). Thay thế, xem fixture_services.py: Storage trên đĩa, LLM the
     services\\backend\\.venv\\Scripts\\python.exe tests\\e2e\\local_stack.py
 
 --real-llm dùng OPENAI_API_KEY trong môi trường thay cho LLM theo mẫu câu.
+--real-model-url http://127.0.0.1:8002 --translations <json> dùng PE-Core với bản dịch cố định.
 """
 
 import argparse

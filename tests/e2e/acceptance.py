@@ -1,7 +1,7 @@
 """Chạy 25 ca của Template3 §6 qua HTTP trên local_stack.py và ghi kết quả quan sát được.
 
-Mỗi ca tự khẳng định điều kiện đạt; sai thì ghi Failed kèm giá trị thật. Ca phụ thuộc chất lượng
-PE-Core vẫn chạy nhưng không được kết luận, vì encoder ở đây là bản thay thế theo màu.
+Mỗi ca kiểm điều kiện đạt và ghi kết quả quan sát. Với encoder màu, các ca PE-Core giữ trạng thái chờ.
+Dùng --model-url cùng stack PE-Core để kiểm đúng revision, kết quả xếp hạng và bộ đếm token.
 TC-U002-04 và TC-U002-05 chỉ có ý nghĩa trên giao diện: chạy tay trên emulator, ghi quan sát vào
 evidence/local-stack/ui.json và script đưa nguyên văn vào kết quả.
 
