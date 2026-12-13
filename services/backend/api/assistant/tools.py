@@ -2,6 +2,7 @@ from copy import deepcopy
 
 from .domain import AssistantError
 from .ports import SearchResult
+from .runtime import consume, span
 
 
 class ToolGateway:
@@ -14,7 +15,9 @@ class ToolGateway:
             raise AssistantError("TOOL_NOT_ALLOWED", "Công cụ chưa được cấp phép.", 403)
         if set(args) != {"criteria"}:
             raise AssistantError("INVALID_TOOL_ARGUMENTS", "Tham số công cụ không hợp lệ.", 422)
-        result = self.search.search(owner_id, deepcopy(args["criteria"]), origin="AGENT", permit=permit)
+        consume("tool")
+        with span("search"):
+            result = self.search.search(owner_id, deepcopy(args["criteria"]), origin="AGENT", permit=permit)
         if (not isinstance(result, SearchResult) or result.status not in {"COMPLETE", "PARTIAL", "EMPTY", "FAILED"}
                 or len(result.photo_ids) > 100 or len(set(result.photo_ids)) != len(result.photo_ids)
                 or (result.status in {"EMPTY", "FAILED"} and result.photo_ids)):

@@ -115,6 +115,34 @@ class PostgresAssistantRequestStore(PostgresRequestStore):
         ).fetchall()
         return [self._record(row) for row in rows]
 
+    def find_checkpoints(self, owner_id, conversation_id, text, transaction, *, limit=8):
+        from .harness_memory import checkpoint_from_turn
+        from .language import fold, search_terms
+        if not 1 <= limit <= 8:
+            raise ValueError("Invalid checkpoint limit")
+        # No extension is needed for accent-insensitive matching. All values are parameters.
+        accented = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
+        source = "COALESCE((r.result -> 'turn' -> 'response' -> 'state' -> 'criteria')::text, '') || ' ' || COALESCE(r.result -> 'turn' -> 'response' -> 'proposal' ->> 'albumName', '')"
+        expression = f"translate(lower(COALESCE({source}, '')), %s, %s)"
+        terms = search_terms(text)
+        match = " OR ".join(f"{expression} LIKE %s" for _ in terms) or "TRUE"
+        params = [owner_id, conversation_id, conversation_id]
+        for term in terms:
+            params.extend((accented, "".join(fold(char) for char in accented), f"%{term}%"))
+        earliest = "ban dau" in fold(text) or "dau tien" in fold(text)
+        order = "ASC" if earliest else "DESC"
+        params.append(limit)
+        rows = transaction.execute(
+            "SELECT r.request_id, r.result -> 'turn' AS turn FROM processing_requests r "
+            "WHERE r.owner_id=%s AND (r.conversation_id=%s OR r.conversation_id IS NULL) "
+            "AND r.request_type IN ('SEND_MESSAGE','SUBMIT_CONDITIONS') "
+            "AND r.result -> 'turn' ->> 'conversationId'=%s::text "
+            "AND r.result -> 'turn' -> 'response' -> 'reply' ->> 'kind' IN ('SEARCH_RESULT','PROPOSAL') "
+            "AND jsonb_array_length(r.result -> 'turn' -> 'response' -> 'photoIds') > 0 "
+            f"AND ({match}) ORDER BY (r.result -> 'turn' -> 'response' -> 'reply' ->> 'sequenceNo')::bigint {order} LIMIT %s", params,
+        ).fetchall()
+        return [checkpoint_from_turn(row["request_id"], row["turn"]) for row in rows]
+
     def save(self, record, transaction, *, result_type=None):
         if record.operation_input["action_type"] == "CONFIRM_ALIAS":
             return  # Ánh xạ đã nằm trong processing_request_aliases.

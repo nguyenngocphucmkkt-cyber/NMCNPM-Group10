@@ -52,7 +52,7 @@ class PhotoAccessPort(PhotoReadPort, Protocol):
 
 
 class ConversationRepository(Protocol):
-    def get(self, owner_id, conversation_id, transaction, *, lock=False) -> Conversation | None: ...
+    def get(self, owner_id, conversation_id, transaction, *, lock=False, message_limit=None, message_page=None) -> Conversation | None: ...
     def insert(self, conversation: Conversation, transaction) -> None: ...
     def append_turn(self, owner_id, conversation_id, turn, transaction) -> None: ...
 
@@ -65,6 +65,9 @@ class ConversationRepository(Protocol):
 
 
 class AssistantRequestStore(RequestStore, Protocol):
+    def find_checkpoints(self, owner_id, conversation_id, text, transaction, *, limit=8) -> list:
+        """Bounded lookup of durable result metadata within one owned conversation."""
+        ...
     def get(self, owner_id, request_id, transaction) -> RequestRecord | None: ...
     def pending_turns(self, owner_id, conversation_id, transaction) -> list[RequestRecord]:
         """Return durable turn snapshots; repository append is idempotent."""
@@ -72,6 +75,7 @@ class AssistantRequestStore(RequestStore, Protocol):
 
 
 class ProposalPort(Protocol):
+    def cancel_pending(self, owner_id, conversation_id, transaction) -> None: ...
     def supersede(self, owner_id, conversation_id, transaction) -> None: ...
     def current_pending(self, owner_id, proposal_id, transaction):
         """Đề xuất PENDING còn hạn hoặc None; bản quá hạn được ghi EXPIRED cùng giao dịch."""

@@ -97,6 +97,8 @@ def _llm(settings: Settings, provinces: ProvinceCatalog):
             reasoning_effort=settings.llm_reasoning_effort,
             translation_reasoning_effort=settings.translation_reasoning_effort,
             timeout_seconds=settings.llm_timeout_seconds,
+            input_token_budget=settings.llm_input_token_budget,
+            max_output_tokens=settings.llm_max_output_tokens,
         ),
         provinces=provinces.items,
     )

@@ -42,7 +42,9 @@ def test_create_album_misread_as_add_photos_is_corrected(rig):
 def test_user_can_recover_after_wrong_album_task(rig):
     search_beach(rig)
     reply = send(rig, intent(task="ADD_PHOTOS", references=[ALBUM_BIEN]), "thêm ảnh này vào album Biển")
-    assert reply["state"]["missingInfo"] == ["ALBUM"]
+    assert reply["reply"]["kind"] == "ERROR"
+    assert "ACTION_NOT_SUPPORTED" in reply["reply"]["content"]
+    assert reply["state"]["currentTask"] == "SEARCH"
     reply = send(rig, intent(task=None), "tạo album mới mà")
     assert reply["state"]["currentTask"] == "CREATE_ALBUM"
     assert "ALBUM" not in reply["state"]["missingInfo"]

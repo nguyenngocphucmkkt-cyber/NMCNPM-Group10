@@ -30,13 +30,13 @@ class CriterionChange(StrictModel):
 
 
 class IntentReference(StrictModel):
-    kind: Literal["PHOTO_POSITION", "ALBUM_NAME", "SELECTED_PHOTOS", "FOCUS_PHOTOS"]
+    kind: Literal["PHOTO_POSITION", "ALBUM_NAME", "SELECTED_PHOTOS", "FOCUS_PHOTOS", "HISTORY_RESULT"]
     position: int | None
     name: str | None
 
     @model_validator(mode="after")
     def valid_reference(self):
-        if self.kind == "PHOTO_POSITION":
+        if self.kind in {"PHOTO_POSITION", "HISTORY_RESULT"}:
             if self.position is None or self.position < 1 or self.name is not None:
                 raise ValueError("Photo position must be positive")
         elif self.kind == "ALBUM_NAME":
@@ -56,6 +56,8 @@ class ParsedIntent(StrictModel):
     missingInfo: list[MissingInfo]
     outOfScope: bool
     albumName: str | None
+    criteriaMode: Literal["REFINE", "REPLACE"] = "REFINE"
+    selectionMode: Literal["REPLACE", "ADD", "EXCLUDE"] = "REPLACE"
 
     @model_validator(mode="after")
     def valid_intent(self):
@@ -108,10 +110,37 @@ class ContextMessage(StrictModel):
     content: str
 
 
+class ContextState(StrictModel):
+    """Model-facing projection, separate from authoritative HTTP/database state."""
+    currentTask: Task | Literal["NONE"] = "NONE"
+    criteria: CriteriaContext | None = None
+    selectedPhotoCount: int = 0
+    focusPhotoCount: int = 0
+    hasSelectedAlbum: bool = False
+    hasPendingProposal: bool = False
+    missingInfo: list[MissingInfo] = Field(default_factory=list)
+    clarificationCount: int = 0
+    albumName: str | None = None
+
+    @classmethod
+    def project(cls, state):
+        return cls(currentTask=state.currentTask, criteria=state.criteria,
+                   selectedPhotoCount=len(state.selectedPhotoIds), focusPhotoCount=len(state.focusPhotoIds),
+                   hasSelectedAlbum=state.selectedAlbumId is not None,
+                   hasPendingProposal=state.pendingProposalId is not None,
+                   missingInfo=list(state.missingInfo), clarificationCount=state.clarificationCount)
+
+
 class IntentContext(StrictModel):
-    state: IntentState
+    state: ContextState
     text: str = Field(min_length=1)
     recentMessages: list[ContextMessage] = Field(default_factory=list, max_length=10)
+    historyCheckpoints: list[dict] = Field(default_factory=list, max_length=3)
+
+    @field_validator("state", mode="before")
+    @classmethod
+    def project_state(cls, value):
+        return ContextState.project(value) if isinstance(value, IntentState) else value
 
 
 class LlmGateway(Protocol):

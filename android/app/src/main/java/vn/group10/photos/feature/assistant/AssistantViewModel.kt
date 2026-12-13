@@ -30,10 +30,14 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
     var task by mutableStateOf("SEARCH"); private set
     var albumName by mutableStateOf("")
     var selected by mutableStateOf<Set<String>>(emptySet()); private set
+    var focusPhotos by mutableStateOf<List<String>>(emptyList()); private set
     var selectedAlbum by mutableStateOf("")
     var draftName by mutableStateOf(""); private set
     var draftPhotos by mutableStateOf<List<String>>(emptyList()); private set
     var partialConsent by mutableStateOf(false); private set
+    var suggestedMessages by mutableStateOf<List<String>>(emptyList()); private set
+    var canRetryTurn by mutableStateOf(false); private set
+    var activeFilterSummary by mutableStateOf(""); private set
     val proposalDirty get() = proposal?.let { it.name != draftName.trim() || it.photos != draftPhotos } == true
     private var createId = newRequestId()
     private var uncertain = false
@@ -47,7 +51,9 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
         input = ""; error = ""
         card = null; criteria = Conditions(); task = "SEARCH"
         albumName = ""; selected = emptySet(); selectedAlbum = ""
+        focusPhotos = emptyList()
         showProposal(null); execution = null; partialConsent = false
+        suggestedMessages = emptyList(); canRetryTurn = false; activeFilterSummary = ""
         createId = newRequestId(); uncertain = false; lastTurn = null; pendingText = ""
     }
 
@@ -67,9 +73,11 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
 
     fun send() {
         if (busy || pending != null || execution?.status == "RUNNING" || input.isBlank()) return
+        if (input.length > 8000) { error = "Tin nhắn quá dài. Hãy giới hạn trong 8.000 ký tự."; return }
         pendingText = input.trim()
         // Build the action before starting I/O so a lost create response also reuses its ID.
-        val body = requestBody().put("text", pendingText)
+        val body = requestBody().put("text", pendingText).put("selectedPhotoIds", JSONArray(selected.toList()))
+        if (selectedAlbum.isNotBlank()) body.put("selectedAlbumId", selectedAlbum)
         pending = AssistantAction(ActionKind.MESSAGE, "", "POST", body.toString())
         bubbles = bubbles + ChatBubble(true, pendingText)
         input = ""
@@ -101,6 +109,16 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
                 val unavailable = json.strings("unavailablePhotoIds").toSet()
                 val text = friendlyReply(content, reply.getString("kind"))
                 val state = json.getJSONObject("state")
+                val recovery = json.optJSONObject("recovery")
+                canRetryTurn = recovery?.optBoolean("retryable", false) == true && recovery.optString("action") == "RETRY_TURN"
+                suggestedMessages = json.strings("suggestedMessages").take(4)
+                criteria = state.optJSONObject("criteria")?.let { decodeCriteria(it) } ?: Conditions()
+                activeFilterSummary = listOfNotNull(
+                    criteria.description.takeIf { it.isNotBlank() }?.let { "Nội dung: $it" },
+                    criteria.ocr.takeIf { it.isNotBlank() }?.let { "Chữ: $it" },
+                    (criteria.from + " – " + criteria.to).takeIf { criteria.from.isNotBlank() || criteria.to.isNotBlank() },
+                    "Đang lọc địa điểm".takeIf { criteria.province.isNotBlank() }
+                ).joinToString(" · ")
                 val nextTask = state.getString("currentTask")
                 val nextProposal = json.optJSONObject("proposal")?.let(AssistantRepository::decodeProposal)
                 lastTurn = action
@@ -111,8 +129,11 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
                 task = nextTask
                 card?.optJSONObject("criteria")?.let { criteria = decodeCriteria(it) }
                 selected = state.strings("selectedPhotoIds").toSet()
+                focusPhotos = state.strings("focusPhotoIds")
                 selectedAlbum = state.text("selectedAlbumId")
-                showProposal(nextProposal)
+                if (nextProposal != null || reply.getString("kind") != "ERROR" || state.text("pendingProposalId") != proposal?.id) {
+                    showProposal(nextProposal)
+                }
                 execution = null
             }
             ActionKind.EDIT, ActionKind.CANCEL -> showProposal(AssistantRepository.decodeProposal(json))
@@ -172,6 +193,16 @@ class AssistantViewModel(private val repo: AssistantRepository = AssistantReposi
         pendingText = JSONObject(last.body).text("text")
         if (last.kind == ActionKind.MESSAGE && !busy && pending == null) bubbles = bubbles + ChatBubble(true, "Đồng ý dùng kết quả một phần")
         partialConsent = false
+        submit(last.copy(body = body.toString()))
+    }
+    fun retryTurn() {
+        if (!canRetryTurn || busy || pending != null || execution?.status == "RUNNING") return
+        val last = lastTurn ?: return
+        if (last.kind !in setOf(ActionKind.MESSAGE, ActionKind.CONDITIONS)) return
+        // A completed error is durable under its original ID. An explicit retry is a new chat attempt.
+        val body = JSONObject(last.body).put("requestId", newRequestId())
+        if (last.kind == ActionKind.MESSAGE) bubbles = bubbles + ChatBubble(true, "Thử lại lượt trước")
+        canRetryTurn = false
         submit(last.copy(body = body.toString()))
     }
     suspend fun pollExecution() {

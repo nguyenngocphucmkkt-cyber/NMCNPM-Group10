@@ -2,6 +2,7 @@ package vn.group10.photos.feature.assistant
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.json.JSONObject
 import vn.group10.photos.core.*
@@ -62,14 +64,18 @@ fun AssistantScreen(openPhoto: (String) -> Unit, openAlbum: (String) -> Unit) {
                     }
                 }
             }
-            itemsIndexed(vm.bubbles) { _, bubble ->
+            itemsIndexed(vm.bubbles) { index, bubble ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (bubble.user) Arrangement.End else Arrangement.Start) {
                     Surface(color = if (bubble.user) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                         shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth(0.94f)) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(if (bubble.user) "Bạn" else "Trợ lý", style = MaterialTheme.typography.labelMedium)
                             Text(bubble.text)
-                            NumberedPhotos(bubble.photos, bubble.unavailable, openPhoto = openPhoto)
+                            val canSelect = !bubble.user && bubble.photos == vm.focusPhotos && bubble.photos.isNotEmpty() &&
+                                index == vm.bubbles.indexOfLast { !it.user && it.photos.isNotEmpty() } && vm.proposal == null
+                            NumberedPhotos(bubble.photos, bubble.unavailable, openPhoto = openPhoto,
+                                selected = if (canSelect) vm.selected else null, selectionEnabled = enabled,
+                                toggle = vm::select)
                         }
                     }
                 }
@@ -123,9 +129,18 @@ fun AssistantScreen(openPhoto: (String) -> Unit, openAlbum: (String) -> Unit) {
                 } }
             } }
             if (vm.error.isNotEmpty()) item { Text(vm.error, color = MaterialTheme.colorScheme.error) }
+            if (vm.canRetryTurn) item { Button(onClick = vm::retryTurn, enabled = enabled) { Text("Thử lại lượt này") } }
             if (vm.pending != null && !vm.busy) item { Button(onClick = vm::resend) { Text("Thử lại yêu cầu chưa có kết quả") } }
         }
         if (vm.busy) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Trợ lý đang xử lý…") }
+        if (vm.activeFilterSummary.isNotBlank()) Text(vm.activeFilterSummary, style = MaterialTheme.typography.bodySmall,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (vm.suggestedMessages.isNotEmpty() && enabled) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(vm.suggestedMessages.size) { index ->
+                val prompt = vm.suggestedMessages[index]
+                SuggestionChip(onClick = { vm.input = prompt; vm.send() }, label = { Text(prompt) })
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             OutlinedTextField(vm.input, { vm.input = it }, label = { Text("Nhắn trợ lý") }, enabled = enabled, maxLines = 3,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),

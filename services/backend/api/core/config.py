@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     llm_reasoning_effort: str = "none"
     translation_reasoning_effort: str = "none"
     llm_timeout_seconds: float = Field(default=30, gt=0)
+    llm_input_token_budget: int = Field(default=12000, ge=1000)
+    llm_max_output_tokens: int = Field(default=4096, ge=256, le=16384)
     agent_context_max_tokens: int = Field(default=4000, ge=1, le=4000)
     agent_context_max_messages: int = Field(default=10, ge=0, le=10)
 

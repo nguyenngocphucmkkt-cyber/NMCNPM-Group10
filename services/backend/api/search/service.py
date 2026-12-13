@@ -9,6 +9,7 @@ from time import monotonic
 from uuid import uuid4
 from . import store
 from .types import Failure
+from .query_cache import QueryVectorCache
 
 
 class AccountBudget:
@@ -46,9 +47,10 @@ class AccountBudget:
 
 
 class SearchService:
-    def __init__(self, connect, requests, translate, model, budget):
+    def __init__(self, connect, requests, translate, model, budget, *, query_cache=None):
         self.connect, self.requests, self.translate = connect, requests, translate
         self.model, self.budget = model, budget
+        self.query_cache = query_cache if query_cache is not None else QueryVectorCache()
 
     def direct(self, owner, body):
         def execute(db):
@@ -105,10 +107,13 @@ class SearchService:
         embedding, missing = None, []
         if criteria.contentText:
             try:
-                translation = self.translate(criteria.contentText)
-                if not isinstance(translation, str) or not translation.strip():
-                    raise Failure("TRANSLATION_UNAVAILABLE", "Chưa dịch được mô tả.", 503, True)
-                embedding = self.model.text(translation)
+                def encode():
+                    translation = self.translate(criteria.contentText)
+                    if not isinstance(translation, str) or not translation.strip():
+                        raise Failure("TRANSLATION_UNAVAILABLE", "Chưa dịch được mô tả.", 503, True)
+                    return self.model.text(translation)
+                embedding = self.query_cache.get_or_compute(owner, (self.model.model, id(self.translate)), self.model.revision,
+                                                           criteria.contentText, encode)
             except Failure as exc:
                 if exc.status < 500 or not (
                     criteria.ocrKeyword or criteria.provinceCode or criteria.dateFrom or criteria.dateTo

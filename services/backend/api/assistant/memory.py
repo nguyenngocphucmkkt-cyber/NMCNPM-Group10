@@ -53,6 +53,23 @@ class MemoryAssistantRequestStore(MemoryRequestStore):
                 if r.owner_id == owner_id and r.result and r.result.get("turn")
                 and r.result["turn"]["conversationId"] == str(conversation_id)]
 
+    def find_checkpoints(self, owner_id, conversation_id, text, transaction, *, limit=8):
+        from .harness_memory import checkpoint_from_turn
+        from .language import fold, search_terms
+        terms = search_terms(text)
+        found = []
+        for (owner, request_id), record in transaction.requests.items():
+            turn = (record.result or {}).get("turn")
+            if owner != owner_id or not turn or turn.get("conversationId") != str(conversation_id):
+                continue
+            if turn["response"]["reply"]["kind"] not in {"SEARCH_RESULT", "PROPOSAL"} or not turn["response"]["photoIds"]:
+                continue
+            item = checkpoint_from_turn(request_id, turn)
+            if not terms or set(terms) & set(search_terms(item.search_text())):
+                found.append(item)
+        earliest = "ban dau" in fold(text) or "dau tien" in fold(text)
+        return sorted(found, key=lambda item: item.sequence, reverse=not earliest)[:limit]
+
     def find_proposal(self, owner_id, proposal_id, version, transaction):
         request_id = transaction.official_requests.get((owner_id, proposal_id, version))
         return self.get(owner_id, request_id, transaction) if request_id else None
@@ -78,11 +95,18 @@ class MemoryAssistantRequestStore(MemoryRequestStore):
 
 
 class MemoryConversationRepository:
-    def get(self, owner_id, conversation_id, transaction, *, lock=False):
+    def get(self, owner_id, conversation_id, transaction, *, lock=False, message_limit=None, message_page=None):
         conversation = transaction.conversations.get(conversation_id)
         if conversation is None or conversation.owner_id != owner_id or conversation.deleted_at:
             return None
-        return deepcopy(conversation)
+        result = deepcopy(conversation)
+        if message_limit is not None:
+            result.message_count = len(result.messages)
+            result.messages = result.messages[-message_limit:]
+        elif message_page is not None:
+            result.message_count = len(result.messages)
+            result.messages = result.messages[(message_page-1)*30:message_page*30]
+        return result
 
     def insert(self, conversation, transaction):
         if conversation.conversation_id in transaction.conversations:
@@ -101,6 +125,9 @@ class MemoryConversationRepository:
         if current is None or current.state_version != conversation.state_version:
             raise AssistantError("CONVERSATION_CHANGED", "Hội thoại đã thay đổi.", 409)
         value = deepcopy(conversation)
+        if value.message_count is not None:
+            value.messages = deepcopy(current.messages)
+            value.message_count = None
         value.state_version += 1
         transaction.conversations[value.conversation_id] = value
 

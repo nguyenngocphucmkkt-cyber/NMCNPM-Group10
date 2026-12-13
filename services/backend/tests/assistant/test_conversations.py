@@ -269,14 +269,15 @@ def test_failed_search_keeps_previous_focus(rig):
     assert rig.uow.state.conversations[rig.conversation].focus_search_status == "COMPLETE"
 
 
-def test_empty_search_keeps_previous_focus(rig):
-    # T2 §4.2.13: focus_photo_ids không thay bằng danh sách kết quả rỗng của phản hồi mới.
+def test_empty_search_clears_current_focus_but_preserves_history(rig):
     send(rig, intent(changes={"contentText": "biển"}))
     rig.search.result = SearchResult("EMPTY")
     reply = send(rig, intent(task=None, changes={"provinceCode": "79"}))
     assert reply["searchStatus"] == "EMPTY" and reply["reply"]["kind"] == "SEARCH_RESULT"
-    assert reply["state"]["focusPhotoIds"] == [str(PHOTO_A), str(PHOTO_A2)]
-    assert rig.uow.state.conversations[rig.conversation].focus_search_status == "COMPLETE"
+    assert reply["state"]["focusPhotoIds"] == []
+    conversation = rig.uow.state.conversations[rig.conversation]
+    assert conversation.focus_search_status == "EMPTY"
+    assert conversation.memory.checkpoints[0].result_count == 2
 
 
 def test_invalid_selected_photos_rejected_before_llm_and_permit(rig, client):
@@ -292,7 +293,7 @@ def test_invalid_selected_photos_rejected_before_llm_and_permit(rig, client):
     assert not rig.uow.state.conversations[rig.conversation].messages
 
 
-def test_selected_album_must_be_owned_before_it_satisfies_album(rig):
+def test_selected_album_ownership_is_checked_before_unsupported_action(rig):
     other = rig.albums.create_album(OWNER_B, "Của B", uuid4())["album"]["albumId"]
     with pytest.raises(AlbumError) as error:
         send(rig, intent(task="GET_INFO"), selectedAlbumId=UUID(other))
@@ -301,8 +302,5 @@ def test_selected_album_must_be_owned_before_it_satisfies_album(rig):
     album = UUID(rig.albums.create_album(OWNER_A, "Của A", uuid4())["album"]["albumId"])
     reference = [{"kind": "ALBUM_NAME", "position": None, "name": "Của A"}]
     reply = send(rig, intent(task="GET_INFO", references=reference), selectedAlbumId=album)
-    assert "ALBUM" not in reply["state"]["missingInfo"]
-    del rig.uow.state.albums[album]  # album bị xóa: mã trong state không còn thỏa ALBUM
-    reply = send(rig, intent(task=None, references=reference))
-    assert reply["state"]["selectedAlbumId"] == str(album)
-    assert reply["reply"]["kind"] == "CLARIFICATION" and reply["state"]["missingInfo"] == ["ALBUM"]
+    assert "ACTION_NOT_SUPPORTED" in reply["reply"]["content"]
+    assert reply["state"]["selectedAlbumId"] is None

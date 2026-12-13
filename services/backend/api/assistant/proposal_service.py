@@ -65,6 +65,11 @@ class ProposalService:
             p.status, p.updated_at = "EXPIRED", self.clock()
             self.repository.put(p, tx)
 
+    def cancel_pending(self, owner, conversation_id, tx):
+        for proposal in self.repository.pending(owner, conversation_id, tx):
+            proposal.status, proposal.updated_at = "CANCELLED", self.clock()
+            self.repository.put(proposal, tx)
+
     def prepare(self, owner, conversation, state, intent, accept_partial, permit, tx, *, focus_status=None):
         if state.currentTask != "CREATE_ALBUM":
             raise AssistantError("ACTION_NOT_SUPPORTED", "Loại đề xuất chưa được nối.", 422)
@@ -81,7 +86,7 @@ class ProposalService:
             if result.status == "FAILED":
                 raise AssistantError("SEARCH_FAILED", "Chưa có kết quả tìm hợp lệ.", 503, True)
             ids, partial = result.photo_ids, result.status == "PARTIAL"
-        elif not previous and not state.selectedPhotoIds:
+        elif not previous:
             # Trạng thái tìm của focus được lưu bền trên hội thoại, giữ qua các lượt hỏi lại.
             partial = focus_status == "PARTIAL"
         if partial and not accept_partial:
@@ -102,15 +107,16 @@ class ProposalService:
     def _lock_conversation(self, p, tx):
         if p.conversation_id is None:
             raise AssistantError("CONVERSATION_NOT_FOUND", "Hội thoại không còn tồn tại.", 404)
-        c = require_conversation(self.conversations, p.owner_id, p.conversation_id, tx, lock=True)
+        c = require_conversation(self.conversations, p.owner_id, p.conversation_id, tx, lock=True, message_limit=10)
         for record in self.requests.pending_turns(p.owner_id, p.conversation_id, tx):
             if not any(m["requestId"] == str(record.request_id) for m in c.messages):
                 self.conversations.append_turn(p.owner_id, p.conversation_id, record.result["turn"], tx)
-        return require_conversation(self.conversations, p.owner_id, p.conversation_id, tx, lock=True)
+        return require_conversation(self.conversations, p.owner_id, p.conversation_id, tx, lock=True, message_limit=10)
 
     def _sync_state(self, p, tx, *, clear=False):
         c = self._lock_conversation(p, tx)
         c.state.pendingProposalId = None if clear else p.proposal_id
+        c.memory.album_name = None if clear else p.album_name
         if not clear:
             c.state.focusPhotoIds = list(p.photo_ids)
             c.state.selectedPhotoIds = []
