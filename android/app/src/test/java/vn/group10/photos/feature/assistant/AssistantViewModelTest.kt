@@ -38,6 +38,50 @@ class AssistantViewModelTest {
         assertNotNull(model.proposal); server.takeRequest(); server.takeRequest()
     }
 
+    @Test fun completedChatFailureOffersNewAttemptAndRetainsDraft() = runBlocking {
+        prepare()
+        val draft = vm.proposal!!
+        vm.editName("Tên đang soạn")
+        val failure = exampleJson("assistant/sendMessage.success").apply {
+            getJSONObject("reply").put("kind", "ERROR").put("content", "LLM_TIMEOUT: Tạm thời quá giờ")
+            getJSONObject("state").put("pendingProposalId", draft.id)
+            put("proposal", JSONObject.NULL)
+            put("recovery", JSONObject().put("code", "LLM_TIMEOUT").put("retryable", true).put("action", "RETRY_TURN"))
+        }
+        server.enqueue(MockResponse().setBody(failure.toString()))
+        vm.input = "Chỉ lấy ảnh năm 2026"; vm.send(); idle()
+        val first = JSONObject(server.takeRequest().body.readUtf8())
+        assertTrue(vm.canRetryTurn)
+        assertNull(vm.pending)
+        assertEquals(draft.id, vm.proposal?.id)
+        assertEquals("Tên đang soạn", vm.draftName)
+        server.enqueue(MockResponse().setBody(example("assistant/sendMessage.success")))
+        vm.retryTurn(); idle()
+        val second = JSONObject(server.takeRequest().body.readUtf8())
+        assertNotEquals(first.getString("requestId"), second.getString("requestId"))
+        assertEquals(first.getString("text"), second.getString("text"))
+        assertFalse(vm.canRetryTurn)
+    }
+
+    @Test fun currentPhotoSelectionAndSuggestionsAreUsedByNextMessage() = runBlocking {
+        server.enqueue(MockResponse().setBody(example("assistant/createConversation.success")))
+        val reply = exampleJson("assistant/sendMessage.success").apply {
+            put("suggestedMessages", org.json.JSONArray(listOf("Tạo album từ các ảnh đã chọn", "Hoàn tác")))
+        }
+        server.enqueue(MockResponse().setBody(reply.toString()))
+        vm.input = "Tìm ảnh biển"; vm.send(); idle()
+        server.takeRequest(); server.takeRequest()
+        assertEquals(2, vm.suggestedMessages.size)
+        val photo = "11111111-1111-4111-8111-111111111111"
+        vm.select(photo)
+        server.enqueue(MockResponse().setBody(example("assistant/sendMessage.success")))
+        vm.input = "Tạo album từ ảnh đã chọn"; vm.send(); idle()
+        val sent = JSONObject(server.takeRequest().body.readUtf8())
+        assertTrue((0 until sent.getJSONArray("selectedPhotoIds").length()).any {
+            sent.getJSONArray("selectedPhotoIds").getString(it) == photo
+        })
+    }
+
     @Test fun lostMessageResponseRecoversOriginalTurnWithoutDuplicatingBubbles() = runBlocking {
         server.enqueue(MockResponse().setBody(example("assistant/createConversation.success")))
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))

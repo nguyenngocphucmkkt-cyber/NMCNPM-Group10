@@ -199,6 +199,27 @@ def test_followup_keeps_criteria_and_conversation_survives_restart(pg):
     assert error.value.status == 404
 
 
+def test_harness_memory_restart_and_long_conversation_paging(pg):
+    app = boot(pg)
+    cid = UUID(app.service.create_conversation(OWNER_A, uuid4())["conversationId"])
+    send(app, cid, intent(task="CREATE_ALBUM", name="Kỳ nghỉ"), "Tạo album Kỳ nghỉ")
+    app = boot(pg)
+    reply = send(app, cid, intent(task=None, changes={"contentText": "biển"}), "Lấy ảnh biển")
+    assert reply["proposal"]["albumName"] == "Kỳ nghỉ"
+    for index in range(18):
+        reply = send(app, cid, intent(changes={"contentText": f"biển {index}"}))
+    assert reply["reply"]["sequenceNo"] == 40
+    restarted = boot(pg)
+    first = restarted.service.get(OWNER_A, cid, 1)
+    second = restarted.service.get(OWNER_A, cid, 2)
+    assert len(first["messages"]) == 30 and first["hasMore"]
+    assert len(second["messages"]) == 10 and not second["hasMore"]
+    with restarted.uow.transaction(read_only=True) as tx:
+        c = restarted.repo.get(OWNER_A, cid, tx, message_limit=10)
+        assert len(c.messages) == 10 and c.message_total == 40
+        assert len(c.memory.checkpoints) == 8
+
+
 def test_clarification_card_after_two_questions_persists_across_restart(pg):
     app = boot(pg)
     cid = UUID(app.service.create_conversation(OWNER_A, uuid4())["conversationId"])

@@ -1,5 +1,9 @@
 # Bàn giao Album và Tác nhân
 
+> Đây là bàn giao có các mục tiến độ lịch sử. Trạng thái sau Template3 và các thay đổi
+> harness hiện hành nằm tại [PRESENTATION-HARNESS.md](../../../../docs/PRESENTATION-HARNESS.md)
+> và README cùng thư mục; các ghi chú cũ “chờ adapter” không mô tả bản tích hợp hiện tại.
+
 Nguồn: Template2 §3.2.3–3.2.7, §3.2.11, §3.2.13, §3.3, §4.2.9–10 và §4.2.13–18. Hợp đồng tại `contracts/openapi/albums.yaml` và `assistant.yaml` là tài liệu OpenAPI 3.1, dùng JSON hợp lệ trong YAML. Các cổng dưới đây đã được nối bằng adapter thật trong `api/adapters.py` và `api/composition.py`; `RequestStore` dùng `request_store.py`, ánh xạ mã thay thế nằm ở `processing_request_aliases`, khóa ngoại liên miền ở migration 007.
 
 ## Cương: nền Backend và schema chung

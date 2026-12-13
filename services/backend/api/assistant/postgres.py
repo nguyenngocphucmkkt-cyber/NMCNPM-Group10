@@ -28,10 +28,11 @@ from api.integrations.llm.models import IntentState
 from .domain import FOCUS_SEARCH_STATUSES, AssistantError, Conversation, wire_state
 from .proposals import CreateAlbumProposal
 from .service import LOCAL_TZ
+from .harness_memory import HarnessMemory
 
 
 SUPPORTED_ACTIONS = {"CREATE_ALBUM", "CREATE_EMPTY_ALBUM"}
-INTERNAL_STATE_KEYS = ("focus_search_status", "awaiting_conditions")
+INTERNAL_STATE_KEYS = ("focus_search_status", "awaiting_conditions", "harness_memory")
 
 
 def _rows(transaction, query, parameters=()):
@@ -85,6 +86,7 @@ def conversation_state_to_db(conversation: Conversation) -> dict:
     value = state_to_db(conversation.state)
     value["focus_search_status"] = conversation.focus_search_status
     value["awaiting_conditions"] = conversation.awaiting_conditions
+    value["harness_memory"] = conversation.memory.model_dump(mode="json")
     return value
 
 
@@ -131,13 +133,25 @@ class PostgresConversationRepository:
     def __init__(self, photos=None):
         self.photos = photos
 
-    def get(self, owner_id, conversation_id, transaction, *, lock=False):
+    def get(self, owner_id, conversation_id, transaction, *, lock=False, message_limit=None, message_page=None):
         rows = _rows(transaction, self._columns +
                      "WHERE owner_id=%s AND conversation_id=%s AND deleted_at IS NULL" +
                      (" FOR UPDATE" if lock else ""), (owner_id, conversation_id))
         if not rows:
             return None
         cid, owner, title, state, version, deleted_at, created_at, updated_at = rows[0]
+        suffix = "ORDER BY sequence_no"
+        parameters = (cid,)
+        if message_limit is not None:
+            if not 1 <= message_limit <= 30:
+                raise ValueError("Invalid message limit")
+            suffix = "ORDER BY sequence_no DESC LIMIT %s"
+            parameters = (cid, message_limit)
+        elif message_page is not None:
+            if type(message_page) is not int or message_page < 1:
+                raise ValueError("Invalid page")
+            suffix = "ORDER BY sequence_no LIMIT 30 OFFSET %s"
+            parameters = (cid, (message_page-1)*30)
         messages = [
             {"messageId": str(m[0]), "role": m[1], "kind": m[2], "content": m[3],
              "requestId": str(m[4]), "sequenceNo": m[5], "createdAt": _local(m[6]).isoformat(),
@@ -145,15 +159,22 @@ class PostgresConversationRepository:
             for m in _rows(transaction,
                            "SELECT message_id,role,kind,content,request_id,sequence_no,created_at,"
                            "proposal_snapshot FROM messages WHERE conversation_id=%s "
-                           "ORDER BY sequence_no", (cid,))
+                           + suffix, parameters)
         ]
+        if message_limit is not None:
+            messages.reverse()
         photo_ids = [r[0] for r in _rows(
             transaction, "SELECT photo_id_history FROM conversation_results "
             "WHERE conversation_id=%s ORDER BY position", (cid,))]
         focus_status, awaiting = internal_state_from_db(state)
+        total = messages[-1]["sequenceNo"] if messages else 0
+        if message_page is not None:
+            total = _rows(transaction, "SELECT count(*) FROM messages WHERE conversation_id=%s", (cid,))[0][0]
         return Conversation(cid, owner, title, _local(created_at), _local(updated_at),
                             state_from_db(state), version, _local(deleted_at), messages, photo_ids,
-                            focus_search_status=focus_status, awaiting_conditions=awaiting)
+                            focus_search_status=focus_status, awaiting_conditions=awaiting,
+                            memory=HarnessMemory.model_validate(state.get("harness_memory", {})),
+                            message_count=total)
 
     def insert(self, conversation, transaction):
         if conversation.messages or conversation.latest_photo_ids:
@@ -171,9 +192,12 @@ class PostgresConversationRepository:
 
     def append_turn(self, owner_id, conversation_id, turn, transaction):
         """Ghi cặp tin + state + latest_reply + kết quả; idempotent theo requestId."""
-        conversation = self.get(owner_id, conversation_id, transaction, lock=True)
+        conversation = self.get(owner_id, conversation_id, transaction, lock=True, message_limit=10)
         if conversation is None:
             raise AssistantError("CONVERSATION_NOT_FOUND", "Không tìm thấy hội thoại.", 404)
+        if _rows(transaction, "SELECT 1 FROM messages WHERE conversation_id=%s AND request_id=%s LIMIT 1",
+                 (conversation_id, UUID(turn["response"]["requestId"]))):
+            return
         expected = conversation.state_version
         before = len(conversation.messages)
         # Domain kiểm tra requestId đã lưu, deleted_at và CAS state_version như bản nhớ.

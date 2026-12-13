@@ -1,5 +1,13 @@
 # Hướng dẫn làm việc cho AI Agent
 
+## Giai đoạn hiện tại: Preparation for Presentation
+
+Theo yêu cầu người dùng ngày 13/12/2026, Template3 đã kết thúc. Công việc tiếp theo
+là cải thiện ứng dụng, chuẩn bị GitHub chính thức và presentation. **Không ghi thêm
+nhật ký AI, không tạo hoặc sửa các Template/bằng chứng nộp bài**, trừ khi người dùng
+yêu cầu rõ. Quy định này thay thế yêu cầu ghi log ở các mục lịch sử bên dưới.
+Giữ nguyên nhật ký cũ. Xem [harness cho presentation](docs/PRESENTATION-HARNESS.md).
+
 ## 1. Phạm vi và nguyên tắc
 
 Áp dụng cho mọi phiên làm việc của AI Agent với repository `NMCNPM-Group10`, bao gồm hỏi đáp, phân tích, review, chỉnh sửa tài liệu và mã nguồn.

@@ -71,6 +71,22 @@ def test_intent_and_translation_use_distinct_configured_models_and_text_only_inp
     assert "Đà Nẵng" not in translated["input"][0]["content"][0]["text"]
 
 
+def test_usage_observer_and_configurable_output_budget_do_not_expose_content():
+    from dataclasses import replace
+    adapter, transport = gateway(response(intent(), usage=NS(input_tokens=42, output_tokens=18)))
+    adapter.settings = replace(adapter.settings, max_output_tokens=777)
+    events = []
+    adapter.observer = events.append
+    adapter.parseIntent(context())
+    assert transport.calls[0]["max_output_tokens"] == 777
+    assert events[0]["inputTokens"] == 42 and events[0]["outputTokens"] == 18
+    assert "Đà Nẵng" not in json.dumps(events, ensure_ascii=False)
+    def broken_observer(metrics):
+        raise RuntimeError("observer down")
+    adapter.observer = broken_observer
+    assert adapter.parseIntent(context()).task == "SEARCH"
+
+
 @pytest.mark.parametrize("invalid", ["not JSON", "{}", '[]', '{"translation":""}',
                                     '{"translation":42}', '{"translation":"ok","extra":1}',
                                     '{"translation":"a","translation":"b"}'])

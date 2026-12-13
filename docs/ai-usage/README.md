@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI
 
+> Đã đóng sau Template3 theo yêu cầu ngày 13/12/2026. Không ghi thêm prompt cho
+> giai đoạn chuẩn bị presentation; giữ nguyên các bản ghi lịch sử. Quy định hiện
+> hành nằm trong [AGENTS.md](../../AGENTS.md).
+
 Đây là nơi quản lý nhật ký và hướng dẫn chuẩn bị hồ sơ sử dụng AI theo [AGENTS.md](../../AGENTS.md). Mọi prompt đều phải được ghi nhận. Quy ước nội bộ phục vụ theo dõi và review; cần đối chiếu AI Usage Guideline chính thức trước khi nộp bài.
 
 | Mã | Giai đoạn | Nhật ký |

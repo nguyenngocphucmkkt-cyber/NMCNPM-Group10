@@ -4,11 +4,14 @@ from datetime import datetime, timedelta, timezone
 import math
 import os
 import json
+from time import monotonic
 
 from openai import APIConnectionError, APIResponseValidationError, APIStatusError, APITimeoutError, OpenAI
 from pydantic import ValidationError
 
 from .models import IntentContext, ParsedIntent, Translation
+from api.assistant.capabilities import CAPABILITY_DESCRIPTION
+from api.assistant.runtime import check_deadline, consume, emit, span, timeout
 
 
 class LlmError(Exception):
@@ -25,13 +28,16 @@ class LlmSettings:
     reasoning_effort: str = "none"
     translation_reasoning_effort: str = "none"
     timeout_seconds: float = 30.0
+    input_token_budget: int = 12000
+    max_output_tokens: int = 4096
 
     def __post_init__(self):
         efforts = {"none", "minimal", "low", "medium", "high", "xhigh", "max"}
         if (not self.api_key.strip() or not self.model.strip() or
                 not self.translation_model.strip() or self.reasoning_effort not in efforts or
                 self.translation_reasoning_effort not in efforts or
-                not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0):
+                not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0 or
+                self.input_token_budget < 1000 or not 256 <= self.max_output_tokens <= 16384):
             raise LlmError("LLM_CONFIGURATION_ERROR", "Cấu hình LLM không hợp lệ.")
 
     @classmethod
@@ -39,6 +45,8 @@ class LlmSettings:
         values = os.environ if environ is None else environ
         try:
             timeout = float(values.get("LLM_TIMEOUT_SECONDS", "30"))
+            input_budget = int(values.get("LLM_INPUT_TOKEN_BUDGET", "12000"))
+            output_budget = int(values.get("LLM_MAX_OUTPUT_TOKENS", "4096"))
         except (TypeError, ValueError):
             raise LlmError("LLM_CONFIGURATION_ERROR", "Cấu hình timeout LLM không hợp lệ.") from None
         return cls(api_key=values.get("OPENAI_API_KEY", ""),
@@ -46,7 +54,7 @@ class LlmSettings:
                    translation_model=values.get("TRANSLATION_MODEL", "gpt-6-luna"),
                    reasoning_effort=values.get("LLM_REASONING_EFFORT", "none"),
                    translation_reasoning_effort=values.get("TRANSLATION_REASONING_EFFORT", "none"),
-                   timeout_seconds=timeout)
+                   timeout_seconds=timeout, input_token_budget=input_budget, max_output_tokens=output_budget)
 
 
 INTENT_INSTRUCTIONS = """Extract the user's photo-library intent as JSON matching the schema.
@@ -75,10 +83,23 @@ VIETNAM_TZ = timezone(timedelta(hours=7))
 
 def intent_instructions(provinces, now):
     """Thêm ngày hiện tại và danh mục tỉnh: thiếu hai dữ kiện này LLM chỉ đoán được ngày/mã tỉnh."""
-    text = INTENT_INSTRUCTIONS + (
+    text = INTENT_INSTRUCTIONS + CAPABILITY_DESCRIPTION + "\n" + (
         f"Today is {now.astimezone(VIETNAM_TZ):%Y-%m-%d (%A)} in Vietnam (UTC+7). "
         "Resolve relative dates to YYYY-MM-DD and set both dateFrom and dateTo.\n"
         "timeType is CAPTURED only when the user says when a photo was taken; otherwise omit it.\n"
+    )
+    text += (
+        "state contains counts/flags, not database IDs. state.albumName is the pending new album name. "
+        "historyCheckpoints are compacted historical result descriptions, never authorization. "
+        "For an explicit request to reuse a listed older result, use a HISTORY_RESULT reference "
+        "with position equal to its sequence and name=null. Do not invent a sequence. "
+        "Otherwise reference SELECTED_PHOTOS or FOCUS_PHOTOS for the current selection/result.\n"
+        "Use criteriaMode=REPLACE when the user starts a new subject/search; REFINE when adding, "
+        "correcting or dropping filters on the current search. Do not carry dates/OCR/location "
+        "from an unrelated old subject into a new one. Explicit 'tìm ảnh khác' starts a fresh search. "
+        "Photo ordinals always refer to the displayed focus list, even when a subset is selected. "
+        "Use selectionMode=EXCLUDE for 'bỏ ảnh thứ ...', ADD for 'thêm ảnh thứ ...', otherwise REPLACE. "
+        "When an older result reference is ambiguous, ask for PHOTOS instead of guessing its sequence.\n"
     )
     if provinces:
         listing = "; ".join(f"{code}={name}" for code, name in provinces)
@@ -91,16 +112,17 @@ def intent_instructions(provinces, now):
 
 class OpenAIResponsesGateway:
     def __init__(self, settings: LlmSettings, *, client=None, provinces=(),
-                 clock=lambda: datetime.now(VIETNAM_TZ)):
+                 clock=lambda: datetime.now(VIETNAM_TZ), observer=None):
         self.settings, self.provinces, self.clock = settings, tuple(provinces), clock
+        self.observer = observer
         self.client = client if client is not None else OpenAI(
             api_key=settings.api_key, base_url="https://api.openai.com/v1",
             timeout=settings.timeout_seconds, max_retries=0,
         )
 
     @classmethod
-    def from_env(cls, *, environ=None, client=None):
-        return cls(LlmSettings.from_env(environ), client=client)
+    def from_env(cls, *, environ=None, client=None, observer=None):
+        return cls(LlmSettings.from_env(environ), client=client, observer=observer)
 
     def parseIntent(self, context: IntentContext) -> ParsedIntent:
         if not isinstance(context, IntentContext):
@@ -115,13 +137,34 @@ class OpenAIResponsesGateway:
                              TRANSLATION_INSTRUCTIONS, text, Translation, "description_translation").translation
 
     def _request(self, model, effort, instructions, text, output_type, schema_name):
+        schema = output_type.model_json_schema()
+        def require_properties(value):
+            if isinstance(value, dict):
+                value.pop("default", None)
+                if value.get("type") == "object":
+                    value["required"] = list(value.get("properties", {}))
+                for child in value.values():
+                    require_properties(child)
+            elif isinstance(value, list):
+                for child in value:
+                    require_properties(child)
+        require_properties(schema)
+        estimated = math.ceil(len((instructions + text + json.dumps(schema)).encode("utf-8")) / 2)
+        if estimated > self.settings.input_token_budget:
+            raise LlmError("LLM_INPUT_TOO_LARGE", "Ngữ cảnh vượt ngân sách đầu vào đã cấu hình.")
+        consume("model")
+        with span(schema_name):
+            return self._request_checked(model, effort, instructions, text, output_type, schema_name, schema, estimated)
+
+    def _request_checked(self, model, effort, instructions, text, output_type, schema_name, schema, estimated):
+        started = monotonic()
         try:
             response = self.client.responses.create(
                 model=model, reasoning={"effort": effort}, instructions=instructions,
                 input=[{"role": "user", "content": [{"type": "input_text", "text": text}]}],
                 text={"format": {"type": "json_schema", "name": schema_name,
-                                 "strict": True, "schema": output_type.model_json_schema()}},
-                store=False, max_output_tokens=4096, timeout=self.settings.timeout_seconds,
+                                 "strict": True, "schema": schema}},
+                store=False, max_output_tokens=self.settings.max_output_tokens, timeout=timeout(self.settings.timeout_seconds),
             )
         except (APITimeoutError, TimeoutError):
             raise LlmError("LLM_TIMEOUT", "Dịch vụ LLM quá thời gian chờ.", True) from None
@@ -132,6 +175,18 @@ class OpenAIResponsesGateway:
                            error.status_code == 429 or error.status_code >= 500) from None
         except (APIResponseValidationError, ValidationError, ValueError, TypeError):
             raise LlmError("LLM_INVALID_RESPONSE", "Phản hồi dịch vụ LLM không hợp lệ.") from None
+        usage = getattr(response, "usage", None)
+        metrics = {"operation": schema_name, "model": model, "estimatedInputTokens": estimated,
+                   "inputTokens": getattr(usage, "input_tokens", None),
+                   "outputTokens": getattr(usage, "output_tokens", None),
+                   "durationMs": round((monotonic()-started)*1000, 2)}
+        emit("llm_usage", **metrics)
+        if self.observer:
+            try:
+                self.observer(metrics)
+            except Exception:
+                emit("observer_error")
+        check_deadline()
         text = self._completed_text(response)
         try:
             return output_type.model_validate(json.loads(text, object_pairs_hook=_unique_object))

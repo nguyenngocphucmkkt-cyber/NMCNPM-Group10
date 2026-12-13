@@ -20,7 +20,7 @@ class CreateConversationInput(Input):
 
 
 class MessageInput(Input):
-    text: StrictStr = Field(min_length=1, pattern=r"\S")
+    text: StrictStr = Field(min_length=1, max_length=8000, pattern=r"\S")
     selectedPhotoIds: list[UUID] = Field(default_factory=list, max_length=100)
     selectedAlbumId: UUID | None = None
     acceptPartialResults: StrictBool = False
