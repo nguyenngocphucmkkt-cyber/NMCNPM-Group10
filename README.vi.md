@@ -1,145 +1,196 @@
-# Thư viện ảnh cá nhân
+<h1 align="center">Thư viện ảnh cá nhân</h1>
 
-[English](README.md) · **Tiếng Việt**
+<p align="center">
+  <strong>Tìm lại bức ảnh bạn còn nhớ.</strong><br/>
+  Ứng dụng Android với tìm kiếm ngữ nghĩa, nhận dạng chữ và trợ lý hội thoại.
+</p>
 
-Ứng dụng Android để lưu trữ ảnh cá nhân, tìm ảnh bằng mô tả hoặc chữ trong ảnh và sắp xếp ảnh vào album.
+<p align="center">
+  <a href="android/README.md"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0 trở lên"/></a>
+  <a href="android/app/build.gradle.kts"><img src="https://img.shields.io/badge/Kotlin-Jetpack_Compose-7F52FF?logo=kotlin&amp;logoColor=white" alt="Kotlin và Jetpack Compose"/></a>
+  <a href="services/backend/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Backend và worker: Python 3.12 trở lên"/></a>
+  <a href="services/backend/README.md"><img src="https://img.shields.io/badge/FastAPI-REST_%2B_SSE-009688?logo=fastapi&amp;logoColor=white" alt="FastAPI với REST và sự kiện server-sent"/></a>
+  <a href="db/README.md"><img src="https://img.shields.io/badge/PostgreSQL-pgvector_%2B_PostGIS-4169E1?logo=postgresql&amp;logoColor=white" alt="PostgreSQL với pgvector và PostGIS"/></a>
+</p>
 
-Tìm kiếm kết hợp vector ảnh, OCR, thời gian và bộ lọc địa điểm. Trợ lý hội thoại hỗ trợ tinh chỉnh truy vấn và lập đề xuất album. Người dùng xem lại và xác nhận đề xuất trước khi album được tạo.
+<p align="center">
+  <a href="README.md">English</a> · <strong>Tiếng Việt</strong>
+</p>
+
+<p align="center">
+  <a href="#features">Tính năng</a> ·
+  <a href="#architecture">Kiến trúc</a> ·
+  <a href="#getting-started">Bắt đầu</a> ·
+  <a href="#documentation">Tài liệu</a> ·
+  <a href="#contributing">Đóng góp</a>
+</p>
+
+Tìm ảnh theo khung cảnh, đọc chữ trong ảnh hoặc thu hẹp kết quả theo thời gian và địa điểm. Tiếp tục qua hội thoại để chỉnh điều kiện, chọn ảnh và chuẩn bị một album có thể xem lại trước khi lưu.
+
+## Giao diện
+
+<p align="center">
+  <a href="reports/Template3/evidence/integrated-pe/android-library.jpg"><img src="reports/Template3/evidence/integrated-pe/android-library.jpg" width="250" alt="Thư viện Android với ảnh nổi bật và lưới ảnh gần đây"/></a>
+  <a href="reports/Template3/evidence/integrated-pe/android-proposal.jpg"><img src="reports/Template3/evidence/integrated-pe/android-proposal.jpg" width="250" alt="Đề xuất album của trợ lý với ảnh đã chọn và nút xác nhận tạo album"/></a>
+</p>
+
+<p align="center"><sub>Ảnh chụp ứng dụng Android trong kiểm thử tích hợp. Giao diện hiện chủ yếu dùng tiếng Việt.</sub></p>
+
+<a id="features"></a>
 
 ## Tính năng
 
-- Tải ảnh JPEG, PNG lên kho lưu trữ riêng tư, duyệt thư viện và xem thông tin ảnh.
-- Tìm theo mô tả, chữ trong ảnh, ngày chụp hoặc ngày tải lên và địa điểm.
-- Tạo và quản lý album qua giao diện Android.
-- Tinh chỉnh tìm kiếm qua hội thoại, chọn ảnh theo số thứ tự và quay lại kết quả trước.
-- Xem, sửa, hủy hoặc xác nhận đề xuất album. Hoàn tác thay đổi điều kiện trong hội thoại.
-- Đăng nhập bằng email/mật khẩu hoặc Google; đăng ký email có bước xác minh.
-- Theo dõi xử lý ảnh và khôi phục yêu cầu bị gián đoạn mà không thực hiện lại phần đã ghi thành công.
+| Khả năng | Bạn có thể làm gì |
+|---|---|
+| **Tìm theo ý nghĩa** | Mô tả khung cảnh để tìm ảnh qua vector ảnh và văn bản của PE-Core. |
+| **Tìm chữ và thông tin ảnh** | Kết hợp từ khóa OCR với ngày chụp, ngày tải lên và bộ lọc địa điểm. |
+| **Tinh chỉnh qua hội thoại** | Thêm hoặc bỏ điều kiện, chọn ảnh theo số thứ tự và quay lại kết quả trước trong cùng hội thoại. |
+| **Sắp xếp thành album** | Quản lý album trên giao diện hoặc nhờ trợ lý chuẩn bị album mới để xem lại và xác nhận. |
+| **Lưu thư viện cá nhân** | Tải JPEG, PNG lên kho riêng tư; duyệt ảnh, thông tin chi tiết, ảnh yêu thích và kỷ niệm. |
+| **Theo dõi tiến trình** | Xem trạng thái xử lý nền, sử dụng kết quả một phần và khôi phục yêu cầu bị gián đoạn. |
 
-Giao diện và chỉ dẫn cho trợ lý hiện chủ yếu dùng tiếng Việt.
+Xác thực email/mật khẩu có bước xác minh email. Đăng nhập Google khả dụng khi đã cấu hình nhà cung cấp tương ứng.
+
+<a id="architecture"></a>
 
 ## Kiến trúc
 
-| Thành phần | Vai trò |
-|---|---|
-| [Ứng dụng Android](android/README.md) | Kotlin, Jetpack Compose; thư viện, tìm kiếm, album và hội thoại |
-| [Backend](services/backend/README.md) | FastAPI; xác thực, truy cập ảnh, tìm kiếm, hội thoại và theo dõi yêu cầu |
-| [Worker xử lý ảnh](services/worker/README.md) | Trích xuất EXIF, OCR và tạo vector ảnh ở nền |
-| [Dịch vụ mô hình](services/model/README.md) | Bộ mã hóa ảnh và văn bản PE-Core |
-| [Cơ sở dữ liệu](db/README.md) | PostgreSQL với pgvector và PostGIS |
-| Lưu trữ và tích hợp | Supabase Storage, gateway văn bản OpenAI và các dịch vụ email/Google tùy chọn |
+API điều phối quyền truy cập thư viện và trạng thái hội thoại. Xử lý ảnh và suy luận trên GPU chạy ở các dịch vụ riêng, nên quá trình tải lên có thể hoàn tất trước khi OCR và vector ảnh sẵn sàng.
 
-Ảnh được xử lý ở nền sau khi tải lên. Tìm kiếm đọc metadata, chữ và vector đã tạo. Mô hình văn bản phân tích yêu cầu; backend phân giải tham chiếu ảnh, kiểm tra quyền và thực hiện thao tác đã được xác nhận.
+```mermaid
+flowchart LR
+    App["Ứng dụng Android<br/>Jetpack Compose"]
+    API["FastAPI<br/>Bộ điều phối trợ lý"]
+    Worker["Worker xử lý ảnh<br/>EXIF / OCR"]
+    DB[("PostgreSQL<br/>pgvector / PostGIS")]
+    Storage["Supabase Storage<br/>Kho ảnh riêng tư"]
+    Model["Dịch vụ PE-Core<br/>Mã hóa ảnh / văn bản"]
+    LLM["Gateway OpenAI<br/>Ý định / dịch mô tả"]
 
-## Thử các luồng hội thoại
+    App -->|REST / SSE| API
+    App -.->|URL có thời hạn| Storage
+    API --> DB
+    API -->|Tải lên| Storage
+    API --> LLM
+    API -->|Văn bản| Model
+    Worker -->|Công việc / kết quả| DB
+    Worker -->|Đọc ảnh| Storage
+    Worker -->|Ảnh| Model
+```
 
-Bộ đánh giá offline dùng tài khoản, phản hồi mô hình và kết quả tìm kiếm tổng hợp. Không cần cơ sở dữ liệu, khóa API hoặc GPU.
+1. **Tải lên và lập chỉ mục.** Backend lưu ảnh gốc, ảnh thu nhỏ rồi ghi công việc xử lý vào PostgreSQL. Worker trích xuất EXIF, OCR, gọi bộ mã hóa ảnh và lưu kết quả.
+2. **Tìm kiếm.** Mô tả được dịch rồi mã hóa thành vector văn bản. PostgreSQL xếp hạng ảnh phù hợp trong thư viện người dùng, kết hợp các điều kiện OCR, thời gian và địa điểm.
+3. **Tiếp tục hội thoại.** Mô hình văn bản trả về ý định có cấu trúc. Backend phân giải tham chiếu, kiểm tra quyền sở hữu, cập nhật trạng thái và chuẩn bị đề xuất album. Tạo album cần xác nhận đề xuất hiện tại.
 
-Dùng Python 3.12 trở lên. Chạy PowerShell từ gốc repository:
+### Bộ điều phối trợ lý
 
-~~~powershell
+Harness nằm trong [`api/assistant`](services/backend/api/assistant/README.md), điều phối gateway văn bản cùng các dịch vụ tìm kiếm và album:
+
+- **Bộ nhớ và ngữ cảnh:** trạng thái tác vụ có cấu trúc, số tin gần nhất có giới hạn, checkpoint kết quả rút gọn và truy xuất kết quả cũ trong cùng hội thoại.
+- **Tương tác:** tìm kiếm mới, chỉnh điều kiện qua lượt tiếp theo, chọn ảnh, hoàn tác bộ lọc và hủy đề xuất.
+- **Thực thi:** kiểm schema và tham chiếu, giới hạn số lần gọi và thời gian, thử lại có giới hạn, theo dõi yêu cầu để tránh ghi lại thao tác đã hoàn tất.
+- **Khôi phục:** gợi ý tin nhắn tiếp theo và nút thử lại trên Android, giữ bản nháp khi gặp lỗi.
+
+Xem [hướng dẫn harness](docs/PRESENTATION-HARNESS.md) để biết chi tiết triển khai và các kịch bản đánh giá.
+
+<a id="getting-started"></a>
+
+## Bắt đầu
+
+### Thử các luồng hội thoại trên máy
+
+Đây là cách ngắn nhất để tìm hiểu logic trợ lý. Bộ đánh giá dùng tài khoản tổng hợp, phản hồi mô hình cố định và dữ liệu tìm kiếm mẫu; không cần cơ sở dữ liệu, GPU hay khóa API.
+
+Với **Python 3.12+**, chạy PowerShell từ gốc repository:
+
+```powershell
 python -m venv services/backend/.venv
 .\services\backend\.venv\Scripts\python.exe -m pip install -c services/backend/requirements.lock -e "./services/backend[test]"
 .\services\backend\.venv\Scripts\python.exe tools/evaluate_harness.py
-~~~
+```
 
-Dùng `--list` để xem các kịch bản hoặc `--only <id>` để chạy một kịch bản. Các phép kiểm này xác minh trạng thái hội thoại và luồng album. Chất lượng tìm kiếm cần được đánh giá riêng bằng ảnh thật.
+Liệt kê kịch bản bằng `--list`, hoặc chọn một kịch bản với `--only album-name-memory`. Bộ đánh giá kiểm tra trạng thái hội thoại và tạo album. Chất lượng truy xuất cần được đánh giá riêng với ảnh thật và dịch vụ mã hóa.
 
-## Chạy ứng dụng
+### Chạy đầy đủ ứng dụng
 
-Các script điều phối đi kèm dành cho Windows và PowerShell. Cấu hình đầy đủ cần:
+Các script điều phối đi kèm dành cho **Windows và PowerShell**. Cài đặt các thành phần sau trước khi khởi động.
 
-- Android Studio với SDK 36; ứng dụng hỗ trợ Android 8.0 trở lên.
-- Python 3.12 trở lên cho backend và worker, cùng Python 3.11 cho dịch vụ mô hình.
-- PostgreSQL có pgvector, PostGIS và bucket Supabase Storage riêng tư.
-- GPU hỗ trợ CUDA và checkpoint PE-Core đã cấu hình cho dịch vụ mã hóa hiện tại.
-- Khóa API OpenAI để phân tích yêu cầu hội thoại và dịch mô tả tìm kiếm. Xác minh email và đăng nhập Google cần cấu hình nhà cung cấp tương ứng.
+| Thành phần | Yêu cầu | Cài đặt |
+|---|---|---|
+| Android | Android Studio, SDK 36; thiết bị hoặc emulator Android 8.0+ | [Hướng dẫn Android](android/README.md) |
+| Backend | Python 3.12+, PostgreSQL với pgvector và PostGIS, Supabase Storage riêng tư | [Hướng dẫn backend](services/backend/README.md) |
+| Worker xử lý ảnh | Môi trường Python 3.12+ riêng, thư viện OCR | [Hướng dẫn worker](services/worker/README.md) |
+| Dịch vụ mô hình | Python 3.11, GPU hỗ trợ CUDA, checkpoint PE-Core đã cấu hình | [Hướng dẫn mô hình](services/model/README.md) |
+| Gateway văn bản | Khóa API OpenAI để phân tích ý định và dịch mô tả tìm kiếm | [Cấu hình gateway](services/backend/api/integrations/llm/README.md) |
 
-### Cấu hình dịch vụ
+<details>
+<summary><strong>Cấu hình, khởi động và kết nối Android</strong></summary>
 
-Sao chép file môi trường mẫu, sau đó điền cấu hình cơ sở dữ liệu, lưu trữ và nhà cung cấp:
+Sao chép file môi trường mẫu rồi điền cấu hình cơ sở dữ liệu, lưu trữ và nhà cung cấp:
 
-~~~powershell
+```powershell
 Copy-Item .env.example .env
-~~~
+```
 
-Xem [cấu hình backend](services/backend/README.md), [cài đặt worker](services/worker/README.md) và [cài đặt mô hình](services/model/README.md). Worker và dịch vụ mô hình dùng các môi trường Python riêng.
+Sau khi cài từng dịch vụ theo các hướng dẫn trên, áp dụng migration, chuẩn bị bucket và khởi động:
 
-Sau khi chuẩn bị xong các môi trường và cấu hình:
-
-~~~powershell
+```powershell
 .\scripts\demo\bootstrap.ps1 -Profile live -SkipInstall -EnsureBucket
 .\scripts\demo\start.ps1 -Profile live
-~~~
+```
 
-Bootstrap áp dụng migration; `-EnsureBucket` còn chuẩn bị bucket lưu trữ. Thêm `-SeedAccounts` nếu cần tạo các tài khoản demo đã cấu hình. Profile `live` dùng dịch vụ thật theo cấu hình; đây không phải bộ cấu hình triển khai production.
+Thêm `-SeedAccounts` vào bootstrap nếu cần tạo các tài khoản demo đã cấu hình. Profile `live` dùng dịch vụ thật theo cấu hình; các thiết lập triển khai vẫn cần phù hợp với máy chủ của bạn.
 
-Xem trạng thái hoặc dừng tiến trình:
+Tạo `android/local.properties`:
 
-~~~powershell
-.\scripts\demo\start.ps1 -Profile live -Status
-.\scripts\demo\start.ps1 -Profile live -Stop
-~~~
-
-### Kết nối Android
-
-Tạo `android/local.properties` với đường dẫn SDK và địa chỉ API:
-
-~~~properties
+```properties
 sdk.dir=C:/path/to/Android/Sdk
 API_BASE_URL=http://localhost:8000/v1/
-~~~
+```
 
-Với thiết bị kết nối USB hoặc emulator, chạy từ thư mục `android`:
+Từ thư mục `android`, build rồi kết nối thiết bị USB hoặc emulator:
 
-~~~powershell
+```powershell
 .\gradlew.bat assembleDebug
 adb reverse tcp:8000 tcp:8000
 adb install -r app\build\outputs\apk\debug\app-debug.apk
-~~~
+```
 
-Với API từ xa, dùng URL HTTPS kết thúc bằng `/v1/`. Đăng nhập Google còn cần `GOOGLE_WEB_CLIENT_ID`; xem [hướng dẫn Android](android/README.md).
+Với API từ xa, dùng URL HTTPS kết thúc bằng `/v1/`. Đăng nhập Google còn cần `GOOGLE_WEB_CLIENT_ID`; xác minh email cần cấu hình nhà cung cấp email.
 
-## Phát triển và kiểm thử
+Dùng `start.ps1 -Profile live -Status` để xem tiến trình và `start.ps1 -Profile live -Stop` để dừng. Các lựa chọn khác nằm trong [hướng dẫn script](scripts/README.md).
 
-Backend, worker và Android có các bộ test riêng. Xem [hướng dẫn kiểm thử](tests/README.md) cho backend và hợp đồng API, hoặc [hướng dẫn Android](android/README.md) cho test JVM và thiết bị.
+</details>
 
-[Hướng dẫn đánh giá trợ lý](docs/PRESENTATION-HARNESS.md) trình bày các kịch bản offline, cách bật kiểm tra mô hình thật và giới hạn của từng chế độ. Chế độ mô hình thật chỉ bật khi truyền `--live-llm` và sử dụng tài khoản API đã cấu hình.
+<a id="documentation"></a>
 
-Phạm vi và giới hạn hiện tại:
+## Tài liệu
 
-- API được cấu hình với một worker. Cần kho giới hạn dùng chung trước khi chạy nhiều API worker.
-- Trợ lý hội thoại hỗ trợ tìm ảnh và đề xuất album mới. Các thao tác thư viện khác nằm trên giao diện ứng dụng.
-- Kết quả có thể chưa đầy đủ khi ảnh vẫn đang được xử lý. Truy xuất lịch sử giới hạn trong hội thoại hiện tại.
-
-## Cấu trúc dự án
-
-~~~text
-android/       Ứng dụng Android
-services/      Backend, worker xử lý ảnh và dịch vụ mô hình
-db/            Migration và dữ liệu seed
-contracts/     Schema API và ví dụ request/response
-tests/         Kiểm thử liên module và end-to-end
-evals/         Kịch bản đánh giá hội thoại
-scripts/       Cài đặt và quản lý tiến trình cục bộ
-docs/          Kiến trúc, hướng dẫn cài đặt và lịch sử dự án
-reports/       Báo cáo yêu cầu, thiết kế và kiểm thử ban đầu
-tools/         Công cụ đánh giá và dựng tài liệu
-~~~
-
-Tạo nhánh riêng cho thay đổi, tích hợp qua `dev`, rồi đưa các thay đổi đã review lên `main`. Quy ước repository nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Tác giả và lịch sử dự án
-
-| Thành viên | GitHub |
+| Hướng dẫn | Nội dung |
 |---|---|
-| Ngô Nguyễn Đông Quân | [DongQuanz](https://github.com/DongQuanz) |
-| Nguyễn Phạm Xuân Cương | [meoden2k](https://github.com/meoden2k) |
-| Nguyễn Lê Thanh Huy | [thanhhuy0217](https://github.com/thanhhuy0217) |
-| Nguyễn Ngọc Phúc | [nguyenngocphucmkkt-cyber](https://github.com/nguyenngocphucmkkt-cyber) |
+| [Hợp đồng API](contracts/README.md) | Schema OpenAPI và ví dụ request/response |
+| [Bộ điều phối trợ lý](services/backend/api/assistant/README.md) | Trạng thái hội thoại, ý định hỗ trợ, đề xuất và xác nhận |
+| [Đánh giá harness](docs/PRESENTATION-HARNESS.md) | Kịch bản offline, đánh giá mô hình thật tùy chọn và giới hạn kiểm thử |
+| [Kiểm thử](tests/README.md) | Kiểm tra backend và hợp đồng API; test Android nằm trong hướng dẫn Android |
+| [Cơ sở dữ liệu](db/README.md) | Migration và dữ liệu seed |
+| [Các dịch vụ](services/README.md) | Điểm bắt đầu cho backend, worker và dịch vụ mô hình |
 
-Dự án bắt đầu từ một đồ án môn công nghệ phần mềm. Báo cáo và tài liệu môn học ban đầu được giữ tại [reports/](reports/) và [docs/course/](docs/course/).
+### Phạm vi hiện tại
+
+Trợ lý hỗ trợ **tìm ảnh và đề xuất album mới**. Các thao tác thư viện khác nằm trên giao diện ứng dụng. Truy xuất lịch sử giới hạn trong cùng hội thoại; kết quả có thể chưa đầy đủ khi ảnh đang được xử lý.
+
+API hiện chạy với một worker; nhiều worker cần dùng chung trạng thái giới hạn tần suất. Đánh giá offline kiểm tra hành vi luồng xử lý. Kiểm thử thiết bị, chất lượng truy xuất ảnh thật và nhà cung cấp thật được thực hiện riêng. Chế độ đánh giá mô hình thật được bật rõ ràng bằng `--live-llm`.
+
+<a id="contributing"></a>
+
+## Đóng góp
+
+Tạo nhánh riêng, tích hợp qua `dev` rồi đưa thay đổi lên `main`. Kèm mô tả thay đổi và các kiểm tra đã chạy. Quy ước repository nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Phát triển bởi [Ngô Nguyễn Đông Quân](https://github.com/DongQuanz), [Nguyễn Phạm Xuân Cương](https://github.com/meoden2k), [Nguyễn Lê Thanh Huy](https://github.com/thanhhuy0217) và [Nguyễn Ngọc Phúc](https://github.com/nguyenngocphucmkkt-cyber).
+
+Dự án bắt đầu từ một môn công nghệ phần mềm. Các [báo cáo](reports/) và [tài liệu môn học](docs/course/) ban đầu được giữ lại trong lịch sử dự án.
 
 ## Giấy phép
 
-Dự án chưa bổ sung giấy phép riêng. Điều khoản của thư viện và mô hình bên thứ ba nằm trong các bản phân phối tương ứng.
+Dự án chưa bổ sung giấy phép riêng. Thư viện phụ thuộc và bản phân phối mô hình giữ điều khoản giấy phép tương ứng.
