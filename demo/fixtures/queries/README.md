@@ -1,0 +1,5 @@
+# Bộ truy vấn có nhãn
+
+`labels.json` chứa 12 truy vấn và danh sách UUID kỳ vọng theo đúng thứ tự, có cả tập rỗng. Sandbox dùng hai owner, ngày tải sát 00:00 UTC+7, ảnh thiếu GPS/EXIF, ảnh đang xử lý, ảnh đang xóa và vector cũ. Hai trục vector tổng hợp giúp kiểm thử xếp hạng lặp lại được. Mỗi ca chạy độc lập trên PostgreSQL + pgvector.
+
+`pe-core-shapes.npz` ghi riêng vector thực do PE-Core-L14-336 tạo trên RTX 3050, revision bafb0f76541d399057e980a25947f67acec76575. Sáu hàng float32 dài 1.024 nằm trong images và texts. Ba ảnh do nhóm tạo bằng Pillow, có thể dựng lại từ services/model/record_fixture.py (hình tròn đỏ, vuông xanh, sao vàng). Nhãn tương ứng là a red circle, a blue square, a yellow star, được khai báo trước khi mã hóa. Từ thư mục services/model chạy `python record_fixture.py ../../demo/fixtures/queries/pe-core-shapes.npz` với môi trường đã ghi trong README của model. Bộ ba hình dùng để xác minh đường đi encoder → pgvector → API. Đo chất lượng ảnh đời thường bằng manifest 20–30 ảnh của Phúc khi tích hợp.

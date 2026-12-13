@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-12-09T23:21:40.238359+07:00",
+  "scope": "Real Compose controls on physical Android 16/API 36 phone; explicit login fixtures, no Supabase proof",
+  "passed": 6,
+  "result": "PASSED",
+  "sourceSha256": {
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "72c7c885186a48368b8812f4813237ba05b68f6637754122fb694f5908c76455",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/AuthScreenTest.kt": "7de40cd3d5e4a5a09b9552905c351adbb0eee4fb817490bee462485de6f6eff2"
+  },
+  "cases": [
+    {
+      "test": "invalidCredentialsAreShownAndClearedWhenEdited",
+      "result": "PASSED"
+    },
+    {
+      "test": "missingPasswordDoesNotMarkACompletedEmail",
+      "result": "PASSED"
+    },
+    {
+      "test": "keyboardNextFocusesPasswordAndDoneSubmits",
+      "result": "PASSED"
+    },
+    {
+      "test": "offlineLoginKeepsInputAndAllowsRetry",
+      "result": "PASSED"
+    },
+    {
+      "test": "loadingDisablesSubmitAndBothFields",
+      "result": "PASSED"
+    },
+    {
+      "test": "missingMessagesDisappearAsTheirFieldsAreFilled",
+      "result": "PASSED"
+    }
+  ],
+  "skipped": 0,
+  "device": {
+    "model": "23113RKC6C",
+    "androidRelease": "16",
+    "api": 36,
+    "abi": "arm64-v8a",
+    "physicalDevice": true
+  },
+  "setupNote": "Initial instrumentation activity launch was denied by MIUI/HyperOS. User enabled USB debugging (Security settings); rerun completed successfully."
+}

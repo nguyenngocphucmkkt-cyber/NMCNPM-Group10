@@ -1,0 +1,212 @@
+{
+  "formatVersion": 1,
+  "id": "U018-EMPTY-EXPIRED-OWNER",
+  "relatedUseCase": "U018",
+  "title": "Bỏ hết ảnh, sai chủ và quá hạn",
+  "context": "Các thử lỗi diễn ra trước xác nhận; không được âm thầm chuyển sang tạo album rỗng.",
+  "inputData": {
+    "photoIds": [],
+    "expiresAt": "2026-12-02T02:30:00+07:00"
+  },
+  "expectedOutput": "EMPTY_SELECTION giữ v1; B không mở/xác nhận được; tại đúng mốc hết hạn confirm bị chặn.",
+  "mode": "SPECIFICATION_ONLY",
+  "actualOutput": "Chưa chạy",
+  "result": "Chưa chạy",
+  "seed": {
+    "clock": "2026-12-02T02:00:00+07:00",
+    "accounts": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "photos": [
+      {
+        "photoId": "00000000-0000-4000-8000-000000000002",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000016",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000017",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000018",
+        "ownerId": "10000000-0000-4000-8000-000000000002",
+        "lifecycle": "ACTIVE"
+      }
+    ],
+    "albums": [],
+    "generatedIds": {
+      "album": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "conversation": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "proposal": [
+        "00000000-0000-4000-8000-000000000007"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "POST",
+      "path": "/v1/conversations",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000010"
+      },
+      "expect": {
+        "httpStatus": 201,
+        "fields": {
+          "conversationId": "00000000-0000-4000-8000-000000000006"
+        }
+      }
+    },
+    {
+      "type": "stubIntent",
+      "preset": "SEARCH_BEACH",
+      "criteriaPatch": {
+        "contentText": "biển",
+        "timeType": "UPLOADED"
+      }
+    },
+    {
+      "type": "stubSearch",
+      "status": "COMPLETE",
+      "photoIds": [
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000016"
+      ]
+    },
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "POST",
+      "path": "/v1/conversations/00000000-0000-4000-8000-000000000006/messages",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000011",
+        "text": "Tìm ảnh ở biển"
+      },
+      "expect": {
+        "httpStatus": 200,
+        "fields": {
+          "kind": "SEARCH_RESULT",
+          "photoIds": [
+            "00000000-0000-4000-8000-000000000002",
+            "00000000-0000-4000-8000-000000000016"
+          ]
+        }
+      }
+    },
+    {
+      "type": "stubIntent",
+      "preset": "CREATE_ALBUM_FROM_FOCUS",
+      "albumName": "Du lịch"
+    },
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "POST",
+      "path": "/v1/conversations/00000000-0000-4000-8000-000000000006/messages",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000019",
+        "text": "Tạo album Du lịch từ những ảnh này"
+      },
+      "expect": {
+        "httpStatus": 200,
+        "fields": {
+          "proposalId": "00000000-0000-4000-8000-000000000007",
+          "version": 1
+        }
+      }
+    },
+    {
+      "type": "assert",
+      "invariants": [
+        "newAlbumCount == 0",
+        "proposal.version == 1",
+        "proposal.photoIds == [P,P2]"
+      ]
+    },
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "PATCH",
+      "path": "/v1/proposals/00000000-0000-4000-8000-000000000007",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000014",
+        "expectedVersion": 1,
+        "photoIds": []
+      },
+      "expect": {
+        "httpStatus": 422,
+        "fields": {
+          "code": "EMPTY_SELECTION"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "actor": "B",
+      "method": "GET",
+      "path": "/v1/proposals/00000000-0000-4000-8000-000000000007",
+      "expect": {
+        "httpStatus": 404,
+        "fields": {
+          "code": "PROPOSAL_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "actor": "B",
+      "method": "POST",
+      "path": "/v1/proposals/00000000-0000-4000-8000-000000000007/confirm",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000021",
+        "version": 1
+      },
+      "expect": {
+        "httpStatus": 404,
+        "fields": {
+          "code": "PROPOSAL_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "type": "clock",
+      "now": "2026-12-02T02:30:00+07:00"
+    },
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "POST",
+      "path": "/v1/proposals/00000000-0000-4000-8000-000000000007/confirm",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000004",
+        "version": 1
+      },
+      "expect": {
+        "httpStatus": 409,
+        "fields": {
+          "code": "PROPOSAL_EXPIRED"
+        }
+      }
+    },
+    {
+      "type": "assert",
+      "invariants": [
+        "proposal.version == 1",
+        "newAlbumCount == 0",
+        "newAlbumPhotoCount == 0"
+      ]
+    }
+  ]
+}

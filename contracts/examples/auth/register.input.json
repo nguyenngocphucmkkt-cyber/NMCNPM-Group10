@@ -1,0 +1,7 @@
+{
+  "requestId": "00000000-0000-4000-8000-000000000301",
+  "displayName": "Thành viên mới",
+  "email": "new@example.com",
+  "password": "ExamplePassword1",
+  "passwordConfirmation": "ExamplePassword1"
+}

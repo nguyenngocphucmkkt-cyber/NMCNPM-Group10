@@ -1,0 +1,5 @@
+{
+  "code": "EMAIL_IN_USE",
+  "message": "Email đã được sử dụng.",
+  "retryable": false
+}

@@ -1,0 +1,1 @@
+"""Isolated Album module tests."""

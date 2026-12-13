@@ -1,0 +1,11 @@
+{
+  "operationId": "libraryReserveUpload",
+  "method": "POST",
+  "path": "/uploads",
+  "status": 409,
+  "body": {
+    "code": "IDEMPOTENCY_CONFLICT",
+    "message": "Mã yêu cầu đã được dùng với đầu vào khác.",
+    "retryable": false
+  }
+}

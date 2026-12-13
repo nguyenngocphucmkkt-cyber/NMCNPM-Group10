@@ -1,0 +1,305 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Access token của Backend, tối đa 15 phút; owner lấy từ phiên.
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+      required:
+      - code
+      - message
+      - retryable
+    RequestItem:
+      type: object
+      additionalProperties: false
+      properties:
+        position:
+          type: integer
+          minimum: 1
+        targetType:
+          type: string
+          enum:
+          - photo
+          - album
+          - upload
+        targetId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - SUCCEEDED
+          - FAILED
+          - UNAVAILABLE
+        canRetry:
+          type: boolean
+        error:
+          oneOf:
+          - $ref: ./common.yaml#/components/schemas/Error
+          - type: 'null'
+      required:
+      - position
+      - targetType
+      - targetId
+      - status
+      - error
+      - canRetry
+    RequestStatus:
+      type: string
+      enum:
+      - RUNNING
+      - SUCCEEDED
+      - PARTIAL
+      - FAILED
+    HealthLive:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          const: ok
+      required:
+      - status
+    HealthReady:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          const: ready
+        database:
+          type: string
+          const: connected
+      required:
+      - status
+      - database
+    RequestResult:
+      type: object
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        status:
+          $ref: ./common.yaml#/components/schemas/RequestStatus
+        resultRef:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: ./common.yaml#/components/schemas/RequestItem
+        error:
+          oneOf:
+          - $ref: ./common.yaml#/components/schemas/Error
+          - type: 'null'
+      required:
+      - requestId
+      - status
+      - resultRef
+      - items
+      - error
+  responses:
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/unauthorized.error.json
+    NotFound:
+      description: NotFound
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/notfound.error.json
+    InputConflict:
+      description: InputConflict
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/inputconflict.error.json
+    InvalidInput:
+      description: InvalidInput
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/invalidinput.error.json
+    Unavailable:
+      description: Unavailable
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/unavailable.error.json
+    InternalError:
+      description: InternalError
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/internalerror.error.json
+    RateLimited:
+      description: Quá hạn mức; Retry-After tính bằng giây.
+      headers:
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: ./common.yaml#/components/schemas/Error
+          examples:
+            example:
+              externalValue: ../examples/auth/rate-limited.error.json
+paths:
+  RequestStatus:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - requests
+      operationId: getRequest
+      summary: Tra trạng thái yêu cầu của tài khoản hiện tại
+      description: Không tự thực hiện lại nghiệp vụ. Trả mã yêu cầu chính thức khi requestId mới xác nhận
+        cùng proposal/version. Không lộ input, hash, turn hay bí mật xác thực.
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/RequestResult
+              examples:
+                example:
+                  externalValue: ../examples/auth/request-status.success.json
+        '401':
+          $ref: ./common.yaml#/components/responses/Unauthorized
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+  RequestEvents:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - requests
+      operationId: requestEvents
+      summary: Theo dõi trạng thái yêu cầu qua SSE
+      description: id là event_version bền vững, tăng khi ghi tiến độ. Gửi snapshot mới nhất, không phát
+        lại mọi sự kiện trung gian. Khi nối lại, GET trạng thái DB bằng mã cũ. Kết thúc stream khi yêu
+        cầu hoàn tất hoặc phiên mất hiệu lực; lỗi auth trước khi mở stream trả 401.
+      parameters:
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9223372036854775807
+          default: 0
+      responses:
+        '200':
+          description: 'event: progress hoặc completed; data là RequestResult; comment giữ kết nối có
+            thể xuất hiện.'
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              examples:
+                completed:
+                  externalValue: ../examples/auth/request-events.success.json
+        '401':
+          $ref: ./common.yaml#/components/responses/Unauthorized
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '422':
+          $ref: ./common.yaml#/components/responses/InvalidInput
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable
+  HealthLive:
+    servers:
+    - url: /
+    get:
+      security: []
+      tags:
+      - health
+      operationId: healthLive
+      summary: HealthLive
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/HealthLive
+              examples:
+                example:
+                  externalValue: ../examples/auth/healthlive.success.json
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+  HealthReady:
+    servers:
+    - url: /
+    get:
+      security: []
+      tags:
+      - health
+      operationId: healthReady
+      summary: HealthReady
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/HealthReady
+              examples:
+                example:
+                  externalValue: ../examples/auth/healthready.success.json
+        '503':
+          $ref: ./common.yaml#/components/responses/Unavailable

@@ -1,0 +1,19 @@
+{
+  "operationId": "libraryGetPhoto",
+  "method": "GET",
+  "path": "/photos/{id}",
+  "status": 200,
+  "body": {
+    "photoId": "33333333-3333-4333-8333-333333333333",
+    "name": "bien.jpg",
+    "sizeBytes": 1024,
+    "lifecycle": "ACTIVE",
+    "metadataStatus": "PENDING",
+    "ocrStatus": "PENDING",
+    "embeddingStatus": "PENDING",
+    "uploadedAt": "2026-12-04T00:00:00+07:00",
+    "capturedAt": null,
+    "provinceCode": null,
+    "thumbnailAvailable": false
+  }
+}

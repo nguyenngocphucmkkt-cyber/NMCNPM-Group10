@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: Group10 Photos API
+  version: 1.0.0
+  description: Hợp đồng chung gồm tài khoản, yêu cầu xử lý, thư viện, tìm kiếm, album và trợ lý. Mỗi miền
+    giữ định nghĩa trong file riêng; root chỉ tham chiếu.
+servers:
+- url: /v1
+security:
+- bearerAuth: []
+paths:
+  /auth/login:
+    $ref: ./auth.yaml#/paths/~1auth~1login
+  /auth/refresh:
+    $ref: ./auth.yaml#/paths/~1auth~1refresh
+  /auth/logout:
+    $ref: ./auth.yaml#/paths/~1auth~1logout
+  /me:
+    $ref: ./auth.yaml#/paths/~1me
+  /requests/{requestId}:
+    $ref: ./common.yaml#/paths/RequestStatus
+  /requests/{requestId}/events:
+    $ref: ./common.yaml#/paths/RequestEvents
+  /health/live:
+    $ref: ./common.yaml#/paths/HealthLive
+  /health/ready:
+    $ref: ./common.yaml#/paths/HealthReady
+  /auth/register:
+    $ref: ./auth.yaml#/paths/~1auth~1register
+  /auth/register/resend:
+    $ref: ./auth.yaml#/paths/~1auth~1register~1resend
+  /auth/register/verify:
+    $ref: ./auth.yaml#/paths/~1auth~1register~1verify
+  /auth/google:
+    $ref: ./auth.yaml#/paths/~1auth~1google
+  /auth/google/link:
+    $ref: ./auth.yaml#/paths/~1auth~1google~1link
+  /uploads:
+    $ref: ./library.yaml#/paths/~1uploads
+  /uploads/{requestId}/items/{itemId}:
+    $ref: ./library.yaml#/paths/~1uploads~1%7BrequestId%7D~1items~1%7BitemId%7D
+  /photos:
+    $ref: ./library.yaml#/paths/~1photos
+  /photos/{id}:
+    $ref: ./library.yaml#/paths/~1photos~1%7Bid%7D
+  /photos/{id}/url:
+    $ref: ./library.yaml#/paths/~1photos~1%7Bid%7D~1url
+  /me/quota:
+    $ref: ./library.yaml#/paths/~1me~1quota
+  /searches:
+    $ref: ./search.yaml#/paths/~1searches
+  /searches/{searchId}:
+    $ref: ./search.yaml#/paths/~1searches~1%7BsearchId%7D
+  /albums:
+    $ref: ./albums.yaml#/paths/~1albums
+  /albums/{albumId}:
+    $ref: ./albums.yaml#/paths/~1albums~1%7BalbumId%7D
+  /albums/{albumId}/photos:
+    $ref: ./albums.yaml#/paths/~1albums~1%7BalbumId%7D~1photos
+  /conversations:
+    $ref: ./assistant.yaml#/paths/~1conversations
+  /conversations/{conversationId}:
+    $ref: ./assistant.yaml#/paths/~1conversations~1%7BconversationId%7D
+  /conversations/{conversationId}/messages:
+    $ref: ./assistant.yaml#/paths/~1conversations~1%7BconversationId%7D~1messages
+  /conversations/{conversationId}/conditions:
+    $ref: ./assistant.yaml#/paths/~1conversations~1%7BconversationId%7D~1conditions
+  /proposals/{proposalId}:
+    $ref: ./assistant.yaml#/paths/~1proposals~1%7BproposalId%7D
+  /proposals/{proposalId}/cancel:
+    $ref: ./assistant.yaml#/paths/~1proposals~1%7BproposalId%7D~1cancel
+  /proposals/{proposalId}/confirm:
+    $ref: ./assistant.yaml#/paths/~1proposals~1%7BproposalId%7D~1confirm
+  /assistant/requests/{requestId}/retry:
+    $ref: ./assistant.yaml#/paths/~1assistant~1requests~1%7BrequestId%7D~1retry
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: ./common.yaml#/components/securitySchemes/bearerAuth

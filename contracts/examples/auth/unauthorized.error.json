@@ -1,0 +1,5 @@
+{
+  "code": "INVALID_SESSION",
+  "message": "Phiên đăng nhập không còn hiệu lực.",
+  "retryable": false
+}

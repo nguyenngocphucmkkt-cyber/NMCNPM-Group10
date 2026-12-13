@@ -1,0 +1,859 @@
+openapi: 3.1.0
+info:
+  title: Group10 Library API – draft v1
+  version: 1.0.0
+  description: Hợp đồng miền Phúc, chờ Quân review/khóa. Tài liệu độc lập để review khi root/common của
+    Cương chưa có; chỉ gộp paths và components Library* vào root, không thay info/servers/security chung.
+    Các tên enum/mã lỗi chi tiết là đề xuất dây cần đồng bộ producer/consumer. Phạm vi lát cắt U006/U007/U015;
+    đổi tên/xóa ảnh sẽ bổ sung PR riêng trước khi triển khai các luồng phụ.
+servers:
+- url: /v1
+security:
+- LibraryBearerAuth: []
+tags:
+- name: Library
+paths:
+  /uploads:
+    post:
+      operationId: libraryReserveUpload
+      tags:
+      - Library
+      summary: Giữ chỗ dung lượng trước khi truyền tệp
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryUploadBatch'
+              examples:
+                example:
+                  value:
+                    requestId: 11111111-1111-4111-8111-111111111111
+                    status: RUNNING
+                    items:
+                    - itemId: 22222222-2222-4222-8222-222222222222
+                      name: bien.jpg
+                      sizeBytes: 1024
+                      status: PENDING
+                      photoId: null
+                      error: null
+                    quota: &id003
+                      usedBytes: 0
+                      reservedBytes: 1024
+                      limitBytes: 104857600
+                      availableBytes: 104856576
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: IDEMPOTENCY_CONFLICT
+                    message: Mã yêu cầu đã được dùng với đầu vào khác.
+                    retryable: false
+        '413':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: UPLOAD_TOO_LARGE
+                    message: Tệp vượt UPLOAD_MAX_FILE_BYTES.
+                    retryable: false
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_UPLOAD
+                    message: Tên hoặc danh sách itemId không hợp lệ.
+                    retryable: false
+        '507':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: QUOTA_EXCEEDED
+                    message: Không đủ dung lượng còn lại.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryUploadRequest'
+            examples:
+              example:
+                value:
+                  requestId: 11111111-1111-4111-8111-111111111111
+                  items:
+                  - itemId: 22222222-2222-4222-8222-222222222222
+                    name: bien.jpg
+                    sizeBytes: 1024
+      description: 'Giữ chỗ tổng byte gốc trong giao dịch khóa tài khoản; usedBytes + reservedBytes không
+        vượt limitBytes. Owner lấy từ phiên. requestId cùng đầu vào chuẩn hóa trả lại batch hiện có, khác
+        đầu vào trả 409 IDEMPOTENCY_CONFLICT (cùng mã lỗi với RequestStore của Cương). Gửi lại cùng
+        requestId và cùng đầu vào cũng là cách Android tra trạng thái từng mục sau khi mất kết nối.
+        itemId không trùng trong lô và không tái sử dụng cho mục khác của owner. Tên
+        được trim, phải không rỗng và không chứa đường dẫn. Tên cuối cùng được cấp khi lưu: bien.jpg,
+        bien (1).jpg; xử lý cạnh tranh trong DB. Không nhận ownerId từ client.'
+  /uploads/{requestId}/items/{itemId}:
+    put:
+      operationId: libraryUploadItem
+      tags:
+      - Library
+      summary: Truyền byte JPEG/PNG của một mục đã giữ chỗ
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryUploadResult'
+              examples:
+                example:
+                  value:
+                    requestId: 11111111-1111-4111-8111-111111111111
+                    itemId: 22222222-2222-4222-8222-222222222222
+                    photo: &id002
+                      photoId: 33333333-3333-4333-8333-333333333333
+                      name: bien.jpg
+                      sizeBytes: 1024
+                      lifecycle: ACTIVE
+                      metadataStatus: PENDING
+                      ocrStatus: PENDING
+                      embeddingStatus: PENDING
+                      uploadedAt: '2026-12-04T00:00:00+07:00'
+                      capturedAt: null
+                      provinceCode: null
+                      thumbnailAvailable: false
+                    quota:
+                      usedBytes: 1024
+                      reservedBytes: 0
+                      limitBytes: 104857600
+                      availableBytes: 104856576
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: UPLOAD_ITEM_NOT_FOUND
+                    message: Không tìm thấy mục tải lên.
+                    retryable: false
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: UPLOAD_ITEM_CONFLICT
+                    message: Mục đang được truyền hoặc đã lưu với byte khác.
+                    retryable: false
+                duplicate:
+                  value:
+                    code: DUPLICATE_IMAGE
+                    message: Ảnh này đã có trong thư viện của bạn.
+                    retryable: false
+        '413':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: UPLOAD_TOO_LARGE
+                    message: Tệp vượt giới hạn.
+                    retryable: false
+        '415':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: UNSUPPORTED_MEDIA_TYPE
+                    message: Chỉ nhận JPEG/PNG.
+                    retryable: false
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_IMAGE
+                    message: Ảnh hỏng hoặc số byte khác sizeBytes đã khai báo.
+                    retryable: false
+        '507':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: QUOTA_EXCEEDED
+                    message: Mục lỗi cần giữ chỗ lại nhưng không đủ dung lượng còn lại.
+                    retryable: false
+        '503':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: STORAGE_UNAVAILABLE
+                    message: Storage tạm thời không sẵn sàng.
+                    retryable: true
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+      - name: itemId
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+      description: Stream thẳng đến Backend, không multipart và không upload trực tiếp tới bucket. Kiểm
+        tra chữ ký tệp và giải mã ảnh; Content-Type hoặc đuôi tệp không đủ chứng minh hợp lệ. Tổng byte
+        phải đúng khai báo. Lưu bản gốc, tạo thumbnail, ghi photo/quota/kết quả và enqueue job bền vững;
+        byte thumbnail không tính quota. Retry cùng itemId và cùng byte trả cùng photoId, không cộng quota/enqueue
+        lần hai; byte khác trả 409. Chỉ retry mục lỗi retryable=true, không tạo requestId mới cho lần
+        gửi lại. Giữ lại metadata khai báo và fingerprint để nhận ra replay; việc phục hồi giữ chỗ của
+        mục lỗi phải khóa quota lại nếu đã giải phóng. Đánh dấu/dọn tệp mồ côi khi Storage thành công
+        nhưng giao dịch DB lỗi. Phân tích ảnh chạy nền, ảnh đã lưu xem được ngay.
+  /photos:
+    get:
+      operationId: libraryListPhotos
+      tags:
+      - Library
+      summary: Liệt kê ảnh đang hoạt động của phiên hiện tại
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryPhotoPage'
+              examples:
+                example:
+                  value:
+                    items:
+                    - *id002
+                    nextCursor: null
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_CURSOR
+                    message: Cursor không hợp lệ.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+      parameters:
+      - name: collection
+        in: query
+        schema: {type: string, enum: [all, favorites, memories], default: all}
+        description: Kỷ niệm gồm ảnh có ngày chụp đúng ngày tháng hôm nay tại Việt Nam cách 1, 2, 5 hoặc 10 năm.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      description: Chỉ ảnh ACTIVE của owner; sắp uploadedAt giảm dần, photoId giảm dần để phân trang ổn
+        định. Cursor opaque gắn owner và thứ tự, không cho chuyển owner. Bao gồm ảnh chưa phân tích xong
+        hoặc phân tích FAILED. Chỉ tìm được khi ba bước SUCCEEDED.
+  /photos/{id}:
+    get:
+      operationId: libraryGetPhoto
+      tags:
+      - Library
+      summary: Đọc thông tin và trạng thái phân tích ảnh
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryPhoto'
+              examples:
+                example:
+                  value: *id002
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: PHOTO_NOT_FOUND
+                    message: Không tìm thấy ảnh có thể truy cập.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      description: Trả 404 cho ID không tồn tại, ảnh owner khác hoặc ảnh DELETING. Thiếu EXIF/GPS hoặc
+        không có chữ là dữ liệu thiếu hợp lệ, vẫn có thể SUCCEEDED. Không trả object key hay khóa Storage.
+    patch:
+      operationId: libraryEditPhoto
+      summary: Đổi tên hoặc đặt trạng thái yêu thích
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name: {type: string, minLength: 1, maxLength: 255}
+                isFavorite: {type: boolean}
+            example: {isFavorite: true}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryPhoto'
+              examples:
+                example:
+                  value: *id002
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: PHOTO_NOT_FOUND
+                    message: Không tìm thấy ảnh có thể truy cập.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+        '409':
+          description: Tên ảnh trùng hoặc đang xóa bằng yêu cầu khác.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryError'}
+              example: {code: PHOTO_NAME_TAKEN, message: Đã có ảnh mang tên này., retryable: false}
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+    delete:
+      operationId: libraryDeletePhoto
+      summary: Xóa ảnh gốc và ảnh thu nhỏ, giải phóng dung lượng một lần
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [photoId]
+                properties: {photoId: {type: string, format: uuid}}
+              examples:
+                example:
+                  value: {photoId: 00000000-0000-4000-8000-000000000001}
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: PHOTO_NOT_FOUND
+                    message: Không tìm thấy ảnh có thể truy cập.
+                    retryable: false
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+        '503':
+          description: Tệp đang được dọn. Thử lại cùng requestId.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryError'}
+              example: {code: STORAGE_UNAVAILABLE, message: Ảnh đang được xóa., retryable: true}
+      parameters:
+      - name: requestId
+        in: query
+        required: true
+        schema: *id001
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+  /photos/{id}/url:
+    get:
+      operationId: libraryGetPhotoUrl
+      tags:
+      - Library
+      summary: Cấp URL HTTPS có thời hạn sau kiểm tra quyền
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibrarySignedUrl'
+              examples:
+                example:
+                  value:
+                    photoId: 33333333-3333-4333-8333-333333333333
+                    variant: original
+                    url: https://storage.example.com/signed/demo-original
+                    expiresAt: '2026-12-04T00:10:00+07:00'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: PHOTO_NOT_FOUND
+                    message: Ảnh hoặc thumbnail không khả dụng.
+                    retryable: false
+        '503':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: STORAGE_UNAVAILABLE
+                    message: Không thể cấp URL lúc này.
+                    retryable: true
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: variant
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - original
+          - thumbnail
+          default: original
+      description: Kiểm tra owner và lifecycle ACTIVE trước mỗi lần ký. TTL theo SIGNED_URL_TTL_SECONDS.
+        Không cấp URL mới cho ảnh DELETING/đã xóa; URL đã cấp có thể còn hiệu lực đến expiresAt. Thumbnail
+        chưa có trả 404, UI dùng ô thay thế; bản gốc vẫn đọc được nếu phân tích lỗi. URL ví dụ là dữ liệu
+        tổng hợp, không dùng để tải thật.
+  /me/quota:
+    get:
+      operationId: libraryGetQuota
+      tags:
+      - Library
+      summary: Đọc dung lượng ảnh gốc đã dùng và đang giữ chỗ
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryQuota'
+              examples:
+                example:
+                  value: *id003
+        '503':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: DATABASE_UNAVAILABLE
+                    message: Không thể đọc dung lượng lúc này.
+                    retryable: true
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryError'
+              examples:
+                example:
+                  value:
+                    code: INVALID_SESSION
+                    message: Phiên đăng nhập không còn hiệu lực.
+                    retryable: false
+      description: availableBytes = limitBytes - usedBytes - reservedBytes, không âm. Thumbnail không
+        tính vào usedBytes. Giới hạn lấy từ gói hiện hành, không nhận từ client.
+components:
+  securitySchemes:
+    LibraryBearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque access token do Cương quản lý; thay bằng security scheme chung khi ghép root.
+  schemas:
+    LibraryError:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - retryable
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+        retryable:
+          type: boolean
+    LibraryProcessingStatus:
+      type: string
+      enum:
+      - PENDING
+      - RUNNING
+      - SUCCEEDED
+      - FAILED
+    LibraryPhoto:
+      type: object
+      additionalProperties: false
+      required:
+      - photoId
+      - name
+      - sizeBytes
+      - lifecycle
+      - metadataStatus
+      - ocrStatus
+      - embeddingStatus
+      - uploadedAt
+      - capturedAt
+      - provinceCode
+      - thumbnailAvailable
+      properties:
+        photoId: *id001
+        isFavorite: {type: boolean, default: false}
+        name: &id005
+          type: string
+          minLength: 1
+          maxLength: 255
+        sizeBytes:
+          type: integer
+          minimum: 1
+        lifecycle:
+          type: string
+          enum:
+          - ACTIVE
+          - DELETING
+        metadataStatus:
+          $ref: '#/components/schemas/LibraryProcessingStatus'
+        ocrStatus:
+          $ref: '#/components/schemas/LibraryProcessingStatus'
+        embeddingStatus:
+          $ref: '#/components/schemas/LibraryProcessingStatus'
+        uploadedAt: &id006
+          type: string
+          format: date-time
+        capturedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        provinceCode:
+          type:
+          - string
+          - 'null'
+        thumbnailAvailable:
+          type: boolean
+    LibraryQuota:
+      type: object
+      additionalProperties: false
+      required:
+      - usedBytes
+      - reservedBytes
+      - limitBytes
+      - availableBytes
+      properties:
+        usedBytes: &id004
+          type: integer
+          minimum: 0
+        reservedBytes: *id004
+        limitBytes: *id004
+        availableBytes: *id004
+    LibraryUploadItem:
+      type: object
+      additionalProperties: false
+      required:
+      - itemId
+      - name
+      - sizeBytes
+      - status
+      - photoId
+      - error
+      properties:
+        itemId: *id001
+        name: *id005
+        sizeBytes:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UPLOADING
+          - STORED
+          - FAILED
+        photoId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/LibraryError'
+          - type: 'null'
+    LibraryUploadRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - requestId
+      - items
+      properties:
+        requestId: *id001
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - itemId
+            - name
+            - sizeBytes
+            properties:
+              itemId: *id001
+              name: *id005
+              sizeBytes:
+                type: integer
+                minimum: 1
+    LibraryUploadBatch:
+      type: object
+      additionalProperties: false
+      required:
+      - requestId
+      - status
+      - items
+      - quota
+      properties:
+        requestId: *id001
+        status:
+          type: string
+          enum:
+          - RUNNING
+          - SUCCEEDED
+          - PARTIAL
+          - FAILED
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryUploadItem'
+        quota:
+          $ref: '#/components/schemas/LibraryQuota'
+    LibraryUploadResult:
+      type: object
+      additionalProperties: false
+      required:
+      - requestId
+      - itemId
+      - photo
+      - quota
+      properties:
+        requestId: *id001
+        itemId: *id001
+        photo:
+          $ref: '#/components/schemas/LibraryPhoto'
+        quota:
+          $ref: '#/components/schemas/LibraryQuota'
+    LibraryPhotoPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryPhoto'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+    LibrarySignedUrl:
+      type: object
+      additionalProperties: false
+      required:
+      - photoId
+      - variant
+      - url
+      - expiresAt
+      properties:
+        photoId: *id001
+        name:
+          type: string
+          maxLength: 255
+        variant:
+          type: string
+          enum:
+          - original
+          - thumbnail
+        url:
+          type: string
+          format: uri
+          pattern: ^https://
+        expiresAt: *id006

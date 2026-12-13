@@ -66,13 +66,23 @@ Chi tiết và lý do nằm ở Template2 §3.2–§3.3. Các mục xác thực,
 | Quota và thumbnail | Quota theo byte ảnh gốc; Backend giữ chỗ và tạo thumbnail; Worker chỉ phân tích | Thumbnail và ảnh đại diện không tính vào hạn mức tài khoản. |
 | Client dịch vụ mô hình | TextEncoder và ImageEncoder dùng ModelServiceClient tại API/Worker, gọi dịch vụ PE-Core dùng chung qua HTTP loopback | Chỉ dịch vụ mô hình giữ trọng số; lỗi MODEL_OUT_OF_MEMORY có retryable=false. |
 | LLM Gateway | QueryTranslator và LlmIntentParser dùng LlmGateway phía Backend cho dịch mô tả và hội thoại | OCR, tên địa phương và bộ lọc không bị dịch; Gateway không nhận ảnh gốc hoặc thực thi công cụ nghiệp vụ. |
-| Cấu hình | RRF k=60, cosine 0,20; tối đa 100 ảnh, trang 30; hỏi lại 2 lần; ngữ cảnh tối đa 4.000 token/10 tin; đề xuất chờ 30 phút | Cấu hình khởi đầu có lý do ở §3.2, đo và hiệu chỉnh ở Template 3. |
+| Cấu hình | RRF k=60, cosine 0,16; tối đa 100 ảnh, trang 30; hỏi lại 2 lần; ngữ cảnh tối đa 4.000 token/10 tin; đề xuất chờ 30 phút | Cấu hình khởi đầu có lý do ở §3.2, đo và hiệu chỉnh ở Template 3: ngưỡng cosine hạ từ 0,20 xuống 0,16 vì mức cũ bỏ sót 74% ảnh đúng (reports/Template3/evidence/TC-U016-01). |
 | Đồng bộ lớp với §4 (PR #24) | Tên thuộc tính lớp là camelCase của cột §4. RequestRecord lưu tiến độ theo từng mục (items); Photo dùng lifecycle ACTIVE/DELETING, latitude/longitude, provinceCode; Session tách RefreshToken; conversationId của đề xuất và yêu cầu có thể rỗng sau khi dọn hội thoại | Theo đối chiếu ngày 28/11/2026, các điểm này §4 hợp lý hơn nên §3.3 sửa theo §4. |
 | Thử lại công việc nền | Tự động tối đa 3 lần/job; bước FAILED chỉ được mở lại bằng job mới qua ImageJobMaintenance do người vận hành chạy, không có API cho Android | Template1 U006 không có Use Case người dùng thử lại phân tích ảnh; giữ job cũ làm lịch sử như §4.2.20. |
 | Đồng bộ §4 với lớp (PR #24) | Payload đổi tên lưu old_name và new_name; payload xóa lưu impact_snapshot gồm tên, photo_count (album) hoặc album_count (ảnh) của từng đối tượng; search_records.filters là JSONB gồm time_type, date_from, date_to, province_code; challenge liên kết Google hạn 5 phút, không muộn hơn hạn ID token, tối đa 5 lần sai; khôi phục mật khẩu thu hồi mọi phiên, đổi/thiết lập giữ phiên đang thao tác | Theo nhận xét ngày 28/11/2026, phục vụ U022 kịch bản 4b, U024 bước 3 và kịch bản 5a, khớp §3.3 và §5.2.5. |
 | Đề xuất tạo album rỗng danh sách | Mỗi phiên bản CreateAlbumProposal có 1–100 ảnh; thay đổi làm rỗng trả EMPTY_SELECTION, không tạo phiên bản | Đúng U018 4b và ràng buộc §4.2.16; mọi phiên bản lưu đều xác nhận được. |
 | Giới hạn gửi của hội thoại | Mỗi lượt hội thoại mới tính một yêu cầu trong hạn mức chung với U016 và giữ chỗ đang chạy; tìm nội bộ qua ToolGateway không tính thêm | Theo U017 kịch bản 2a. |
 | Phiên đăng nhập | Khôi phục mật khẩu thu hồi mọi phiên; đổi hoặc thiết lập mật khẩu lần đầu giữ phiên đang thao tác và thu hồi các phiên khác; xoay refresh token qua refreshSession() | Theo §5.2.5 và §3.2.12. |
+
+## Đã chốt cho Template3
+
+Chi tiết ở [TEMPLATE3-HANDOFF.md](TEMPLATE3-HANDOFF.md).
+
+| Nội dung | Quyết định | Lý do và tác động |
+|---|---|---|
+| Phân công cài đặt và kiểm thử | Cương: tài khoản và nền Backend. Phúc: thư viện ảnh, upload, worker xử lý nền và máy demo. Huy: tìm kiếm, dịch vụ embedding, Android shell, E2E và dựng báo cáo. Quân: album, tác nhân, review và duyệt cuối | Đông Quân chốt ngày 02/12/2026, thay phân công Template0 §5.1 cho giai đoạn cài đặt. Mỗi việc có đúng một chủ để bốn người làm song song, giao nhau qua hợp đồng và fixture. |
+| Cấu trúc repository | Monorepo: `android/`, `services/{backend,worker,model}/`, `contracts/`, `db/`, `demo/`, `scripts/`, `tests/` cùng các thư mục tài liệu hiện có | Một bộ hợp đồng, một bộ dữ liệu thử và một SHA để diễn tập; README mỗi thư mục ghi chủ sở hữu. |
+| Tài liệu môn học trong repo | Mẫu Template và bài tham khảo khóa trước lưu ở `docs/course/`; tài liệu cá nhân, script đóng gói nộp bài và bản nháp không đưa vào repo | Cả nhóm dùng chung một bản để đối chiếu tiêu chí; repository để chế độ riêng tư. |
 
 ## Còn mở
 

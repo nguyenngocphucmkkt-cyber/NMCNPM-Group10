@@ -1,5 +1,13 @@
 # Hướng dẫn làm việc cho AI Agent
 
+## Giai đoạn hiện tại: Preparation for Presentation
+
+Theo yêu cầu người dùng ngày 13/12/2026, Template3 đã kết thúc. Công việc tiếp theo
+là cải thiện ứng dụng, chuẩn bị GitHub chính thức và presentation. **Không ghi thêm
+nhật ký AI, không tạo hoặc sửa các Template/bằng chứng nộp bài**, trừ khi người dùng
+yêu cầu rõ. Quy định này thay thế yêu cầu ghi log ở các mục lịch sử bên dưới.
+Giữ nguyên nhật ký cũ. Xem [harness cho presentation](docs/PRESENTATION-HARNESS.md).
+
 ## 1. Phạm vi và nguyên tắc
 
 Áp dụng cho mọi phiên làm việc của AI Agent với repository `NMCNPM-Group10`, bao gồm hỏi đáp, phân tích, review, chỉnh sửa tài liệu và mã nguồn.
@@ -16,7 +24,8 @@
 - [README.md](README.md): tổng quan và cấu trúc repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md): quy ước Git, đóng góp và review.
 - [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) và [docs/DECISIONS.md](docs/DECISIONS.md): bối cảnh và các quyết định của nhóm.
-- Báo cáo, bản mẫu và các file trực tiếp liên quan đến yêu cầu.
+- [docs/TEMPLATE3-HANDOFF.md](docs/TEMPLATE3-HANDOFF.md) và README của thư mục đang sửa khi làm mã nguồn hoặc kiểm thử Template3: phân công, hợp đồng, chủ sở hữu file.
+- Báo cáo, [mẫu Template của môn](docs/course/README.md) và các file trực tiếp liên quan đến yêu cầu.
 
 `AGENTS.md` tại gốc repository là nguồn hướng dẫn làm việc duy nhất. Quy ước ghi log phải thống nhất giữa file này, chỉ mục và mẫu nhật ký; không duy trì bản hướng dẫn trùng lặp.
 

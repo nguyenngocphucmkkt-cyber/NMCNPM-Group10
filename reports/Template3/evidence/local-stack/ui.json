@@ -1,0 +1,12 @@
+{
+  "TC-U002-04": {
+    "actual": "Để trống cả hai: báo “Vui lòng nhập email.” và “Vui lòng nhập mật khẩu.” ngay dưới từng trường. Chỉ điền email: chỉ còn báo ở trường mật khẩu. Ca chạy khi đã ngắt đường tới máy chủ mà không hiện lỗi kết nối, nên ứng dụng không gửi yêu cầu.",
+    "result": "Passed",
+    "ranAt": "2026-12-08T02:12:00+07:00"
+  },
+  "TC-U002-05": {
+    "actual": "Khi ngắt đường tới máy chủ: báo “Mất kết nối. Bạn có thể thử lại.”, vẫn ở màn hình đăng nhập, số phiên trong CSDL không đổi. Nối lại và bấm Đăng nhập: mở thư viện của A, số phiên tăng 1.",
+    "result": "Passed",
+    "ranAt": "2026-12-08T02:13:00+07:00"
+  }
+}

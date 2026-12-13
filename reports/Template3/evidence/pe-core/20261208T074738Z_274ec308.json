@@ -1,0 +1,58 @@
+{
+  "recordedAtUtc": "2026-12-08T07:47:38.591318+00:00",
+  "gitCommit": "ceaa2229c089acfabb6c86391d8dcbee5fa91140",
+  "python": "3.13.17",
+  "modelRevision": "bafb0f76541d399057e980a25947f67acec76575",
+  "configuredRealAdapters": [
+    "API via TestClient",
+    "PostgreSQL migrations 001-007",
+    "worker",
+    "PaddleOCR",
+    "PE-Core GPU"
+  ],
+  "substituted": {
+    "Storage": "local disk",
+    "translation": {
+      "biển": "a beach",
+      "mô tả đúng giới hạn": "cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat",
+      "mô tả vượt giới hạn": "cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat cat"
+    }
+  },
+  "crossReviewByHuy": "PENDING",
+  "verified": [
+    "Live model identity and tokenizer",
+    "Fresh PostgreSQL database, migrations 001-007 and accounts",
+    "Upload, METADATA/OCR/EMBEDDING jobs and search"
+  ],
+  "cases": [
+    {
+      "id": "TC-U016-04",
+      "result": "Passed",
+      "actual": {
+        "tokens": [
+          32,
+          33
+        ],
+        "http": [
+          200,
+          422
+        ],
+        "code": "QUERY_TOO_LONG"
+      }
+    },
+    {
+      "id": "TC-U016-01",
+      "result": "Passed",
+      "actual": {
+        "seaRank": 1,
+        "waterfallRank": null,
+        "total": 1,
+        "workerSteps": "METADATA/OCR/EMBEDDING SUCCEEDED"
+      }
+    }
+  ],
+  "databaseRemoved": true,
+  "databaseVersion": "17.6",
+  "overall": "Passed",
+  "privateWorkerLog": "demo\\private\\pe-core-check\\20261208T074738Z_274ec308\\worker.log"
+}

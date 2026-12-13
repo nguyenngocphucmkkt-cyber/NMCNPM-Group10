@@ -1,0 +1,5 @@
+{
+  "code": "ALBUM_NOT_FOUND",
+  "message": "Không tìm thấy album.",
+  "retryable": false
+}

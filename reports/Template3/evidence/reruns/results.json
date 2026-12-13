@@ -1,0 +1,52 @@
+{
+  "note": "Ca chạy với dịch vụ thật. tools/template3_cases.py dùng context, input, steps, actual, result của tệp này thay cho lượt local-stack. Chi tiết và số lần chạy: README của từng ca.",
+  "cases": [
+    {
+      "id": "TC-U016-01",
+      "actual": "Kết quả có một ảnh là ảnh biển, đứng hạng 1. Ảnh thác không xuất hiện.",
+      "result": "Passed",
+      "ranAt": "2026-12-10T21:36:40+07:00",
+      "evidence": [
+        "TC-U016-01/phone-search-bien-20261210.json",
+        "TC-U016-01/phone-search-bien-20261210.png",
+        "demo-phone-20261211/results.json"
+      ],
+      "context": "A đã đăng nhập; thư viện có năm ảnh đã phân tích xong, trong đó có một ảnh biển và một ảnh thác nước.",
+      "steps": "Mở màn hình Tìm kiếm → nhập mô tả “biển” → bấm Tìm → đọc thứ tự ảnh."
+    },
+    {
+      "id": "TC-U016-03",
+      "actual": "Theo ngày tải lên: có đủ 5 ảnh. Theo ngày chụp: báo “Không có ảnh phù hợp”.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T17:46:00+07:00",
+      "evidence": [
+        "demo-phone-20261211/tc-u016-03-ngay-tai-len.png",
+        "demo-phone-20261211/tc-u016-03-ngay-chup.png"
+      ],
+      "context": "A có năm ảnh không có thông tin ngày chụp, đều tải lên ngày 10/12/2026.",
+      "input": "Ngày 10/12/2026, lần lượt theo ngày tải lên và theo ngày chụp.",
+      "steps": "Mở màn hình Tìm kiếm → lọc theo ngày tải lên → lọc theo ngày chụp → so hai kết quả."
+    },
+    {
+      "id": "TC-U016-04",
+      "actual": "Mô tả 32 token được nhận (HTTP 200). Mô tả 33 token bị từ chối với yêu cầu rút gọn (HTTP 422 QUERY_TOO_LONG). Hai máy RTX 2050 và RTX 3050 cho kết quả như nhau.",
+      "result": "Passed",
+      "ranAt": "2026-12-08T14:47:38+07:00",
+      "evidence": [
+        "pe-core/20261208T074738Z_274ec308.json",
+        "TC-U016-04/README.md"
+      ]
+    },
+    {
+      "id": "TC-U016-05",
+      "actual": "Màn hình báo “Không có ảnh phù hợp”. API trả HTTP 200, trạng thái EMPTY, 0 ảnh.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T17:45:00+07:00",
+      "evidence": [
+        "demo-phone-20261211/tc-u016-05-khong-co-anh.png"
+      ],
+      "input": "Từ khóa chữ “zqxjvkw90417”.",
+      "steps": "Mở màn hình Tìm kiếm → nhập từ khóa → bấm Tìm → đọc thông báo."
+    }
+  ]
+}

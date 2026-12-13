@@ -1,0 +1,5 @@
+{
+  "code": "INVALID_GOOGLE_TOKEN",
+  "message": "Thông tin đăng nhập Google không hợp lệ.",
+  "retryable": false
+}

@@ -36,6 +36,15 @@ REPORTS = {
         'paged_tables': ['.spec-table'],
         'vector_figures': {'images/diagrams/': 'diagram-figure'},
     },
+    3: {
+        'source': 'reports/Template3/Template3-KiemThu.md',
+        'template': 'tools/templates/template3.html',
+        'css': 'tools/templates/template3-figures.css',
+        'cover_title': 'Tài liệu kiểm thử',
+        'preview_dir': 'tmp/pdfs/template3',
+        'paged_tables': ['.spec-table'],
+        'vector_figures': {},
+    },
 }
 
 CSS = '''

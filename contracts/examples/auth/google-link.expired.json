@@ -1,0 +1,5 @@
+{
+  "code": "LINK_CHALLENGE_EXPIRED",
+  "message": "Yêu cầu liên kết đã hết hạn. Vui lòng đăng nhập Google lại.",
+  "retryable": false
+}

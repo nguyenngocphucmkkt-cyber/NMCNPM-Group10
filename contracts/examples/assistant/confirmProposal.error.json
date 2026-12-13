@@ -1,0 +1,5 @@
+{
+  "code": "PROPOSAL_VERSION_CONFLICT",
+  "message": "Phiên bản đã thay đổi; cần duyệt lại.",
+  "retryable": false
+}

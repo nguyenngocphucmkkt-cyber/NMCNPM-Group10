@@ -1,0 +1,381 @@
+openapi: 3.1.0
+info:
+  title: Group 10 · search
+  version: 1.0.0
+servers:
+- url: /v1
+paths:
+  /searches:
+    post:
+      operationId: searchPhotos
+      summary: Tìm ảnh thuộc tài khoản đang đăng nhập
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+              examples:
+                sample:
+                  externalValue: ../examples/search/searchPhotos-200.json
+        '401':
+          description: Đăng nhập để tìm ảnh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/searchPhotos-401.json
+        '409':
+          description: Tìm bằng các điều kiện còn lại?
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/searchPhotos-409.json
+        '422':
+          description: Kiểm tra điều kiện và mã yêu cầu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/searchPhotos-422.json
+        '429':
+          description: Vui lòng đợi trước khi gửi yêu cầu mới.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/searchPhotos-429.json
+          headers:
+            Retry-After:
+              description: Thời gian chờ (giây)
+              schema:
+                type: integer
+                minimum: 1
+        '503':
+          description: Dịch vụ mã hóa ảnh chưa sẵn sàng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/searchPhotos-503.json
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchInput'
+            example:
+              requestId: 00000000-0000-4000-8000-000000000001
+              criteria:
+                ocrKeyword: hội an
+    get:
+      operationId: listSearchHistory
+      summary: Đọc mười lượt tìm trực tiếp gần nhất
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Record'
+                maxItems: 10
+              examples:
+                sample:
+                  externalValue: ../examples/search/listSearchHistory-200.json
+        '401':
+          description: Đăng nhập để tìm ảnh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/listSearchHistory-401.json
+  /searches/{searchId}:
+    delete:
+      operationId: deleteSearchRecord
+      summary: Xóa một lượt tìm của tài khoản hiện tại
+      parameters:
+      - name: searchId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Đã xóa lượt tìm
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [searchId]
+                properties:
+                  searchId: {type: string, format: uuid}
+              examples:
+                sample:
+                  externalValue: ../examples/search/deleteSearchRecord-200.json
+        '404':
+          description: Không tìm thấy lượt tìm trong tài khoản.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-404.json
+        '401':
+          description: Đăng nhập để xóa lượt tìm.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-401.json
+    get:
+      operationId: readSearchPage
+      summary: Mở kết quả theo thứ tự đã lưu
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-200.json
+        '401':
+          description: Đăng nhập để tìm ảnh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-401.json
+        '404':
+          description: Không tìm thấy lượt tìm kiếm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-404.json
+        '422':
+          description: Kiểm tra điều kiện và mã yêu cầu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: ../examples/search/readSearchPage-422.json
+      parameters:
+      - name: searchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 0
+components:
+  schemas:
+    Error:
+      properties:
+        code:
+          title: Code
+          type: string
+        message:
+          title: Message
+          type: string
+        retryable:
+          title: Retryable
+          type: boolean
+      required:
+      - code
+      - message
+      - retryable
+      title: Error
+      type: object
+    Criteria:
+      additionalProperties: false
+      properties:
+        contentText:
+          anyOf:
+          - maxLength: 4096
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Contenttext
+        ocrKeyword:
+          anyOf:
+          - maxLength: 4096
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Ocrkeyword
+        timeType:
+          default: UPLOADED
+          enum:
+          - CAPTURED
+          - UPLOADED
+          title: Timetype
+          type: string
+        dateFrom:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Datefrom
+        dateTo:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Dateto
+        provinceCode:
+          anyOf:
+          - maxLength: 20
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Provincecode
+      title: Criteria
+      type: object
+    SearchInput:
+      additionalProperties: false
+      properties:
+        requestId:
+          format: uuid
+          title: Requestid
+          type: string
+        criteria:
+          $ref: '#/components/schemas/Criteria'
+        allowPartial:
+          default: false
+          title: Allowpartial
+          type: boolean
+      required:
+      - requestId
+      - criteria
+      title: SearchInput
+      type: object
+    Item:
+      additionalProperties: false
+      properties:
+        photoId:
+          format: uuid
+          title: Photoid
+          type: string
+        position:
+          title: Position
+          type: integer
+        available:
+          title: Available
+          type: boolean
+      required:
+      - photoId
+      - position
+      - available
+      title: Item
+      type: object
+    Page:
+      additionalProperties: false
+      properties:
+        historySaved:
+          type: boolean
+          default: true
+          description: Khi false, gửi lại đúng requestId và điều kiện để thử lưu lượt đã xếp hạng.
+        searchId:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Searchid
+        status:
+          enum:
+          - COMPLETE
+          - PARTIAL
+          - EMPTY
+          title: Status
+          type: string
+        missing:
+          items:
+            type: string
+          title: Missing
+          type: array
+        items:
+          items:
+            $ref: '#/components/schemas/Item'
+          title: Items
+          type: array
+        total:
+          title: Total
+          type: integer
+        nextOffset:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Nextoffset
+      required:
+      - searchId
+      - status
+      - missing
+      - items
+      - total
+      - nextOffset
+      title: Page
+      type: object
+    Record:
+      additionalProperties: false
+      properties:
+        searchId:
+          format: uuid
+          title: Searchid
+          type: string
+        createdAt:
+          format: date-time
+          title: Createdat
+          type: string
+        criteria:
+          $ref: '#/components/schemas/Criteria'
+        status:
+          title: Status
+          type: string
+      required:
+      - searchId
+      - createdAt
+      - criteria
+      - status
+      title: Record
+      type: object
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+- bearerAuth: []

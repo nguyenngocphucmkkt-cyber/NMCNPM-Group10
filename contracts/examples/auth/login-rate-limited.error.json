@@ -1,0 +1,5 @@
+{
+  "code": "AUTH_LOGIN_RATE_LIMITED",
+  "message": "Bạn thử đăng nhập quá nhiều lần. Vui lòng đợi rồi thử lại.",
+  "retryable": true
+}

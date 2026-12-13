@@ -1,0 +1,8 @@
+{
+  "sessionId": "00000000-0000-4000-8000-000000000301",
+  "accessToken": "TEST_ONLY_NEW_ACCESS_TOKEN_EXAMPLE_NOT_A_REAL_TOKEN",
+  "refreshToken": "TEST_ONLY_NEW_REFRESH_TOKEN_EXAMPLE_NOT_A_REAL_TOKEN",
+  "tokenType": "Bearer",
+  "accessExpiresAt": "2026-12-06T10:30:00+07:00",
+  "refreshExpiresAt": "2026-12-13T10:00:00+07:00"
+}

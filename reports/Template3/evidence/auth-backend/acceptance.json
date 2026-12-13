@@ -1,0 +1,152 @@
+{
+  "recordedAt": "2026-12-06T02:28:56.490051+07:00",
+  "baseCommit": "d5996c8dc1bd4c2eb37e8f03e3e0c2084570a472",
+  "workingTreeDirty": true,
+  "runnerSha256": "611b4c2687d3f37616febdcfb5642e3327bac12ad7323dcebda267f244873c67",
+  "mainSha256": "c46646fb26809c13d1005e603dcd471856e1eaab4fa56acd61d8c623aa457ccf",
+  "profile": "test; disposable schema; real Uvicorn HTTP over loopback",
+  "scope": "Backend auth and request primitives; no Android, Google, Storage or album workflow",
+  "quotaBytes": 104857600,
+  "checks": [
+    {
+      "id": "bootstrap",
+      "passed": true,
+      "expected": "fresh schema, migrations 001/002, two synthetic accounts",
+      "actual": "two accounts seeded"
+    },
+    {
+      "id": "http.server",
+      "passed": true,
+      "expected": "Uvicorn listening on loopback",
+      "actual": "started"
+    },
+    {
+      "id": "http.ready",
+      "passed": true,
+      "expected": "HTTP 200",
+      "actual": 200
+    },
+    {
+      "id": "login.A",
+      "passed": true,
+      "expected": "HTTP 200",
+      "actual": 200
+    },
+    {
+      "id": "me.A",
+      "passed": true,
+      "expected": "HTTP 200; identity matches the signed-in synthetic account",
+      "actual": "identity matches"
+    },
+    {
+      "id": "login.B",
+      "passed": true,
+      "expected": "HTTP 200",
+      "actual": 200
+    },
+    {
+      "id": "me.B",
+      "passed": true,
+      "expected": "HTTP 200; identity matches the signed-in synthetic account",
+      "actual": "identity matches"
+    },
+    {
+      "id": "login.invalid",
+      "passed": true,
+      "expected": "HTTP 401 and the same error for wrong password/unknown account",
+      "actual": [
+        401,
+        401
+      ]
+    },
+    {
+      "id": "login.no_session_on_failure",
+      "passed": true,
+      "expected": "failed login does not create a session",
+      "actual": "session count unchanged"
+    },
+    {
+      "id": "login.required_fields",
+      "passed": true,
+      "expected": "HTTP 422",
+      "actual": 422
+    },
+    {
+      "id": "request.same_input",
+      "passed": true,
+      "expected": "core transaction replays the same request without creating another record",
+      "actual": "canonical request reused"
+    },
+    {
+      "id": "request.changed_input",
+      "passed": true,
+      "expected": "core transaction rejects changed input with 409 IDEMPOTENCY_CONFLICT",
+      "actual": [
+        409,
+        "IDEMPOTENCY_CONFLICT"
+      ]
+    },
+    {
+      "id": "request.owner",
+      "passed": true,
+      "expected": "owner reads status; other account gets HTTP 404",
+      "actual": [
+        200,
+        404
+      ]
+    },
+    {
+      "id": "request.sse",
+      "passed": true,
+      "expected": "HTTP 200; completed event without internal input/hash",
+      "actual": 200
+    },
+    {
+      "id": "refresh",
+      "passed": true,
+      "expected": "HTTP 200",
+      "actual": 200
+    },
+    {
+      "id": "refresh.rotated_access",
+      "passed": true,
+      "expected": "old access rejected; rotated access accepted",
+      "actual": [
+        401,
+        200
+      ]
+    },
+    {
+      "id": "refresh.reuse_revokes",
+      "passed": true,
+      "expected": "reused refresh revokes the session",
+      "actual": [
+        401,
+        401
+      ]
+    },
+    {
+      "id": "logout",
+      "passed": true,
+      "expected": "logout succeeds; access/refresh subsequently rejected",
+      "actual": [
+        200,
+        401,
+        401
+      ]
+    }
+  ],
+  "schemaRemoved": true,
+  "databaseVersion": "17.12",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "tls": {
+    "ssl": true,
+    "version": "TLSv1.3"
+  },
+  "result": "BACKEND_PASSED",
+  "pending": [
+    "TC-U002-05 on Android/device",
+    "public/demo bootstrap",
+    "peer rerun from an approved clean commit"
+  ]
+}

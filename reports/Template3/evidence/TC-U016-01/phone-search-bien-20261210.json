@@ -1,0 +1,24 @@
+{
+  "testCase": "TC-U016-01",
+  "recordedAt": "2026-12-10T21:37:00+07:00",
+  "appCommit": "0d9b942",
+  "serverCommit": "not recorded",
+  "environment": {
+    "client": "Android app (debug APK) on OPPO CPH2743, Android 16",
+    "api": "Backend on Phúc's laptop via ngrok HTTPS",
+    "database": "Supabase PostgreSQL (demo account A)",
+    "translation": "OpenAI (real), translated text not exposed by the API",
+    "model": "PE-Core-L14-336 on RTX 2050",
+    "threshold": "SEARCH_MIN_COSINE default 0.20 (server config not read)"
+  },
+  "library": [
+    {"photoId": "2e774868-7985-4cdb-b5f3-f8d84b62b68f", "kind": "beach (stock image)", "analysis": "METADATA/OCR/EMBEDDING SUCCEEDED"},
+    {"photoId": "363198ee", "kind": "waterfall (stock image, Erawan)", "analysis": "METADATA/OCR/EMBEDDING SUCCEEDED"},
+    {"note": "3 other photos (food and others) in the same library"}
+  ],
+  "input": {"contentText": "biển", "timeType": "UPLOADED"},
+  "searchId": "2e0f5c02-0f61-4b92-9270-fed624eca003",
+  "actual": {"status": "COMPLETE", "total": 1, "rank1": "2e774868 (beach)", "waterfall": "not returned (below threshold)"},
+  "result": "Passed",
+  "notes": "Images differ from the planned Nha Trang/Datanla photos. Screenshot: phone-search-bien-20261210.png"
+}

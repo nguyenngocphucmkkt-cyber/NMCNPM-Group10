@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "id": "TC-U011-03",
+  "relatedUseCase": "U011",
+  "title": "Trùng tên sau trim trong cùng chủ",
+  "context": "A đã có album tên Du lịch; B có thể dùng cùng tên. So sánh phân biệt hoa/thường.",
+  "inputData": {
+    "requestId": "00000000-0000-4000-8000-000000000013",
+    "name": "  Du lịch  ",
+    "photoIds": [
+      "00000000-0000-4000-8000-000000000002",
+      "00000000-0000-4000-8000-000000000016"
+    ]
+  },
+  "expectedOutput": "Báo trùng cho A; album cũ và ảnh không đổi.",
+  "mode": "SPECIFICATION_ONLY",
+  "actualOutput": "Chưa chạy",
+  "result": "Chưa chạy",
+  "seed": {
+    "clock": "2026-12-02T02:00:00+07:00",
+    "accounts": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "photos": [
+      {
+        "photoId": "00000000-0000-4000-8000-000000000002",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000016",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000017",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "lifecycle": "ACTIVE"
+      },
+      {
+        "photoId": "00000000-0000-4000-8000-000000000018",
+        "ownerId": "10000000-0000-4000-8000-000000000002",
+        "lifecycle": "ACTIVE"
+      }
+    ],
+    "albums": [
+      {
+        "albumId": "00000000-0000-4000-8000-000000000005",
+        "ownerId": "10000000-0000-4000-8000-000000000001",
+        "name": "Du lịch",
+        "photoIds": []
+      }
+    ],
+    "generatedIds": {
+      "album": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "conversation": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "proposal": [
+        "00000000-0000-4000-8000-000000000007"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "http",
+      "actor": "A",
+      "method": "POST",
+      "path": "/v1/albums",
+      "body": {
+        "requestId": "00000000-0000-4000-8000-000000000013",
+        "name": "  Du lịch  ",
+        "photoIds": [
+          "00000000-0000-4000-8000-000000000002",
+          "00000000-0000-4000-8000-000000000016"
+        ]
+      },
+      "expect": {
+        "httpStatus": 409,
+        "fields": {
+          "code": "ALBUM_NAME_EXISTS"
+        }
+      }
+    },
+    {
+      "type": "assert",
+      "invariants": [
+        "newAlbumCount == 0",
+        "existingAlbumUnchanged == true"
+      ]
+    }
+  ]
+}

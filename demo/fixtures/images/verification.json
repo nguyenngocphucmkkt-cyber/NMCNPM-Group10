@@ -1,0 +1,10 @@
+{
+  "fixtureIntegrity": "PASS",
+  "controlledMetadata": "PASS",
+  "validImages": 20,
+  "invalidFiles": 2,
+  "naturalImagesDownloaded": 2,
+  "ocrReal": "NOT_RUN",
+  "apiUploadReal": "NOT_RUN",
+  "retrievalBenchmark": "NOT_COMPLETE"
+}

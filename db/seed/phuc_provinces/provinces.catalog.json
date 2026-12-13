@@ -1,0 +1,176 @@
+{
+  "source": "hdx-vnm-adm1-v02.source.json",
+  "code_rule": "VNdd -> dd; string, preserve leading zeroes",
+  "provinces": [
+    {
+      "provinceCode": "91",
+      "sourcePcode": "VN91",
+      "name": "An Giang"
+    },
+    {
+      "provinceCode": "24",
+      "sourcePcode": "VN24",
+      "name": "Bắc Ninh"
+    },
+    {
+      "provinceCode": "96",
+      "sourcePcode": "VN96",
+      "name": "Cà Mau"
+    },
+    {
+      "provinceCode": "92",
+      "sourcePcode": "VN92",
+      "name": "Cần Thơ"
+    },
+    {
+      "provinceCode": "04",
+      "sourcePcode": "VN04",
+      "name": "Cao Bằng"
+    },
+    {
+      "provinceCode": "48",
+      "sourcePcode": "VN48",
+      "name": "Đà Nẵng"
+    },
+    {
+      "provinceCode": "66",
+      "sourcePcode": "VN66",
+      "name": "Đắk Lắk"
+    },
+    {
+      "provinceCode": "11",
+      "sourcePcode": "VN11",
+      "name": "Điện Biên"
+    },
+    {
+      "provinceCode": "75",
+      "sourcePcode": "VN75",
+      "name": "Đồng Nai"
+    },
+    {
+      "provinceCode": "82",
+      "sourcePcode": "VN82",
+      "name": "Đồng Tháp"
+    },
+    {
+      "provinceCode": "52",
+      "sourcePcode": "VN52",
+      "name": "Gia Lai"
+    },
+    {
+      "provinceCode": "01",
+      "sourcePcode": "VN01",
+      "name": "Hà Nội"
+    },
+    {
+      "provinceCode": "42",
+      "sourcePcode": "VN42",
+      "name": "Hà Tĩnh"
+    },
+    {
+      "provinceCode": "31",
+      "sourcePcode": "VN31",
+      "name": "Hải Phòng"
+    },
+    {
+      "provinceCode": "46",
+      "sourcePcode": "VN46",
+      "name": "Huế"
+    },
+    {
+      "provinceCode": "33",
+      "sourcePcode": "VN33",
+      "name": "Hưng Yên"
+    },
+    {
+      "provinceCode": "56",
+      "sourcePcode": "VN56",
+      "name": "Khánh Hòa"
+    },
+    {
+      "provinceCode": "12",
+      "sourcePcode": "VN12",
+      "name": "Lai Châu"
+    },
+    {
+      "provinceCode": "68",
+      "sourcePcode": "VN68",
+      "name": "Lâm Đồng"
+    },
+    {
+      "provinceCode": "20",
+      "sourcePcode": "VN20",
+      "name": "Lạng Sơn"
+    },
+    {
+      "provinceCode": "15",
+      "sourcePcode": "VN15",
+      "name": "Lào Cai"
+    },
+    {
+      "provinceCode": "40",
+      "sourcePcode": "VN40",
+      "name": "Nghệ An"
+    },
+    {
+      "provinceCode": "37",
+      "sourcePcode": "VN37",
+      "name": "Ninh Bình"
+    },
+    {
+      "provinceCode": "25",
+      "sourcePcode": "VN25",
+      "name": "Phú Thọ"
+    },
+    {
+      "provinceCode": "51",
+      "sourcePcode": "VN51",
+      "name": "Quảng Ngãi"
+    },
+    {
+      "provinceCode": "22",
+      "sourcePcode": "VN22",
+      "name": "Quảng Ninh"
+    },
+    {
+      "provinceCode": "44",
+      "sourcePcode": "VN44",
+      "name": "Quảng Trị"
+    },
+    {
+      "provinceCode": "14",
+      "sourcePcode": "VN14",
+      "name": "Sơn La"
+    },
+    {
+      "provinceCode": "80",
+      "sourcePcode": "VN80",
+      "name": "Tây Ninh"
+    },
+    {
+      "provinceCode": "19",
+      "sourcePcode": "VN19",
+      "name": "Thái Nguyên"
+    },
+    {
+      "provinceCode": "38",
+      "sourcePcode": "VN38",
+      "name": "Thanh Hóa"
+    },
+    {
+      "provinceCode": "79",
+      "sourcePcode": "VN79",
+      "name": "TP. Hồ Chí Minh"
+    },
+    {
+      "provinceCode": "08",
+      "sourcePcode": "VN08",
+      "name": "Tuyên Quang"
+    },
+    {
+      "provinceCode": "86",
+      "sourcePcode": "VN86",
+      "name": "Vĩnh Long"
+    }
+  ]
+}

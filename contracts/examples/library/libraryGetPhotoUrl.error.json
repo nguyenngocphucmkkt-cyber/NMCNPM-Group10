@@ -1,0 +1,11 @@
+{
+  "operationId": "libraryGetPhotoUrl",
+  "method": "GET",
+  "path": "/photos/{id}/url",
+  "status": 404,
+  "body": {
+    "code": "PHOTO_NOT_FOUND",
+    "message": "Ảnh hoặc thumbnail không khả dụng.",
+    "retryable": false
+  }
+}

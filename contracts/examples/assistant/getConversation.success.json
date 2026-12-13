@@ -1,0 +1,47 @@
+{
+  "conversation": {
+    "conversationId": "00000000-0000-4000-8000-000000000006",
+    "title": "Ảnh biển",
+    "stateVersion": 1,
+    "state": {
+      "currentTask": "SEARCH",
+      "criteria": {
+        "contentText": "biển",
+        "ocrKeyword": null,
+        "timeType": "UPLOADED",
+        "dateFrom": null,
+        "dateTo": null,
+        "provinceCode": null
+      },
+      "selectedPhotoIds": [],
+      "selectedAlbumId": null,
+      "focusPhotoIds": [
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      "missingInfo": [],
+      "pendingProposalId": null,
+      "clarificationCount": 0
+    },
+    "createdAt": "2026-12-02T02:30:00+07:00",
+    "updatedAt": "2026-12-02T02:30:00+07:00"
+  },
+  "messages": [
+    {
+      "messageId": "00000000-0000-4000-8000-000000000009",
+      "role": "assistant",
+      "kind": "SEARCH_RESULT",
+      "content": "Tìm thấy 1 ảnh.",
+      "requestId": "00000000-0000-4000-8000-000000000011",
+      "sequenceNo": 2,
+      "createdAt": "2026-12-02T02:30:00+07:00",
+      "proposalSnapshot": null
+    }
+  ],
+  "photoIds": [
+    "00000000-0000-4000-8000-000000000002"
+  ],
+  "unavailablePhotoIds": [],
+  "page": 1,
+  "pageSize": 30,
+  "hasMore": false
+}

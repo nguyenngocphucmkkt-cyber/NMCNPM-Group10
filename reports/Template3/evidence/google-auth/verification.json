@@ -1,0 +1,97 @@
+{
+  "recordedAt": "2026-12-12T01:21:33+07:00",
+  "branch": "feature/cuong-auth-account-completion",
+  "baseCommit": "749f894ea367eaa6a02fd587abdc71c9ff8364ca",
+  "workingTreeDirty": true,
+  "scope": {
+    "googleProof": "fixture for API/DB/Android; synthetic RSA-signed JWT for official verifier tests",
+    "database": "real Supabase PostgreSQL, randomly isolated schemas, cleaned by test fixtures",
+    "storageModelOcr": "fixtures in integration test",
+    "googleCloudAndroidClient": "not created; user deferred setup",
+    "realGoogleSignIn": "not executed",
+    "realEmail": "not executed"
+  },
+  "backend": {
+    "initialRegression": {
+      "tests": 244,
+      "passed": 242,
+      "seconds": 342.553
+    },
+    "initialFailures": "2 challenge fixture CHECK violations, fixed by supplying last_sent_at/code_hash; no production constraint relaxed",
+    "googleAfterFixtureFix": {
+      "tests": 30,
+      "passed": 30,
+      "seconds": 72.117
+    },
+    "runtimeGoogleContract": {
+      "tests": 1,
+      "passed": 1,
+      "seconds": 11.41
+    },
+    "latestUniqueCases": 245,
+    "latestUniquePassed": 245,
+    "fullModuleIntegration": {
+      "tests": 1,
+      "passed": 1,
+      "seconds": 53.288
+    }
+  },
+  "android": {
+    "unit": {
+      "tests": 110,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "compose": {
+      "tests": 22,
+      "passed": 22,
+      "seconds": 105.3,
+      "device": "Group10_API36, API 36, emulator-5580",
+      "log": "compose-results.txt"
+    },
+    "build": "testDebugUnitTest assembleDebug assembleDebugAndroidTest: SUCCESS",
+    "googleIdSdk": "1.1.1",
+    "credentialManager": "1.6.0",
+    "buildSourceMatchesWorkspace": true,
+    "apkSha256": "f611fb8041fae6a798d271c78bd3e41fe8c4c74b1b9dd2fb7dd173a785ef7529",
+    "testApkSha256": "3cf4f1012fe4bfcd5f8b00f062f17df3ef88f67a8696b02c258176d754785742"
+  },
+  "checks": {
+    "ruffChangedPython": "passed",
+    "pipCheck": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "sourceSha256": {
+    "android/app/build.gradle.kts": "1b5986dc048b34bd47ed4cc16d020d2297d0e935a653abb612d18692530f1985",
+    "android/app/src/androidTest/java/vn/group10/photos/feature/auth/GoogleAuthScreenTest.kt": "7f2ac15ce6d8b2936bb3ee9e98d3efc5bf7dc5d20e1fb32143a3e74fbab5eff9",
+    "android/app/src/main/java/vn/group10/photos/core/Network.kt": "3b4ab9022d68fbfb49077c62d53dcaeb305da465539290361d1024652dc1c409",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthAppearance.kt": "809a375f9bd054cb2d96cccfae1d4f731d3a7ce1a76e408d1e1533943e00bed6",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/AuthScreen.kt": "49c46974bf6706b8a44c9927b968014d60f2af202323138c98141b71ed673d13",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/GoogleAuthViewModel.kt": "a0376af27464ccf1195d49ecda6e58f80ced4188ada918d50487740d4bc8af76",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/GoogleRepository.kt": "d59653b4570c3c279079c4c870466e5784f3229f572fcc4fa8a56930062b6989",
+    "android/app/src/main/java/vn/group10/photos/feature/auth/GoogleSignIn.kt": "67c46fd05bb6eb3fc0f7e535e4c160efb1f414e457dc798f7e17f8f1a57dcbf0",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/GoogleAuthViewModelTest.kt": "3d9e6ba4cab0b110f4fae725d6b5436f165253e0d8ff831e51a1eca15f5bdfb1",
+    "android/app/src/test/java/vn/group10/photos/feature/auth/GoogleRepositoryTest.kt": "389b4dccf39056d084cb4678c0610be5f768369bdebe988f48df0a793c243436",
+    "contracts/openapi/auth.yaml": "4686c24adb6ef0114384be396a1d7f4574d4ee9e658e39b96699d5fd1e8aa3c8",
+    "services/backend/api/auth/challenges.py": "bd5b469e34aa2845f03beb7fe39c3553ae1ce1df6fba706bc2624d220366ed61",
+    "services/backend/api/auth/google.py": "1907a01ba1e91e431a0e08622b019277b7c9fce146ee91db47c917eff2f85523",
+    "services/backend/api/auth/google_identity.py": "75d0c8c60939d2df317f034d538b37a256a3e96a28ccabd44326ba3a630b0c0d",
+    "services/backend/api/auth/models.py": "0a6d422999595bb69fe72c985ce8232757b31b8008c0e4563d25b151f2ba2b04",
+    "services/backend/api/auth/registration.py": "5278617fa8e5b2dce79c60680d48b2b7b9197611308405da5913f68fc4ef5d53",
+    "services/backend/api/auth/router.py": "42ce7bdd9ae49a1bbdcc7e5f75969ca909e2ea1938996f66ba2878e1202a471e",
+    "services/backend/api/auth/service.py": "205d97d806d81853ecb55fb120b0143bca6b6572e6bca1ffd3ca032ce172c82d",
+    "services/backend/api/core/config.py": "7b5ef5f73f2fa42b97891c9a5bf13e863c248d6f9fbb73f00fd218afd940388d",
+    "services/backend/api/main.py": "ea994235eef48682331f7c0021923237e65f1a0218b689f7da2f1ef837f971b3",
+    "services/backend/pyproject.toml": "7ba4284ed2b9e6a873584e049af314e4f5e62f90ade53ffbf21fcb1aa12ed6ab",
+    "services/backend/requirements.lock": "0e5deb2ba3adafe8b341e630d4428d4a7b49509919ebd4df9455bd3c67a7b78c",
+    "services/backend/tests/auth/test_google.py": "7de69d7ba3eea131098c34cf396b9ea73c4ce356e6929540d078c8caea9372cc",
+    "services/backend/tests/auth/test_google_identity.py": "812b8458861f89616f3c5bc0c6dd17a4a835772a10e6cd40fb89149f7b928ae4",
+    "tests/contract/test_integration.py": "a50840586b0d6a30220d5355100f9f6d17e325d7bee710f5373f73f1d32d6a7a",
+    "tests/contract/test_openapi.py": "3b70da6970aa930f5dbba3062b1beb1a089dd12881bd15cdcfc91000dfa07056"
+  },
+  "remaining": [
+    "Create Android OAuth client using package and APK signing SHA-1 in same project as Web client",
+    "Configure consent test users if needed, then exercise real Google picker/new account/link cancel/wrong password/success on phone"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "code": "RATE_LIMITED",
+  "message": "Vui lòng đợi trước khi gửi yêu cầu mới.",
+  "retryable": true
+}

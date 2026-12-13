@@ -1,0 +1,108 @@
+{
+  "recordedAt": "2026-12-12T02:41:18+07:00",
+  "branch": "feature/cuong-auth-account-completion",
+  "baseCommit": "749f894ea367eaa6a02fd587abdc71c9ff8364ca",
+  "workingTreeDirty": true,
+  "changes": [
+    "Remember resend request IDs across retries/restart; keep newest code without extra mail on older replay",
+    "Update implemented Google API descriptions and 429 contract example",
+    "Shared per-IP sliding-window budget before auth parsing/verification"
+  ],
+  "rateLimit": {
+    "defaultAttempts": 10,
+    "defaultWindowSeconds": 60,
+    "paths": [
+      "POST /v1/auth/login",
+      "POST /v1/auth/google",
+      "POST /v1/auth/google/link"
+    ],
+    "counts": "all admitted requests, including invalid input and successful login",
+    "denial": "HTTP429 AUTH_LOGIN_RATE_LIMITED with Retry-After",
+    "storage": "thread-safe process RAM; maximum 4096 active IPs",
+    "deployment": "one API worker; restart resets budget",
+    "trustedProxy": "client address from ASGI/Uvicorn, no parsing forwarded headers in app limiter"
+  },
+  "testRuns": [
+    {
+      "name": "group10-auth-hardening-initial",
+      "tests": 136,
+      "passed": 136,
+      "testExecutionSeconds": 121.879
+    },
+    {
+      "name": "group10-auth-hardening-regression",
+      "tests": 57,
+      "passed": 57,
+      "testExecutionSeconds": 109.476
+    },
+    {
+      "name": "group10-auth-hardening-integration",
+      "tests": 35,
+      "passed": 35,
+      "testExecutionSeconds": 51.589
+    },
+    {
+      "name": "group10-auth-hardening-reproducer",
+      "tests": 1,
+      "passed": 1,
+      "testExecutionSeconds": 11.506
+    }
+  ],
+  "uniqueTests": 221,
+  "uniquePassed": 221,
+  "realBackendSmoke": {
+    "recordedAt": "2026-12-12T02:40:36+07:00",
+    "sourceIp": "127.0.0.2",
+    "backendPort": 8008,
+    "live": 200,
+    "ready": 200,
+    "firstTenInvalidRequests": [
+      422,
+      422,
+      422,
+      422,
+      422,
+      422,
+      422,
+      422,
+      422,
+      422
+    ],
+    "eleventhRequest": 429,
+    "errorCode": "AUTH_LOGIN_RATE_LIMITED",
+    "retryAfterSeconds": 60,
+    "cacheControl": "no-store",
+    "refreshExcluded": true,
+    "databaseWrites": "none; malformed requests rejected before auth handlers",
+    "phoneIpBudget": "separate from this loopback probe"
+  },
+  "scope": {
+    "database": "temporary Supabase schemas cleaned by fixtures; retained phone schema reused after server restart",
+    "email": "mailbox fixture only",
+    "google": "verifier fixture in service tests, synthetic RSA signature in verifier tests",
+    "android": "no Android code change or rebuild in this hardening step",
+    "deferred": [
+      "real email delivery",
+      "real-phone Google email collision/link",
+      "initial/change/reset password"
+    ]
+  },
+  "checks": {
+    "ruff": "passed",
+    "ruffFormatChangedPython": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "sourceSha256": {
+    ".env.example": "280febce984f41c03511a018d5dd5f3e15ca88ed0126cd40a65c360d68e8585c",
+    "contracts/openapi/auth.yaml": "391a19e1f89dbe2c89a2bf5e4247de5e88f00f5fda2f6c05410602895572c0f9",
+    "contracts/examples/auth/login-rate-limited.error.json": "d5e2fe65718537a9cb056b75e60e89e910b6f04b5ceb73a6c783525183e82d55",
+    "services/backend/api/auth/rate_limit.py": "aba88336eca96acd3db616701716a2ad6c771625a7a2a252e1ceaaa9743ad566",
+    "services/backend/api/auth/registration.py": "e82cdf196eef9c20334418631e12b289067fa6622e11f8a674dc4b7ff393ee6b",
+    "services/backend/api/auth/router.py": "1e94033f2115fd607c59512b29e762ce3aa60d4a220f450d38196ad2775da853",
+    "services/backend/api/main.py": "2ef20da3098e34d80e4ac74982f6f6d5f21a59bef83a20bd8a7dd0fa410d8559",
+    "services/backend/api/core/config.py": "55da8eaae74c3f1612f9d64062bf87bdff4e2af4301fb58bee835508623fbf9e",
+    "services/backend/tests/auth/test_login_rate_limit.py": "99d5fae1c98bb8a55fb84682887cbe26a2175204a1a631b24fe55dbdcfa526f5",
+    "services/backend/tests/auth/test_registration.py": "81e7e00cc754fb41e43736e04bdc36931a9112d81de405ee4a2a573bfbb7464a",
+    "services/backend/tests/auth/test_google.py": "cac6db44ae899fac3ca9402b4b110304bdd717a11b08c8a35edddd38d26d1a60"
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "baseCommit": "da60c4c285cb29d8991f0aaf3b5ad21014d28818",
+  "uncommittedChanges": true,
+  "finishedAt": "2026-12-11T19:04:41+07:00",
+  "database": "PostgreSQL 17.6, postgis 3.3.7, vector 0.8.2",
+  "real": [
+    "FastAPI qua HTTP",
+    "PostgreSQL 001-007",
+    "worker",
+    "PaddleOCR",
+    "ranh giới 34 tỉnh HDX"
+  ],
+  "substituted": {
+    "Storage": "thư mục trên đĩa thay Supabase Storage",
+    "LLM": "mẫu câu cố định thay OpenAI",
+    "Encoder": "vector theo màu thay PE-Core-L14-336"
+  },
+  "cases": [
+    {
+      "id": "TC-U002-01",
+      "title": "Đăng nhập đúng tài khoản A",
+      "context": "Tài khoản A và B đã được tạo; B vừa tải một ảnh.",
+      "input": "Email và mật khẩu đúng của A.",
+      "expected": "Cấp phiên mới; thư viện mở ra là của A, không có ảnh của B.",
+      "steps": "B tải một ảnh → đăng nhập A → đọc /me → mở toàn bộ thư viện và đối chiếu.",
+      "actual": "HTTP 200; /me là Demo A; thư viện có 0 ảnh, không có ảnh của B.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:42+07:00"
+    },
+    {
+      "id": "TC-U002-02",
+      "title": "Sai mật khẩu",
+      "context": "Tài khoản A tồn tại.",
+      "input": "Email đúng của A, mật khẩu sai.",
+      "expected": "Báo “Email hoặc mật khẩu không đúng”; không cấp phiên.",
+      "steps": "Đếm phiên trong CSDL → đăng nhập với mật khẩu sai → đếm lại.",
+      "actual": "HTTP 401 INVALID_CREDENTIALS: “Email hoặc mật khẩu không đúng.”; số phiên không đổi.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:44+07:00"
+    },
+    {
+      "id": "TC-U002-03",
+      "title": "Email chưa đăng ký",
+      "context": "Không có tài khoản nào dùng email thử.",
+      "input": "Email lạ, mật khẩu bất kỳ.",
+      "expected": "Cùng mã lỗi và thông báo với ca sai mật khẩu; không tạo người dùng.",
+      "steps": "Đăng nhập bằng email lạ → so phản hồi với ca sai mật khẩu → đếm người dùng.",
+      "actual": "HTTP 401 INVALID_CREDENTIALS, nội dung giống hệt ca sai mật khẩu; số người dùng không đổi.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:44+07:00"
+    },
+    {
+      "id": "TC-U002-04",
+      "title": "Bỏ trống trường bắt buộc",
+      "context": "Ứng dụng ở màn hình đăng nhập.",
+      "input": "Để trống cả hai trường; sau đó chỉ điền email.",
+      "expected": "Chỉ ra trường cần bổ sung và không gửi yêu cầu đăng nhập.",
+      "steps": "Bấm Đăng nhập khi để trống → đọc thông báo tại từng trường → điền email, bấm lại.",
+      "actual": "Để trống cả hai: báo “Vui lòng nhập email.” và “Vui lòng nhập mật khẩu.” ngay dưới từng trường. Chỉ điền email: chỉ còn báo ở trường mật khẩu. Ca chạy khi đã ngắt đường tới máy chủ mà không hiện lỗi kết nối, nên ứng dụng không gửi yêu cầu.",
+      "result": "Passed",
+      "ranAt": "2026-12-08T02:12:00+07:00"
+    },
+    {
+      "id": "TC-U002-05",
+      "title": "Mất mạng trước khi nhận phản hồi đăng nhập",
+      "context": "Ứng dụng ở màn hình đăng nhập; đường tới máy chủ bị ngắt.",
+      "input": "Email và mật khẩu đúng của A.",
+      "expected": "Báo mất kết nối, cho thử lại, không mở thư viện; có mạng lại thì đăng nhập được.",
+      "steps": "Ngắt kết nối → Đăng nhập → đọc thông báo → nối lại → bấm Đăng nhập lần nữa.",
+      "actual": "Khi ngắt đường tới máy chủ: báo “Mất kết nối. Bạn có thể thử lại.”, vẫn ở màn hình đăng nhập, số phiên trong CSDL không đổi. Nối lại và bấm Đăng nhập: mở thư viện của A, số phiên tăng 1.",
+      "result": "Passed",
+      "ranAt": "2026-12-08T02:13:00+07:00"
+    },
+    {
+      "id": "TC-U006-01",
+      "title": "Tải một JPEG hợp lệ",
+      "context": "A đã đăng nhập, còn hạn mức.",
+      "input": "Một tệp JPEG hợp lệ tạo ngay trước khi chạy.",
+      "expected": "Lưu một ảnh; dung lượng đã dùng tăng đúng số byte; tải về đúng byte gốc.",
+      "steps": "Ghi hạn mức → tải ảnh → ghi lại hạn mức → mở URL ký và so byte.",
+      "actual": "Đã dùng tăng 1833 byte, bằng kích thước tệp; byte tải về khớp bản gốc.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:44+07:00"
+    },
+    {
+      "id": "TC-U006-02",
+      "title": "Tệp đuôi JPG bị hỏng",
+      "context": "A đã đăng nhập, còn hạn mức.",
+      "input": "`demo/fixtures/images/invalid/corrupt.jpg`.",
+      "expected": "Báo lỗi ở mục đó; không có ảnh hoàn tất; dung lượng đã dùng không đổi.",
+      "steps": "Ghi dung lượng và số ảnh → giữ chỗ, gửi tệp hỏng → đọc lại.",
+      "actual": "HTTP 422 INVALID_IMAGE: “Không nhận dạng được ảnh JPEG/PNG.”; số ảnh và dung lượng đã dùng không đổi.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:47+07:00"
+    },
+    {
+      "id": "TC-U006-03",
+      "title": "Hai ảnh cùng tên",
+      "context": "A đã đăng nhập; tên thử chưa có trong thư viện.",
+      "input": "Hai JPEG khác byte, cùng tên.",
+      "expected": "Hai mã ảnh khác nhau; ảnh sau có “ (1)” trước đuôi; dung lượng tăng bằng tổng hai tệp.",
+      "steps": "Tải lần lượt hai tệp cùng tên → đọc tên, mã ảnh và dung lượng.",
+      "actual": "Hai mã khác nhau; tên “bien 430867.jpg” và “bien 430867 (1).jpg”; dung lượng tăng 3662 byte, bằng tổng hai tệp.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:47+07:00"
+    },
+    {
+      "id": "TC-U006-04",
+      "title": "Hai yêu cầu đồng thời vượt phần còn lại",
+      "context": "B đã đăng nhập; phần còn lại đủ cho một lô, không đủ cho hai.",
+      "input": "Hai lô gửi cùng lúc, mỗi lô chiếm khoảng 60% phần còn lại.",
+      "expected": "Một lô được nhận, lô kia bị từ chối; đã dùng + giữ chỗ không vượt hạn mức.",
+      "steps": "Đọc hạn mức → hai luồng giữ chỗ cùng lúc → đọc lại hạn mức.",
+      "actual": "HTTP 200 và 507; đã dùng + giữ chỗ = 62915292 ≤ 104857600 byte.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:48+07:00"
+    },
+    {
+      "id": "TC-U006-05",
+      "title": "Một mục trong lô lỗi tạm thời rồi thử lại",
+      "context": "A đã đăng nhập; nơi lưu tệp được cấu hình lỗi đúng một lần khi ghi mục hai.",
+      "input": "Lô gồm hai JPEG.",
+      "expected": "Mục một giữ nguyên mã ảnh; thử lại mục hai thành công; mỗi ảnh chỉ tính dung lượng một lần.",
+      "steps": "Giữ chỗ → gửi mục một → gửi mục hai khi bị lỗi → gửi lại cả hai mục.",
+      "actual": "Mục hai: HTTP 503 STORAGE_UNAVAILABLE, gửi lại được HTTP 200; mục một giữ mã cũ; dung lượng tăng 3664 byte, bằng tổng hai tệp.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:50+07:00"
+    },
+    {
+      "id": "TC-U011-01",
+      "title": "Tạo album với ảnh của mình",
+      "context": "A có hai ảnh.",
+      "input": "Tên chưa dùng và hai mã ảnh của A.",
+      "expected": "Một album đúng tên, đúng hai ảnh đã chọn; dung lượng không đổi.",
+      "steps": "Tải hai ảnh → ghi dung lượng → tạo album → mở album.",
+      "actual": "HTTP 201; album đúng tên, đúng 2 ảnh đã chọn; dung lượng không đổi.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:50+07:00"
+    },
+    {
+      "id": "TC-U011-02",
+      "title": "Tên chỉ có khoảng trắng",
+      "context": "A đã đăng nhập.",
+      "input": "Tên gồm ba dấu cách.",
+      "expected": "Từ chối tên; không tạo album.",
+      "steps": "Đếm album → gửi tên toàn khoảng trắng → đếm lại.",
+      "actual": "HTTP 422 INVALID_ALBUM_NAME: “Tên album phải có 1–255 ký tự sau trim.”; số album không đổi.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:51+07:00"
+    },
+    {
+      "id": "TC-U011-03",
+      "title": "Trùng tên sau khi bỏ khoảng trắng",
+      "context": "A có sẵn một album.",
+      "input": "Cùng tên, thêm dấu cách ở đầu và cuối.",
+      "expected": "Báo trùng tên; không tạo album thứ hai.",
+      "steps": "Tạo album → gửi tên có khoảng trắng thừa bằng mã yêu cầu mới → đếm album.",
+      "actual": "HTTP 409 ALBUM_NAME_EXISTS: “Tên album đã tồn tại.”; số album không đổi.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:51+07:00"
+    },
+    {
+      "id": "TC-U011-04",
+      "title": "Chọn lẫn ảnh của tài khoản khác",
+      "context": "A và B mỗi người có một ảnh.",
+      "input": "Danh sách gồm ảnh của A và ảnh của B.",
+      "expected": "Từ chối; không có album hay liên kết dở dang; không lộ ảnh thuộc ai.",
+      "steps": "Tải ảnh cho A và B → A tạo album với cả hai mã → so với mã không tồn tại → đếm.",
+      "actual": "HTTP 404 PHOTO_UNAVAILABLE, giống hệt phản hồi với mã ảnh không tồn tại; không thêm album hay liên kết.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:51+07:00"
+    },
+    {
+      "id": "TC-U011-05",
+      "title": "Mất phản hồi sau khi đã tạo, gửi lại cùng mã",
+      "context": "A đã đăng nhập; phản hồi lần đầu bị bỏ.",
+      "input": "Cùng mã yêu cầu và cùng nội dung, gửi hai lần.",
+      "expected": "Cùng một album; không có album thứ hai.",
+      "steps": "Gửi yêu cầu, bỏ phản hồi → gửi lại nguyên yêu cầu → đếm album.",
+      "actual": "Hai lần trả cùng một album; số album tăng đúng 1.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:02:51+07:00"
+    },
+    {
+      "id": "TC-U016-01",
+      "title": "Tìm bằng mô tả tiếng Việt",
+      "context": "A có ảnh biển Nha Trang và ảnh thác Datanla đã phân tích xong.",
+      "input": "Mô tả “biển”.",
+      "expected": "Ảnh biển đứng trước ảnh thác.",
+      "steps": "Tải hai ảnh thật → chờ worker → tìm → ghi hạng từng ảnh.",
+      "actual": "Ảnh biển hạng 7/7; ảnh thác không có trong kết quả.",
+      "result": "Chờ PE-Core",
+      "ranAt": "2026-12-11T19:02:51+07:00"
+    },
+    {
+      "id": "TC-U016-02",
+      "title": "Chữ tiếng Việt kết hợp tỉnh và ngày",
+      "context": "A có ảnh chữ “ĐÀ LẠT 2026” không GPS và ảnh biển có GPS ở Khánh Hòa, chụp ngày 27/01/2024.",
+      "input": "Từ khóa “Đà Lạt”; rồi tỉnh Khánh Hòa với ngày chụp 27/01/2024; rồi cả hai.",
+      "expected": "Mỗi bộ lọc chỉ trả ảnh thỏa điều kiện; khi kết hợp không tự bỏ điều kiện nào.",
+      "steps": "Tải hai ảnh → chờ OCR và tra tỉnh từ GPS → tìm ba lượt.",
+      "actual": "Từ khóa: có ảnh chữ, không có ảnh biển. Tỉnh và ngày: có ảnh biển, không có ảnh chữ. Kết hợp: 0 ảnh.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:03:15+07:00"
+    },
+    {
+      "id": "TC-U016-03",
+      "title": "Lọc ngày chụp với ảnh thiếu EXIF",
+      "context": "A có ảnh không có EXIF, vừa tải hôm nay.",
+      "input": "Ngày hôm nay, lần lượt theo ngày tải lên và theo ngày chụp.",
+      "expected": "Có trong kết quả theo ngày tải lên; bị loại khi lọc theo ngày chụp.",
+      "steps": "Tải ảnh thiếu EXIF → chờ worker → tìm theo hai loại ngày.",
+      "actual": "Có trong kết quả theo ngày tải lên, không có trong kết quả theo ngày chụp.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:03:34+07:00"
+    },
+    {
+      "id": "TC-U016-04",
+      "title": "Mô tả vượt 32 token sau khi dịch",
+      "context": "Dịch vụ mô hình đang chạy.",
+      "input": "Mô tả 32 token và 33 token.",
+      "expected": "32 token được nhận; 33 token bị yêu cầu rút gọn, không tự cắt.",
+      "steps": "Tìm với hai mô tả → so phản hồi.",
+      "actual": "Theo bộ đếm thay thế: 32 token HTTP 200; 33 token HTTP 422 QUERY_TOO_LONG: “Hãy rút gọn mô tả.”.",
+      "result": "Chờ PE-Core",
+      "ranAt": "2026-12-11T19:03:41+07:00"
+    },
+    {
+      "id": "TC-U016-05",
+      "title": "Không có ảnh phù hợp",
+      "context": "A có ảnh đã phân tích; không ảnh nào có chữ cần tìm.",
+      "input": "Một chuỗi ngẫu nhiên làm từ khóa chữ.",
+      "expected": "Kết quả rỗng hợp lệ, không phải lỗi dịch vụ.",
+      "steps": "Tìm bằng chuỗi ngẫu nhiên → đọc trạng thái.",
+      "actual": "HTTP 200, trạng thái EMPTY, 0 ảnh.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:03:41+07:00"
+    },
+    {
+      "id": "TC-U018-01",
+      "title": "Xác nhận phiên bản hiện hành",
+      "context": "A có hai ảnh và một đề xuất đang chờ.",
+      "input": "Câu “Tạo album … từ các ảnh đã chọn” cùng hai ảnh đã chọn.",
+      "expected": "Trước xác nhận không có album; sau xác nhận có đúng album và danh sách đã duyệt.",
+      "steps": "Nhắn trợ lý → đếm album → xác nhận → mở album.",
+      "actual": "Trước xác nhận: không có album mới. Sau xác nhận: SUCCEEDED, đúng tên và 2 ảnh đã duyệt.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:03:41+07:00"
+    },
+    {
+      "id": "TC-U018-02",
+      "title": "Hủy đề xuất",
+      "context": "A có đề xuất đang chờ.",
+      "input": "Hủy đúng phiên bản; sau đó thử xác nhận.",
+      "expected": "Không có album mới; đề xuất đã hủy không xác nhận được nữa.",
+      "steps": "Lập đề xuất → hủy → thử xác nhận → đếm album.",
+      "actual": "Đề xuất CANCELLED; xác nhận sau đó bị từ chối (HTTP 409 PROPOSAL_NOT_PENDING); không có album mới.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:03:43+07:00"
+    },
+    {
+      "id": "TC-U018-03",
+      "title": "Sửa danh sách rồi xác nhận phiên bản cũ",
+      "context": "A có đề xuất phiên bản 1 gồm hai ảnh.",
+      "input": "Sửa còn một ảnh; xác nhận phiên bản 1 rồi phiên bản 2.",
+      "expected": "Phiên bản 1 bị từ chối; phiên bản 2 tạo album chỉ có ảnh đã giữ.",
+      "steps": "Lập đề xuất → sửa → xác nhận bản cũ → xác nhận bản mới → mở album.",
+      "actual": "Phiên bản 1 bị từ chối (HTTP 409 PROPOSAL_VERSION_CONFLICT), chưa có album. Phiên bản 2: album có đúng 1 ảnh đã giữ.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:04:18+07:00"
+    },
+    {
+      "id": "TC-U018-04",
+      "title": "Lỗi tạm thời ở một ảnh sau khi tạo album",
+      "context": "Cơ sở dữ liệu được cấu hình lỗi khi thêm ảnh thứ hai.",
+      "input": "Đề xuất hai ảnh; sau đó thử lại bằng mã yêu cầu gốc.",
+      "expected": "Trả PARTIAL và giữ ảnh đã thêm; thử lại thêm ảnh còn thiếu vào đúng album đó.",
+      "steps": "Gắn lỗi → xác nhận → gỡ lỗi → thử lại → đếm album và ảnh.",
+      "actual": "PARTIAL: ảnh 1 xong, ảnh 2 lỗi. Thử lại: SUCCEEDED, cùng album, đủ 2 ảnh; số album tăng đúng 1.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:04:38+07:00"
+    },
+    {
+      "id": "TC-U018-05",
+      "title": "Mất phản hồi xác nhận, gửi lại và bấm hai lần",
+      "context": "A có đề xuất đang chờ; phản hồi đầu tiên bị bỏ.",
+      "input": "Hai xác nhận đồng thời khác mã yêu cầu, rồi gửi lại mã đầu tiên.",
+      "expected": "Mọi mã đều trỏ về một yêu cầu chính thức; chỉ có một album.",
+      "steps": "Hai luồng xác nhận cùng lúc → tra từng mã → gửi lại → đếm album.",
+      "actual": "Hai mã tra ra cùng yêu cầu và cùng album, SUCCEEDED; gửi lại không đổi; số album tăng đúng 1.",
+      "result": "Passed",
+      "ranAt": "2026-12-11T19:04:38+07:00"
+    }
+  ]
+}

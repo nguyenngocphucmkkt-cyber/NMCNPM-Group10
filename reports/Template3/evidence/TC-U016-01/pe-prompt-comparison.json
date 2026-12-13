@@ -1,0 +1,1943 @@
+{
+  "model": "bafb0f76541d399057e980a25947f67acec76575",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "threshold": 0.16,
+  "pilot": {
+    "{}": {
+      "true_positive": 14,
+      "false_positive": 0,
+      "false_negative": 1,
+      "queries": [
+        {
+          "query": "Q01",
+          "english": "beach",
+          "ranked": [
+            {
+              "image": "beach-01",
+              "score": 0.161896,
+              "relevant": true
+            },
+            {
+              "image": "beach-02",
+              "score": 0.136807,
+              "relevant": true
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.124564,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.115629,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.098239,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.093606,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.09249,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.092454,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.091981,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.085711,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.08323,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.078953,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.078449,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.074968,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.066624,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.064502,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.062181,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.058302,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q02",
+          "english": "A waterfall amid greenery.",
+          "ranked": [
+            {
+              "image": "waterfall-01",
+              "score": 0.226408,
+              "relevant": true
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.130002,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.093022,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.071611,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.057407,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.057342,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.051084,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.04858,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.039665,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.038504,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.036198,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.033358,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.031275,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.03081,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.030753,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.01645,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.003228,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": -8.8e-05,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q03",
+          "english": "mountains and valleys",
+          "ranked": [
+            {
+              "image": "mountain-01",
+              "score": 0.225449,
+              "relevant": true
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.180746,
+              "relevant": true
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.148188,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.090779,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.088392,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.080358,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.079196,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.077088,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.075588,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.075149,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.073724,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.069537,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.067986,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.067674,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.065973,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.06548,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.065103,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.060322,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q04",
+          "english": "the cat",
+          "ranked": [
+            {
+              "image": "cat-01",
+              "score": 0.2148,
+              "relevant": true
+            },
+            {
+              "image": "cat-02",
+              "score": 0.214115,
+              "relevant": true
+            },
+            {
+              "image": "street-01",
+              "score": 0.129809,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.120693,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.115382,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.113693,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.107002,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.106784,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.106551,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.104974,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.099717,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.095473,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.088415,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.088019,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.082087,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.081861,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.075995,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.064963,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q05",
+          "english": "food",
+          "ranked": [
+            {
+              "image": "meal-02",
+              "score": 0.194061,
+              "relevant": true
+            },
+            {
+              "image": "meal-01",
+              "score": 0.187259,
+              "relevant": true
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.164057,
+              "relevant": true
+            },
+            {
+              "image": "desk-01",
+              "score": 0.112411,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.11072,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.100139,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.098827,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.079719,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.078865,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.075742,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.073451,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.068874,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.066115,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.063202,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.062225,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.055088,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.054094,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.053656,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q06",
+          "english": "Pizza in a box",
+          "ranked": [
+            {
+              "image": "pizza-02",
+              "score": 0.266444,
+              "relevant": true
+            },
+            {
+              "image": "meal-01",
+              "score": 0.133723,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.133181,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.100894,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.095764,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.088781,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.08798,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.084133,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.081003,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.06848,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.058561,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.050977,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.05056,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.049806,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.048995,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.044035,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.040071,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.02721,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q07",
+          "english": "Motorcycles in a store",
+          "ranked": [
+            {
+              "image": "street-01",
+              "score": 0.253755,
+              "relevant": true
+            },
+            {
+              "image": "street-02",
+              "score": 0.242512,
+              "relevant": true
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.147365,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.105591,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.088112,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.087183,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.080315,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.077099,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.061974,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.050928,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.038019,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.028919,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.025278,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.021715,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.018218,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.010598,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": -0.003558,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": -0.004604,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q08",
+          "english": "A laptop on a table.",
+          "ranked": [
+            {
+              "image": "desk-02",
+              "score": 0.248752,
+              "relevant": true
+            },
+            {
+              "image": "desk-01",
+              "score": 0.236163,
+              "relevant": true
+            },
+            {
+              "image": "meal-02",
+              "score": 0.15102,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.147769,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.142534,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.132705,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.108415,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.105697,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.092903,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.091521,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.077885,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.067302,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.049659,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.043987,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.04297,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.033378,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.032743,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": -0.011076,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q09",
+          "english": "airplane",
+          "ranked": [
+            {
+              "image": "desk-01",
+              "score": 0.104898,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.100934,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.094615,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.093118,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.092528,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.091011,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.088031,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.087829,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.085279,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.085192,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.083007,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.076945,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.075132,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.072282,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.067208,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.06474,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.039847,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.037002,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q10",
+          "english": "soccer field",
+          "ranked": [
+            {
+              "image": "meal-01",
+              "score": 0.10684,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.105791,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.099724,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.0997,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.092537,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.090168,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.086643,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.076861,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.0687,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.066959,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.066709,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.060495,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.059959,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.057685,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.044786,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.033288,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.031856,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.009789,
+              "relevant": false
+            }
+          ]
+        }
+      ]
+    },
+    "a photo of {}": {
+      "true_positive": 14,
+      "false_positive": 0,
+      "false_negative": 1,
+      "queries": [
+        {
+          "query": "Q01",
+          "english": "beach",
+          "ranked": [
+            {
+              "image": "beach-01",
+              "score": 0.177158,
+              "relevant": true
+            },
+            {
+              "image": "beach-02",
+              "score": 0.142829,
+              "relevant": true
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.128932,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.11842,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.101889,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.097303,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.094298,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.094218,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.091141,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.089265,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.086137,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.081329,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.07618,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.069959,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.06659,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.064523,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.060648,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.05643,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q02",
+          "english": "A waterfall amid greenery.",
+          "ranked": [
+            {
+              "image": "waterfall-01",
+              "score": 0.221584,
+              "relevant": true
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.129152,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.091616,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.073063,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.060645,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.057668,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.046153,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.045455,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.042205,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.038443,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.036396,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.028532,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.028101,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.024919,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.02321,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.022504,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.00255,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": -0.003788,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q03",
+          "english": "mountains and valleys",
+          "ranked": [
+            {
+              "image": "mountain-01",
+              "score": 0.239897,
+              "relevant": true
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.176734,
+              "relevant": true
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.13822,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.075311,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.065853,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.057646,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.055554,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.049743,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.048039,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.047868,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.047823,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.046377,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.042006,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.037588,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.036713,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.035023,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.030435,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.028501,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q04",
+          "english": "the cat",
+          "ranked": [
+            {
+              "image": "cat-01",
+              "score": 0.227036,
+              "relevant": true
+            },
+            {
+              "image": "cat-02",
+              "score": 0.220646,
+              "relevant": true
+            },
+            {
+              "image": "street-01",
+              "score": 0.131233,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.130843,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.123993,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.119898,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.118152,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.115086,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.112246,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.108982,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.107049,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.105288,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.099235,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.097701,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.096443,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.094308,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.086946,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.065515,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q05",
+          "english": "food",
+          "ranked": [
+            {
+              "image": "meal-02",
+              "score": 0.194449,
+              "relevant": true
+            },
+            {
+              "image": "meal-01",
+              "score": 0.188084,
+              "relevant": true
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.17271,
+              "relevant": true
+            },
+            {
+              "image": "desk-01",
+              "score": 0.110053,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.098042,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.096223,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.089136,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.077098,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.076928,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.072579,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.068557,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.05837,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.056301,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.055482,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.055427,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.052826,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.048169,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.040966,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q06",
+          "english": "Pizza in a box",
+          "ranked": [
+            {
+              "image": "pizza-02",
+              "score": 0.285044,
+              "relevant": true
+            },
+            {
+              "image": "meal-01",
+              "score": 0.140357,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.138779,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.094386,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.09352,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.089884,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.08907,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.077393,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.073323,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.065107,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.055217,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.053024,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.049992,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.04537,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.0385,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.037753,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.029478,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.024411,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q07",
+          "english": "Motorcycles in a store",
+          "ranked": [
+            {
+              "image": "street-01",
+              "score": 0.255507,
+              "relevant": true
+            },
+            {
+              "image": "street-02",
+              "score": 0.237642,
+              "relevant": true
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.151324,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.112828,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.093767,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.091095,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.082184,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.081428,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.05695,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.052377,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.037993,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.023501,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.019655,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.018686,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.016962,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.003519,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": -0.007654,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": -0.008927,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q08",
+          "english": "A laptop on a table.",
+          "ranked": [
+            {
+              "image": "desk-02",
+              "score": 0.250501,
+              "relevant": true
+            },
+            {
+              "image": "desk-01",
+              "score": 0.241815,
+              "relevant": true
+            },
+            {
+              "image": "meal-02",
+              "score": 0.155447,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.148532,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.144801,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.137483,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.10574,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.10081,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.088792,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.083005,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.073246,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.058904,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.048107,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.031303,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.030554,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.022475,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.021769,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": -0.025724,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q09",
+          "english": "airplane",
+          "ranked": [
+            {
+              "image": "desk-01",
+              "score": 0.115129,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-02",
+              "score": 0.108369,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.102499,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.101853,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.10031,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.097553,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.096087,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.094399,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.09377,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.091587,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.08619,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.08532,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.077617,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.076345,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.071762,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.06881,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.046316,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.044669,
+              "relevant": false
+            }
+          ]
+        },
+        {
+          "query": "Q10",
+          "english": "soccer field",
+          "ranked": [
+            {
+              "image": "bicycle-02",
+              "score": 0.115649,
+              "relevant": false
+            },
+            {
+              "image": "meal-01",
+              "score": 0.104801,
+              "relevant": false
+            },
+            {
+              "image": "mountain-01",
+              "score": 0.103534,
+              "relevant": false
+            },
+            {
+              "image": "meal-02",
+              "score": 0.094079,
+              "relevant": false
+            },
+            {
+              "image": "waterfall-01",
+              "score": 0.092019,
+              "relevant": false
+            },
+            {
+              "image": "desk-01",
+              "score": 0.091869,
+              "relevant": false
+            },
+            {
+              "image": "mountain-02",
+              "score": 0.089351,
+              "relevant": false
+            },
+            {
+              "image": "bicycle-01",
+              "score": 0.082838,
+              "relevant": false
+            },
+            {
+              "image": "beach-01",
+              "score": 0.07476,
+              "relevant": false
+            },
+            {
+              "image": "desk-02",
+              "score": 0.073478,
+              "relevant": false
+            },
+            {
+              "image": "pizza-02",
+              "score": 0.069544,
+              "relevant": false
+            },
+            {
+              "image": "street-01",
+              "score": 0.064517,
+              "relevant": false
+            },
+            {
+              "image": "cat-01",
+              "score": 0.053047,
+              "relevant": false
+            },
+            {
+              "image": "street-02",
+              "score": 0.052648,
+              "relevant": false
+            },
+            {
+              "image": "dog-02",
+              "score": 0.041249,
+              "relevant": false
+            },
+            {
+              "image": "beach-02",
+              "score": 0.031536,
+              "relevant": false
+            },
+            {
+              "image": "dog-01",
+              "score": 0.030836,
+              "relevant": false
+            },
+            {
+              "image": "cat-02",
+              "score": 0.007111,
+              "relevant": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "holdout": "scikit-image 0.25.2, seven packaged images and three additional absent subjects; frozen English strings.",
+  "calibrationArchiveSha256": "7a479698fb82a3ca82d2b0150af4c7f3fca98d24d0f1fa34db365a211f3a5927"
+}

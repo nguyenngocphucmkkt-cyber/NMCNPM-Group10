@@ -1,0 +1,10 @@
+[
+  {
+    "searchId": "00000000-0000-4000-8000-000000000001",
+    "createdAt": "2026-12-03T12:00:00+07:00",
+    "criteria": {
+      "ocrKeyword": "hội an"
+    },
+    "status": "COMPLETE"
+  }
+]

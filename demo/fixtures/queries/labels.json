@@ -1,0 +1,126 @@
+[
+  {
+    "id": "Q01",
+    "name": "Bãi biển",
+    "criteria": {
+      "contentText": "bãi biển"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q02",
+    "name": "Biển và chữ",
+    "criteria": {
+      "contentText": "bãi biển",
+      "ocrKeyword": "Đà Nẵng"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q03",
+    "name": "Chữ không dấu",
+    "criteria": {
+      "ocrKeyword": "da nang"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q04",
+    "name": "OCR và tỉnh",
+    "criteria": {
+      "ocrKeyword": "hội an",
+      "provinceCode": "48"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000002"
+    ]
+  },
+  {
+    "id": "Q05",
+    "name": "Ngày chụp",
+    "criteria": {
+      "timeType": "CAPTURED",
+      "dateFrom": "2026-12-02",
+      "dateTo": "2026-12-02"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q06",
+    "name": "Ngày tải",
+    "criteria": {
+      "dateFrom": "2026-12-03",
+      "dateTo": "2026-12-03"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000003",
+      "00000000-0000-4000-8000-000000000002",
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q07",
+    "name": "Không GPS",
+    "criteria": {
+      "provinceCode": "48"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000002",
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q08",
+    "name": "Không khớp",
+    "criteria": {
+      "ocrKeyword": "vườn sao băng"
+    },
+    "expected": []
+  },
+  {
+    "id": "Q09",
+    "name": "Ký tự phần trăm",
+    "criteria": {
+      "ocrKeyword": "%"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000003"
+    ]
+  },
+  {
+    "id": "Q10",
+    "name": "Chữ có dấu và ngày",
+    "criteria": {
+      "ocrKeyword": "ĐÀ NẴNG",
+      "dateFrom": "2026-12-03",
+      "dateTo": "2026-12-03"
+    },
+    "expected": [
+      "00000000-0000-4000-8000-000000000001"
+    ]
+  },
+  {
+    "id": "Q11",
+    "name": "Ảnh riêng của B",
+    "criteria": {
+      "ocrKeyword": "riêng B"
+    },
+    "expected": []
+  },
+  {
+    "id": "Q12",
+    "name": "Đêm trước theo UTC+7",
+    "criteria": {
+      "dateTo": "2026-12-02"
+    },
+    "expected": []
+  }
+]

@@ -1,0 +1,140 @@
+{
+  "finishedAt": "2026-12-12T14:34:21+00:00",
+  "imagesPerAccount": 2,
+  "encoder": "PE-Core-L14-336",
+  "translations": "fixed",
+  "runs": [
+    {
+      "accounts": 1,
+      "successfulJourneys": 1,
+      "p95ms": {
+        "login": 47,
+        "library": 16,
+        "ocr": 16,
+        "pe": 421
+      },
+      "samplesMs": [
+        {
+          "login": 47,
+          "library": 16,
+          "ocr": 16,
+          "pe": 421
+        }
+      ]
+    },
+    {
+      "accounts": 5,
+      "successfulJourneys": 5,
+      "p95ms": {
+        "login": 78,
+        "library": 16,
+        "ocr": 47,
+        "pe": 250
+      },
+      "samplesMs": [
+        {
+          "login": 63,
+          "library": 15,
+          "ocr": 47,
+          "pe": 94
+        },
+        {
+          "login": 63,
+          "library": 15,
+          "ocr": 47,
+          "pe": 188
+        },
+        {
+          "login": 78,
+          "library": 16,
+          "ocr": 47,
+          "pe": 203
+        },
+        {
+          "login": 78,
+          "library": 16,
+          "ocr": 31,
+          "pe": 250
+        },
+        {
+          "login": 63,
+          "library": 15,
+          "ocr": 47,
+          "pe": 141
+        }
+      ]
+    },
+    {
+      "accounts": 10,
+      "successfulJourneys": 10,
+      "p95ms": {
+        "login": 328,
+        "library": 125,
+        "ocr": 234,
+        "pe": 2391
+      },
+      "samplesMs": [
+        {
+          "login": 297,
+          "library": 93,
+          "ocr": 188,
+          "pe": 2390
+        },
+        {
+          "login": 297,
+          "library": 109,
+          "ocr": 141,
+          "pe": 1546
+        },
+        {
+          "login": 328,
+          "library": 78,
+          "ocr": 156,
+          "pe": 1563
+        },
+        {
+          "login": 172,
+          "library": 109,
+          "ocr": 219,
+          "pe": 1609
+        },
+        {
+          "login": 297,
+          "library": 78,
+          "ocr": 157,
+          "pe": 2250
+        },
+        {
+          "login": 203,
+          "library": 125,
+          "ocr": 187,
+          "pe": 1672
+        },
+        {
+          "login": 187,
+          "library": 125,
+          "ocr": 172,
+          "pe": 1391
+        },
+        {
+          "login": 265,
+          "library": 110,
+          "ocr": 156,
+          "pe": 2062
+        },
+        {
+          "login": 218,
+          "library": 110,
+          "ocr": 172,
+          "pe": 2343
+        },
+        {
+          "login": 172,
+          "library": 109,
+          "ocr": 234,
+          "pe": 2391
+        }
+      ]
+    }
+  ]
+}

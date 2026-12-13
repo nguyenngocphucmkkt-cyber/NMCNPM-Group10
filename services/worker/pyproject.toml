@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "group10-image-worker"
+version = "0.1.0"
+description = "Worker phân tích ảnh: EXIF, OCR CPU, gọi encoder dùng chung; hàng đợi image_jobs."
+# PaddlePaddle 3.3.1 có wheel CPU cho Python 3.9–3.13; Backend yêu cầu >= 3.12.
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "pillow==13.0.0",
+  "httpx==0.29.0",
+  "psycopg[binary]==3.3.9",
+  "psycopg-pool==3.3.3",
+]
+
+[project.optional-dependencies]
+# OCR thật: chỉ cài trong .venv của worker, không cài vào .venv của Backend/model.
+ocr = [
+  "paddleocr==3.8.0",
+  "paddlepaddle==3.3.1",
+]
+test = [
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+]
+
+[project.scripts]
+group10-image-worker = "image_worker.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["image_worker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: cần PostgreSQL thật có pgvector + PostGIS (WORKER_TEST_DATABASE_URL)",
+  "live_ocr: chạy PaddleOCR thật, cần đã cài extra [ocr] và tải được mô hình (WORKER_LIVE_OCR=1)",
+  "live_model: gọi dịch vụ mô hình thật tại MODEL_SERVICE_URL (WORKER_LIVE_MODEL=1)",
+]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

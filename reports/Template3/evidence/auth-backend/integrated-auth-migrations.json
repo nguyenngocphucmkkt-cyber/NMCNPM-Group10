@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-12-08T23:30:09.101147+07:00",
+  "profiles": [
+    {
+      "profile": "test",
+      "schema": "test_group10",
+      "migrations": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007"
+      ],
+      "users": 0,
+      "allApplicationTablesHaveRls": true,
+      "migrationApplication": "003,004,005,006,007 applied with db/migrate.py; summary from actual command output"
+    },
+    {
+      "profile": "live",
+      "schema": "public",
+      "migrations": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007"
+      ],
+      "users": 2,
+      "allApplicationTablesHaveRls": true,
+      "migrationApplication": "003,004,005,006,007 applied with db/migrate.py; summary from actual command output"
+    }
+  ],
+  "demoAccounts": [
+    {
+      "email": "demo.a@example.com",
+      "usedBytes": 0,
+      "quotaBytes": 104857600
+    },
+    {
+      "email": "demo.b@example.com",
+      "usedBytes": 0,
+      "quotaBytes": 104857600
+    }
+  ],
+  "activeDemoSessions": 0,
+  "temporaryAuthSchemasRemaining": []
+}

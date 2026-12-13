@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: Group 10 · model
+  version: 1.0.0
+servers:
+- url: http://127.0.0.1:8002
+paths:
+  /tokenize:
+    post:
+      operationId: tokenize
+      summary: Đếm cả hai token đầu và cuối
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tokens'
+              examples:
+                sample:
+                  externalValue: examples/model/tokenize-200.json
+        '422':
+          description: Nội dung không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/tokenize-422.json
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Text'
+            example:
+              text: a beach
+  /encode/text:
+    post:
+      operationId: encodeText
+      summary: Mã hóa mô tả đã dịch
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vector'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeText-200.json
+        '422':
+          description: Hãy rút gọn mô tả đã dịch còn tối đa 32 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeText-422.json
+        '503':
+          description: Không đủ VRAM cho yêu cầu này.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeText-503.json
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Text'
+            example:
+              text: a beach
+  /encode/image:
+    post:
+      operationId: encodeImage
+      summary: Mã hóa một ảnh JPEG hoặc PNG
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vector'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeImage-200.json
+        '415':
+          description: Chỉ nhận ảnh JPEG hoặc PNG.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeImage-415.json
+        '413':
+          description: Tệp ảnh quá lớn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeImage-413.json
+        '422':
+          description: Không đọc được ảnh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeImage-422.json
+        '503':
+          description: Không đủ VRAM cho yêu cầu này.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                sample:
+                  externalValue: examples/model/encodeImage-503.json
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+components:
+  schemas:
+    Error:
+      properties:
+        code:
+          title: Code
+          type: string
+        message:
+          title: Message
+          type: string
+        retryable:
+          title: Retryable
+          type: boolean
+      required:
+      - code
+      - message
+      - retryable
+      title: Error
+      type: object
+    Text:
+      properties:
+        text:
+          maxLength: 4096
+          minLength: 1
+          title: Text
+          type: string
+      required:
+      - text
+      title: Text
+      type: object
+    Vector:
+      properties:
+        model:
+          const: PE-Core-L14-336
+          title: Model
+          type: string
+        revision:
+          title: Revision
+          type: string
+        vector:
+          items:
+            type: number
+          maxItems: 1024
+          minItems: 1024
+          title: Vector
+          type: array
+      required:
+      - model
+      - revision
+      - vector
+      title: Vector
+      type: object
+    Tokens:
+      properties:
+        model:
+          const: PE-Core-L14-336
+          title: Model
+          type: string
+        revision:
+          title: Revision
+          type: string
+        tokenCount:
+          minimum: 2
+          title: Tokencount
+          type: integer
+      required:
+      - model
+      - revision
+      - tokenCount
+      title: Tokens
+      type: object
